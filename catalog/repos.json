@@ -575,17 +575,17 @@
       "url": "https://github.com/yaniguan/labbench-posttrain",
       "layer": "L3",
       "layer_name": "Post-Training RLVR, Error Twins & GPU Packing",
-      "tagline": "End-to-end SFT-to-RLVR post-training SDK (`labrl`), Hoffman2 Blackwell 3-seed Qwen3-1.7B/8B `SFT -> MPO -> GDPO` baselines, sequence-exact Reverse-KL anchor, and fail-closed verifiable reward & wire stack.",
+      "tagline": "End-to-end SFT-to-RLVR post-training SDK (`labrl`), Hoffman2 3-seed Qwen3-8B `SFT -> MPO -> GDPO` & Qwen3-1.7B 4D protocol-boundary OBFD packing (`2.85x` tok/s, `#1` Iso-Wall-Clock `0.3741`), sequence-exact Reverse-KL, and fail-closed wire stack.",
       "object": "Unified post-training, benchmark evaluation, and reward-hacking audit stack (`labrl` v0.2.0) bridging multimodal scientific reasoning (Scientist track), robotic/liquid-handler execution (Operator track), biological protocol QA/repair (LAB-Bench & BioProBench), and experimental electrolyte design (CALiSol-23) across CPU/1xGPU PyTorch (`TorchLocalEngine`) and multi-node Ray/vLLM/Megatron (`NeMoRLEngine`).",
-      "data": "49,139 provenance-separated Lab v0 records from 20 sources (`40,491` train / `4,321` val / `4,327` test after PubChem CID resolution: `0` `cid|` fallback keys, `0` empty `scaffold|` keys, `0` cross-split canonical scaffold/tautomer/counterion groups) + 20,517 Open-X robot frames; 13,228 clean CALiSol-23 measurements (27 DOIs); BioProBench; eval-only canary-guarded LAB-Bench; and the 9-dataset 2024-2026 `open_science_2026` registry.",
-      "model": "Qwen3-1.7B and Qwen3-8B BF16 + PEFT LoRA (`r=16, alpha=32`) policies trained on Hoffman2 RTX PRO 6000 Blackwell (`94.97 GiB` VRAM), offline byte-level tiny GPT-2 CPU smoke backbones, multimodal Scientist & embodied Operator modules, 8 `VerifiedRewardTemplate` classes, pinned `yaniguan/RL` `NeMoRLEngine` launcher, and Lean 4.36.0 `LabPostTrainLean` GDPO/KL/reward verifiers.",
-      "training": "Completion-masked `SFT` -> offline `DPO`/`ORPO`/hybrid `MPO`/`KD` & online `TROPD` -> online `PPO` (`VAPO`) and `GRPO` (`GDPO`, `DAPO`, `GSPO`, `CISPO`, `ICE-POP`) with per-token `k3` and `sequence_exact` Reverse-KL anchored to frozen `SFT`. Executed on Hoffman2 `g34` `NVIDIA RTX PRO 6000 Blackwell` (`94.97 GiB` VRAM): `#18` `Qwen3-1.7B` 4-arm x 3-seed GRPO/GSPO + spurious controls shows `grpo_random_control` `0.1900 +- 0.0269` (`-0.0235` vs `0.2135` Base, falsifying random-reward boost) vs `gspo_true` `0.2317 +- 0.0059` & `grpo_format_control` `0.2349 +- 0.0027` (`ORD` lifted `0.1134 -> 0.1480/0.1468`); `#49` `Qwen3-8B` 3-seed sequential `SFT -> MPO -> GDPO` reaches `0.4786 +- 0.0071` on `BioProBench` test (`0.4082` Base -> `0.4602` SFT -> `0.4656` MPO -> `0.4786` GDPO), `0.3455 +- 0.0063` zero-shot `LAB-Bench` transfer (`0.3981` `ProtocolQA`), and `0.2248 +- 0.0202` macro / `0.3637 +- 0.0403` `calisol_predict` (`0.0860` `calisol_design`) on zero-DOI-leakage `CALiSol-23`.",
-      "history": "Evolved across 11 main-branch milestones (`63697fb` -> `94f0cf5`) -> `2e015d6` (PR #50: `LabPostTrainLean` & wire) -> `fbdd731` (PR #51: 9-dataset 2026 Open Science registry) -> `8dd44de` (PR #57: PubChem CID scaffold resolution, pinned `yaniguan/RL` contract, `sequence_exact` Reverse-KL, and `L3_WIRE_SCHEMA_REJECT`) -> `fc956b2` (PR #58, closing `#18` & `#49`: Hoffman2 RTX PRO 6000 Blackwell `94.97 GiB` 3-seed `Qwen3-1.7B` GRPO/GSPO + random/format controls and 3-seed `Qwen3-8B` sequential `SFT -> MPO -> GDPO` on `BioProBench`, `LAB-Bench` transfer, and `CALiSol-23`).",
+      "data": "49,139 provenance-separated Lab v0 records from 20 sources (`40,491` train / `4,321` val / `4,327` test after PubChem CID resolution: `0` `cid|` fallback keys, `0` empty `scaffold|` keys, `0` cross-split canonical scaffold/tautomer/counterion groups) + 20,517 Open-X robot frames; 13,228 clean CALiSol-23 measurements (27 DOIs); BioProBench (`PQA`, `ORD`, `ERR`, `GEN`); eval-only canary-guarded LAB-Bench; and the 9-dataset 2024-2026 `open_science_2026` registry.",
+      "model": "Qwen3-1.7B and Qwen3-8B BF16 + PEFT LoRA (`r=16, alpha=32`) policies, 4D protocol-boundary OBFD sequence packer (`posttrain/protocol_packing.py`: per-protocol `position_ids` reset + 4D block-diagonal causal mask across `SFT`, `Operator`, and 4D-packed `DPO` with `< 1e-11` float64 single-sequence gradient parity), offline byte-level tiny GPT-2 CPU smoke backbones, 8 `VerifiedRewardTemplate` classes, pinned `yaniguan/RL` `NeMoRLEngine` launcher, and Lean 4.36.0 `LabPostTrainLean` verifiers.",
+      "training": "Completion-masked `SFT` -> offline `DPO`/`ORPO`/hybrid `MPO`/`KD` & online `TROPD` -> online `PPO` (`VAPO`) and `GRPO` (`GDPO`, `DAPO`, `GSPO`, `CISPO`, `ICE-POP`) with per-token `k3` and `sequence_exact` Reverse-KL anchored to frozen `SFT`. On Hoffman2 `g34` `RTX PRO 6000 Blackwell` (`94.97 GiB`): `#18` `Qwen3-1.7B` 4-arm x 3-seed GRPO/GSPO + controls falsifies random-reward boost (`0.1900 +- 0.0269` vs `0.2135` Base) while lifting `ORD` (`0.1134 -> 0.1480`); `#49` `Qwen3-8B` 3-seed `SFT -> MPO -> GDPO` reaches `0.4786 +- 0.0071` `BioProBench` (`0.3455 +- 0.0063` zero-shot `LAB-Bench`, `0.3981` `ProtocolQA`, `0.3637 +- 0.0403` `calisol_predict`). In the 3-seed `Qwen3-1.7B` All-BioProBench (`PQA+ORD+ERR+GEN`) + `Operator` + `DPO` Packing vs Padding study (`PR #60`, within-seed matched A100/A6000/L40S/H200 GPUs): 4D OBFD packing cuts pad waste `72.1% -> 2.1%` (`2.85x` `tok/s`), lifts `protocol_pack_seq_norm` to `#1` Iso-Wall-Clock `BioProBench` `0.3741 +- 0.0089` (`+4.91 pp` over `naive_global_pad` `0.3250`), speeds up `Operator` SFT `2.83x` (`69.8% -> 5.2%` pad waste, `92.5%` schema-valid actions), and prevents chosen-to-rejected leakage in 4D-packed `DPO` (`87.5%` val pref acc & `0.1721` zero-shot `LAB-Bench` on `seq_norm` vs `70.0%` on `naive_concat_unmasked`).",
+      "history": "Evolved across 11 main-branch milestones (`63697fb` -> `94f0cf5`) -> `2e015d6` (PR #50: `LabPostTrainLean` & wire) -> `fbdd731` (PR #51: 9-dataset 2026 Open Science registry) -> `8dd44de` (PR #57: PubChem CID scaffold resolution, pinned `yaniguan/RL` contract, `sequence_exact` Reverse-KL, and `L3_WIRE_SCHEMA_REJECT`) -> `fc956b2` (PR #58, closing `#18` & `#49`: Hoffman2 Blackwell 3-seed `Qwen3-1.7B` GRPO/GSPO + controls and 3-seed `Qwen3-8B` `SFT -> MPO -> GDPO`) -> `2268cbc` (PR #60: 3-seed `Qwen3-1.7B` All-BioProBench `PQA+ORD+ERR+GEN` + `Operator` + 4D-packed `DPO` protocol-boundary packing vs naive padding Hoffman2 GPU study).",
       "unique_properties": [
-        "Hoffman2 `NVIDIA RTX PRO 6000 Blackwell` (`94.97 GiB`) 3-seed sequential `Qwen3-8B` `SFT -> MPO -> GDPO` (`#49`) reaching `0.4786 +- 0.0071` `BioProBench` macro, `0.3455 +- 0.0063` zero-shot `LAB-Bench` transfer (`0.3981` `ProtocolQA`), and `0.2248 +- 0.0202` macro / `0.3637` `calisol_predict` on zero-DOI `CALiSol-23`, alongside 4-arm x 3-seed `Qwen3-1.7B` spurious-reward control ladder (`#18`: `grpo_random_control` `0.1900` vs `gspo_true` `0.2317` & `grpo_format_control` `0.2349`).",
+        "Hoffman2 `RTX PRO 6000 Blackwell` (`94.97 GiB`) 3-seed sequential `Qwen3-8B` `SFT -> MPO -> GDPO` (`#49`) reaching `0.4786 +- 0.0071` `BioProBench` macro, `0.3455 +- 0.0063` zero-shot `LAB-Bench` (`0.3981` `ProtocolQA`), and `0.3637` `calisol_predict` on zero-DOI `CALiSol-23`, alongside `#18` 4-arm x 3-seed spurious-reward controls (`grpo_random_control` `0.1900 < 0.2135` Base).",
+        "3-seed `Qwen3-1.7B` 4D protocol-boundary OBFD packing (`PR #60`, `< 1e-11` float64 single-sequence parity) cutting `BioProBench` pad waste `72.1% -> 2.1%` (`2.85x` `tok/s`), reaching `#1` Iso-Wall-Clock `0.3741 +- 0.0089` (`+4.91 pp` over `naive_global_pad`), `2.83x` `Operator` SFT (`92.5%` valid actions), and `87.5%` 4D-packed `DPO` val preference accuracy (`0` chosen-to-rejected leakage).",
         "Both per-token unbiased score-function `k3` Reverse-KL and exact multi-step trajectory `sequence_reverse_kl_reward_to_go` (`kl_mode='sequence_exact'`) verified by finite-difference multi-step gradient tests.",
-        "Zero `cid|` fallback keys and zero cross-split scaffold/tautomer/counterion overlap across all 49,139 Lab v0 records, enforced alongside NFKC/Base64/hex-hardened `SplitGuard` LAB-Bench canary scanning.",
-        "Fail-closed `autolab_wire.py` (`L3_WIRE_SCHEMA_REJECT`) enforcing strict boolean/integer types, 64-hex `ledger_entry_sha256`, and separating `CERTIFIED_POSITIVE` SFT from `CERTIFIED_NEGATIVE` DPO/MPO disproofs."
+        "Zero `cid|` fallback keys and zero cross-split scaffold/tautomer/counterion overlap across all 49,139 Lab v0 records, enforced alongside NFKC/Base64/hex-hardened `SplitGuard` LAB-Bench canary scanning and fail-closed `L3_WIRE_SCHEMA_REJECT` wire checks."
       ],
       "io_contract": {
         "inputs": "Provenance-tagged parquets/JSONL (`data/v0`, `data/bioprobench`, `data/calisol`, `data/labbench`) and 4-axis recipe YAMLs (`algo x domain x model x hardware`)",
@@ -598,24 +598,24 @@
           "note": "Monotonic 0.4082 Base -> 0.4602 SFT -> 0.4656 MPO -> 0.4786 GDPO; ProtocolQA 0.3981; CALiSol macro 0.2248"
         },
         {
-          "label": "Qwen3-1.7B 4-Arm x 3-Seed Spurious-Reward Ladder (#18)",
-          "value": "0.2317 GSPO / 0.2247 GRPO vs 0.1900 random & 0.2349 format",
-          "note": "Falsifies random-reward boost (-0.0235 vs 0.2135 Base) and isolates cold-start format dominance vs ORD lift (0.1480)"
+          "label": "Qwen3-1.7B 3-Seed 4D Protocol Packing vs Padding (PR #60)",
+          "value": "72.1% -> 2.1% pad | 2.85x tok/s | 0.3741 Iso-Clock (+4.91 pp)",
+          "note": "protocol_pack_seq_norm #1 Iso-Wall-Clock; Operator 2.83x & 92.5% valid; 4D DPO 87.5% val pref acc (vs 70.0% leaked)"
         },
         {
-          "label": "Lab v0 Provenance, CALiSol-23 & 2026 Open Science Registry",
-          "value": "49,139 Lab v0 (0 cid| / 0 leak) | 13,228 CALiSol | 9 corpora",
-          "note": "15/15 CPU smoke jobs, pinned yaniguan/RL contract, and Lean 4.36.0 LabPostTrainLean (0 sorry)"
+          "label": "Spurious-Reward Ladder (#18) & Leak-Free Lab v0 Provenance",
+          "value": "0.1900 random (<0.2135 Base) | 49,139 Lab v0 (0 cid| / 0 leak)",
+          "note": "gspo_true 0.2317 (ORD 0.1480); 13,228 CALiSol-23, 9 open corpora & 26-theorem LabPostTrainLean CI"
         }
       ],
-      "commit_head": "fc956b2",
+      "commit_head": "2268cbc",
       "issue_count": 33,
       "concise": {
         "hook": "Post-training stack turning Qwen3-1.7B/8B into verified Scientist & Operator policies without leakage.",
         "flow": [
-          "49k records + SplitGuard",
+          "49k records + 4D OBFD pack",
           "Qwen3-8B SFT -> MPO -> GDPO",
-          "0.4786 BioProBench · 0.3981 PQA"
+          "0.4786 GDPO · 0.3741 1.7B pack"
         ],
         "kpis": [
           [
@@ -623,8 +623,8 @@
             "Qwen3-8B GDPO BioProBench"
           ],
           [
-            "0.3981",
-            "zero-shot ProtocolQA"
+            "2.85x",
+            "Qwen3-1.7B 4D pack (+4.91 pp)"
           ],
           [
             "49,139",
@@ -634,10 +634,10 @@
         "short": {
           "object": "Train and score Scientist & Operator policies against code-checked lab, electrolyte & protocol rewards.",
           "data": "49,139 Lab v0 records (0 cid| fallbacks, 0 group leak), CALiSol-23, BioProBench, LAB-Bench & 9-corpus 2026 registry.",
-          "model": "labrl v0.2 SDK: Qwen3-1.7B/8B LoRA on TorchLocalEngine + yaniguan/RL NeMoRLEngine + 8 VerifiedRewardTemplates.",
-          "training": "Hoffman2 Blackwell 94.97 GiB: Qwen3-8B SFT->MPO->GDPO 0.4786 BioProBench, 0.3455 LAB-Bench & 0.3637 CALiSol (#49, #18).",
-          "history": "94f0cf5 rewards -> 8dd44de PubChem CIDs, RL contract & sequence KL -> fc956b2 Hoffman2 Blackwell #18 & #49 GPU runs.",
-          "property": "Falsifies random-reward boost (0.1900 < 0.2135 Base) while sequential SFT->MPO->GDPO lifts BioProBench & CALiSol."
+          "model": "labrl v0.2 SDK: Qwen3-1.7B/8B LoRA + 4D OBFD protocol_packing + yaniguan/RL NeMoRLEngine + 8 VerifiedRewardTemplates.",
+          "training": "Hoffman2 GPU: Qwen3-8B SFT->MPO->GDPO 0.4786 BioProBench (#49); Qwen3-1.7B 4D pack 2.85x tok/s, 0.3741 Iso-Time & 87.5% DPO.",
+          "history": "8dd44de CIDs & sequence KL -> fc956b2 Blackwell #18 & #49 -> 2268cbc 3-seed Qwen3-1.7B 4D packing vs padding study (PR #60).",
+          "property": "4D packing cuts pad waste 72.1% -> 2.1% (+4.91 pp Iso-Time, 92.5% Operator valid, 0 chosen->rejected DPO leak)."
         }
       }
     },
@@ -646,17 +646,17 @@
       "url": "https://github.com/yaniguan/twinstep",
       "layer": "L3",
       "layer_name": "Post-Training RLVR, Error Twins & GPU Packing",
-      "tagline": "Zero-dependency seeded-error twin generator, multi-stage well-flow rule checker, zero-leakage graph-feature fault localizer, and public wet-lab protocol benchmark evaluator.",
-      "object": "Deterministically synthesizes whole-protocol split-isolated corrupted twins (single/multi-fault error detection + 0-based step_index localization), error-repair tasks, and shuffled step-ordering DAG sequences from JSON/YAML protocols, paired with reference-blind rule and learned graph-feature verifiers.",
+      "tagline": "Zero-dependency seeded-error twin generator, multi-stage well-flow DAG checker, zero-leakage stdlib graph verifier, and 4D protocol-packed GPU `ProtocolSequenceTransformerVerifier` (`2.55x-2.61x` speedup, `69.9%` fault-step localization).",
+      "object": "Deterministically synthesizes whole-protocol split-isolated corrupted twins (single/multi-fault error detection + 0-based step_index localization), error-repair tasks, and shuffled step-ordering DAG sequences from JSON/YAML protocols, paired with reference-blind rule, stdlib graph-feature, and optional 4D-packed sequence Transformer verifiers.",
       "data": "Validated 5-step JSON/YAML schema (transfer, mix, incubate, wash, read) supporting 96/384-well coordinates (A1..P24 and A01..P24) and 7 optical/imaging read modes across 24 MIT-licensed bundled protocols partitioned whole-protocol into 8 train / 4 val / 12 held-out test (0 overlap), plus stdlib adapters and SPDX/eval_only guards for WLP, BioProBench (ERR & ORD), BioPlanner, and Opentrons JSON v6-v8 / Library.",
-      "model": "Per-well liquid dataflow across stage barriers (RAW + WAR + Incubate/Wash/Read barriers) with transitive reduction and Kahn topological ordering (twinstep.dependencies, twinstep.baseline), 6 deterministic fault injectors, and a zero-leakage 26-feature relational/bipartite-symmetry StepGraphFaultVerifier (twinstep.learned_verifier: stdlib multinomial logistic + optional sklearn/lightgbm).",
-      "training": "Zero-leakage stdlib StepGraphFaultVerifier fits strictly on the 8 train protocols on CPU and evaluates on the 12 unseen test protocols across 20 seeds (lifting ED accuracy 57.7% +- 4.5% -> 81.3% +- 4.7%, ProcessBench balanced score 65.8% -> 87.3%, and step_index 44.2% -> 70.7%); exports raw, dpo, mpo, gdpo, sft, and rlvr JSONL with explicit allowed labels and 0-based indexing.",
-      "history": "Initial release 8a17ea1 (0.1.0, 3 examples, 29 tests) -> 996a282 & aa755c7 (multi-fault/DPO exports, stepbot/labfill interop, TwinStepLean & autolab-wire/v1) -> a781fc0 (PR #39: per-well multi-stage assay rules, 24-protocol train/val/test split isolation, ProcessBench balanced metric, 4 public protocol corpora, and zero-leakage learned verifier, 96 tests).",
+      "model": "Per-well liquid dataflow across stage barriers (RAW + WAR + Incubate/Wash/Read barriers) with transitive reduction and Kahn topological ordering (twinstep.dependencies, twinstep.baseline), 6 deterministic fault injectors, a zero-leakage 26-feature stdlib StepGraphFaultVerifier (twinstep.learned_verifier), and an optional 4-layer Pre-LN Hybrid Causal-LM + Bidirectional `ProtocolSequenceTransformerVerifier` (`twinstep.neural_packing_study`: `[STEP_k]` step-pointer localizer + OBFD 4D block-diagonal packing, keeping core `dependencies = []`).",
+      "training": "Zero-leakage stdlib StepGraphFaultVerifier fits strictly on the 8 MIT train protocols on CPU and lifts 20-seed unseen 12-protocol test ED `57.7% +- 4.5% -> 81.3% +- 4.7%` (ProcessBench balanced `65.8% -> 87.3%`, `step_index` `44.2% -> 70.7%`). On Hoffman2 `g11` (`RTX 2080 Ti`, `pack_seq_len=1024`, 3 seeds) across `structured_multistage`, `open_protocols`, and `all_protocols_heterogeneous`: 4D OBFD `protocol_pack_protocol_norm` cuts heterogeneous pad waste `73.5% -> 0.4%` (`69.2% -> 0.9%` structured, `75.1% -> 0.8%` open), reaches `2.55x-2.61x` speedup (`338.8 -> 864.6-884.9 proto/s`, `282.3 MB` vs `712.1 MB` VRAM), beats `naive_concat_unmasked` by `+5.9 pp` BalAcc (`65.8%` vs `59.9%`), and reaches `66.1% +- 0.2%` BalAcc / `69.9% +- 0.5%` Fault-Step Localization under `29.87 s` Iso-Wall-Clock (`+7.8 pp` over `protocol_pack_tok_norm` `62.1%`; `74.6%` BalAcc / `74.1%` Loc on `structured_multistage`).",
+      "history": "Initial release 8a17ea1 (0.1.0, 3 examples, 29 tests) -> 996a282 & aa755c7 (multi-fault/DPO exports, stepbot/labfill interop, TwinStepLean & autolab-wire/v1) -> a781fc0 (PR #39: per-well multi-stage assay rules, 24-protocol train/val/test split isolation, ProcessBench balanced metric, 4 public protocol corpora, and zero-leakage learned verifier) -> 284eb50 (PR #40: 3-seed Hoffman2 GPU `ProtocolSequenceTransformerVerifier` All-Protocols Naive Padding vs 4D Protocol-Boundary Packing study across 3 suites, 100 GPU tests).",
       "unique_properties": [
-        "Pure Python 3.11+ standard-library runtime (dependencies = []) including built-in YAML parsing, public-corpus loaders, and the multinomial logistic StepGraphFaultVerifier.",
+        "3-seed Hoffman2 GPU `ProtocolSequenceTransformerVerifier` study (`PR #40`) cutting heterogeneous pad waste `73.5% -> 0.4%` (`2.55x-2.61x` speedup, `-60.4%` VRAM), beating `naive_concat_unmasked` by `+5.9 pp` BalAcc (`65.8%` vs `59.9%`), and lifting `protocol_pack_protocol_norm` to `66.1%` BalAcc / `69.9%` Fault-Step Localization (`+7.8 pp` over `tok_norm`).",
+        "Pure Python 3.11+ standard-library core runtime (`dependencies = []`) including built-in YAML parsing, public-corpus loaders, and the multinomial logistic `StepGraphFaultVerifier` (`81.3%` MIT test ED, `87.3%` ProcessBench balanced).",
         "Per-well stage-barrier liquid dataflow eliminates false alarms on clean multi-stage assays (sandwich ELISA, TMB + stop quench, 24 h luminescence) while achieving 100% causal DAG ordering satisfaction.",
-        "Strict whole-protocol split isolation (8 train / 4 val / 12 test, UserWarning on protocol_id overlap, --blind-eval oracle stripping) and ProcessBench harmonic balanced scoring.",
-        "Bidirectional stepbot and labfill (0.1 uL) converters plus zero-sorry Lean 4.36.0 TwinStepLean causal DAG proofs (no user axioms)."
+        "Strict whole-protocol split isolation (`0` `protocol_id` or step-sequence overlap, `--blind-eval` oracle stripping, `eval_only=True` on BioPlanner/BioProBench) plus zero-sorry Lean 4.36.0 `TwinStepLean` causal DAG proofs."
       ],
       "io_contract": {
         "inputs": "JSON or YAML liquid-handling protocol files (list of transfer/mix/incubate/wash/read step mappings) and RNG --seed / --n / --clean / --ordering CLI flags; candidate prediction JSONL files.",
@@ -664,56 +664,51 @@
       },
       "key_metrics": [
         {
-          "label": "Held-Out Test Error Detection (12 Unseen Protocols, 20 Seeds)",
+          "label": "Hoffman2 GPU 4D Protocol-Packed Verifier (3 Suites x 3 Seeds, PR #40)",
+          "value": "73.5% -> 0.4% pad | 2.55x-2.61x speedup | 66.1% BalAcc / 69.9% Loc",
+          "note": "protocol_pack_protocol_norm beats naive_concat_unmasked +5.9 pp BalAcc & tok_norm +7.8 pp Loc (74.6% / 74.1% structured)"
+        },
+        {
+          "label": "Held-Out MIT Test Error Detection (12 Unseen Protocols, 20 Seeds)",
           "value": "57.7% +- 4.5% (rule) -> 81.3% +- 4.7% (learned stdlib)",
-          "note": "Trained strictly on 8 train protocols (0 overlap); seed-0 sklearn reaches 81.9% (59/72)"
+          "note": "87.3% +- 3.7% ProcessBench balanced & 70.7% +- 5.6% step_index (trained strictly on 8 train protocols)"
         },
         {
-          "label": "Held-Out ProcessBench Balanced & Step-Index Localization",
-          "value": "87.3% +- 3.7% balanced | 70.7% +- 5.6% step_index",
-          "note": "Up from 65.8% +- 5.0% balanced and 44.2% +- 4.9% step_index on the stateless rule baseline"
-        },
-        {
-          "label": "Causal DAG Step-Ordering Satisfaction",
-          "value": "60/60 constraints (100.0%) | 880/880 pairwise (100.0%)",
-          "note": "Evaluated on held-out test split via dependency-DAG Kahn topological sort"
-        },
-        {
-          "label": "Public Wet-Lab Zero-Shot Transfer (4 Corpora)",
-          "value": "WLP 61.1% | BioProBench 76.2% | BioPlanner 69.4% | Opentrons 70.0%",
-          "note": "Evaluated with SHA-256 verification and strict eval_only / non-commercial license guards"
+          "label": "Causal DAG Ordering & Zero-Shot Public Transfer (4 Corpora)",
+          "value": "60/60 DAG (100.0%) | WLP 61.1% · BioProBench 76.2% · Opentrons 70.0%",
+          "note": "880/880 pairwise ordering (100.0%) & BioPlanner 69.4% with SHA-256 + eval_only guards"
         }
       ],
-      "commit_head": "a781fc0",
+      "commit_head": "284eb50",
       "issue_count": 34,
       "concise": {
-        "hook": "Deterministic error twins for protocol steps—teaching models to spot mistakes and order DAGs.",
+        "hook": "Deterministic error twins and 4D-packed sequence verifiers—spotting protocol mistakes and ordering DAGs.",
         "flow": [
-          "24 split protocols",
-          "6 injectors + graph localizer",
-          "81.3% held-out ED"
+          "24 MIT + 4 open corpora",
+          "6 injectors + 4D-packed verifier",
+          "81.3% MIT ED · 69.9% GPU loc"
         ],
         "kpis": [
           [
             "81.3%",
-            "held-out test ED"
+            "held-out MIT test ED"
           ],
           [
-            "87.3%",
-            "ProcessBench bal."
+            "69.9%",
+            "packed GPU step loc (2.61x)"
           ],
           [
-            "4",
-            "public corpora"
+            "0.4%",
+            "packed pad waste (vs 73.5%)"
           ]
         ],
         "short": {
           "object": "Generate split-isolated protocol corruptions, step-ordering DAGs, and zero-leakage fault predictions.",
           "data": "24 MIT protocols (8 train / 4 val / 12 test, 0 overlap) + WLP, BioProBench, BioPlanner & Opentrons.",
-          "model": "Per-well stage-barrier flow DAG + 6 fault injectors + 26-feature learned StepGraphFaultVerifier.",
-          "training": "Stdlib zero-leakage localizer lifts 20-seed unseen test ED 57.7% -> 81.3% (step_index 44.2% -> 70.7%).",
-          "history": "8a17ea1 v0.1 release -> aa755c7 TwinStepLean & wire -> a781fc0 24-proto splits, learned verifier & 4 corpora.",
-          "property": "Multi-stage ELISA/TMB assays pass cleanly; 100% causal DAG ordering satisfaction with 0 runtime deps."
+          "model": "Per-well stage-barrier DAG + 6 fault injectors + stdlib StepGraphFaultVerifier + GPU ProtocolSequenceTransformerVerifier.",
+          "training": "Stdlib 20-seed MIT ED 81.3%; 3-seed Hoffman2 GPU 4D protocol_norm 2.55x-2.61x speedup, 66.1% BalAcc & 69.9% step loc.",
+          "history": "8a17ea1 v0.1 -> a781fc0 24-proto splits & stdlib verifier -> 284eb50 3-seed GPU 4D packing vs padding study (PR #40).",
+          "property": "4D protocol_pack_protocol_norm cuts pad waste 73.5% -> 0.4%, beating unmasked concat +5.9 pp BalAcc & tok_norm +7.8 pp loc."
         }
       }
     },
@@ -722,17 +717,17 @@
       "url": "https://github.com/yaniguan/labfill",
       "layer": "L3",
       "layer_name": "Post-Training RLVR, Error Twins & GPU Packing",
-      "tagline": "Fill the plate, fill the GPU: 120-bit overflow-free batched PyTorch protocol checking (142.7k proto/s on A100), live YLM LabLean conformance, K=26 twin repair, O(N log N) OBFD packing, and 824.0k tok/s CUDA-Graph saturation.",
-      "object": "Reformulates wet-lab protocol validation (up to 10,000 mL carboys), seeded-error twin filtering and K=26 single-edit repair, step-DAG beam search, 96-well plate rehearsal, and variable-length Transformer sequence packing into unit-stride batched PyTorch tensor operations running identically on CPU and CUDA.",
-      "data": "Deterministic MIT-licensed synthetic protocol generators in LabLean 0.1 uL integer units (validated up to MAX_CONTAINER_VOL_TENTHS_UL = 100,000,000, i.e. 10,000 mL) plus an open-corpora tokenization, OBFD packing, and checker suite (labfill/open_corpora.py) across 5 real public datasets: Opentrons/shared-data, WLP, BioPlanner, SMolInstruct, and ORD.",
-      "model": "Sync-free (T, B) tensor protocol checker (16 error codes, exact 120-bit unsigned 30-bit limb splitting _mul_u120_limbs eliminating int64 back-transfer overflow), strict YLM LabLean exporter (lablean_io.py), K=26 single-edit repair with exact_recovery_rate tracking, Ding et al. (2024) O(N log N) Segment-Tree Best-Fit-Decreasing packer (pack_sequences_obfd), and 4-layer d=256 ProtocolTransformer (dense packed, PyTorch cu128 varlen_attn FlashAttention-2 BF16, compiled Triton FlexAttention W=64+G=4 with cached BlockMask, and CUDA Graphs).",
-      "training": "5-seed CPU & Hoffman2 g15 NVIDIA A100-SXM4-40GB (CUDA 12.8, PyTorch 2.11.0+cu128, 312.00 TFLOPS BF16 peak) benchmarks across all 5 recipes: Recipe 1 reaches 142,731.0 proto/s at B=16,384 (114.8 ms, 5.30x 1T CPU Torch); Recipe 2 filters 33,657.6 candidates/s (0.0% FP) and repairs all 7 twin classes at 503.2-504.4 proto/s (100.0% pass); Recipe 4 (13/13 ok) lifts useful tokens 20.3% -> 98.7%-100.0%, reaching 352,987.8 tok/s on e2_packed_varlen_bf16 (varlen_attn, 2.32% MFU), 172,410.3 tok/s on compiled FlexAttention (h_block_sparse_bf16, 1.13% MFU), 495,088.1 tok/s on f_packed_torch_compile (3.25% MFU, 5.18x), 469,111.7 tok/s on f2_varlen_bf16_compile (3.08% MFU), and 824,039.1 tok/s on static-shape i_cuda_graphs (5.41% MFU, 8.76x [8.10x, 16.66x], 4.9 ms/step).",
-      "history": "Initial release ae91eb3 (5 recipes) -> f969496 & e122b53 (FlexAttention, cu_seqlens, BFD & autolab-wire/v1) -> 38f23ee (PR #41: 120-bit overflow-free checker up to 10 L, compact twin/DPO step_index, 310-protocol live YLM LabLean CI conformance, O(N log N) OBFD, and 5 public corpora) -> 9889bfe (PR #42, closing #35: Hoffman2 NVIDIA A100-SXM4-40GB 5-recipe GPU benchmarks, PyTorch 2.11 varlen_attn FlashAttention-2 BF16 + torch.compile, compiled FlexAttention, warmed torch.profiler self_cuda_ms, and calibrated 312 TFLOPS MFU).",
+      "tagline": "Fill the plate, fill the GPU: 120-bit overflow-free batched PyTorch protocol checking (142.7k proto/s on A100), 824.0k tok/s CUDA-Graph saturation, and 126-run 7-suite protocol-boundary OBFD packing (`2.11x` macro speedup, `#1` Iso-Time Step F1 `0.343`).",
+      "object": "Reformulates wet-lab protocol validation (up to 10,000 mL carboys), seeded-error twin filtering and K=26 single-edit repair, step-DAG beam search, 96-well plate rehearsal, and variable-length Transformer protocol-boundary sequence packing into unit-stride batched PyTorch tensor operations running identically on CPU and CUDA.",
+      "data": "Deterministic MIT-licensed synthetic protocol generators in LabLean 0.1 uL integer units (validated up to MAX_CONTAINER_VOL_TENTHS_UL = 100,000,000, i.e. 10,000 mL), open-corpora OBFD packing across 5 public datasets (Opentrons/shared-data, WLP, BioPlanner, SMolInstruct, ORD), and a 7-suite protocol-disjoint (`70/15/15`, `0` overlap) GPU training benchmark adding `synthetic_error_twins` and pooled `all_open_protocols_mix` (`533` unique docs, `31..6,909` tokens, `18.62x` skew).",
+      "model": "Sync-free (T, B) tensor protocol checker (16 error codes, exact 120-bit unsigned 30-bit limb splitting _mul_u120_limbs), strict YLM LabLean exporter (lablean_io.py), K=26 single-edit repair, Ding et al. (2024) O(N log N) Segment-Tree Best-Fit-Decreasing packer (pack_sequences_obfd), 4-layer d=256 ProtocolTransformer (varlen_attn, FlexAttention, CUDA Graphs), and causal `DualHeadProtocolTransformer` (`protocol_packing_study.py`: next-token LM + 8-class `STEP_SEP_ID` corruption head under `tok_norm` vs `seq_norm`).",
+      "training": "On Hoffman2 `g15` `NVIDIA A100-SXM4-40GB` (`#35`, 5 seeds): Recipe 1 reaches `142,731.0 proto/s` at `B=16,384` (`114.8 ms`), Recipe 2 filters `33,657.6 candidates/s` (`0.0%` FP) & repairs all 7 twin classes at `503.2-504.4 proto/s` (`100.0%` pass), and Recipe 4 reaches `352,987.8 tok/s` (`varlen_attn`), `495,088.1 tok/s` (`torch.compile`), and `824,039.1 tok/s` (`5.41%` MFU, `8.76x`) via `i_cuda_graphs`. Across `126` 20-epoch Hoffman2 GPU runs (`PR #43`, 7 suites x 6 arms x 3 seeds on `g10` `RTX 2080 Ti`, `pack_seq_len=1024`): `protocol_pack_tok_norm` cuts macro pad waste `52.8% -> 2.6%` (`2.11x` macro speedup, `5.16x` `smolinstruct`) and ranks `#1` in Iso-Time Test PPL (`35.11` vs `39.60`), Acc (`54.7%` vs `48.5%`), and Step Macro-F1 (`0.343` vs `0.223` `naive_global_pad`), while exposing `length_bucketed_pad` domain-segregation collapse (`PPL 6.33 -> 17.53` on `all_open_protocols_mix`), `naive_concat_unmasked` `-8.9 pp` Acc drop across `7/7` suites, and `protocol_pack_seq_norm` short-protocol (`<=256` tok) NLL gain (`1.8418` vs `1.8595`, `smolinstruct` PPL `7.30 -> 6.86` & Step F1 `0.345 -> 0.572`).",
+      "history": "Initial release ae91eb3 (5 recipes) -> f969496 & e122b53 (FlexAttention, cu_seqlens, BFD & autolab-wire/v1) -> 38f23ee (PR #41: 120-bit overflow-free checker up to 10 L, compact twin/DPO step_index, 310-protocol live YLM LabLean CI conformance, O(N log N) OBFD, and 5 public corpora) -> 9889bfe (PR #42, closing #35: Hoffman2 NVIDIA A100-SXM4-40GB 5-recipe GPU benchmarks, `824,039.1 tok/s` CUDA Graphs) -> 00da7d4 (PR #43: 126-run 7-suite x 3-seed Hoffman2 GPU All-Protocols Naive Padding vs Protocol-Boundary OBFD Sequence Packing study).",
       "unique_properties": [
-        "Measured on Hoffman2 g15 NVIDIA A100-SXM4-40GB across all 5 recipes: 142,731.0 proto/s batched validation (B=16,384), 824,039.1 tok/s (5.41% MFU, 8.76x speedup) via i_cuda_graphs, 495,088.1 tok/s via f_packed_torch_compile, 352,987.8 tok/s via e2_packed_varlen_bf16 (varlen_attn), and 172,410.3 tok/s via compiled FlexAttention.",
-        "Exact 120-bit limb-splitting concentration arithmetic (_mul_u120_limbs) verified with 0 disagreements against scalar Python across 12,000 random 1..300 mL reservoir pairs and 10,000 mL carboys.",
-        "Live CI conformance against YLM LabLean (55e817b, Lean 4.36.0) across 310 exported protocols: 0 compile errors, 105/105 valid accepted, 105/105 error twins exact error-code match, and 0 unexplained verdict differences.",
-        "Ding et al. (2024) O(N log N) Segment-Tree OBFD sequence packing (bit-exact with O(N^2) BFD) achieving 98.8% useful tokens on SMolInstruct and 90.8% on ORD with zero truncations."
+        "126-run 7-suite Hoffman2 GPU All-Protocols Packing vs Padding study (`PR #43`): `2.11x` macro speedup (`52.8% -> 2.6%` pad waste), `#1` Iso-Time Step Macro-F1 (`0.343` vs `0.223` `naive_global_pad`), `length_bucketed_pad` heterogeneous mix collapse (`PPL 6.33 -> 17.53`), `naive_concat_unmasked` `-8.9 pp` Acc degradation across `7/7` suites, and `protocol_pack_seq_norm` short-protocol NLL gain.",
+        "Measured on Hoffman2 `g15` `NVIDIA A100-SXM4-40GB` across all 5 recipes (`#35`): `142,731.0 proto/s` batched validation (`B=16,384`), `824,039.1 tok/s` (`5.41%` MFU, `8.76x` speedup) via `i_cuda_graphs`, `495,088.1 tok/s` via `f_packed_torch_compile`, and `352,987.8 tok/s` via `e2_packed_varlen_bf16`.",
+        "Exact 120-bit limb-splitting concentration arithmetic (`_mul_u120_limbs`) verified with `0` disagreements against scalar Python across `12,000` random `1..300 mL` reservoir pairs and `10,000 mL` carboys.",
+        "Live CI conformance against `YLM` `LabLean` (Lean 4.36.0) across `310` exported protocols: `0` compile errors, `105/105` valid accepted, `105/105` error twins exact error-code match, and `0` unexplained verdict differences."
       ],
       "io_contract": {
         "inputs": "LabStateBatch (B, C) + ProtocolBatch (B, T) int64/bool tensors (0.1 uL volumes), StepDAGProblem (S <= 62), (J, M) instrument duration tensors, or variable-length tokenized ProtocolSequenceItem traces (8..512 tokens).",
@@ -740,34 +735,29 @@
       },
       "key_metrics": [
         {
-          "label": "Single-A100 GPU Saturation (Hoffman2 g15, 5 Seeds)",
+          "label": "Single-A100 GPU Saturation (Hoffman2 g15, 5 Seeds, #35)",
           "value": "824,039.1 tok/s (5.41% MFU, 8.76x) | 142,731.0 proto/s",
           "note": "i_cuda_graphs 4.9 ms/step; f_packed_torch_compile 495.1k, e2 varlen_attn 353.0k, FlexAttention 172.4k tok/s"
         },
         {
-          "label": "Live YLM LabLean CI Conformance",
-          "value": "310/310 compiled | 308/310 verdict match (0 unexplained)",
-          "note": "105/105 valid accepted, 105/105 twins exact error-code match, 2/310 documented rule-set deltas"
+          "label": "7-Suite GPU Packing vs Padding Study (126 Runs, PR #43)",
+          "value": "2.11x macro | #1 Iso-Time Step F1 0.343 (vs 0.223 pad)",
+          "note": "length_bucketed_pad collapses PPL 6.33 -> 17.53 on mix; naive_concat_unmasked drops -8.9 pp Acc across 7/7 suites"
         },
         {
-          "label": "120-Bit Reservoir Differential Check",
-          "value": "0 disagreements / 12,000 pairs (up to 10,000 mL)",
-          "note": "Eliminates int64 overflow on 195 mL + 150 mL reservoirs with exact 0.1 uL integer precision"
-        },
-        {
-          "label": "Open Corpora Truncation-Free OBFD Packing",
-          "value": "84.0%-98.8% useful tokens across 5 public corpora",
-          "note": "Opentrons, WLP (95.3%), BioPlanner (97.2%), SMolInstruct (98.8%, 80.5k proto/s), and ORD (90.8%)"
+          "label": "Live YLM LabLean CI & 120-Bit Reservoir Precision",
+          "value": "310/310 compiled (308/310 match) | 0 overflow <= 10,000 mL",
+          "note": "105/105 valid + 105/105 twins exact code match; 0 disagreements across 12,000 random 300 mL reservoir pairs"
         }
       ],
-      "commit_head": "9889bfe",
+      "commit_head": "00da7d4",
       "issue_count": 34,
       "concise": {
-        "hook": "Fill the plate, fill the GPU—142.7k proto/s checks and 824.0k tok/s packed A100 training.",
+        "hook": "Fill the plate, fill the GPU—142.7k proto/s checks, 824.0k tok/s A100 saturation, and 7-suite 4D packing.",
         "flow": [
           "Variable-length steps",
-          "120-bit check + OBFD + CUDA Graph",
-          "824.0k tok/s A100 · 308/310 Lean"
+          "120-bit check + OBFD + 4D mask",
+          "824.0k tok/s A100 · 0.343 Iso-Time F1"
         ],
         "kpis": [
           [
@@ -775,21 +765,21 @@
             "A100 tok/s (8.76x, 5.41% MFU)"
           ],
           [
-            "142.7k",
-            "A100 proto/s (B=16,384)"
+            "2.11x",
+            "7-suite pack (#1 0.343 F1)"
           ],
           [
-            "310 / 310",
-            "LabLean CI compiled"
+            "308 / 310",
+            "live YLM LabLean match"
           ]
         ],
         "short": {
-          "object": "Batch overflow-free protocol checking, K=26 twin repair, DAG beam search, and O(N log N) OBFD packing.",
-          "data": "0.1 uL protocols up to 10,000 mL + 5 public corpora (Opentrons, WLP, BioPlanner, SMolInstruct, ORD).",
-          "model": "120-bit PyTorch checker + OBFD packer + 4-layer d=256 ProtocolTransformer (varlen_attn, FlexAttention, CUDA Graphs).",
-          "training": "Hoffman2 A100-SXM4-40GB: 824.0k tok/s i_cuda_graphs (8.76x, 5.41% MFU), 495.1k compile, 353.0k varlen_attn.",
-          "history": "ae91eb3 5 recipes -> 38f23ee 120-bit checker, LabLean CI & OBFD -> 9889bfe Hoffman2 A100 5-recipe GPU suite (#35).",
-          "property": "142,731.0 proto/s A100 validation, 0 overflow over 12k 300 mL pairs, and 308/310 live YLM LabLean match."
+          "object": "Batch overflow-free protocol checking, K=26 twin repair, DAG beam search, and protocol-boundary OBFD packing.",
+          "data": "0.1 uL protocols up to 10,000 mL + 7-suite open protocol benchmark (WLP, Opentrons, BioPlanner, ORD, SMolInstruct, twins, mix).",
+          "model": "120-bit PyTorch checker + OBFD packer + ProtocolTransformer & DualHeadProtocolTransformer (tok_norm vs seq_norm).",
+          "training": "Hoffman2 GPU: A100 824.0k tok/s (#35) + 126-run 7-suite study (2.11x macro, #1 Iso-Time Step F1 0.343 vs 0.223 global pad).",
+          "history": "38f23ee 120-bit checker & OBFD -> 9889bfe A100 5-recipe (#35) -> 00da7d4 126-run 7-suite packing vs padding study (PR #43).",
+          "property": "Exposes length_bucketed_pad mix collapse (PPL 6.33 -> 17.53) and naive_concat_unmasked -8.9 pp Acc drop across 7/7 suites."
         }
       }
     },

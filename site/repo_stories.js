@@ -391,9 +391,9 @@ Wire gate (L3)        : Separates CERTIFIED_POSITIVE SFT from CERTIFIED_NEGATIVE
         },
       ],
       tabs: {
-        how: 'Unifies Scientist and Operator post-training inside `labrl` (`TorchLocalEngine` BF16 + LoRA on 94.97 GiB RTX PRO 6000 Blackwell + pinned `yaniguan/RL` `NeMoRLEngine`) with per-token `k3` and `sequence_exact` Reverse-KL SFT anchoring, 8 `VerifiedRewardTemplate` classes, and `LabPostTrainLean` GDPO/KL checks.',
-        guarantee: 'Zero `cid|` fallbacks and zero cross-split scaffold/DOI leaks across 49,139 records, fail-closed `L3_WIRE_SCHEMA_REJECT` wire validation separating `CERTIFIED_POSITIVE` SFT from `CERTIFIED_NEGATIVE` DPO/MPO disproofs, and 4-arm x 3-seed spurious-reward controls (`grpo_random_control` `0.1900 < 0.2135` Base).',
-        status: 'Merged on `main` (`fc956b2`, closing `#18` & `#49`): Hoffman2 Blackwell 3-seed `Qwen3-1.7B` GRPO/GSPO + controls and 3-seed `Qwen3-8B` sequential `SFT -> MPO -> GDPO` (`0.4786` BioProBench, `0.3455` LAB-Bench / `0.3981` ProtocolQA, `0.2248` macro / `0.3637` `calisol_predict` on `CALiSol-23`), plus 15/15 CPU smoke & `LabPostTrainLean` CI.',
+        how: 'Unifies Scientist and Operator post-training inside `labrl` (`TorchLocalEngine` BF16 + LoRA + 4D protocol-boundary OBFD `protocol_packing` + pinned `yaniguan/RL` `NeMoRLEngine`) with per-token `k3` and `sequence_exact` Reverse-KL SFT anchoring, 8 `VerifiedRewardTemplate` classes, and `LabPostTrainLean` GDPO/KL checks.',
+        guarantee: 'Zero `cid|` fallbacks and zero cross-split scaffold/DOI leaks across 49,139 records, `< 1e-11` float64 single-sequence parity on 4D block-diagonal packed SFT/DPO (`0` cross-protocol or chosen-to-rejected leakage), fail-closed `L3_WIRE_SCHEMA_REJECT` wire validation, and 4-arm x 3-seed spurious-reward controls (`grpo_random_control` `0.1900 < 0.2135` Base).',
+        status: 'Merged on `main` (`2268cbc`, PR #60 + `#18`/`#49`): 3-seed `Qwen3-8B` sequential `SFT -> MPO -> GDPO` (`0.4786` BioProBench, `0.3455` LAB-Bench / `0.3981` PQA, `0.3637` `calisol_predict`) and 3-seed `Qwen3-1.7B` 4D packing vs padding study (`72.1% -> 2.1%` pad waste, `2.85x` `tok/s`, `#1` Iso-Wall-Clock `0.3741 +- 0.0089` `+4.91 pp`, `2.83x` Operator `92.5%` valid, `87.5%` 4D DPO val acc).',
       },
     },
 
@@ -439,9 +439,9 @@ Step ordering : 100% pairwise causal constraint satisfaction via topological sor
         },
       ],
       tabs: {
-        how: 'Validates 96/384-well workflows (`transfer`, `mix`, `incubate`, `wash`, `read`), builds per-well stage-barrier dependency DAGs, runs 6 seeded fault injectors across 24 split-isolated protocols (`8 train / 4 val / 12 test`), and trains a zero-leakage stdlib graph-feature fault localizer.',
-        guarantee: 'Pure Python standard-library runtime (`dependencies = []`) with zero train/test protocol overlap, clean multi-stage ELISA/TMB dataflow rules, and 100% causal DAG step-ordering satisfaction.',
-        status: 'Merged on `main` (`a781fc0`, 96 passing tests): 20-seed held-out test ED `57.7% -> 81.3%` (`87.3%` ProcessBench balanced, `70.7%` `step_index`) plus `WLP`, `BioProBench`, `BioPlanner`, and `Opentrons` public corpora.',
+        how: 'Validates 96/384-well workflows (`transfer`, `mix`, `incubate`, `wash`, `read`), builds per-well stage-barrier dependency DAGs, runs 6 seeded fault injectors across 24 split-isolated protocols (`8 train / 4 val / 12 test`), and trains both a zero-leakage stdlib graph-feature localizer and an optional 4D-packed GPU `ProtocolSequenceTransformerVerifier`.',
+        guarantee: 'Pure Python standard-library core runtime (`dependencies = []`) with zero train/test protocol overlap, `1e-6` 4D block-diagonal zero-leakage packing invariance, clean multi-stage ELISA/TMB dataflow rules, and 100% causal DAG step-ordering satisfaction.',
+        status: 'Merged on `main` (`284eb50`, PR #40; 100 GPU tests): 20-seed stdlib MIT test ED `57.7% -> 81.3%` (`87.3%` ProcessBench balanced) plus 3-seed Hoffman2 GPU 4D `protocol_pack_protocol_norm` (`73.5% -> 0.4%` pad waste, `2.55x-2.61x` speedup, `+5.9 pp` BalAcc over unmasked concat, `66.1%` BalAcc / `69.9%` Fault-Step Localization `+7.8 pp` over `tok_norm`).',
       },
     },
 
@@ -489,9 +489,9 @@ Batched K=26 repair : 100.0% checker pass rate across all 7 twin classes at 503.
         },
       ],
       tabs: {
-        how: 'Implements five PyTorch recipes—120-bit overflow-free batched protocol checking (up to `10,000 mL`), `K=26` twin repair with `exact_recovery_rate`, DAG beam search, Ding et al. (2024) `O(N log N)` Segment-Tree OBFD packing, PyTorch `cu128` `varlen_attn` + compiled `FlexAttention` (`172,410.3 tok/s`), and CUDA Graphs.',
-        guarantee: 'Continuously verified in CI against live `YLM` `LabLean` (`310/310` compiled, `308/310` verdict match, `0` unexplained diffs) and `12,000` random `300 mL` reservoir pairs, with non-overlapping 5-seed `[min, max]` intervals on both CPU and A100 GPU.',
-        status: 'Merged on `main` (`9889bfe`, closing `#35`; `86/86` CUDA `pytest` passed): full 5-recipe Hoffman2 `NVIDIA A100-SXM4-40GB` benchmarks (`142,731.0 proto/s`, `824,039.1 tok/s` `i_cuda_graphs`, `495,088.1 tok/s` `torch.compile`, `352,987.8 tok/s` `varlen_attn`, `172,410.3 tok/s` `FlexAttention`) + 5 public corpora.',
+        how: 'Implements five PyTorch recipes—120-bit overflow-free batched protocol checking (up to `10,000 mL`), `K=26` twin repair, DAG beam search, Ding et al. (2024) `O(N log N)` Segment-Tree OBFD packing, `varlen_attn` + compiled `FlexAttention` + CUDA Graphs, and 4D protocol-boundary `DualHeadProtocolTransformer` (`tok_norm` vs `seq_norm`).',
+        guarantee: 'Continuously verified in CI against live `YLM` `LabLean` (`310/310` compiled, `308/310` verdict match, `0` unexplained diffs) and `12,000` random `300 mL` reservoir pairs, with `zero_train_val_test_overlap = True` across all 7 protocol packing suites.',
+        status: 'Merged on `main` (`00da7d4`, PR #43 + `#35`): single-A100 5-recipe saturation (`142,731.0 proto/s`, `824,039.1 tok/s` `i_cuda_graphs`) plus 126-run 7-suite Hoffman2 GPU Packing vs Padding study (`2.11x` macro speedup, `#1` Iso-Time Step F1 `0.343` vs `0.223` pad, exposing `length_bucketed_pad` `PPL 6.33 -> 17.53` mix collapse & `-8.9 pp` unmasked concat drop).',
       },
     },
 
