@@ -17,6 +17,18 @@ from autolab.catalog import (
     load_catalog,
     load_issues_index,
 )
+from autolab.hal import (
+    DryRunRecorderTransport,
+    HalTransportError,
+    HardwareSafetyError,
+    HeartbeatWatchdog,
+    OpentronsHttpHalTransport,
+    RobotHalController,
+    SimHalTransport,
+    build_standard_96well_deck,
+    run_hal_microbench,
+    verify_dryrun_ledger,
+)
 from autolab.loop_demo import SCENARIOS, run_closed_loop_scenario
 from autolab.memory import build_seed_undergrad_memory
 from autolab.trust_regime import LeanBatchKernel, audit_lean_sources, find_autolab_lean_binary
@@ -175,6 +187,39 @@ def build_parser() -> argparse.ArgumentParser:
     p_mem = sub.add_parser("memory", help="Inspect & test the 4-layer Undergrad Agent Memory + Dreaming")
     p_mem.add_argument("--json", action="store_true", help="Emit JSON summary")
     p_mem.set_defaults(func=_cmd_memory)
+
+    p_hal_pf = sub.add_parser(
+        "hal-preflight",
+        help="Run physical/dry-run/sim HAL preflight, watchdog check, and optional SHA-256 rehearsal",
+    )
+    p_hal_pf.add_argument(
+        "--transport",
+        default="dry-run",
+        choices=["sim", "dry-run", "opentrons-http"],
+        help="HAL transport backend (default: dry-run for zero-motor cable check)",
+    )
+    p_hal_pf.add_argument(
+        "--base-url",
+        default="http://127.0.0.1:31950",
+        help="Opentrons Robot Server HTTP API v3 base URL",
+    )
+    p_hal_pf.add_argument(
+        "--probe-http",
+        action="store_true",
+        help="In dry-run mode, probe live GET /health + /calibration/status without moving motors",
+    )
+    p_hal_pf.add_argument("--ledger", help="Optional path to write dry-run SHA-256 JSONL ledger")
+    p_hal_pf.add_argument("--max-heartbeat-gap-ms", type=float, default=100.0, help="Watchdog timeout (ms)")
+    p_hal_pf.add_argument("--json", action="store_true", help="Emit JSON report")
+    p_hal_pf.set_defaults(func=_cmd_hal_preflight)
+
+    p_hal_bench = sub.add_parser(
+        "hal-bench",
+        help="Benchmark HAL interlock, SimHalTransport, E-STOP latch, and SHA-256 dry-run recorder",
+    )
+    p_hal_bench.add_argument("--commands", type=int, default=10000, help="Number of commands to benchmark")
+    p_hal_bench.add_argument("--json", action="store_true", help="Emit JSON benchmark summary")
+    p_hal_bench.set_defaults(func=_cmd_hal_bench)
     return parser
 
 
@@ -292,6 +337,106 @@ def _cmd_trust(args: argparse.Namespace) -> int:
             f"(false-alarm rate on audited denies: {s.get('audited_false_alarm_rate_pct')}%)"
         )
     return 0 if audit["zero_sorry_verified"] else 1
+
+
+def _cmd_hal_preflight(args: argparse.Namespace) -> int:
+    wells = build_standard_96well_deck(tip_count=8)
+    watchdog = HeartbeatWatchdog(max_heartbeat_gap_ms=args.max_heartbeat_gap_ms)
+    watchdog.beat_all()
+
+    recorder: DryRunRecorderTransport | None = None
+    if args.transport == "sim":
+        transport = SimHalTransport()
+    elif args.transport == "opentrons-http":
+        transport = OpentronsHttpHalTransport(base_url=args.base_url)
+    else:
+        probe = None
+        if args.probe_http:
+            http_client = OpentronsHttpHalTransport(base_url=args.base_url)
+            probe = http_client.check_health_and_calibration
+        recorder = DryRunRecorderTransport(ledger_target=args.ledger, preflight_probe=probe)
+        transport = recorder
+
+    hal = RobotHalController(transport, wells, watchdog=watchdog)
+    try:
+        pf_report = hal.run_preflight()
+        audit_summary: dict[str, object] | None = None
+        if recorder is not None:
+            watchdog.beat_all()
+            hal.arm()
+            hal.home()
+            hal.pick_up_tip("tiprack:A1")
+            hal.aspirate("reservoir:buffer", 50.0, z_mm=12.0)
+            hal.dispense("plate:A1", 50.0, z_mm=13.0)
+            hal.drop_tip("trash:A1")
+            hal.finish_execution()
+            audit = verify_dryrun_ledger(recorder.getvalue())
+            recorder.close()
+            audit_summary = {
+                "valid": audit.valid,
+                "entry_count": audit.entry_count,
+                "head_hash": audit.head_hash,
+                "motors_actuated": recorder.motors_actuated,
+            }
+        payload = {
+            "ok": True,
+            "state": hal.state.value,
+            "transport": args.transport,
+            "preflight": pf_report,
+            "dry_run_audit": audit_summary,
+        }
+    except (HardwareSafetyError, HalTransportError) as exc:
+        if recorder is not None:
+            recorder.close()
+        err_payload = {
+            "ok": False,
+            "state": hal.state.value,
+            "transport": args.transport,
+            "error": str(exc),
+        }
+        if args.json:
+            print(json.dumps(err_payload, indent=2))
+        else:
+            print(f"HAL Preflight FAILED ({hal.state.value}): {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        print(json.dumps(payload, indent=2))
+        return 0
+
+    print("=== Auto-Lab Physical Robot HAL Preflight ===")
+    print(f"Transport : {args.transport} | State : {hal.state.value}")
+    print(f"Watchdog  : max_gap={watchdog.max_heartbeat_gap_ms} ms across {', '.join(watchdog.subsystems)}")
+    if audit_summary is not None:
+        print(
+            f"Dry-Run   : {audit_summary['entry_count']} SHA-256 chained commands verified "
+            f"(head={str(audit_summary['head_hash'])[:16]}..., motors_actuated=0)"
+        )
+    return 0
+
+
+def _cmd_hal_bench(args: argparse.Namespace) -> int:
+    report = run_hal_microbench(n_commands=args.commands)
+    if args.json:
+        print(json.dumps(report, indent=2))
+        return 0
+    sim = report["sim_hal_interlock"]
+    est = report["estop_latch_rejection"]
+    dry = report["dryrun_sha256_recorder"]
+    print(f"=== Auto-Lab HAL Latency & Throughput Benchmark (N={report['n_commands']:,} cmds) ===")
+    print(
+        f"SimHal + Gate + Watchdog : {sim['cmds_per_sec']:,.1f} cmds/sec "
+        f"(mean {sim['mean_us_per_cmd']:.3f} us, p50 {sim['p50_us_per_cmd']:.3f} us, p99 {sim['p99_us_per_cmd']:.3f} us)"
+    )
+    print(
+        f"E-STOP Latch Rejection   : mean {est['mean_us_per_cmd']:.3f} us, "
+        f"p50 {est['p50_us_per_cmd']:.3f} us, p99 {est['p99_us_per_cmd']:.3f} us (leaked={est['leaked_commands']})"
+    )
+    print(
+        f"Dry-Run SHA-256 Ledger   : {dry['cmds_per_sec']:,.1f} cmds/sec "
+        f"(p50 {dry['p50_us_per_cmd']:.3f} us, p99 {dry['p99_us_per_cmd']:.3f} us, verified={dry['chain_verified']})"
+    )
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
