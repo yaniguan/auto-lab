@@ -12,11 +12,11 @@ The Auto-Lab stack closes this gap with a four-stage **Execution-to-RLVR Flywhee
 
 ## 2. Tensorized Filtering, Repair & GPU Packing (`labfill`)
 
-Short, variable-length protocol traces (`8..512` tokens) waste ~70% of compute on pad tokens under naive batching. [`labfill`](https://github.com/yaniguan/labfill) provides five recipes bridging data generation and single-GPU utilization:
+Short, variable-length protocol traces (`8..512` tokens) waste ~70%-80% of compute on pad tokens under naive batching. [`labfill`](https://github.com/yaniguan/labfill) provides five recipes bridging data generation and single-GPU utilization, measured on both 1-thread CPU and UCLA Hoffman2 `g15` (`NVIDIA A100-SXM4-40GB`, `CUDA 12.8`, `PyTorch 2.11.0+cu128`, `312.00 TFLOPS` BF16 peak):
 
-- **Recipe 1 & 5**: Tensorized protocol rule validation (`225,851 proto/s` at `B=16,384` on 1 CPU thread) and batched 96-well plate volume rehearsal (`3,823 plates/s`).
-- **Recipe 2**: Generate-N / Check / Keep filtering (`163,078 candidates/s`) and intent-preserving single-edit repair (`K=24` parallel edits).
-- **Recipe 4**: Sequence packing raises useful-token density from `30.6%` to `92.1%` (`2.60×` real tok/s), and combining sequence packing with `bf16` autocast achieves `5.42×` real tokens/s over padded `fp32` on CPU (`GPU runs pending`).
+- **Recipe 1 & 5**: Overflow-free 120-bit tensorized protocol rule validation (`142,731.0 proto/s` at `B=16,384` in `114.8 ms` on A100, up to `10,000 mL` carboys; `308/310` live `YLM` `LabLean` CI match) and batched 96-well plate volume rehearsal (`181.2 plates/s` A100, `307.1 plates/s` 1T CPU, volume conserved).
+- **Recipe 2**: Generate-N / Check / Keep filtering (`33,657.6 candidates/s` on A100, `0.0%` false positives) and intent-preserving single-edit repair (`K=26` parallel edits, `100.0%` checker pass rate at `503.2-504.4 proto/s` on A100).
+- **Recipe 4**: Ding et al. (2024) `O(N log N)` Segment-Tree Best-Fit-Decreasing (`pack_sequences_obfd`) raises useful-token density from `20.3%` (`94,047.1 tok/s`, `0.62%` MFU) to `98.7%-100.0%` on A100: `352,987.8 tok/s` (`2.32%` MFU, `3.62x`) via PyTorch `cu128` `varlen_attn` FlashAttention-2 BF16 (`e2_packed_varlen_bf16`), `172,410.3 tok/s` (`1.13%` MFU) via compiled `FlexAttention` (`h_block_sparse_bf16`), `495,088.1 tok/s` (`3.25%` MFU, `5.18x`) via `f_packed_torch_compile`, and **`824,039.1 tok/s` (`5.41%` MFU, `8.76x` speedup, `4.9 ms/step`)** via static-shape `i_cuda_graphs`.
 
 ## 3. Multi-Stage Verified Post-Training (`labbench-posttrain` / `labrl`)
 
@@ -29,10 +29,11 @@ SFT (Anchor Policy)
                 └──► Evaluation Harness: LAB-Bench (Strictly Eval-Only Canary Guard) & Prospective Blind Holdout
 ```
 
-Key post-training safeguards in `labbench-posttrain`:
-- **Cryptographic `SplitGuard`**: 49,139 multi-origin records (`40,790` train / `4,189` val / `4,160` test) with **0 cross-split group overlap**, strict separation of `measurement` (`29,399`), `compute` (`13,990`), `ml_prediction` (`5,667`), and `human_annotation` (`83`), and a hard canary block preventing training on `data/labbench/`.
-- **Anti-Hack Verified Reward Composers**: 8 verified reward templates gating auxiliary formatting/length bonuses strictly on core scientific/protocol correctness, with `<think>` length penalties and exploit-policy audits (`python -m bioenvs.audit`).
-- **Dual Execution Engines**: `TorchLocalEngine` for CPU smoke verification and 1×GPU debugging, plus `NeMoRLEngine` 4-axis recipe generation (`algo × domain × model × hardware`) for `8×A100` / `H100` clusters. *(Full A100/H100 training metrics remain explicitly marked PENDING until executed.)*
+Key post-training safeguards and measured Hoffman2 GPU baselines (`g34`, `1x NVIDIA RTX PRO 6000 Blackwell Server Edition`, `94.97 GiB` VRAM, BF16 + PEFT LoRA `r=16, alpha=32`) in `labbench-posttrain`:
+- **Cryptographic `SplitGuard`**: 49,139 multi-origin records (`40,491` train / `4,321` val / `4,327` test, `0` `cid|` fallbacks) with **0 cross-split group overlap**, strict separation of `measurement` (`29,399`), `compute` (`13,990`), `ml_prediction` (`5,667`), and `human_annotation` (`83`), and an NFKC/Base64/hex-hardened canary block preventing training on `data/labbench/`.
+- **Spurious-Reward Control Ladder (`#18`, `Qwen/Qwen3-1.7B` 4 Arms x 3 Seeds)**: `grpo_random_control` drops to `0.1900 +- 0.0269` (`-0.0235` below `0.2135` Base, falsifying spurious random-reward boost) vs `gspo_true` `0.2317 +- 0.0059`, `grpo_true` `0.2247 +- 0.0087`, and `grpo_format_control` `0.2349 +- 0.0027` (isolating cold-start `[ANSWER_START]` tag dominance on macro while true-reward RL lifts `ORD` step ordering `0.1134 -> 0.1480/0.1468`).
+- **Sequential `SFT -> MPO -> GDPO` (`#49`, `Qwen/Qwen3-8B` 3 Seeds, Frozen `SFT` `k3` KL Anchor)**: Monotonically improves held-out `BioProBench` test macro `0.4082` Base -> `0.4602 +- 0.0089` `SFT` -> `0.4656 +- 0.0108` `MPO` -> **`0.4786 +- 0.0071` `GDPO`** with **`0.3455 +- 0.0063`** zero-shot `LAB-Bench` transfer (`0.3981` `ProtocolQA`), and reaches **`0.2248 +- 0.0202`** macro / **`0.3637 +- 0.0403`** `calisol_predict` (`0.0860` `calisol_design`) on zero-DOI-leakage `CALiSol-23`.
+- **Dual Execution Engines**: `TorchLocalEngine` for CPU smoke verification and 1xGPU BF16 + LoRA runs, plus pinned `yaniguan/RL` `NeMoRLEngine` 4-axis recipe generation (`algo x domain x model x hardware`) for multi-node `8xA100` / `H100` clusters.
 
 ## 4. Edge Compression & Bench Deployment (`lab-feet` → `L1`/`L2`)
 

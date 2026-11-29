@@ -8,36 +8,33 @@
   let activeTab = 'loop';
   let activeScenario = 'serial_dilution';
   let activeDomain = 'calisol';
-  let activePack = 'packed_bf16';
+  let activePack = 'cuda_graphs';
   let activeRound = 0;
 
   const PT_RECIPES = {
     calisol: {
-      cli: 'labrl recipe --algo gdpo_multireward --domain calisol_conductivity --model qwen3_8b --hardware node_8xa100_colocated',
+      cli: 'python scripts/posttrain/run_qwen3_8b_sequential_3seeds.py --corpus calisol23',
       yaml: `recipe:
-  algo: gdpo_multireward
-  domain: calisol_conductivity
-  model: qwen3_8b
-  hardware: node_8xa100_colocated
-rewards:
-  primary: calisol_log_sigma_mae_gate
-  anti_hack:
-    think_token_cap: 512
-    format_bonus_gated_on_correctness: true
-status: CPU smoke verified; 8xA100 run PENDING`,
+  algo: sft_mpo_gdpo_sequential
+  domain: calisol_conductivity (SplitGuard 0061e119b7e1651a, 0 DOI overlap)
+  model: Qwen/Qwen3-8B (BF16 + PEFT LoRA r=16, alpha=32)
+  hardware: Hoffman2 g34 1x NVIDIA RTX PRO 6000 Blackwell (94.97 GiB VRAM)
+results_3seed (#49):
+  macro_test: 0.1254 SFT -> 0.1692 MPO -> 0.2248 +- 0.0202 GDPO (KL = 0.0741)
+  calisol_predict: 0.3637 +- 0.0403 (vs 0.2992 Base, 0.3564 constant k=5)
+  calisol_design: 0.0860 +- 0.0001 (vs 0.0699 best_constant_train)`,
     },
     bioprobench: {
-      cli: 'labrl recipe --algo tropd_distill --domain bioenvs_pqa_ord_err --model qwen25_7b --hardware local_1gpu_colocated',
+      cli: 'python scripts/posttrain/run_qwen3_8b_sequential_3seeds.py --corpus bioprobench',
       yaml: `recipe:
-  algo: tropd_distill
-  domain: bioenvs_pqa_ord_err
-  model: qwen25_7b
-  kl_anchor: sft_checkpoint
-verifiers:
-  - bioenvs.pqa (exact choice + anti-exploit audit)
-  - bioenvs.ordering (step DAG Kendall/exact)
-  - bioenvs.err (corrupted step localization)
-status: Code-checked verifiers audited; GPU run PENDING`,
+  algo: sft_mpo_gdpo_sequential + qwen3_1.7b_control_ladder
+  domain: bioenvs_pqa_ord_err (SplitGuard d82d270d26430a57)
+  kl_anchor: frozen_sft_checkpoint (Schulman k3 + sequence_exact)
+  hardware: Hoffman2 g34 1x NVIDIA RTX PRO 6000 Blackwell (94.97 GiB VRAM)
+results_3seed (#49 & #18):
+  qwen3_8b_bioprobench: 0.4082 Base -> 0.4602 SFT -> 0.4656 MPO -> 0.4786 +- 0.0071 GDPO
+  qwen3_8b_labbench_0shot: 0.3455 +- 0.0063 macro (ProtocolQA 0.3981, Cloning 0.2929)
+  qwen3_1.7b_controls: random 0.1900 (< 0.2135 Base) vs gspo_true 0.2317 & format 0.2349`,
     },
     operator: {
       cli: 'python operator/check_constraints.py --plan PLAN.json --constraints CONSTRAINTS.json',
@@ -103,16 +100,17 @@ status: Code-checked verifiers audited; GPU run PENDING`,
     renderPackingChart(document.getElementById('packing-chart-host'), activePack);
     const info = PT_RECIPES[activeDomain] || PT_RECIPES.calisol;
     const gain = {
-      padded: '1.00x (30.6%)',
-      bucketed: '2.09x (58.9%)',
-      packed: '2.60x (92.1%)',
-      packed_bf16: '5.42x (92.1%)',
-    }[activePack];
+      padded: '1.00x (0.62% MFU)',
+      flex_sparse: '1.82x (172.4k/s)',
+      varlen_bf16: '3.62x (353.0k/s)',
+      packed_compile: '5.18x (495.1k/s)',
+      cuda_graphs: '8.76x (5.41% MFU)',
+    }[activePack] || '8.76x (5.41% MFU)';
     document.getElementById('pt-kpis').innerHTML = `
       <div class="kpi-cell"><small>Ledger</small><strong>49,139</strong></div>
-      <div class="kpi-cell"><small>Throughput</small><strong>${esc(gain)}</strong></div>
-      <div class="kpi-cell"><small>SplitGuard</small><strong>0 leak</strong></div>
-      <div class="kpi-cell"><small>Verifiers</small><strong>8 templates</strong></div>`;
+      <div class="kpi-cell"><small>A100 Packing</small><strong>${esc(gain)}</strong></div>
+      <div class="kpi-cell"><small>Qwen3-8B GDPO</small><strong>0.4786</strong></div>
+      <div class="kpi-cell"><small>ProtocolQA</small><strong>0.3981</strong></div>`;
     document.getElementById('pt-recipe-pre').textContent = `$ ${info.cli}\n\n${info.yaml}`;
   }
 

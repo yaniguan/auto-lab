@@ -349,51 +349,51 @@ Key lesson: Syntax + schema gates alone let 7/14 wrong queries through; executio
 
     'labbench-posttrain': {
       headline: 'Turn raw language models into verified Scientist and Operator policies without benchmark leakage or reward hacking.',
-      why: 'In RL for science, models quickly learn to game naive rewards—writing long `<think>` essays or guessing formats—unless bonuses are strictly gated on code-checked scientific truth.',
+      why: 'In RL for science, models quickly learn to game naive rewards—writing long `<think>` essays or guessing formats—unless bonuses are strictly gated on code-checked scientific truth and audited against spurious-reward controls.',
       metrics: [
-        ['49,139', 'multi-origin lab records'],
-        ['0', 'cross-split group leaks'],
-        ['8', 'anti-hack reward templates'],
+        ['0.4786', 'Qwen3-8B GDPO BioProBench'],
+        ['0.3981', 'zero-shot ProtocolQA'],
+        ['49,139', '0-leakage Lab v0 records'],
       ],
-      playgroundPrompt: 'Inspect the four pillars of the `labrl` post-training pipeline:',
+      playgroundPrompt: 'Inspect the measured Hoffman2 Blackwell GPU runs and `labrl` safeguards:',
       demos: [
         {
-          tab: '1 · Leak-Free Data (SplitGuard)',
+          tab: '1 · Qwen3-8B SFT -> MPO -> GDPO (#49)',
+          verdict: '0.4786 BioProBench · 0.3637 CALiSol',
+          verdictTone: 'pass',
+          inputLabel: '3-seed sequential post-training on Hoffman2 g34 RTX PRO 6000 Blackwell (94.97 GiB VRAM)',
+          input: 'python scripts/posttrain/run_qwen3_8b_sequential_3seeds.py   # MPO <- SFT, GDPO <- MPO, k3 KL anchor = SFT',
+          outputLabel: 'Held-out 3-seed test progression',
+          output: `BioProBench v3   : 0.4082 Base -> 0.4602 SFT -> 0.4656 MPO -> 0.4786 +- 0.0071 GDPO (KL = 0.0509)
+LAB-Bench 0-shot : 0.0046 Base -> 0.3302 SFT -> 0.3455 +- 0.0063 GDPO (ProtocolQA 0.3981, Cloning 0.2929)
+CALiSol-23 (0 DOI): 0.1254 SFT -> 0.1692 MPO -> 0.2248 +- 0.0202 GDPO (calisol_predict 0.3637 +- 0.0403)`,
+        },
+        {
+          tab: '2 · Qwen3-1.7B Spurious-Reward Ladder (#18)',
+          verdict: 'Random Control Falsified',
+          verdictTone: 'pass',
+          inputLabel: '4-arm x 3-seed cold-start RLVR audit (12 BF16 + LoRA runs, 1,080 rollouts/seed)',
+          input: 'python scripts/run_grpo_vs_gspo_3seeds.py --gpu',
+          outputLabel: 'BioProBench test macro & control comparison',
+          output: `grpo_random_control : 0.1900 +- 0.0269 (-0.0235 vs 0.2135 Base — no spurious random-reward boost!)
+grpo_true / gspo    : 0.2247 +- 0.0087 (KL 0.0414) / 0.2317 +- 0.0059 (ORD lifted 0.1134 -> 0.1480/0.1468)
+grpo_format_control : 0.2349 +- 0.0027 (shows cold-start RL without SFT is dominated by [ANSWER_START] tags)`,
+        },
+        {
+          tab: '3 · Leak-Free Data & Anti-Hack Gate',
           verdict: '0 Cross-Split Groups',
           verdictTone: 'pass',
-          inputLabel: '49,139 records across 20 chemistry, assay & robot sources',
-          input: '40,790 train / 4,189 val / 4,160 test + 20,517 robot frames + LAB-Bench canary guard',
-          outputLabel: 'Provenance & contamination rules',
+          inputLabel: '49,139 Lab v0 records (20 sources) + 13,228 CALiSol-23 + 9 open 2026 corpora',
+          input: '40,491 train / 4,321 val / 4,327 test (0 cid| fallbacks) + NFKC/Base64 LAB-Bench canary guard',
+          outputLabel: 'Provenance & wire enforcement',
           output: `Origins kept separate : measurement (29,399) · compute (13,990) · ml_prediction (5,667) · human (83)
-SplitGuard            : Cryptographic holdout check + hard block on training over CC-BY-SA LAB-Bench`,
-        },
-        {
-          tab: '2 · SFT -> MPO -> GDPO Pipeline',
-          verdict: 'Dual-Engine SDK (`labrl`)',
-          verdictTone: 'pass',
-          inputLabel: 'CLI / Python SDK execution',
-          input: 'labrl pipeline --corpus calisol23 --methods sft,dpo,mpo,ppo,grpo --smoke',
-          outputLabel: 'Stage progression',
-          output: `Stage 1 : SFT checkpoint (reference anchor for Reverse-KL)
-Stage 2 : Offline DPO / Hybrid MPO (DPO + BCO + SFT) / On-Policy Distillation (TROPD)
-Stage 3 : Online PPO (causal GAE / VAPO) & Multi-Reward GDPO + DAPO`,
-        },
-        {
-          tab: '3 · Anti-Hack Verified Rewards',
-          verdict: 'Exploit-Audited',
-          verdictTone: 'pass',
-          inputLabel: 'BioProBench (PQA / ORD / ERR / GEN) & CALiSol-23 electrolyte conductivity',
-          input: 'python -m bioenvs.audit   # test scripted exploit policies against reward functions',
-          outputLabel: 'Reward gating behavior',
-          output: `Format / reasoning bonus : 0.0 unless core scientific/protocol checker passes first
-<think> length cap       : Penalizes verbose scratchpad padding
-Operator constraints     : Scores workspace AABB, joint limits & swept-point obstacle clearance`,
+Wire gate (L3)        : Separates CERTIFIED_POSITIVE SFT from CERTIFIED_NEGATIVE DPO/MPO disproofs`,
         },
       ],
       tabs: {
-        how: 'Unifies Scientist and Operator post-training inside `labrl` (`TorchLocalEngine` + pinned `yaniguan/RL` `NeMoRLEngine`) with per-token `k3` and `sequence_exact` Reverse-KL SFT anchoring, 8 `VerifiedRewardTemplate` classes, and `LabPostTrainLean` GDPO/KL checks.',
-        guarantee: 'Zero `cid|` fallbacks and zero cross-split scaffold/DOI leaks across 49,139 records, fail-closed `L3_WIRE_SCHEMA_REJECT` wire validation separating `CERTIFIED_POSITIVE` SFT from `CERTIFIED_NEGATIVE` DPO/MPO disproofs, and explicit `PENDING` status on A100/H100 runs (`#49`, `#18`).',
-        status: 'Merged on `main` (`8dd44de` + `LabPostTrainLean` CI): 15/15 CPU smoke jobs, PubChem-resolved Lab v0 splits, pinned `yaniguan/RL` launch contract, `sequence_exact` Reverse-KL, and 9-corpus 2026 Open Science registry.',
+        how: 'Unifies Scientist and Operator post-training inside `labrl` (`TorchLocalEngine` BF16 + LoRA on 94.97 GiB RTX PRO 6000 Blackwell + pinned `yaniguan/RL` `NeMoRLEngine`) with per-token `k3` and `sequence_exact` Reverse-KL SFT anchoring, 8 `VerifiedRewardTemplate` classes, and `LabPostTrainLean` GDPO/KL checks.',
+        guarantee: 'Zero `cid|` fallbacks and zero cross-split scaffold/DOI leaks across 49,139 records, fail-closed `L3_WIRE_SCHEMA_REJECT` wire validation separating `CERTIFIED_POSITIVE` SFT from `CERTIFIED_NEGATIVE` DPO/MPO disproofs, and 4-arm x 3-seed spurious-reward controls (`grpo_random_control` `0.1900 < 0.2135` Base).',
+        status: 'Merged on `main` (`fc956b2`, closing `#18` & `#49`): Hoffman2 Blackwell 3-seed `Qwen3-1.7B` GRPO/GSPO + controls and 3-seed `Qwen3-8B` sequential `SFT -> MPO -> GDPO` (`0.4786` BioProBench, `0.3455` LAB-Bench / `0.3981` ProtocolQA, `0.2248` macro / `0.3637` `calisol_predict` on `CALiSol-23`), plus 15/15 CPU smoke & `LabPostTrainLean` CI.',
       },
     },
 
@@ -446,51 +446,52 @@ Step ordering : 100% pairwise causal constraint satisfaction via topological sor
     },
 
     'labfill': {
-      headline: 'Check thousands of protocols in one PyTorch batch—and stop wasting 70% of GPU compute on padding tokens.',
-      why: 'Protocol traces are short and uneven (8 to 512 tokens). Naive padded batches leave GPUs mostly multiplying zeros instead of learning protocol logic.',
+      headline: 'Check 142.7k protocols/s in one PyTorch batch—and saturate an A100 at 824.0k real tokens/s without padding waste.',
+      why: 'Protocol traces are short and uneven (8 to 512 tokens). Naive padded batches leave GPUs ~80% idle multiplying zeros instead of learning protocol logic.',
       metrics: [
-        ['5.42x', 'packed BF16 tok/s speedup'],
-        ['92.1%', 'useful tokens (vs 30.6%)'],
-        ['225.8k', 'protocols/s validated'],
+        ['824.0k', 'A100 tok/s (8.76x, 5.41% MFU)'],
+        ['142.7k', 'A100 protocols/s (B=16,384)'],
+        ['308 / 310', 'live YLM LabLean CI match'],
       ],
-      playgroundPrompt: 'Compare how sequence batching & tensorized recipes perform:',
+      playgroundPrompt: 'Compare measured Hoffman2 single-A100 (`g15`) recipes across packing & batching:',
       demos: [
         {
-          tab: 'Recipe 4 · Fill One GPU (Packing)',
-          verdict: '5.42x Real Tokens/s',
+          tab: 'Recipe 4 · Fill One A100 GPU (5 Seeds)',
+          verdict: '824.0k tok/s · 8.76x Speedup',
           verdictTone: 'pass',
-          inputLabel: '4-layer d=256 Transformer on lognormal 8..512 token protocol streams',
-          input: 'Compare naive padded FP32 batching against length-bucketing and BF16 sequence packing',
-          outputLabel: 'Measured 1-thread Xeon AMX-BF16 ablation',
-          output: `Padded FP32 baseline   : 1,510 real tok/s · only 30.6% useful tokens (69.4% wasted on pad!)
-Length bucketed FP32   : 3,150 real tok/s · 58.9% useful tokens (2.09x)
-Sequence packed + BF16 : 8,181 real tok/s · 92.1% useful tokens (5.42x speedup)`,
+          inputLabel: '4-layer d=256 ProtocolTransformer on NVIDIA A100-SXM4-40GB (CUDA 12.8, PyTorch 2.11+cu128)',
+          input: 'python benchmarks/run_all.py --device cuda --fresh   # 512 sequences, 5 seeds, 312 TFLOPS BF16 MFU',
+          outputLabel: 'Measured Hoffman2 A100 throughput & MFU',
+          output: `a_padded_baseline       :  94,047.1 tok/s · 20.3% useful tokens · 0.62% MFU (1.00x, 18.5 ms/step)
+e2_packed_varlen_bf16   : 352,987.8 tok/s · 100.0% useful (varlen_attn FlashAttention-2) · 2.32% MFU (3.62x)
+f_packed_torch_compile  : 495,088.1 tok/s · 98.7% useful · 3.25% MFU (5.18x [4.88x, 9.77x], 7.9 ms/step)
+i_cuda_graphs           : 824,039.1 tok/s · 99.4% useful · 5.41% MFU (8.76x [8.10x, 16.66x], 4.9 ms/step)`,
         },
         {
-          tab: 'Recipe 1 & 5 · Batched Check & Plate Twin',
-          verdict: '225.8k proto/s · 3,823 plates/s',
+          tab: 'Recipe 1 & 5 · A100 Checker & Plate Twin',
+          verdict: '142.7k proto/s · 181.2 plates/s',
           verdictTone: 'pass',
-          inputLabel: 'Vectorized 24-step protocol rules & 128 parallel 96-well dry-runs',
-          input: 'Check volume, pipette range, tip, thaw, seal, temp & centrifuge rules in one tensor op',
-          outputLabel: 'Measured throughput',
-          output: `Batched Torch Checker (B=16,384) : 225,851 protocols/s (1.24x plain Python on 1 CPU thread; built for GPU)
-Batched 96-Well Rehearsal        : 3,823 plates/s (128 plates x 104 steps in 33.5 ms, volume conserved)`,
+          inputLabel: '120-bit overflow-free 24-step checker (<= 10,000 mL) & 128 parallel 96-well dry-runs',
+          input: 'Check volume, pipette range, tip, thaw, seal, temp & centrifuge rules in one sync-free tensor op',
+          outputLabel: 'Measured Hoffman2 A100 throughput',
+          output: `Batched Torch GPU (B=16,384) : 142,731.0 protocols/s in 114.8 ms (2.87x host Python, 5.30x 1T CPU Torch)
+Batched 96-Well Rehearsal    : 181.2 plates/s A100 / 307.1 plates/s CPU (128 plates x 104 steps, volume conserved)`,
         },
         {
-          tab: 'Recipe 2 · Generate, Check & Repair',
-          verdict: '163k cand/s Filtering',
+          tab: 'Recipe 2 · Generate, Check & K=26 Repair',
+          verdict: '33.7k cand/s · 100% 1-Edit Pass',
           verdictTone: 'pass',
-          inputLabel: 'Filter N=4,096 sampled candidates & try K=24 single-edit repairs in parallel',
+          inputLabel: 'Filter N=4,096 sampled candidates & try K=26 intent-preserving single-edit repairs on A100',
           input: 'python recipes/02_twins_and_repair.py',
-          outputLabel: 'Measured filter & repair',
-          output: `Generate-Check-Keep : 163,078 candidates/s (0.0% false positives on valid protocols)
-Intent-safe repair  : Repairs wrong_pipette, missing_tip, skip_thaw, sealed_plate, bad_temp at ~4,500 proto/s.`,
+          outputLabel: 'Measured A100 filter & repair',
+          output: `Generate-Check-Keep : 33,657.6 candidates/s on A100 (77.1% kept, 0.0% false positives on valid protocols)
+Batched K=26 repair : 100.0% checker pass rate across all 7 twin classes at 503.2–504.4 proto/s on A100.`,
         },
       ],
       tabs: {
-        how: 'Implements five PyTorch recipes—120-bit overflow-free batched protocol checking (up to `10,000 mL`), `K=26` twin repair with `exact_recovery_rate`, DAG beam search, Ding et al. (2024) `O(N log N)` Segment-Tree OBFD sequence packing, and 96-well plate rehearsal.',
-        guarantee: 'Continuously verified in CI against live `YLM` `LabLean` (`310/310` compiled, `308/310` verdict match, `0` unexplained diffs) and `12,000` random `300 mL` reservoir pairs, with 5-seed `[min, max]` intervals and GPU columns marked `PENDING_GPU`.',
-        status: 'Merged on `main` (`38f23ee`, 86 passing tests): 120-bit checker, compact twin/DPO `step_index`, live 310-protocol `LabLean` CI, `O(N log N)` OBFD across 5 public corpora (`SMolInstruct` `98.8%`, `ORD` `90.8%`), and `PENDING_GPU` A100/H100 harness.',
+        how: 'Implements five PyTorch recipes—120-bit overflow-free batched protocol checking (up to `10,000 mL`), `K=26` twin repair with `exact_recovery_rate`, DAG beam search, Ding et al. (2024) `O(N log N)` Segment-Tree OBFD packing, PyTorch `cu128` `varlen_attn` + compiled `FlexAttention` (`172,410.3 tok/s`), and CUDA Graphs.',
+        guarantee: 'Continuously verified in CI against live `YLM` `LabLean` (`310/310` compiled, `308/310` verdict match, `0` unexplained diffs) and `12,000` random `300 mL` reservoir pairs, with non-overlapping 5-seed `[min, max]` intervals on both CPU and A100 GPU.',
+        status: 'Merged on `main` (`9889bfe`, closing `#35`; `86/86` CUDA `pytest` passed): full 5-recipe Hoffman2 `NVIDIA A100-SXM4-40GB` benchmarks (`142,731.0 proto/s`, `824,039.1 tok/s` `i_cuda_graphs`, `495,088.1 tok/s` `torch.compile`, `352,987.8 tok/s` `varlen_attn`, `172,410.3 tok/s` `FlexAttention`) + 5 public corpora.',
       },
     },
 

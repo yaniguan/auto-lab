@@ -186,7 +186,7 @@
     { repo: 'lab-feet', sub: 'int8 / 4-bit edge', x: 36, y: 386, w: 180 },
     { repo: 'lab-attrib', sub: 'post-run blame', x: 238, y: 386, w: 182 },
     { repo: 'twinstep', sub: 'seeded error twins', x: 442, y: 386, w: 192 },
-    { repo: 'labfill', sub: '5.42x BF16 + check', x: 656, y: 386, w: 192 },
+    { repo: 'labfill', sub: '824k tok/s A100', x: 656, y: 386, w: 192 },
     { repo: 'labbench-posttrain', sub: 'labrl SFT -> GDPO ↺', x: 870, y: 386, w: 190 },
   ];
 

@@ -86,7 +86,7 @@
       "layer": "L3",
       "git_url": "https://github.com/yaniguan/labbench-posttrain.git",
       "default_branch": "main",
-      "head_sha": "8dd44de",
+      "head_sha": "fc956b2",
       "local_relative_path": "../labbench-posttrain",
       "profile_doc": "docs/ARCHITECTURE_AND_HISTORY.md",
       "issue_count": 33
@@ -106,7 +106,7 @@
       "layer": "L3",
       "git_url": "https://github.com/yaniguan/labfill.git",
       "default_branch": "main",
-      "head_sha": "38f23ee",
+      "head_sha": "9889bfe",
       "local_relative_path": "../labfill",
       "profile_doc": "docs/ARCHITECTURE_AND_HISTORY.md",
       "issue_count": 34

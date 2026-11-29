@@ -82,7 +82,7 @@
   }
 
   async function loadData(basePrefix = '') {
-    const res = await fetch(`${basePrefix}assets/autolab-data.json?v=15`);
+    const res = await fetch(`${basePrefix}assets/autolab-data.json?v=16`);
     if (!res.ok) throw new Error(`Failed loading autolab-data.json (${res.status})`);
     return res.json();
   }
@@ -161,23 +161,23 @@
     host.replaceChildren(svg);
   }
 
-  /* Studio Chart 1: LabFill Recipe 4 Sequence Packing */
+  /* Studio Chart 1: LabFill Recipe 4 Single-A100 Sequence Packing & CUDA Graphs */
   function renderPackingChart(host, activeKey) {
     if (!host) return;
     const P = getPalette();
     const rows = [
-      { key: 'padded', label: 'Padded FP32', tokS: 1509.9, speedup: '1.00x', col: P.axis },
-      { key: 'bucketed', label: 'Length Bucketed', tokS: 3150.4, speedup: '2.09x', col: P.blue },
-      { key: 'packed', label: 'Sequence Packed', tokS: 3931.5, speedup: '2.60x', col: P.purple },
-      { key: 'block_sparse', label: 'Block-Sparse BF16', tokS: 7428.2, speedup: '4.92x', col: P.amber },
-      { key: 'packed_bf16', label: 'Packed + BF16', tokS: 8180.5, speedup: '5.42x', col: P.accent },
+      { key: 'padded', label: 'Padded Baseline', tokS: 94047.1, speedup: '1.00x', col: P.axis },
+      { key: 'flex_sparse', label: 'FlexAttn Sparse', tokS: 172410.3, speedup: '1.82x', col: P.blue },
+      { key: 'varlen_bf16', label: 'Varlen BF16 (FA2)', tokS: 352987.8, speedup: '3.62x', col: P.purple },
+      { key: 'packed_compile', label: 'Packed + compile', tokS: 495088.1, speedup: '5.18x', col: P.amber },
+      { key: 'cuda_graphs', label: 'CUDA Graphs (BF16)', tokS: 824039.1, speedup: '8.76x', col: P.accent },
     ];
-    const W = 540, H = 222, padL = 132, padR = 96, topY = 16, rowH = 38;
+    const W = 540, H = 222, padL = 132, padR = 108, topY = 16, rowH = 38;
     const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
 
     rows.forEach((r, idx) => {
       const y = topY + idx * rowH;
-      const bw = Math.max(6, ((W - padL - padR) * r.tokS) / 9000);
+      const bw = Math.max(6, ((W - padL - padR) * r.tokS) / 900000);
       const isSel = r.key === activeKey;
       svg.append(svgEl('text', {
         x: padL - 10, y: y + 17, fill: isSel ? P.text : P.muted,
@@ -191,7 +191,7 @@
       }));
       svg.append(svgEl('text', {
         x: padL + bw + 8, y: y + 18, fill: P.text, 'font-size': 11.5, 'font-weight': '700',
-      }, `${r.speedup} (${Math.round(r.tokS)} tok/s)`));
+      }, `${r.speedup} (${(r.tokS / 1000).toFixed(1)}k/s)`));
     });
     host.replaceChildren(svg);
   }

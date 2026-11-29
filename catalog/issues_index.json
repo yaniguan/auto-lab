@@ -3,13 +3,9 @@
   "round1_issues": 322,
   "round2_issues": 95,
   "round3_issues": 64,
-  "closed_issues": 478,
-  "open_issues": 3,
-  "open_pending_gpu_issues": [
-    "labfill#35",
-    "labbench-posttrain#49",
-    "labbench-posttrain#18"
-  ],
+  "closed_issues": 481,
+  "open_issues": 0,
+  "open_pending_gpu_issues": [],
   "repos": {
     "lab-ask-why": {
       "count": 32,
@@ -3508,8 +3504,8 @@
       "round1_count": 22,
       "round2_count": 7,
       "round3_count": 4,
-      "closed_count": 31,
-      "open_count": 2,
+      "closed_count": 33,
+      "open_count": 0,
       "items": [
         {
           "index": 1,
@@ -3517,13 +3513,12 @@
           "url": "https://github.com/yaniguan/labbench-posttrain/issues/18",
           "title": "exp: first GRPO vs GSPO run with reward controls and 3 seeds",
           "round": 2,
-          "state": "open",
+          "state": "closed",
           "category": "benchmark",
           "severity": "medium",
           "files": [
             "configs/recipes/model/qwen3_1.7b.yaml"
-          ],
-          "pending_gpu": true
+          ]
         },
         {
           "index": 2,
@@ -3942,7 +3937,7 @@
           "url": "https://github.com/yaniguan/labbench-posttrain/issues/49",
           "title": "[Training] Execute and log PENDING 8xA100/H100 Qwen3-8B sequential SFT -> MPO -> GDPO baseline runs and fix multi-stage NeMo-RL handoffs",
           "round": 2,
-          "state": "open",
+          "state": "closed",
           "category": "training",
           "severity": "low",
           "files": [
@@ -3951,8 +3946,7 @@
             "src/labrl/pipeline/__init__.py#L60-L100",
             "src/labrl/cli.py#L76-L88",
             "src/labrl/engines/__init__.py#L416-L463"
-          ],
-          "pending_gpu": true
+          ]
         },
         {
           "index": 30,
@@ -4512,8 +4506,8 @@
       "round1_count": 24,
       "round2_count": 6,
       "round3_count": 4,
-      "closed_count": 33,
-      "open_count": 1,
+      "closed_count": 34,
+      "open_count": 0,
       "items": [
         {
           "index": 1,
@@ -4935,7 +4929,7 @@
           "url": "https://github.com/yaniguan/labfill/issues/35",
           "title": "[Benchmark] Execute single-A100/H100 GPU benchmark suite with BF16 flash_attn_varlen_func, compiled FlexAttention, CUDA device-time profiling, and calibrated MFU",
           "round": 2,
-          "state": "open",
+          "state": "closed",
           "category": "benchmark",
           "severity": "low",
           "files": [
@@ -4943,8 +4937,7 @@
             "docs/ARCHITECTURE_AND_HISTORY.md",
             "benchmarks/run_all.py#L302",
             "labfill/fill_gpu.py"
-          ],
-          "pending_gpu": true
+          ]
         },
         {
           "index": 31,
