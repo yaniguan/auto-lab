@@ -14,11 +14,11 @@
   <meta property="og:image" content="https://yaniguan.github.io/auto-lab/assets/autolab-poster.svg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/autolab-static.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=15">
-  <script defer src="shared.js?v=15"></script>
-  <script defer src="scheme_icons.js?v=15"></script>
-  <script defer src="repo_stories.js?v=16"></script>
-  <script defer src="home.js?v=15"></script>
+  <link rel="stylesheet" href="styles.css?v=16">
+  <script defer src="shared.js?v=16"></script>
+  <script defer src="scheme_icons.js?v=16"></script>
+  <script defer src="repo_stories.js?v=17"></script>
+  <script defer src="home.js?v=16"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -85,8 +85,8 @@
         </a>
         <a class="metric-card" href="studio/#posttrain">
           <span class="small-label blue">Throughput &amp; Edge</span>
-          <div class="metric-big"><strong>5.42x</strong> <span>&amp; 35x smaller</span></div>
-          <p>BF16 packing &amp; int8/4-bit edge.</p>
+          <div class="metric-big"><strong>8.76x</strong> <span>&amp; 35x smaller</span></div>
+          <p>824k tok/s A100 &amp; int8/4-bit edge.</p>
         </a>
       </div>
     </section>
@@ -169,7 +169,7 @@
             <div class="step-chain">
               <span class="step-chip">Seed error twins</span>
               <span class="step-sep">→</span>
-              <span class="step-chip">Pack BF16 (5.42x)</span>
+              <span class="step-chip">Pack BF16 (8.76x A100)</span>
               <span class="step-sep">→</span>
               <span class="step-chip">SFT · MPO · GDPO</span>
               <span class="step-sep">→</span>

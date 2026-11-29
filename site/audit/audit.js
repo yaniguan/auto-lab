@@ -10,7 +10,7 @@
   let page = 1;
 
   async function fetchFreshSiteData() {
-    const res = await fetch('../assets/autolab-data.json?v=15');
+    const res = await fetch('../assets/autolab-data.json?v=16');
     if (!res.ok) throw new Error(`Failed loading autolab-data.json (${res.status})`);
     return res.json();
   }
@@ -228,7 +228,7 @@
     if (stateSelect) {
       stateSelect.innerHTML = `
         <option value="ALL">All States (${ALL_ISSUES.length})</option>
-        <option value="open">Open · PENDING_GPU (${openTotal})</option>
+        <option value="open">Open (${openTotal})</option>
         <option value="closed">Closed (${closedTotal})</option>
       `;
     }

@@ -1,8 +1,8 @@
 # Deep Codebase Audit & GitHub Issues Index
 
-Total code-grounded audit issues tracked across all 15 Auto-Lab core repositories plus companion `assayfold`: **481** (**322** Round-1 initial audit + **95** Round-2 Lean 4, `autolab-wire/v1` & attribution audit + **64** Round-3 Wave 1-3 frontier, external-audit closure & wire-hardening audit; **478 closed**, **3 open `PENDING_GPU`**: `labfill#35`, `labbench-posttrain#49`, `labbench-posttrain#18`).
+Total code-grounded audit issues tracked across all 15 Auto-Lab core repositories plus companion `assayfold`: **481** (**322** Round-1 initial audit + **95** Round-2 Lean 4, `autolab-wire/v1` & attribution audit + **64** Round-3 Wave 1-3 frontier, external-audit closure & wire-hardening audit; **481 closed (`100.0%`)**, **0 open** — including Wave-6 Hoffman2 GPU completions `labfill#35` (`9889bfe`), `labbench-posttrain#18`, and `labbench-posttrain#49` (`fc956b2`)).
 
-| Layer | Repository | Round 1 | Round 2 | Round 3 | Closed | Open (`PENDING_GPU`) | Total | Live Tracker |
+| Layer | Repository | Round 1 | Round 2 | Round 3 | Closed | Open | Total | Live Tracker |
 |---|---|---:|---:|---:|---:|---:|---:|---|
 | `L6` | [lab-ask-why](https://github.com/yaniguan/lab-ask-why) | 22 | 6 | 4 | 32 | 0 | **32** | [lab-ask-why/issues](https://github.com/yaniguan/lab-ask-why/issues) |
 | `L6` | [lab-decide](https://github.com/yaniguan/lab-decide) | 22 | 6 | 4 | 32 | 0 | **32** | [lab-decide/issues](https://github.com/yaniguan/lab-decide/issues) |
@@ -12,9 +12,9 @@ Total code-grounded audit issues tracked across all 15 Auto-Lab core repositorie
 | `L4` | [lab-rehearsal](https://github.com/yaniguan/lab-rehearsal) | 22 | 6 | 4 | 32 | 0 | **32** | [lab-rehearsal/issues](https://github.com/yaniguan/lab-rehearsal/issues) |
 | `L4` | [lab-verify](https://github.com/yaniguan/lab-verify) | 22 | 6 | 4 | 32 | 0 | **32** | [lab-verify/issues](https://github.com/yaniguan/lab-verify/issues) |
 | `L4` | [lab-attrib](https://github.com/yaniguan/lab-attrib) | 0 | 10 | 4 | 14 | 0 | **14** | [lab-attrib/issues](https://github.com/yaniguan/lab-attrib/issues) |
-| `L3` | [labbench-posttrain](https://github.com/yaniguan/labbench-posttrain) | 22 | 7 | 4 | 31 | 2 | **33** | [labbench-posttrain/issues](https://github.com/yaniguan/labbench-posttrain/issues) |
+| `L3` | [labbench-posttrain](https://github.com/yaniguan/labbench-posttrain) | 22 | 7 | 4 | 33 | 0 | **33** | [labbench-posttrain/issues](https://github.com/yaniguan/labbench-posttrain/issues) |
 | `L3` | [twinstep](https://github.com/yaniguan/twinstep) | 24 | 6 | 4 | 34 | 0 | **34** | [twinstep/issues](https://github.com/yaniguan/twinstep/issues) |
-| `L3` | [labfill](https://github.com/yaniguan/labfill) | 24 | 6 | 4 | 33 | 1 | **34** | [labfill/issues](https://github.com/yaniguan/labfill/issues) |
+| `L3` | [labfill](https://github.com/yaniguan/labfill) | 24 | 6 | 4 | 34 | 0 | **34** | [labfill/issues](https://github.com/yaniguan/labfill/issues) |
 | `L2` | [lab-ears](https://github.com/yaniguan/lab-ears) | 24 | 6 | 4 | 34 | 0 | **34** | [lab-ears/issues](https://github.com/yaniguan/lab-ears/issues) |
 | `L1` | [stepbot](https://github.com/yaniguan/stepbot) | 24 | 6 | 4 | 34 | 0 | **34** | [stepbot/issues](https://github.com/yaniguan/stepbot/issues) |
 | `L1` | [lab-hands](https://github.com/yaniguan/lab-hands) | 24 | 6 | 4 | 34 | 0 | **34** | [lab-hands/issues](https://github.com/yaniguan/lab-hands/issues) |
@@ -301,11 +301,11 @@ Total code-grounded audit issues tracked across all 15 Auto-Lab core repositorie
 | [#16](https://github.com/yaniguan/lab-attrib/issues/16) | `R3` | `closed` | `benchmark` | **high** | Real-spectra table: unequal scoring, self-matched Raman, leaky chimera pool | `scripts/benchmark_real_spectra.py`, `results/real_spectra_benchmark.json` |
 | [#17](https://github.com/yaniguan/lab-attrib/issues/17) | `R3` | `closed` | `formal` | **high** | A-Lab audit never yields a certified negative; Rwp gate rejects real hits | `src/lab_attrib/blame.py`, `src/lab_attrib/open_datasets.py`, `lean/LabAttribLean.lean` |
 
-## [labbench-posttrain](https://github.com/yaniguan/labbench-posttrain/issues) (33 Issues: 22 R1 + 7 R2 + 4 R3 · 31 closed, 2 open)
+## [labbench-posttrain](https://github.com/yaniguan/labbench-posttrain/issues) (33 Issues: 22 R1 + 7 R2 + 4 R3 · 33 closed, 0 open)
 
 | # | Round | State | Category | Severity | Issue Title | Grounded Files |
 |---:|---|---|---|---|---|---|
-| [#18](https://github.com/yaniguan/labbench-posttrain/issues/18) | `R2` | `open (PENDING_GPU)` | `benchmark` | **medium** | exp: first GRPO vs GSPO run with reward controls and 3 seeds | `configs/recipes/model/qwen3_1.7b.yaml` |
+| [#18](https://github.com/yaniguan/labbench-posttrain/issues/18) | `R2` | `closed` | `benchmark` | **medium** | exp: first GRPO vs GSPO run with reward controls and 3 seeds | `configs/recipes/model/qwen3_1.7b.yaml` |
 | [#21](https://github.com/yaniguan/labbench-posttrain/issues/21) | `R1` | `closed` | `bug` | **critical** | [Bug] GDPO per-channel standardization magnifies tiny reasoning/length penalties to full unit-variance weight | `posttrain/rl_common.py#L220-L224`, `posttrain/grpo.py#L350-L355`, `posttrain/advantages.py#L148-L157`, `src/labrl/stages/__init__.py#L97-L109` |
 | [#22](https://github.com/yaniguan/labbench-posttrain/issues/22) | `R1` | `closed` | `bug` | **high** | [Bug] LabV0Corpus RL and Eval stages crash with KeyError('answer') via mismatched BioProBenchEnv default | `src/labrl/data/__init__.py#L325-L401`, `src/labpt_nemo_rl/envs/bioprobench_env.py#L153-L163`, `bioenvs/pqa.py#L95-L106` |
 | [#23](https://github.com/yaniguan/labbench-posttrain/issues/23) | `R1` | `closed` | `bug` | **high** | [Bug] NeMoRLEngine silently compiles GDPO multi-reward configs for SFT, DPO, PPO, and Eval stages | `src/labrl/engines/__init__.py#L370-L420` |
@@ -333,7 +333,7 @@ Total code-grounded audit issues tracked across all 15 Auto-Lab core repositorie
 | [#46](https://github.com/yaniguan/labbench-posttrain/issues/46) | `R2` | `closed` | `bug` | **high** | [Bug][Data] Non-canonical Murcko-scaffold tautomer, unstripped counterion, and empty-scaffold ('scaffold\|') split leakage across ChEMBL, PubChem, and QM9 | `scripts/ingest_chembl.py#L39-L41`, `scripts/ingest_pubchem.py#L39-L41`, `scripts/ingest_qm9.py#L26-L27`, `src/labpt/splits.py#L6-L8`, `scripts/build_dataset.py#L118-L119` |
 | [#47](https://github.com/yaniguan/labbench-posttrain/issues/47) | `R2` | `closed` | `formal` | **high** | [Formal] Formalize multi-objective GDPO Pareto-weight normalization and Reverse-KL SFT-anchor drift bound in LabPostTrainLean | `lean/LabPostTrainLean.lean#L107-L161`, `lean/README.md#L5-L13`, `src/labrl/rewards/composers.py#L27-L74`, `posttrain/advantages.py#L130-L158`, `posttrain/kl.py#L29-L44` |
 | [#48](https://github.com/yaniguan/labbench-posttrain/issues/48) | `R2` | `closed` | `interop` | **medium** | [Interop] Differentiate lab-attrib CERTIFIED_NEGATIVE scientific disproofs from L4_ATTRIB_QUARANTINE artifacts in autolab_wire.py for SFT, DPO, and MPO/BCO | `autolab_wire.py#L119-L203`, `tests/test_autolab_wire.py#L17-L93`, `posttrain/mpo.py#L39-L44`, `posttrain/dpo.py`, `src/labpt/tasks.py#L179-L191` |
-| [#49](https://github.com/yaniguan/labbench-posttrain/issues/49) | `R2` | `open (PENDING_GPU)` | `training` | **low** | [Training] Execute and log PENDING 8xA100/H100 Qwen3-8B sequential SFT -> MPO -> GDPO baseline runs and fix multi-stage NeMo-RL handoffs | `README.md#L11`, `docs/ARCHITECTURE_AND_HISTORY.md#L29`, `src/labrl/pipeline/__init__.py#L60-L100`, `src/labrl/cli.py#L76-L88`, `src/labrl/engines/__init__.py#L416-L463` |
+| [#49](https://github.com/yaniguan/labbench-posttrain/issues/49) | `R2` | `closed` | `training` | **low** | [Training] Execute and log PENDING 8xA100/H100 Qwen3-8B sequential SFT -> MPO -> GDPO baseline runs and fix multi-stage NeMo-RL handoffs | `README.md#L11`, `docs/ARCHITECTURE_AND_HISTORY.md#L29`, `src/labrl/pipeline/__init__.py#L60-L100`, `src/labrl/cli.py#L76-L88`, `src/labrl/engines/__init__.py#L416-L463` |
 | [#52](https://github.com/yaniguan/labbench-posttrain/issues/52) | `R3` | `closed` | `training` | **high** | Launch path breaks on pinned yaniguan/RL commit: add CPU contract test and fix | `scripts/posttrain/run_nemo_rl.py`, `nemo_rl/data/utils.py`, `run_nemo_rl.py`, `examples/run_sft.py` |
 | [#53](https://github.com/yaniguan/labbench-posttrain/issues/53) | `R3` | `closed` | `interop` | **high** | Wire adapter treats unknown outcomes as certified positives; fail closed | `autolab_wire.py`, `README.md`, `tests/test_autolab_wire.py` |
 | [#54](https://github.com/yaniguan/labbench-posttrain/issues/54) | `R3` | `closed` | `training` | **high** | Reverse-KL anchor gradient is exact per token only; add multi-step test | `tests/test_kl_sequence_level.py`, `posttrain/kl.py`, `docs/posttrain/kl_anchor.md`, `docs/posttrain/losses_and_gradients.md` |
@@ -378,7 +378,7 @@ Total code-grounded audit issues tracked across all 15 Auto-Lab core repositorie
 | [#37](https://github.com/yaniguan/twinstep/issues/37) | `R3` | `closed` | `bug` | **high** | List allowed labels and index rule in prompts; add a balanced score | `README.md` |
 | [#38](https://github.com/yaniguan/twinstep/issues/38) | `R3` | `closed` | `bug` | **medium** | Fix stale counts and unsupported claims in README and docs | `lean/README.md` |
 
-## [labfill](https://github.com/yaniguan/labfill/issues) (34 Issues: 24 R1 + 6 R2 + 4 R3 · 33 closed, 1 open)
+## [labfill](https://github.com/yaniguan/labfill/issues) (34 Issues: 24 R1 + 6 R2 + 4 R3 · 34 closed, 0 open)
 
 | # | Round | State | Category | Severity | Issue Title | Grounded Files |
 |---:|---|---|---|---|---|---|
@@ -411,7 +411,7 @@ Total code-grounded audit issues tracked across all 15 Auto-Lab core repositorie
 | [#32](https://github.com/yaniguan/labfill/issues/32) | `R2` | `closed` | `bug` | **high** | [Bug] Prevent silent position_ids clamping when seq_len > max_seq_len and unify oversized token_length > bin_cap handling | `labfill/fill_gpu.py#L89-L110`, `autolab_wire.py`, `lean/LabFillLean.lean`, `community_extensions/curriculum_difficulty_packer.py`, `labfill/plate.py#L254-L290` |
 | [#33](https://github.com/yaniguan/labfill/issues/33) | `R2` | `closed` | `formal` | **high** | [Formal] Prove Best-Fit-Decreasing approximation bound, causal block-diagonal mask isolation, and unique-seqId disjointness in LabFillLean | `lean/LabFillLean.lean`, `community_extensions/curriculum_difficulty_packer.py`, `autolab_wire.py`, `labfill/fill_gpu.py` |
 | [#34](https://github.com/yaniguan/labfill/issues/34) | `R2` | `closed` | `interop` | **medium** | [Interop] Emit per-bin slice layouts, cu_seqlens offsets, and prompt/completion loss-mask spans in autolab-wire/v1 packed_batch for labbench-posttrain | `autolab_wire.py`, `labfill/twins.py#L972-L980`, `community_extensions/curriculum_difficulty_packer.py` |
-| [#35](https://github.com/yaniguan/labfill/issues/35) | `R2` | `open (PENDING_GPU)` | `benchmark` | **low** | [Benchmark] Execute single-A100/H100 GPU benchmark suite with BF16 flash_attn_varlen_func, compiled FlexAttention, CUDA device-time profiling, and calibrated MFU | `README.md`, `docs/ARCHITECTURE_AND_HISTORY.md`, `benchmarks/run_all.py#L302`, `labfill/fill_gpu.py` |
+| [#35](https://github.com/yaniguan/labfill/issues/35) | `R2` | `closed` | `benchmark` | **low** | [Benchmark] Execute single-A100/H100 GPU benchmark suite with BF16 flash_attn_varlen_func, compiled FlexAttention, CUDA device-time profiling, and calibrated MFU | `README.md`, `docs/ARCHITECTURE_AND_HISTORY.md`, `benchmarks/run_all.py#L302`, `labfill/fill_gpu.py` |
 | [#37](https://github.com/yaniguan/labfill/issues/37) | `R3` | `closed` | `bug` | **high** | Batched checker accepts back-transfers in large containers (int64 overflow) | `README.md` |
 | [#38](https://github.com/yaniguan/labfill/issues/38) | `R3` | `closed` | `formal` | **high** | Run exported protocols through YLM LabLean in CI and fix exporter gaps | `docs/ARCHITECTURE_AND_HISTORY.md` |
 | [#39](https://github.com/yaniguan/labfill/issues/39) | `R3` | `closed` | `bug` | **high** | Exported twinstep and DPO records point step_index at the wrong step | `twinstep/src/twinstep/evaluate.py` |

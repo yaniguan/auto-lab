@@ -8,9 +8,9 @@
   <meta name="description" content="Simulate Auto-Lab closed-loop default-deny safety gates, inspect LabFill sequence-packed BF16 throughput, and explore ESOL conformal calibration and CP-SAT multi-instrument schedules.">
   <link rel="canonical" href="https://yaniguan.github.io/auto-lab/studio/">
   <link rel="icon" href="../assets/autolab-static.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../styles.css?v=12">
-  <script defer src="../shared.js?v=12"></script>
-  <script defer src="studio.js?v=12"></script>
+  <link rel="stylesheet" href="../styles.css?v=16">
+  <script defer src="../shared.js?v=16"></script>
+  <script defer src="studio.js?v=16"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -33,10 +33,10 @@
   <main id="main">
     <section class="subpage-hero">
       <div class="wrap">
-        <p class="eyebrow"><span class="status-dot"></span> Interactive Workbench · Measured CPU Traces</p>
+        <p class="eyebrow"><span class="status-dot"></span> Interactive Workbench · Measured CPU &amp; Hoffman2 GPU Traces</p>
         <h1>Safety Gates, GPU Packing &amp; Scheduling</h1>
         <p>
-          Step through closed-loop gate verdicts, 5.42x sequence-packed BF16 throughput, and CP-SAT Gantt schedules.
+          Step through closed-loop gate verdicts, 8.76x single-A100 CUDA-Graph sequence packing (<code>824.0k tok/s</code>), 3-seed Qwen3-8B RLVR runs, and CP-SAT Gantt schedules.
         </p>
       </div>
     </section>
@@ -109,10 +109,11 @@
             <div class="seg-group">
               <span>Batch Strategy</span>
               <div class="seg-pills" id="pt-pack-pills">
-                <button type="button" data-pack="padded">Padded FP32</button>
-                <button type="button" data-pack="bucketed">Bucketed</button>
-                <button type="button" data-pack="packed">Packed FP32</button>
-                <button type="button" data-pack="packed_bf16" class="active">Packed + BF16 (5.42x)</button>
+                <button type="button" data-pack="padded">Padded</button>
+                <button type="button" data-pack="flex_sparse">FlexAttn Sparse</button>
+                <button type="button" data-pack="varlen_bf16">Varlen BF16</button>
+                <button type="button" data-pack="packed_compile">Packed + compile</button>
+                <button type="button" data-pack="cuda_graphs" class="active">CUDA Graphs (8.76x)</button>
               </div>
             </div>
           </div>
@@ -120,12 +121,12 @@
           <div class="grid-2">
             <div class="sub-panel">
               <h4>
-                <span>LabFill Recipe 4 Measured CPU Throughput (1 Thread)</span>
-                <span class="pill pass">92.1% useful tokens</span>
+                <span>LabFill Recipe 4 Single-A100 Throughput (5 Seeds)</span>
+                <span class="pill pass">99.4% useful · 5.41% MFU</span>
               </h4>
               <div id="packing-chart-host"></div>
               <p style="font-size:12.4px;color:var(--muted);margin-top:10px;">
-                Measured on Intel Xeon (AMX-BF16), 1 thread (<code>labfill</code>). GPU throughput columns remain marked <code>not yet measured</code>.
+                Measured on UCLA Hoffman2 <code>g15</code> <code>NVIDIA A100-SXM4-40GB</code> (<code>CUDA 12.8</code>, <code>PyTorch 2.11.0+cu128</code>, <code>312.00 TFLOPS</code> BF16 peak; <code>labfill#35</code>): <code>142,731.0 proto/s</code> validation at <code>B=16,384</code> and <code>824,039.1 tok/s</code> via <code>i_cuda_graphs</code>.
               </p>
             </div>
             <div>

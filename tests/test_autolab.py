@@ -103,23 +103,24 @@ def test_catalog_and_issues_integrity_when_built() -> None:
         assert r["commit_head"] == m_entry["head_sha"], f"SHA drift for {r['repo']}: {r['commit_head']} vs {m_entry['head_sha']}"
 
     issues = load_issues_index()
-    assert issues["total_issues"] >= 481
+    assert issues["total_issues"] == 481
     assert issues.get("round1_issues") == 322
-    assert issues.get("round2_issues") >= 95
-    assert issues.get("round3_issues") >= 64
-    assert issues.get("closed_issues") >= 478
-    assert issues.get("open_issues") == 3
-    assert issues.get("open_pending_gpu_issues") == [
-        "labfill#35",
-        "labbench-posttrain#49",
-        "labbench-posttrain#18",
-    ]
+    assert issues.get("round2_issues") == 95
+    assert issues.get("round3_issues") == 64
+    assert issues.get("closed_issues") == 481
+    assert issues.get("open_issues") == 0
+    assert issues.get("open_pending_gpu_issues") == []
     for name in CORE_REPO_NAMES:
         if name == "lab-attrib":
             assert issues["repos"][name]["count"] >= 14
         else:
             assert issues["repos"][name]["count"] >= 32
     assert issues["repos"]["assayfold"]["count"] >= 4
+    for repo_name, repo_info in issues["repos"].items():
+        assert repo_info.get("open_count") == 0, f"{repo_name} still has open issues"
+        assert repo_info.get("closed_count") == repo_info["count"], f"{repo_name} closed_count mismatch"
+        assert all(it.get("state") == "closed" for it in repo_info["items"]), f"{repo_name} has unclosed item"
+        assert all(not it.get("pending_gpu") for it in repo_info["items"]), f"{repo_name} has pending_gpu item"
 
     assert site_data.exists()
     payload = json.loads(site_data.read_text(encoding="utf-8"))
@@ -454,6 +455,14 @@ def test_cross_repo_lean_mcp_and_lab_attrib_integration() -> None:
     missing = [src.parent.name for src in (stepbot_src, verify_src, attrib_src) if not src.exists()]
     if missing:
         _skip_or_fail(f"sibling repos not checked out next to the hub: {', '.join(missing)}", "AUTOLAB_REQUIRE_SIBLINGS")
+    import importlib.util
+
+    for req_pkg in ("yaml", "sqlglot"):
+        if importlib.util.find_spec(req_pkg) is None:
+            _skip_or_fail(
+                f"sibling runtime package {req_pkg!r} is not installed in this environment",
+                "AUTOLAB_REQUIRE_SIBLINGS",
+            )
 
     for p in (str(stepbot_src), str(verify_src)):
         if p not in sys.path:

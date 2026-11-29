@@ -1,6 +1,6 @@
 {
   "schema_version": "autolab-wire/v1",
-  "generated_at_utc": "2026-11-28T06:32:26Z",
+  "generated_at_utc": "2026-11-29T04:36:06Z",
   "repo_count": 15,
   "repos": [
     "lab-ears",
@@ -21,7 +21,7 @@
   ],
   "scenario_count": 6,
   "all_passed": true,
-  "runtime_sec": 10.846,
+  "runtime_sec": 22.321,
   "scenarios": {
     "1_full_happy_path_and_round2_recalibration": {
       "passed": true,
