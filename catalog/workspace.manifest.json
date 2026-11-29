@@ -86,7 +86,7 @@
       "layer": "L3",
       "git_url": "https://github.com/yaniguan/labbench-posttrain.git",
       "default_branch": "main",
-      "head_sha": "fc956b2",
+      "head_sha": "2268cbc",
       "local_relative_path": "../labbench-posttrain",
       "profile_doc": "docs/ARCHITECTURE_AND_HISTORY.md",
       "issue_count": 33
@@ -96,7 +96,7 @@
       "layer": "L3",
       "git_url": "https://github.com/yaniguan/twinstep.git",
       "default_branch": "main",
-      "head_sha": "a781fc0",
+      "head_sha": "284eb50",
       "local_relative_path": "../twinstep",
       "profile_doc": "docs/ARCHITECTURE_AND_HISTORY.md",
       "issue_count": 34
@@ -106,7 +106,7 @@
       "layer": "L3",
       "git_url": "https://github.com/yaniguan/labfill.git",
       "default_branch": "main",
-      "head_sha": "9889bfe",
+      "head_sha": "00da7d4",
       "local_relative_path": "../labfill",
       "profile_doc": "docs/ARCHITECTURE_AND_HISTORY.md",
       "issue_count": 34
