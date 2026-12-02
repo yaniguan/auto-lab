@@ -6,9 +6,10 @@ __pycache__/
 .pytest_cache/
 dist/
 build/
-outputs/
+/outputs/
 .cache/
-data/
+/data/
 lean/.lake/
 .DS_Store
 Thumbs.db
+.ruff_cache/

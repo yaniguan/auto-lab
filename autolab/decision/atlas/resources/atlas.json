@@ -1,0 +1,3940 @@
+{
+  "schema_version": "1.0.0",
+  "atlas_name": "lab-automation-atlas",
+  "last_verified": "2026-11-27",
+  "categories": [
+    {
+      "id": "autolab_sibling",
+      "title": "Related Auto-Lab repositories (`L6` to `L0`)",
+      "description": "Complete internal navigation map across the 7-layer Auto-Lab Brain/Body stack and companion organs in `@yaniguan`."
+    },
+    {
+      "id": "hardware",
+      "title": "Liquid handlers and lab robots",
+      "description": "Benchtop pipetting robots, high-throughput liquid handlers, and multi-instrument workcell orchestrators."
+    },
+    {
+      "id": "cloud_lab",
+      "title": "Cloud labs and automated foundries",
+      "description": "Remote symbolic cloud laboratories, biofoundries, and self-driving laboratory research consortia."
+    },
+    {
+      "id": "software",
+      "title": "Open-source lab automation software",
+      "description": "Hardware drivers, declarative protocol IRs, device communication standards, campaign optimizers, and schedulers (non-OSI licenses flagged explicitly)."
+    },
+    {
+      "id": "chemistry_and_procurement",
+      "title": "Chemical synthesis, reaction databases, and procurement",
+      "description": "Open reaction corpora, retrosynthesis planners, cheminformatics toolkits, vendor APIs, and ELN systems bridging `XDL`, `buy-or-make`, and `assayfold`."
+    },
+    {
+      "id": "dataset",
+      "title": "Open protocol sources and datasets",
+      "description": "Wet-lab protocol, self-driving formulation, spectroscopy, crystallography, acoustic, and embodied-manipulation datasets and benchmarks with `assayfold`-harmonized SPDX licenses, commercial-use gates, and benchmark-contamination guards."
+    },
+    {
+      "id": "simulation_and_verification",
+      "title": "Embodied simulation and formal verification (`L4` cross-references)",
+      "description": "Pointer bridge to embodied robotics/digital-twin benchmarks in `lab-rehearsal` and formal Lean 4 / SQL verification gates in `lab-verify`."
+    }
+  ],
+  "entries": [
+    {
+      "id": "auto-lab",
+      "name": "auto-lab",
+      "category": "autolab_sibling",
+      "role": "7-layer embodied brain, default-deny safety harness, and closed-loop orchestrator hub",
+      "layer": "Hub",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/auto-lab/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/auto-lab"
+        },
+        {
+          "label": "Studio",
+          "url": "https://yaniguan.github.io/auto-lab/"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "lab-ask-why",
+      "name": "lab-ask-why",
+      "category": "autolab_sibling",
+      "role": "Socratic metacognitive co-scientist retrieving opposing scientific evidence (SUPPORT vs CONTRADICT)",
+      "layer": "L6",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/lab-ask-why/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/lab-ask-why"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "lab-decide",
+      "name": "lab-decide",
+      "category": "autolab_sibling",
+      "role": "Split-conformal molecular property decision API with calibrated abstention trust regions",
+      "layer": "L6",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/lab-decide/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/lab-decide"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "ylm",
+      "name": "YLM",
+      "category": "autolab_sibling",
+      "role": "SE(3)-equivariant 3D molecular + language reasoner and home of formal Lean 4 LabLean",
+      "layer": "L6",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/YLM/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/YLM"
+        },
+        {
+          "label": "Studio",
+          "url": "https://yaniguan.github.io/YLM/"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "buy-or-make",
+      "name": "buy-or-make",
+      "category": "autolab_sibling",
+      "role": "Make-vs-buy molecular procurement triage with conservative listed-catalog USD/g leaf lower bounds",
+      "layer": "L5",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/buy-or-make/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/buy-or-make"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "labshift",
+      "name": "labshift",
+      "category": "autolab_sibling",
+      "role": "Multi-instrument time-window lab scheduler comparing greedy vs OR-Tools CP-SAT makespan solvers",
+      "layer": "L5",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/labshift/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/labshift"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "CP-SAT Schedule JSON"
+      ],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "lab-automation-atlas",
+      "name": "lab-automation-atlas",
+      "category": "autolab_sibling",
+      "role": "Machine-readable semantic map, SPDX license registry, and link auditor for automated-lab ecosystems",
+      "layer": "L5",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/lab-automation-atlas/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/lab-automation-atlas"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "lab-rehearsal",
+      "name": "lab-rehearsal",
+      "category": "autolab_sibling",
+      "role": "Episodic recall and 96-well digital-twin dry-run safety gate blocking liquid-handling fault classes",
+      "layer": "L4",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/lab-rehearsal/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/lab-rehearsal"
+        }
+      ],
+      "supported_hardware": [
+        "Opentrons OT-2",
+        "PyLabRobot Decks"
+      ],
+      "protocol_formats": [
+        "Rehearsal Step JSON"
+      ],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "lab-verify",
+      "name": "lab-verify",
+      "category": "autolab_sibling",
+      "role": "Default-deny 4-layer SQL, Lean 4, and symbolic protocol verification gate",
+      "layer": "L4",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/lab-verify/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/lab-verify"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "lab-attrib",
+      "name": "lab-attrib",
+      "category": "autolab_sibling",
+      "role": "Post-execution causal blame gate, NNLS XRD precursor deconvolution, EVOI orthogonal routing, and SHA-256 certified memory ledger",
+      "layer": "L4",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/lab-attrib/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/lab-attrib"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-23",
+      "analytical_modalities": [
+        "XRD",
+        "Raman",
+        "NMR",
+        "LC-MS",
+        "UV-Vis",
+        "FTIR"
+      ]
+    },
+    {
+      "id": "wignerflow",
+      "name": "WignerFlow",
+      "category": "autolab_sibling",
+      "role": "50-fs integrator-free equivariant molecular dynamics surrogate (reported rollouts evaluated on Lennard-Jones liquid argon)",
+      "layer": "L4",
+      "maintenance_status": "active",
+      "spdx_license": "Apache-2.0",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/WignerFlow/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/WignerFlow"
+        },
+        {
+          "label": "Studio",
+          "url": "https://yaniguan.github.io/WignerFlow/"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "labbench-posttrain",
+      "name": "labbench-posttrain",
+      "category": "autolab_sibling",
+      "role": "Verifiable RL post-training SDK (SFT, DPO, GRPO, GDPO) with anti-reward-hack gates",
+      "layer": "L3",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/labbench-posttrain/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/labbench-posttrain"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "twinstep",
+      "name": "twinstep",
+      "category": "autolab_sibling",
+      "role": "Deterministic seeded-error protocol twin generator and topological step-ordering benchmark",
+      "layer": "L3",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/twinstep/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/twinstep"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "labfill",
+      "name": "labfill",
+      "category": "autolab_sibling",
+      "role": "Batched protocol checking and sequence-packed bf16 GPU training throughput harness",
+      "layer": "L3",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/labfill/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/labfill"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "lab-ears",
+      "name": "lab-ears",
+      "category": "autolab_sibling",
+      "role": "Wet-lab protocol span parser and benchtop acoustic machine-anomaly monitor",
+      "layer": "L2",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/lab-ears/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/lab-ears"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "analytical_modalities": [
+        "acoustic_monitoring"
+      ]
+    },
+    {
+      "id": "assayfold",
+      "name": "assayfold",
+      "category": "autolab_sibling",
+      "role": "SHA-256-sealed, UCUM-normalized, SPDX-license-gated ingestion hub across 12 open lab datasets",
+      "layer": "L2",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/assayfold/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/assayfold"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "ouroboros-ocsr",
+      "name": "ouroboros-ocsr",
+      "category": "autolab_sibling",
+      "role": "SE(2)-equivariant optical chemical structure recognition bridging 2D figures to 3D conformers",
+      "layer": "L2",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/ouroboros-ocsr/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/ouroboros-ocsr"
+        },
+        {
+          "label": "Studio",
+          "url": "https://yaniguan.github.io/ouroboros-ocsr/"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "analytical_modalities": [
+        "optical_imaging"
+      ]
+    },
+    {
+      "id": "stepbot",
+      "name": "stepbot",
+      "category": "autolab_sibling",
+      "role": "Deterministic YAML/JSON-to-Opentrons Python API v2 compiler with static volume/tip checks and simulator",
+      "layer": "L1",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/stepbot/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/stepbot"
+        }
+      ],
+      "supported_hardware": [
+        "Opentrons OT-2",
+        "Opentrons Flex"
+      ],
+      "protocol_formats": [
+        "Stepbot YAML/JSON",
+        "Opentrons Python API v2"
+      ],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "hardware_capabilities": {
+        "deck_architecture": "sbs_fixed_slots",
+        "api_level": "2.16",
+        "max_deck_slots": 11,
+        "staging_slots": 0,
+        "min_volume_ul": 1.0,
+        "max_volume_ul": 1000.0,
+        "dead_volume_floor_ul": 10.0,
+        "min_temp_c": 4.0,
+        "max_temp_c": 99.0,
+        "high_temp_seal_threshold_c": 80.0
+      }
+    },
+    {
+      "id": "lab-hands",
+      "name": "lab-hands",
+      "category": "autolab_sibling",
+      "role": "Collision-free SBS 96-well RRT motion planner with path shortcutting and last-cm tactile control",
+      "layer": "L1",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/lab-hands/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/lab-hands"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "lab-feet",
+      "name": "lab-feet",
+      "category": "autolab_sibling",
+      "role": "Edge knowledge distillation and int8 / packed 4-bit quantized runtime for benchtop boards",
+      "layer": "L0",
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/lab-feet/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/lab-feet"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "equivariant-gpu-lab",
+      "name": "equivariant-gpu-lab",
+      "category": "autolab_sibling",
+      "role": "Fused GPU/CPU tensor-product and spherical-harmonic kernel benchmarks for equivariant models",
+      "layer": "L0",
+      "maintenance_status": "active",
+      "spdx_license": "Apache-2.0",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/yaniguan/equivariant-gpu-lab/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/yaniguan/equivariant-gpu-lab"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "opentrons",
+      "name": "Opentrons",
+      "category": "hardware",
+      "role": "Open-source benchtop liquid-handling robots (OT-2, Flex) and modular deck peripherals",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "Apache-2.0",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/Opentrons/opentrons/blob/edge/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "opentrons.com",
+          "url": "https://opentrons.com/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Opentrons/opentrons"
+        }
+      ],
+      "supported_hardware": [
+        "Opentrons OT-2",
+        "Opentrons Flex"
+      ],
+      "protocol_formats": [
+        "Opentrons Python API v2",
+        "Opentrons Protocol Designer JSON"
+      ],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "vendor_docs_pointer_only",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "hardware_capabilities": {
+        "platform_id": "opentrons_ot2",
+        "deck_architecture": "sbs_fixed_slots",
+        "api_level": "2.16",
+        "max_deck_slots": 11,
+        "staging_slots": 0,
+        "min_volume_ul": 1.0,
+        "max_volume_ul": 1000.0,
+        "dead_volume_floor_ul": 10.0,
+        "min_temp_c": 4.0,
+        "max_temp_c": 99.0,
+        "high_temp_seal_threshold_c": 80.0,
+        "profiles": [
+          {
+            "platform_id": "opentrons_ot2",
+            "instrument_model": "Opentrons OT-2",
+            "deck_architecture": "sbs_fixed_slots",
+            "api_level": "2.16",
+            "max_deck_slots": 11,
+            "staging_slots": 0,
+            "min_volume_ul": 1.0,
+            "max_volume_ul": 1000.0,
+            "dead_volume_floor_ul": 10.0,
+            "min_temp_c": 4.0,
+            "max_temp_c": 95.0,
+            "high_temp_seal_threshold_c": 80.0
+          },
+          {
+            "platform_id": "opentrons_flex",
+            "instrument_model": "Opentrons Flex",
+            "deck_architecture": "sbs_coordinate_grid",
+            "api_level": "2.20",
+            "max_deck_slots": 12,
+            "staging_slots": 4,
+            "min_volume_ul": 1.0,
+            "max_volume_ul": 1000.0,
+            "dead_volume_floor_ul": 5.0,
+            "min_temp_c": 4.0,
+            "max_temp_c": 99.0,
+            "high_temp_seal_threshold_c": 80.0
+          }
+        ]
+      },
+      "analytical_modalities": [
+        "UV-Vis",
+        "fluorescence_plate_reader"
+      ]
+    },
+    {
+      "id": "hamilton",
+      "name": "Hamilton",
+      "category": "hardware",
+      "role": "High-throughput automated liquid-handling workstations (Microlab STAR, Vantage, NIMBUS)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "LicenseRef-Proprietary",
+      "osi_approved": false,
+      "license_evidence": "https://www.hamiltoncompany.com/automated-liquid-handling",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "hamiltoncompany.com",
+          "url": "https://www.hamiltoncompany.com/automated-liquid-handling"
+        }
+      ],
+      "supported_hardware": [
+        "Hamilton STAR",
+        "Hamilton Vantage"
+      ],
+      "protocol_formats": [
+        "VENUS",
+        "SiLA 2 gRPC/Protobuf",
+        "PyLabRobot Python"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "vendor_docs_pointer_only",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "hardware_capabilities": {
+        "platform_id": "hamilton_star",
+        "deck_architecture": "carrier_rails",
+        "api_level": "VENUS-6",
+        "max_deck_slots": null,
+        "staging_slots": 0,
+        "min_volume_ul": 0.5,
+        "max_volume_ul": 1000.0,
+        "dead_volume_floor_ul": 15.0,
+        "min_temp_c": 4.0,
+        "max_temp_c": 98.0,
+        "high_temp_seal_threshold_c": 80.0,
+        "profiles": [
+          {
+            "platform_id": "hamilton_star",
+            "instrument_model": "Hamilton Microlab STAR 1000uL Core",
+            "deck_architecture": "carrier_rails",
+            "api_level": "VENUS-6",
+            "max_deck_slots": null,
+            "staging_slots": 0,
+            "min_volume_ul": 1.0,
+            "max_volume_ul": 1000.0,
+            "dead_volume_floor_ul": 15.0,
+            "min_temp_c": 4.0,
+            "max_temp_c": 98.0,
+            "high_temp_seal_threshold_c": 80.0
+          },
+          {
+            "platform_id": "hamilton_vantage",
+            "instrument_model": "Hamilton Microlab Vantage",
+            "deck_architecture": "carrier_rails",
+            "api_level": "INSTINCT-V",
+            "max_deck_slots": null,
+            "staging_slots": 0,
+            "min_volume_ul": 0.5,
+            "max_volume_ul": 1000.0,
+            "dead_volume_floor_ul": 12.0,
+            "min_temp_c": 4.0,
+            "max_temp_c": 98.0,
+            "high_temp_seal_threshold_c": 80.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "tecan",
+      "name": "Tecan",
+      "category": "hardware",
+      "role": "Automated liquid-handling platforms and microplate workstations (Freedom EVO, Fluent, Cavro)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "LicenseRef-Proprietary",
+      "osi_approved": false,
+      "license_evidence": "https://www.tecan.com/",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "tecan.com",
+          "url": "https://www.tecan.com/"
+        }
+      ],
+      "supported_hardware": [
+        "Tecan EVO",
+        "Tecan Fluent"
+      ],
+      "protocol_formats": [
+        "FluentControl",
+        "SiLA 2 gRPC/Protobuf",
+        "PyLabRobot Python"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "vendor_docs_pointer_only",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "hardware_capabilities": {
+        "platform_id": "tecan_fluent",
+        "deck_architecture": "carrier_rails",
+        "api_level": "FluentControl-3.5",
+        "max_deck_slots": null,
+        "staging_slots": 0,
+        "min_volume_ul": 0.5,
+        "max_volume_ul": 1000.0,
+        "dead_volume_floor_ul": 15.0,
+        "min_temp_c": 4.0,
+        "max_temp_c": 98.0,
+        "high_temp_seal_threshold_c": 80.0,
+        "profiles": [
+          {
+            "platform_id": "tecan_fluent",
+            "instrument_model": "Tecan Fluent",
+            "deck_architecture": "carrier_rails",
+            "api_level": "FluentControl-3.5",
+            "max_deck_slots": null,
+            "staging_slots": 0,
+            "min_volume_ul": 0.5,
+            "max_volume_ul": 1000.0,
+            "dead_volume_floor_ul": 15.0,
+            "min_temp_c": 4.0,
+            "max_temp_c": 98.0,
+            "high_temp_seal_threshold_c": 80.0
+          },
+          {
+            "platform_id": "tecan_evo",
+            "instrument_model": "Tecan Freedom EVO",
+            "deck_architecture": "carrier_rails",
+            "api_level": "EVOware-2.8",
+            "max_deck_slots": null,
+            "staging_slots": 0,
+            "min_volume_ul": 1.0,
+            "max_volume_ul": 1000.0,
+            "dead_volume_floor_ul": 20.0,
+            "min_temp_c": 4.0,
+            "max_temp_c": 98.0,
+            "high_temp_seal_threshold_c": 80.0
+          }
+        ]
+      },
+      "analytical_modalities": [
+        "UV-Vis",
+        "fluorescence_plate_reader"
+      ]
+    },
+    {
+      "id": "automata",
+      "name": "Automata",
+      "category": "hardware",
+      "role": "Modular benchtop lab automation workcells and robotic transport rails (LINQ)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "LicenseRef-Proprietary",
+      "osi_approved": false,
+      "license_evidence": "https://www.automata.tech/",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "automata.tech",
+          "url": "https://www.automata.tech/"
+        }
+      ],
+      "supported_hardware": [
+        "Automata LINQ"
+      ],
+      "protocol_formats": [
+        "Automata LINQ Cloud"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "vendor_docs_pointer_only",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "hardware_capabilities": {
+        "platform_id": "automata_linq",
+        "deck_architecture": "modular_workcell",
+        "api_level": "LINQ-2.0",
+        "max_deck_slots": 18,
+        "staging_slots": 6,
+        "min_volume_ul": 0.5,
+        "max_volume_ul": 1000.0,
+        "dead_volume_floor_ul": 10.0,
+        "min_temp_c": -20.0,
+        "max_temp_c": 99.0,
+        "high_temp_seal_threshold_c": 80.0,
+        "profiles": [
+          {
+            "platform_id": "automata_linq",
+            "instrument_model": "Automata LINQ Benchtop Workcell",
+            "deck_architecture": "modular_workcell",
+            "api_level": "LINQ-2.0",
+            "max_deck_slots": 18,
+            "staging_slots": 6,
+            "min_volume_ul": 0.5,
+            "max_volume_ul": 1000.0,
+            "dead_volume_floor_ul": 10.0,
+            "min_temp_c": -20.0,
+            "max_temp_c": 99.0,
+            "high_temp_seal_threshold_c": 80.0
+          }
+        ]
+      },
+      "analytical_modalities": [
+        "UV-Vis",
+        "fluorescence_plate_reader",
+        "optical_imaging"
+      ]
+    },
+    {
+      "id": "biosero",
+      "name": "Biosero",
+      "category": "hardware",
+      "role": "Vendor-neutral laboratory workcell scheduling and robotic orchestration suite (Green Button Go)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "LicenseRef-Proprietary",
+      "osi_approved": false,
+      "license_evidence": "https://biosero.com/",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "biosero.com",
+          "url": "https://biosero.com/"
+        }
+      ],
+      "supported_hardware": [
+        "Multi-Vendor Workcells",
+        "SiLA-2 Instruments"
+      ],
+      "protocol_formats": [
+        "Green Button Go",
+        "SiLA 2 gRPC/Protobuf"
+      ],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "vendor_docs_pointer_only",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "hardware_capabilities": {
+        "platform_id": "biosero_gbg",
+        "deck_architecture": "modular_workcell",
+        "api_level": "GBG-9.0",
+        "max_deck_slots": null,
+        "staging_slots": 0,
+        "min_volume_ul": 0.5,
+        "max_volume_ul": 1000.0,
+        "dead_volume_floor_ul": 10.0,
+        "min_temp_c": -80.0,
+        "max_temp_c": 105.0,
+        "high_temp_seal_threshold_c": 80.0,
+        "profiles": [
+          {
+            "platform_id": "biosero_gbg",
+            "instrument_model": "Biosero Green Button Go Workcell",
+            "deck_architecture": "modular_workcell",
+            "api_level": "GBG-9.0",
+            "max_deck_slots": null,
+            "staging_slots": 0,
+            "min_volume_ul": 0.5,
+            "max_volume_ul": 1000.0,
+            "dead_volume_floor_ul": 10.0,
+            "min_temp_c": -80.0,
+            "max_temp_c": 105.0,
+            "high_temp_seal_threshold_c": 80.0
+          }
+        ]
+      },
+      "analytical_modalities": [
+        "UV-Vis",
+        "fluorescence_plate_reader",
+        "optical_imaging"
+      ]
+    },
+    {
+      "id": "emerald-cloud-lab",
+      "name": "Emerald Cloud Lab",
+      "category": "cloud_lab",
+      "role": "Remote symbolic cloud laboratory executing wet-lab protocols across 200+ shared instruments",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "LicenseRef-Proprietary",
+      "osi_approved": false,
+      "license_evidence": "https://www.emeraldcloudlab.com/",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "emeraldcloudlab.com",
+          "url": "https://www.emeraldcloudlab.com/"
+        }
+      ],
+      "supported_hardware": [
+        "Emerald Cloud Lab Facility"
+      ],
+      "protocol_formats": [
+        "Symbolic Lab Language (SLL)"
+      ],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "vendor_docs_pointer_only",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "hardware_capabilities": {
+        "platform_id": "emerald_cloud_lab",
+        "deck_architecture": "cloud_symbolic_facility",
+        "api_level": "SLL-v1",
+        "max_deck_slots": null,
+        "staging_slots": 0,
+        "min_volume_ul": 0.1,
+        "max_volume_ul": 50000.0,
+        "dead_volume_floor_ul": 5.0,
+        "min_temp_c": -80.0,
+        "max_temp_c": 200.0,
+        "high_temp_seal_threshold_c": 80.0,
+        "profiles": [
+          {
+            "platform_id": "emerald_cloud_lab",
+            "instrument_model": "Emerald Cloud Lab Symbolic Facility",
+            "deck_architecture": "cloud_symbolic_facility",
+            "api_level": "SLL-v1",
+            "max_deck_slots": null,
+            "staging_slots": 0,
+            "min_volume_ul": 0.1,
+            "max_volume_ul": 50000.0,
+            "dead_volume_floor_ul": 5.0,
+            "min_temp_c": -80.0,
+            "max_temp_c": 200.0,
+            "high_temp_seal_threshold_c": 80.0
+          }
+        ]
+      },
+      "analytical_modalities": [
+        "XRD",
+        "Raman",
+        "NMR",
+        "LC-MS",
+        "GC-MS",
+        "UV-Vis",
+        "FTIR",
+        "fluorescence_plate_reader",
+        "optical_imaging"
+      ]
+    },
+    {
+      "id": "strateos",
+      "name": "Strateos",
+      "category": "cloud_lab",
+      "role": "Robotic cloud-lab pioneer behind Autoprotocol (remote cloud-lab operations restructured)",
+      "layer": null,
+      "maintenance_status": "commercial_restructured",
+      "spdx_license": "LicenseRef-Proprietary",
+      "osi_approved": false,
+      "license_evidence": "https://strateos.com/",
+      "commercial_use_ok": false,
+      "links": [
+        {
+          "label": "strateos.com",
+          "url": "https://strateos.com/"
+        }
+      ],
+      "supported_hardware": [
+        "Strateos Cloud Lab"
+      ],
+      "protocol_formats": [
+        "Autoprotocol JSON"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "vendor_docs_pointer_only",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "hardware_capabilities": {
+        "platform_id": "strateos_cloud_lab",
+        "deck_architecture": "cloud_symbolic_facility",
+        "api_level": "Autoprotocol-v1",
+        "max_deck_slots": null,
+        "staging_slots": 0,
+        "min_volume_ul": 0.5,
+        "max_volume_ul": 1000.0,
+        "dead_volume_floor_ul": 10.0,
+        "min_temp_c": -20.0,
+        "max_temp_c": 98.0,
+        "high_temp_seal_threshold_c": 80.0,
+        "profiles": [
+          {
+            "platform_id": "strateos_cloud_lab",
+            "instrument_model": "Strateos Cloud Lab",
+            "deck_architecture": "cloud_symbolic_facility",
+            "api_level": "Autoprotocol-v1",
+            "max_deck_slots": null,
+            "staging_slots": 0,
+            "min_volume_ul": 0.5,
+            "max_volume_ul": 1000.0,
+            "dead_volume_floor_ul": 10.0,
+            "min_temp_c": -20.0,
+            "max_temp_c": 98.0,
+            "high_temp_seal_threshold_c": 80.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "ginkgo-bioworks",
+      "name": "Ginkgo Bioworks",
+      "category": "cloud_lab",
+      "role": "High-throughput automated cell-engineering foundry and modular Reconfigurable Automation Carts (RACs)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "LicenseRef-Proprietary",
+      "osi_approved": false,
+      "license_evidence": "https://www.ginkgobioworks.com/",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "ginkgobioworks.com",
+          "url": "https://www.ginkgobioworks.com/"
+        }
+      ],
+      "supported_hardware": [
+        "Ginkgo RAC Foundry"
+      ],
+      "protocol_formats": [
+        "Proprietary Foundry Workflows"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "vendor_docs_pointer_only",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "hardware_capabilities": {
+        "platform_id": "ginkgo_rac",
+        "deck_architecture": "modular_workcell",
+        "api_level": "RAC-Foundry-v1",
+        "max_deck_slots": null,
+        "staging_slots": 0,
+        "min_volume_ul": 0.025,
+        "max_volume_ul": 1000.0,
+        "dead_volume_floor_ul": 2.5,
+        "min_temp_c": -80.0,
+        "max_temp_c": 99.0,
+        "high_temp_seal_threshold_c": 80.0,
+        "profiles": [
+          {
+            "platform_id": "ginkgo_rac",
+            "instrument_model": "Ginkgo Reconfigurable Automation Cart (RAC)",
+            "deck_architecture": "modular_workcell",
+            "api_level": "RAC-Foundry-v1",
+            "max_deck_slots": null,
+            "staging_slots": 0,
+            "min_volume_ul": 0.025,
+            "max_volume_ul": 1000.0,
+            "dead_volume_floor_ul": 2.5,
+            "min_temp_c": -80.0,
+            "max_temp_c": 99.0,
+            "high_temp_seal_threshold_c": 80.0
+          }
+        ]
+      },
+      "analytical_modalities": [
+        "LC-MS",
+        "GC-MS",
+        "UV-Vis",
+        "fluorescence_plate_reader",
+        "optical_imaging"
+      ]
+    },
+    {
+      "id": "acceleration-consortium",
+      "name": "Acceleration Consortium (U of Toronto)",
+      "category": "cloud_lab",
+      "role": "Academic-industrial self-driving laboratories research consortium and open SDL training hub",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "LicenseRef-Custom-Check-Upstream",
+      "osi_approved": false,
+      "license_evidence": "https://acceleration.utoronto.ca/",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "acceleration.utoronto.ca",
+          "url": "https://acceleration.utoronto.ca/"
+        }
+      ],
+      "supported_hardware": [
+        "Modular SDL Instruments"
+      ],
+      "protocol_formats": [
+        "Python Campaign API"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "vendor_docs_pointer_only",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "hardware_capabilities": {
+        "platform_id": "modular_sdl",
+        "deck_architecture": "modular_workcell",
+        "api_level": "SDL-Campaign-v1",
+        "max_deck_slots": null,
+        "staging_slots": 0,
+        "min_volume_ul": 1.0,
+        "max_volume_ul": 10000.0,
+        "dead_volume_floor_ul": 10.0,
+        "min_temp_c": -40.0,
+        "max_temp_c": 250.0,
+        "high_temp_seal_threshold_c": 80.0,
+        "profiles": [
+          {
+            "platform_id": "modular_sdl",
+            "instrument_model": "Modular Self-Driving Laboratory Workcell",
+            "deck_architecture": "modular_workcell",
+            "api_level": "SDL-Campaign-v1",
+            "max_deck_slots": null,
+            "staging_slots": 0,
+            "min_volume_ul": 1.0,
+            "max_volume_ul": 10000.0,
+            "dead_volume_floor_ul": 10.0,
+            "min_temp_c": -40.0,
+            "max_temp_c": 250.0,
+            "high_temp_seal_threshold_c": 80.0
+          }
+        ]
+      },
+      "analytical_modalities": [
+        "XRD",
+        "Raman",
+        "NMR",
+        "LC-MS",
+        "UV-Vis",
+        "FTIR"
+      ]
+    },
+    {
+      "id": "opentrons-python-api-v2",
+      "name": "Opentrons Python API v2",
+      "category": "software",
+      "role": "Python protocol execution API and bundled offline deck/pipette simulator for OT-2 and Flex",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "Apache-2.0",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/Opentrons/opentrons/blob/edge/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "docs",
+          "url": "https://docs.opentrons.com/v2/"
+        },
+        {
+          "label": "code",
+          "url": "https://github.com/Opentrons/opentrons"
+        },
+        {
+          "label": "PyPI",
+          "url": "https://pypi.org/project/opentrons/"
+        }
+      ],
+      "supported_hardware": [
+        "Opentrons OT-2",
+        "Opentrons Flex"
+      ],
+      "protocol_formats": [
+        "Opentrons Python API v2"
+      ],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "pylabrobot",
+      "name": "PyLabRobot",
+      "category": "software",
+      "role": "Hardware-agnostic pure-Python driver and browser visualizer for Hamilton, Tecan, and Opentrons",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/PyLabRobot/pylabrobot/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/PyLabRobot/pylabrobot"
+        }
+      ],
+      "supported_hardware": [
+        "Hamilton STAR",
+        "Hamilton Vantage",
+        "Tecan EVO",
+        "Opentrons OT-2"
+      ],
+      "protocol_formats": [
+        "PyLabRobot Python"
+      ],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "autoprotocol",
+      "name": "Autoprotocol",
+      "category": "software",
+      "role": "Declarative JSON standard for liquid-handling and incubation operations with Python generator SDK",
+      "layer": null,
+      "maintenance_status": "legacy",
+      "spdx_license": "LicenseRef-Autoprotocol-Custom",
+      "osi_approved": false,
+      "license_evidence": "https://github.com/autoprotocol/autoprotocol-python",
+      "commercial_use_ok": false,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/autoprotocol/autoprotocol-python"
+        }
+      ],
+      "supported_hardware": [
+        "Strateos Cloud Lab"
+      ],
+      "protocol_formats": [
+        "Autoprotocol JSON"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "labop",
+      "name": "LabOP",
+      "category": "software",
+      "role": "Open RDF/UML laboratory protocol representation from the Bioprotocols Working Group",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/Bioprotocols/labop/blob/main/LICENSE.txt",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Bioprotocols/labop"
+        },
+        {
+          "label": "site",
+          "url": "https://www.bioprotocols.org/"
+        }
+      ],
+      "supported_hardware": [
+        "Opentrons OT-2",
+        "Strateos Cloud Lab"
+      ],
+      "protocol_formats": [
+        "LabOP RDF/JSON",
+        "Autoprotocol JSON",
+        "Opentrons Python API v2"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "sila-2",
+      "name": "SiLA 2",
+      "category": "software",
+      "role": "Open gRPC/Protobuf microservice standard for laboratory instrument discovery and control",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://gitlab.com/SiLA2/sila_python/-/blob/master/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "sila-standard.com",
+          "url": "https://sila-standard.com/"
+        },
+        {
+          "label": "sila_python",
+          "url": "https://gitlab.com/SiLA2/sila_python"
+        }
+      ],
+      "supported_hardware": [
+        "Hamilton STAR",
+        "Tecan Fluent",
+        "SiLA-2 Instruments"
+      ],
+      "protocol_formats": [
+        "SiLA 2 gRPC/Protobuf"
+      ],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "analytical_modalities": [
+        "LC-MS",
+        "UV-Vis",
+        "fluorescence_plate_reader"
+      ]
+    },
+    {
+      "id": "aquarium",
+      "name": "Aquarium",
+      "category": "software",
+      "role": "Human-in-the-loop laboratory workflow, sample inventory, and technician execution LIMS (Krill DSL)",
+      "layer": null,
+      "maintenance_status": "archived",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/aquariumbio/aquarium/blob/master/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/aquariumbio/aquarium"
+        }
+      ],
+      "supported_hardware": [
+        "Technician Benchtop Workflows"
+      ],
+      "protocol_formats": [
+        "Krill Ruby DSL"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "xdl-chemputer",
+      "name": "XDL (Chemputer)",
+      "category": "software",
+      "role": "Executable XML/JSON chemical synthesis description language for modular batch/flow reactors",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "LicenseRef-Custom-Check-Upstream",
+      "osi_approved": false,
+      "license_evidence": "https://croningroup.gitlab.io/chemputer/xdl/",
+      "commercial_use_ok": false,
+      "links": [
+        {
+          "label": "docs",
+          "url": "https://croningroup.gitlab.io/chemputer/xdl/"
+        },
+        {
+          "label": "group",
+          "url": "https://www.chem.gla.ac.uk/cronin/"
+        }
+      ],
+      "supported_hardware": [
+        "Chemputer Modular Synthesis"
+      ],
+      "protocol_formats": [
+        "XDL XML/JSON"
+      ],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "hardware_capabilities": {
+        "platform_id": "chemputer",
+        "deck_architecture": "flow_batch_reactor",
+        "api_level": "XDL-2.0",
+        "max_deck_slots": null,
+        "staging_slots": 0,
+        "min_volume_ul": 50.0,
+        "max_volume_ul": 100000.0,
+        "dead_volume_floor_ul": 100.0,
+        "min_temp_c": -78.0,
+        "max_temp_c": 200.0,
+        "high_temp_seal_threshold_c": 60.0,
+        "profiles": [
+          {
+            "platform_id": "chemputer",
+            "instrument_model": "Chemputer Modular Batch/Flow Synthesis Rig",
+            "deck_architecture": "flow_batch_reactor",
+            "api_level": "XDL-2.0",
+            "max_deck_slots": null,
+            "staging_slots": 0,
+            "min_volume_ul": 50.0,
+            "max_volume_ul": 100000.0,
+            "dead_volume_floor_ul": 100.0,
+            "min_temp_c": -78.0,
+            "max_temp_c": 200.0,
+            "high_temp_seal_threshold_c": 60.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "xdl-generation",
+      "name": "XDL generation",
+      "category": "software",
+      "role": "Rule- and NLP-based compiler translating prose organic synthesis procedures into XDL (no OSI license file)",
+      "layer": null,
+      "maintenance_status": "legacy",
+      "spdx_license": "NOASSERTION",
+      "osi_approved": false,
+      "license_evidence": "https://github.com/ac-rad/xdl-generation",
+      "commercial_use_ok": false,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/ac-rad/xdl-generation"
+        }
+      ],
+      "supported_hardware": [
+        "Chemputer Modular Synthesis"
+      ],
+      "protocol_formats": [
+        "XDL XML/JSON"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "atlas-bo",
+      "name": "Atlas",
+      "category": "software",
+      "role": "Bayesian optimization planner for mixed continuous/categorical/molecular self-driving lab campaigns",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/aspuru-guzik-group/atlas/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/aspuru-guzik-group/atlas"
+        }
+      ],
+      "supported_hardware": [
+        "Modular SDL Instruments"
+      ],
+      "protocol_formats": [
+        "Python Campaign API"
+      ],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "wei",
+      "name": "WEI",
+      "category": "software",
+      "role": "Argonne autonomous-lab workflow execution engine coordinating ROS2 arms and benchtop instruments",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/AD-SDL/wei/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/AD-SDL/wei"
+        }
+      ],
+      "supported_hardware": [
+        "Opentrons OT-2",
+        "ROS2 Workcells",
+        "Modular SDL Instruments"
+      ],
+      "protocol_formats": [
+        "WEI YAML Workflow"
+      ],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "analytical_modalities": [
+        "UV-Vis",
+        "fluorescence_plate_reader",
+        "optical_imaging"
+      ]
+    },
+    {
+      "id": "bluesky",
+      "name": "Bluesky",
+      "category": "software",
+      "role": "Event-driven Python experiment orchestration engine (RunEngine + Ophyd) for instruments and beamlines",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "BSD-3-Clause",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/bluesky/bluesky/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/bluesky/bluesky"
+        }
+      ],
+      "supported_hardware": [
+        "EPICS Beamlines",
+        "Modular SDL Instruments"
+      ],
+      "protocol_formats": [
+        "Bluesky RunEngine Plans"
+      ],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18",
+      "hardware_capabilities": {
+        "platform_id": "epics_beamline",
+        "deck_architecture": "beamline_station",
+        "api_level": "RunEngine-1.12",
+        "max_deck_slots": null,
+        "staging_slots": 0,
+        "min_volume_ul": 1.0,
+        "max_volume_ul": 5000.0,
+        "dead_volume_floor_ul": 5.0,
+        "min_temp_c": -196.0,
+        "max_temp_c": 500.0,
+        "high_temp_seal_threshold_c": 80.0,
+        "profiles": [
+          {
+            "platform_id": "epics_beamline",
+            "instrument_model": "Bluesky / EPICS Synchrotron Beamline Endstation",
+            "deck_architecture": "beamline_station",
+            "api_level": "RunEngine-1.12",
+            "max_deck_slots": null,
+            "staging_slots": 0,
+            "min_volume_ul": 1.0,
+            "max_volume_ul": 5000.0,
+            "dead_volume_floor_ul": 5.0,
+            "min_temp_c": -196.0,
+            "max_temp_c": 500.0,
+            "high_temp_seal_threshold_c": 80.0
+          }
+        ]
+      },
+      "analytical_modalities": [
+        "XRD",
+        "SAXS_WAXS",
+        "Raman",
+        "UV-Vis",
+        "optical_imaging"
+      ]
+    },
+    {
+      "id": "or-tools",
+      "name": "OR-Tools",
+      "category": "software",
+      "role": "Combinatorial optimization suite including the CP-SAT constraint solver used in labshift scheduling",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "Apache-2.0",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/google/or-tools/blob/stable/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/google/or-tools"
+        },
+        {
+          "label": "docs",
+          "url": "https://developers.google.com/optimization"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "CP-SAT Model"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "pyjobshop",
+      "name": "PyJobShop",
+      "category": "software",
+      "role": "Constraint-programming scheduling library wrapping Google OR-Tools CP-SAT and CP Optimizer for resource-constrained multi-mode job-shop and workcell scheduling",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/PyJobShop/PyJobShop/blob/main/LICENSE.md",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "docs",
+          "url": "https://pyjobshop.org/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/PyJobShop/PyJobShop"
+        },
+        {
+          "label": "PyPI",
+          "url": "https://pypi.org/project/pyjobshop/"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "PyJobShop Model",
+        "CP-SAT Model"
+      ],
+      "has_simulator": false,
+      "analytical_modalities": [],
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [
+        "job_shop_scheduling",
+        "cp_sat_optimization",
+        "workcell_scheduling"
+      ],
+      "record_count": null,
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "lerobot",
+      "name": "HuggingFace LeRobot",
+      "category": "software",
+      "role": "Open-source embodied manipulation stack, visuomotor policy library (ACT, Diffusion Policy), and standardized Apache Parquet + MP4 trajectory format grounding L1 lab-hands",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "Apache-2.0",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/huggingface/lerobot/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/huggingface/lerobot"
+        },
+        {
+          "label": "HF",
+          "url": "https://huggingface.co/lerobot"
+        }
+      ],
+      "supported_hardware": [
+        "ROS2 Workcells",
+        "Modular SDL Instruments"
+      ],
+      "protocol_formats": [
+        "LeRobot Parquet",
+        "MP4 RGB-D Stream"
+      ],
+      "has_simulator": true,
+      "analytical_modalities": [
+        "optical_imaging"
+      ],
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [
+        "visuomotor_policy_learning",
+        "embodied_manipulation",
+        "imitation_learning"
+      ],
+      "record_count": null,
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "open-reaction-database",
+      "name": "Open Reaction Database (ORD)",
+      "category": "chemistry_and_procurement",
+      "role": "Open schema and curated repository of structured organic reaction conditions, workups, and yields (indexed in assayfold and buy-or-make)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-SA-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://github.com/open-reaction-database/ord-data",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "site",
+          "url": "https://open-reaction-database.org/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/open-reaction-database/ord-schema"
+        },
+        {
+          "label": "HF",
+          "url": "https://huggingface.co/datasets/open-reaction-database/ord-data"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "ORD Protobuf/JSON"
+      ],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "train_academic",
+        "eval_only",
+        "tool_integration"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": "open-reaction-database/ord-data",
+      "doi": null,
+      "tasks": [
+        "reaction_prediction",
+        "condition_recommendation",
+        "yield_modeling"
+      ],
+      "record_count": "2M+ structured organic reactions",
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "uspto-lowe",
+      "name": "USPTO Reactions (Lowe)",
+      "category": "chemistry_and_procurement",
+      "role": "Public-domain chemical reactions extracted from US patents (1976-2016) bridging XDL synthesis and buy-or-make route lookup",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC0-1.0",
+      "osi_approved": false,
+      "license_evidence": "https://doi.org/10.6084/m9.figshare.5104873.v1",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "DOI",
+          "url": "https://doi.org/10.6084/m9.figshare.5104873.v1"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "Reaction SMILES",
+        "CML"
+      ],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": "10.6084/m9.figshare.5104873.v1",
+      "tasks": [
+        "retrosynthesis",
+        "forward_prediction",
+        "procedure_extraction"
+      ],
+      "record_count": "1.8M+ patent chemical reactions (grants + applications)",
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "aizynthfinder",
+      "name": "AiZynthFinder",
+      "category": "chemistry_and_procurement",
+      "role": "Monte Carlo tree search retrosynthetic route planner backing multi-step makeability checks in buy-or-make",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/MolecularAI/aizynthfinder/blob/master/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/MolecularAI/aizynthfinder"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "Reaction Tree JSON",
+        "SMILES"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [
+        "retrosynthesis",
+        "stock_triage"
+      ],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "rdkit",
+      "name": "RDKit",
+      "category": "chemistry_and_procurement",
+      "role": "Open-source cheminformatics, SMILES/InChIKey canonicalization, and SMARTS reaction engine across Auto-Lab",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "BSD-3-Clause",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/rdkit/rdkit/blob/master/license.txt",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "site",
+          "url": "https://www.rdkit.org/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/rdkit/rdkit"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "SMILES",
+        "InChI",
+        "SMARTS",
+        "SDF"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "pubchem-pug-rest",
+      "name": "PubChem PUG REST",
+      "category": "chemistry_and_procurement",
+      "role": "NCBI programmatic chemical structure, safety GHS, and commercial vendor directory API queried by buy-or-make (<= 5 req/s)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC0-1.0",
+      "osi_approved": false,
+      "license_evidence": "https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "docs",
+          "url": "https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "PUG REST JSON/XML"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration",
+        "rag_pointer_only"
+      ],
+      "scraping_policy": "public_api_rate_limited",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "elabftw",
+      "name": "eLabFTW",
+      "category": "chemistry_and_procurement",
+      "role": "Open-source electronic lab notebook (ELN) and chemical/sample inventory manager with OpenAPI REST interface",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "AGPL-3.0-only",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/elabftw/elabftw/blob/master/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "site",
+          "url": "https://www.elabftw.net/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/elabftw/elabftw"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "eLabFTW JSON/RO-Crate"
+      ],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration"
+      ],
+      "scraping_policy": "public_api_rate_limited",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "protocols-io",
+      "name": "protocols.io",
+      "category": "dataset",
+      "role": "Open repository of community wet-lab protocols with versioned DOIs and rate-limited REST API",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://www.protocols.io/terms",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "site",
+          "url": "https://www.protocols.io/"
+        },
+        {
+          "label": "API",
+          "url": "https://www.protocols.io/developers"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "protocols.io JSON"
+      ],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "rag_pointer_only",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "public_api_rate_limited",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [
+        "protocol_retrieval",
+        "step_parsing"
+      ],
+      "record_count": "Public open-access protocol collection via REST API v3/v4",
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "bio-protocol",
+      "name": "Bio-protocol",
+      "category": "dataset",
+      "role": "Peer-reviewed life-science protocol journal; individual articles carry per-article copyright terms",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "LicenseRef-Per-Article",
+      "osi_approved": false,
+      "license_evidence": "https://bio-protocol.org/",
+      "commercial_use_ok": false,
+      "links": [
+        {
+          "label": "bio-protocol.org",
+          "url": "https://bio-protocol.org/"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "rag_pointer_only"
+      ],
+      "scraping_policy": "no_bulk_scraping_per_article",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [
+        "literature_reference"
+      ],
+      "record_count": "4,500+ peer-reviewed protocol articles (no bulk scraping)",
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "wlp",
+      "name": "Wet Lab Protocols (WLP)",
+      "category": "dataset",
+      "role": "Fine-grained span and action-graph annotated wet-lab protocol corpus used in assayfold and lab-ears",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/chaitanya2334/WLP-Dataset/blob/master/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/chaitanya2334/WLP-Dataset"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": null,
+      "tasks": [
+        "ner",
+        "relation_extraction",
+        "action_graph"
+      ],
+      "record_count": "622 annotated protocols",
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "bioplanner",
+      "name": "BioPlanner (BioProt)",
+      "category": "dataset",
+      "role": "Automatic evaluation benchmark for translating biology protocol goals into structured pseudocode functions",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "NOASSERTION",
+      "osi_approved": false,
+      "license_evidence": "https://github.com/bioplanner/bioplanner",
+      "commercial_use_ok": false,
+      "links": [
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2310.10632"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/bioplanner/bioplanner"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Held-out planning benchmark; exclude evaluation splits from L3 post-training.",
+      "huggingface_id": null,
+      "doi": "10.48550/arXiv.2310.10632",
+      "tasks": [
+        "planning",
+        "next_step_prediction",
+        "pseudocode_generation"
+      ],
+      "record_count": "100 curated evaluation protocols (BioProt)",
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "bioprobench",
+      "name": "BioProBench",
+      "category": "dataset",
+      "role": "Multi-task biological protocol benchmark aligned with assayfold (`CC-BY-NC-4.0`, non-commercial)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-NC-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://github.com/YuyangSunshine/bioprobench",
+      "commercial_use_ok": false,
+      "links": [
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2505.07889"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/YuyangSunshine/bioprobench"
+        },
+        {
+          "label": "HF",
+          "url": "https://huggingface.co/datasets/BioProBench/BioProBench"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Non-commercial held-out benchmark; never ingest into commercial pipelines or L3 training.",
+      "huggingface_id": "BioProBench/BioProBench",
+      "doi": "10.48550/arXiv.2505.07889",
+      "tasks": [
+        "qa",
+        "ordering",
+        "error_detection",
+        "generation"
+      ],
+      "record_count": "4,333 test items (PQA 1,200; ORD 1,161; ERR 1,200; GEN 772)",
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "lab-bench",
+      "name": "LAB-Bench",
+      "category": "dataset",
+      "role": "FutureHouse biology research evaluation suite including ProtocolQA, LitQA2, DbQA, and CloningScenarios",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-SA-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://huggingface.co/datasets/futurehouse/lab-bench",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2407.10362"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Future-House/LAB-Bench"
+        },
+        {
+          "label": "HF",
+          "url": "https://huggingface.co/datasets/futurehouse/lab-bench"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Contains benchmark canary strings; strictly eval_only — never train on LAB-Bench splits.",
+      "huggingface_id": "futurehouse/lab-bench",
+      "doi": "10.48550/arXiv.2407.10362",
+      "tasks": [
+        "qa",
+        "protocol_qa",
+        "lit_qa",
+        "db_qa",
+        "seq_qa"
+      ],
+      "record_count": "1,967 rows across 8 subsets (108 ProtocolQA)",
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "finebio",
+      "name": "FineBio",
+      "category": "dataset",
+      "role": "Multi-view egocentric and third-person video dataset of wet-lab biological experiments with hierarchical atomic-action, object, and step annotations (CVPR 2024 / IJCV 2025)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "LicenseRef-FineBio-NonCommercial",
+      "osi_approved": false,
+      "license_evidence": "https://github.com/aistairc/FineBio/blob/main/FineBio_License_Agreement.pdf",
+      "commercial_use_ok": false,
+      "links": [
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2402.00293"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/aistairc/FineBio"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "FineBio Action TXT",
+        "COCO Object JSON"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [
+        "optical_imaging"
+      ],
+      "allowed_purposes": [
+        "eval_only"
+      ],
+      "scraping_policy": "no_bulk_scraping_per_article",
+      "contamination_warning": "Signed non-commercial research license agreement required for video/annotation access; exclude FineBio splits from autonomous training corpora.",
+      "huggingface_id": null,
+      "doi": "10.1007/s11263-025-02523-2",
+      "tasks": [
+        "atomic_action_detection",
+        "step_segmentation",
+        "manipulated_object_detection"
+      ],
+      "record_count": "32 participants across 7 molecular biology protocols (egocentric + 5 third-person cameras)",
+      "last_checked": "2026-11-25"
+    },
+    {
+      "id": "chembench",
+      "name": "ChemBench",
+      "category": "dataset",
+      "role": "Automated chemistry, analytical spectroscopy, materials, and lab-safety reasoning benchmark suite (Nature Chemistry 2025)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/lamalab-org/chembench/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2404.01475"
+        },
+        {
+          "label": "docs",
+          "url": "https://lamalab-org.github.io/chembench/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/lamalab-org/chembench"
+        },
+        {
+          "label": "HF",
+          "url": "https://huggingface.co/datasets/jablonkagroup/ChemBench"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "BIG-bench JSON",
+        "SMILES"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [
+        "NMR",
+        "FTIR",
+        "LC-MS",
+        "UV-Vis",
+        "XRD"
+      ],
+      "allowed_purposes": [
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Contains benchmark canary strings and strict evaluation-only notice; never ingest ChemBench splits into L3 post-training or pretraining.",
+      "huggingface_id": "jablonkagroup/ChemBench",
+      "doi": "10.48550/arXiv.2404.01475",
+      "tasks": [
+        "chemistry_qa",
+        "chemical_safety",
+        "spectrum_reasoning",
+        "stoichiometry"
+      ],
+      "record_count": "2,700+ expert-curated chemistry and materials question-answer items",
+      "last_checked": "2026-11-25"
+    },
+    {
+      "id": "bixbench",
+      "name": "BixBench",
+      "category": "dataset",
+      "role": "FutureHouse agentic computational biology and bioinformatics evaluation suite over real-world research analysis capsules (2025)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "Apache-2.0",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/Future-House/BixBench/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2503.00096"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Future-House/BixBench"
+        },
+        {
+          "label": "HF",
+          "url": "https://huggingface.co/datasets/futurehouse/BixBench"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "Jupyter Capsule",
+        "Python/R/Bash"
+      ],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Held-out agentic bioinformatics benchmark (companion to LAB-Bench); strictly eval_only — exclude all capsules and questions from L3 training.",
+      "huggingface_id": "futurehouse/BixBench",
+      "doi": "10.48550/arXiv.2503.00096",
+      "tasks": [
+        "agentic_bioinformatics",
+        "hypothesis_validation",
+        "code_execution_qa"
+      ],
+      "record_count": "205 multi-step questions derived from 60 real-world analysis capsules",
+      "last_checked": "2026-11-25"
+    },
+    {
+      "id": "massspecgym",
+      "name": "MassSpecGym",
+      "category": "dataset",
+      "role": "Tandem mass spectrometry (MS/MS) molecular discovery, retrieval, and de novo structure generation benchmark with Murcko-Histamine splits (NeurIPS 2024)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/pluskal-lab/MassSpecGym/blob/main/LICENCE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2410.23326"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/pluskal-lab/MassSpecGym"
+        },
+        {
+          "label": "HF",
+          "url": "https://huggingface.co/datasets/roman-bushuiev/MassSpecGym"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "MGF",
+        "MZML",
+        "SMILES"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [
+        "LC-MS"
+      ],
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Preserve Murcko-Histamine scaffold-disjoint evaluation splits; never fit models on held-out test MS/MS spectra.",
+      "huggingface_id": "roman-bushuiev/MassSpecGym",
+      "doi": "10.48550/arXiv.2410.23326",
+      "tasks": [
+        "de_novo_molecule_generation",
+        "molecule_retrieval",
+        "spectrum_simulation"
+      ],
+      "record_count": "231,000+ curated MS/MS spectra across ~29,000 unique molecules",
+      "last_checked": "2026-11-25"
+    },
+    {
+      "id": "multimodal-spectroscopic-dataset",
+      "name": "Multimodal Spectroscopic Dataset (MSD)",
+      "category": "dataset",
+      "role": "Aligned 1H-NMR, 13C-NMR, HSQC-NMR, FTIR, and positive/negative MS/MS molecular structure elucidation corpus from IBM rxn4chemistry (NeurIPS 2024)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CDLA-Sharing-1.0",
+      "osi_approved": false,
+      "license_evidence": "https://zenodo.org/records/11611178",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2407.17492"
+        },
+        {
+          "label": "Zenodo",
+          "url": "https://zenodo.org/records/11611178"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/rxn4chemistry/multimodal-spectroscopic-dataset"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "SMILES",
+        "Spectra Parquet/CSV"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [
+        "NMR",
+        "FTIR",
+        "LC-MS"
+      ],
+      "allowed_purposes": [
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": "10.5281/zenodo.11611178",
+      "tasks": [
+        "structure_elucidation",
+        "forward_spectrum_prediction",
+        "functional_group_identification"
+      ],
+      "record_count": "790,000 reaction-derived molecules with aligned NMR, FTIR, and MS/MS spectra",
+      "last_checked": "2026-11-25"
+    },
+    {
+      "id": "aqsoldb",
+      "name": "AqSolDB",
+      "category": "dataset",
+      "role": "Curated experimental aqueous solubility reference set and RDKit 2D descriptor corpus grounding self-driving lab formulation and lab-decide calibration",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC0-1.0",
+      "osi_approved": false,
+      "license_evidence": "https://doi.org/10.7910/DVN/OVHAW8",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "Dataverse",
+          "url": "https://doi.org/10.7910/DVN/OVHAW8"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/mcsorkun/AqSolDB"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "CSV",
+        "SMILES",
+        "InChI"
+      ],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": "10.1038/s41597-019-0151-1",
+      "tasks": [
+        "solubility_prediction",
+        "formulation_screening",
+        "uncertainty_calibration"
+      ],
+      "record_count": "9,982 unique compounds standardized across 9 experimental solubility datasets",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "calisol-23",
+      "name": "CALiSol-23",
+      "category": "dataset",
+      "role": "Experimental non-aqueous Li-ion electrolyte ionic conductivity atlas across lithium salts and solvents for autonomous battery formulation (Scientific Data 2024)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "NOASSERTION",
+      "osi_approved": false,
+      "license_evidence": "https://github.com/Pele0599/CALiSol-23",
+      "commercial_use_ok": false,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Pele0599/CALiSol-23"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "CSV",
+        "SMILES"
+      ],
+      "has_simulator": null,
+      "allowed_purposes": [
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Upstream repository states no explicit data license (NOASSERTION); exclude from training pipelines until upstream licensing is verified.",
+      "huggingface_id": null,
+      "doi": "10.1038/s41597-024-03575-8",
+      "tasks": [
+        "electrolyte_conductivity",
+        "bayesian_optimization",
+        "formulation_design"
+      ],
+      "record_count": "13,825 experimental ionic conductivity measurements (38 solvents, 14 lithium salts)",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "crystallography-open-database",
+      "name": "Crystallography & Raman Open Databases (COD / ROD)",
+      "category": "dataset",
+      "role": "Public-domain peer-reviewed CIF crystal structures and companion Raman spectra grounding XRD phase identification and lab-attrib NNLS deconvolution",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC0-1.0",
+      "osi_approved": false,
+      "license_evidence": "https://www.crystallography.net/cod/#license",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "COD",
+          "url": "https://www.crystallography.net/cod/"
+        },
+        {
+          "label": "ROD",
+          "url": "https://solsa.crystallography.net/rod/"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "CIF",
+        "JCAMP-DX"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [
+        "XRD",
+        "Raman"
+      ],
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only",
+        "tool_integration"
+      ],
+      "scraping_policy": "public_api_rate_limited",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": "10.1107/S0021889809016690",
+      "tasks": [
+        "phase_identification",
+        "xrd_deconvolution",
+        "raman_matching",
+        "crystal_structure_lookup"
+      ],
+      "record_count": "520,000+ peer-reviewed CIF crystal structures (COD) and companion CC0 Raman spectra (ROD)",
+      "last_checked": "2026-11-25"
+    },
+    {
+      "id": "omat24",
+      "name": "Open Materials 2024 (OMat24)",
+      "category": "dataset",
+      "role": "Meta FAIR large-scale non-equilibrium inorganic crystal structure, DFT energy, force, and stress corpus for autonomous solid-state discovery (2024)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://huggingface.co/datasets/facebook/OMAT24",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2410.12771"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/facebookresearch/fairchem"
+        },
+        {
+          "label": "HF",
+          "url": "https://huggingface.co/datasets/facebook/OMAT24"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "ASE LMDB",
+        "CIF",
+        "EXTXYZ"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [
+        "XRD"
+      ],
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": "facebook/OMAT24",
+      "doi": "10.48550/arXiv.2410.12771",
+      "tasks": [
+        "interatomic_potentials",
+        "structure_relaxation",
+        "materials_discovery"
+      ],
+      "record_count": "118M+ DFT single-point inorganic crystal structure calculations",
+      "last_checked": "2026-11-25"
+    },
+    {
+      "id": "dcase-task2-asd",
+      "name": "DCASE Task 2 Machine Audio (2024-2026)",
+      "category": "dataset",
+      "role": "First-shot and noise-aware unsupervised anomalous sound detection audio benchmark across industrial and robotic mechanisms grounding L2 lab-ears",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-NC-SA-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://zenodo.org/records/10902294",
+      "commercial_use_ok": false,
+      "links": [
+        {
+          "label": "Zenodo",
+          "url": "https://zenodo.org/records/10902294"
+        },
+        {
+          "label": "DCASE 2024",
+          "url": "https://dcase.community/challenge2024/task-first-shot-unsupervised-anomalous-sound-detection-for-machine-condition-monitoring"
+        },
+        {
+          "label": "DCASE 2025",
+          "url": "https://dcase.community/challenge2025/task-first-shot-unsupervised-anomalous-sound-detection-for-machine-condition-monitoring"
+        },
+        {
+          "label": "DCASE 2026",
+          "url": "https://dcase.community/challenge2026/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/nttcslab/dcase2023_task2_baseline_ae"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "WAV (16 kHz)"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [
+        "acoustic_monitoring"
+      ],
+      "allowed_purposes": [
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Non-commercial CC-BY-NC-SA-4.0 audio corpus; block from commercial training and isolate challenge evaluation clips from autoencoder fitting.",
+      "huggingface_id": null,
+      "doi": "10.5281/zenodo.10902294",
+      "tasks": [
+        "anomalous_sound_detection",
+        "machine_condition_monitoring",
+        "domain_shift_audio"
+      ],
+      "record_count": "16+ machine types (RoboticArm, 3DPrinter, Gearbox, Valve, Pump, Fan, Bearing, Slide rail)",
+      "last_checked": "2026-11-25"
+    },
+    {
+      "id": "droid",
+      "name": "DROID",
+      "category": "dataset",
+      "role": "Large-scale in-the-wild 7-DoF robot manipulation trajectory dataset with calibrated stereo wrist and exterior RGB-D streams grounding L1 lab-hands (RSS 2024)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://droid-dataset.github.io/",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "site",
+          "url": "https://droid-dataset.github.io/"
+        },
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2403.12945"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/droid-dataset/droid_policy_learning"
+        }
+      ],
+      "supported_hardware": [
+        "Franka Emika Panda 7-DoF Arm"
+      ],
+      "protocol_formats": [
+        "RLDS",
+        "LeRobot Parquet",
+        "HDF5"
+      ],
+      "has_simulator": false,
+      "analytical_modalities": [
+        "optical_imaging"
+      ],
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": "10.48550/arXiv.2403.12945",
+      "tasks": [
+        "visuomotor_policy_learning",
+        "embodied_manipulation",
+        "imitation_learning"
+      ],
+      "record_count": "76,000 demonstration trajectories (350 hours across 564 scenes and 86 tasks)",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "bigsoldb-2",
+      "name": "BigSolDB 2.0",
+      "category": "dataset",
+      "role": "Multi-solvent temperature-dependent organic compound experimental solubility dataset across organic solvents and water (Scientific Data 2025)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://zenodo.org/records/15094979",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "DOI",
+          "url": "https://doi.org/10.1038/s41597-025-05559-8"
+        },
+        {
+          "label": "Zenodo",
+          "url": "https://zenodo.org/records/15094979"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/levakrasnovs/BigSolDBv2.0"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "CSV",
+        "SMILES",
+        "InChI"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [],
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": "10.1038/s41597-025-05559-8",
+      "tasks": [
+        "solubility_prediction",
+        "solvent_selection",
+        "temperature_extrapolation"
+      ],
+      "record_count": "~125,000 experimental multi-solvent solubility measurements across 243-425 K",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "bh-hte-ood",
+      "name": "Buchwald-Hartwig HTE OOD Dataset (Schwaller Group)",
+      "category": "dataset",
+      "role": "Curated Buchwald-Hartwig Pd-catalyzed C-N cross-coupling high-throughput experimentation (HTE) out-of-distribution generalization benchmark (Nature Computational Science 2026)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://zenodo.org/records/17634928",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "DOI",
+          "url": "https://doi.org/10.1038/s43588-026-01017-6"
+        },
+        {
+          "label": "Zenodo",
+          "url": "https://zenodo.org/records/17634928"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/schwallergroup/bh-hte-ood"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "CSV",
+        "Reaction SMILES"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [
+        "LC-MS",
+        "UV-Vis"
+      ],
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Preserve out-of-distribution (OOD) substrate/ligand evaluation splits when benchmarking yield generalization.",
+      "huggingface_id": null,
+      "doi": "10.1038/s43588-026-01017-6",
+      "tasks": [
+        "reaction_yield_prediction",
+        "ood_generalization",
+        "active_learning_hte"
+      ],
+      "record_count": "~27,500 standardized Buchwald-Hartwig HTE reactions (11.3k active-learning + 16.2k literature HTE)",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "paroutes",
+      "name": "PaRoutes 2.0",
+      "category": "dataset",
+      "role": "Multi-step retrosynthesis route-prediction benchmark and purchasable building-block stock sets grounding buy-or-make CASP evaluation (Digital Discovery)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://zenodo.org/records/6275421",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/MolecularAI/PaRoutes"
+        },
+        {
+          "label": "Zenodo",
+          "url": "https://zenodo.org/records/6275421"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "Reaction Tree JSON",
+        "SMILES"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [],
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Exclude held-out n1/n5 patent target routes (10,000 routes each) from single-step template/policy training.",
+      "huggingface_id": null,
+      "doi": "10.1039/D2DD00015F",
+      "tasks": [
+        "retrosynthesis",
+        "multi_step_route_planning",
+        "stock_triage"
+      ],
+      "record_count": "20,000 benchmark multi-step synthetic routes (n1 + n5) plus ~1M curated patent reactions and stock lists",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "orderly",
+      "name": "ORDerly",
+      "category": "dataset",
+      "role": "Reproducible data-cleaning pipeline and standardized forward/condition prediction benchmark extracted from the Open Reaction Database (JCIM 2024)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://doi.org/10.6084/m9.figshare.23298467.v4",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "Figshare",
+          "url": "https://doi.org/10.6084/m9.figshare.23298467.v4"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/sustainable-processes/orderly"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "Parquet",
+        "Reaction SMILES"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [],
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": "10.1021/acs.jcim.4c00292",
+      "tasks": [
+        "condition_recommendation",
+        "forward_reaction_prediction",
+        "reaction_cleaning"
+      ],
+      "record_count": "~780,000 cleaned and canonicalized organic reactions with reagents, solvents, and catalysts",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "coconut-2",
+      "name": "COCONUT 2.0",
+      "category": "dataset",
+      "role": "Curated Collection of Open Natural Products database with standardized stereochemistry, taxonomy, and source annotations (Nucleic Acids Research 2025)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC0-1.0",
+      "osi_approved": false,
+      "license_evidence": "https://coconut.naturalproducts.net/",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "site",
+          "url": "https://coconut.naturalproducts.net/"
+        },
+        {
+          "label": "docs",
+          "url": "https://steinbeck-lab.github.io/coconut/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Steinbeck-Lab/coconut"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "SDF",
+        "SMILES",
+        "InChI",
+        "CSV"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [],
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only",
+        "tool_integration"
+      ],
+      "scraping_policy": "public_api_rate_limited",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": "10.1093/nar/gkae1063",
+      "tasks": [
+        "natural_product_discovery",
+        "de_novo_molecule_generation",
+        "pharmacophore_screening"
+      ],
+      "record_count": "~700,000 curated open natural product chemical structures across 60+ open data sources",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "opxrd",
+      "name": "opXRD",
+      "category": "dataset",
+      "role": "Multi-institution open experimental powder X-ray diffraction (pXRD) corpus grounding crystal phase identification and L4 lab-attrib NNLS deconvolution (2025)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://zenodo.org/records/15298026",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2503.05577"
+        },
+        {
+          "label": "Zenodo",
+          "url": "https://zenodo.org/records/15298026"
+        },
+        {
+          "label": "HF",
+          "url": "https://huggingface.co/datasets/caobin/opxrd_hkust_expdata"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "XY/CSV Diffractogram",
+        "CIF"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [
+        "XRD"
+      ],
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": "10.48550/arXiv.2503.05577",
+      "tasks": [
+        "phase_identification",
+        "xrd_deconvolution",
+        "experimental_diffractogram_matching"
+      ],
+      "record_count": "Multi-institution experimental powder XRD patterns (tens of thousands of labeled and unlabeled scans)",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "alab-gpss",
+      "name": "Ceder Group A-Lab / GPSS",
+      "category": "dataset",
+      "role": "Autonomous solid-state powder synthesis campaign records, experimental XRD diffractograms, and DARA automated Rietveld Rwp refinements from UC Berkeley / LBNL A-Lab and GPSS",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://doi.org/10.1038/s41586-023-06734-w",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "DOI",
+          "url": "https://doi.org/10.1038/s41586-023-06734-w"
+        },
+        {
+          "label": "GPSS GitHub",
+          "url": "https://github.com/CederGroupHub/alab_gpss_public"
+        },
+        {
+          "label": "DARA XRD",
+          "url": "https://github.com/CederGroupHub/dara"
+        },
+        {
+          "label": "AlabOS",
+          "url": "https://github.com/CederGroupHub/alabos"
+        }
+      ],
+      "supported_hardware": [
+        "Modular SDL Instruments"
+      ],
+      "protocol_formats": [
+        "XRD JSON/CSV",
+        "CIF",
+        "Rietveld Rwp Report"
+      ],
+      "has_simulator": false,
+      "analytical_modalities": [
+        "XRD"
+      ],
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": "10.1038/s41586-023-06734-w",
+      "tasks": [
+        "solid_state_synthesis_planning",
+        "rietveld_rwp_refinement",
+        "xrd_deconvolution"
+      ],
+      "record_count": "355+ autonomous solid-state trial syntheses (58 targets in A-Lab + GPSS halide spinel XRD/Rwp campaigns)",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "ehrsql-2024",
+      "name": "EHRSQL-2024",
+      "category": "dataset",
+      "role": "Abstention-aware clinical electronic health record (MIMIC-IV SQLite) text-to-SQL reliability benchmark grounding L4 lab-verify and L6 abstention gates (NAACL ClinicalNLP 2024)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://github.com/glee4810/ehrsql-2024/blob/master/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2405.06673"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/glee4810/ehrsql-2024"
+        },
+        {
+          "label": "EHRSQL",
+          "url": "https://github.com/glee4810/EHRSQL"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "SQLite",
+        "JSON"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [],
+      "allowed_purposes": [
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Held-out abstention-aware clinical SQLite benchmark; strictly eval_only - never ingest EHRSQL-2024 splits into L3 post-training.",
+      "huggingface_id": null,
+      "doi": "10.48550/arXiv.2405.06673",
+      "tasks": [
+        "text_to_sql",
+        "abstention_calibration",
+        "clinical_database_qa"
+      ],
+      "record_count": "5,124 MIMIC-IV clinical SQLite question-SQL/unanswerable pairs across train/valid/test splits",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "spider2",
+      "name": "Spider 2.0",
+      "category": "dataset",
+      "role": "Enterprise and scientific multi-dialect text-to-SQL workflow benchmark (BigQuery, Snowflake, SQLite) grounding L4 lab-verify SQL execution gates (ICLR 2025)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/xlang-ai/Spider2/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "site",
+          "url": "https://spider2-sql.github.io/"
+        },
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2411.07763"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/xlang-ai/Spider2"
+        },
+        {
+          "label": "HF",
+          "url": "https://huggingface.co/datasets/xlangai/spider2-lite"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "SQLite",
+        "BigQuery/Snowflake SQL",
+        "JSONL"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [],
+      "allowed_purposes": [
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Held-out enterprise/scientific text-to-SQL evaluation suite; strictly eval_only - exclude all Spider 2.0 tasks and gold SQL scripts from L3 training.",
+      "huggingface_id": "xlangai/spider2-lite",
+      "doi": "10.48550/arXiv.2411.07763",
+      "tasks": [
+        "text_to_sql",
+        "agentic_sql_workflow",
+        "execution_verification"
+      ],
+      "record_count": "632 real-world enterprise/scientific text-to-SQL workflow tasks (547 Spider2-Lite + Snow/Agent subsets)",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "putnambench",
+      "name": "PutnamBench",
+      "category": "dataset",
+      "role": "Competition-level undergraduate formal theorem-proving benchmark in Lean 4, Isabelle, and Coq backing L4 lab-verify and L6 YLM formal reasoning evaluation (NeurIPS 2024)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "Apache-2.0 AND MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/trishullab/PutnamBench",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "site",
+          "url": "https://trishullab.github.io/PutnamBench/"
+        },
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2407.11214"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/trishullab/PutnamBench"
+        },
+        {
+          "label": "HF",
+          "url": "https://huggingface.co/datasets/amitayusht/PutnamBench"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "Lean 4",
+        "Isabelle",
+        "Coq"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [],
+      "allowed_purposes": [
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Held-out Putnam formal mathematics benchmark; strictly eval_only - never train neural theorem provers on PutnamBench formalizations.",
+      "huggingface_id": "amitayusht/PutnamBench",
+      "doi": "10.48550/arXiv.2407.11214",
+      "tasks": [
+        "formal_theorem_proving",
+        "lean4_verification",
+        "mathematical_reasoning"
+      ],
+      "record_count": "640+ formalized William Lowell Putnam Mathematical Competition problems (1962-2023) in Lean 4",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "uci-gas-sensor-drift",
+      "name": "UCI #224 Gas Sensor Array 36-Month Drift",
+      "category": "dataset",
+      "role": "36-month longitudinal 16-sensor metal-oxide (MOX) chemiresistive gas sensor array drift corpus across 6 volatile analytes grounding sensor calibration and drift adaptation",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC-BY-4.0",
+      "osi_approved": false,
+      "license_evidence": "https://archive.ics.uci.edu/dataset/224/gas+sensor+array+drift+dataset",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "UCI #224",
+          "url": "https://archive.ics.uci.edu/dataset/224/gas+sensor+array+drift+dataset"
+        },
+        {
+          "label": "DOI",
+          "url": "https://doi.org/10.24432/C5RP6W"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "LIBSVM/CSV Batches"
+      ],
+      "has_simulator": null,
+      "analytical_modalities": [
+        "chemiresistive_gas_sensor"
+      ],
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": "10.24432/C5RP6W",
+      "tasks": [
+        "sensor_drift_compensation",
+        "gas_classification",
+        "temporal_domain_adaptation"
+      ],
+      "record_count": "13,910 measurements across 10 chronological batches (36 months, 16 MOX sensors, 6 pure gases)",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "layered-depth",
+      "name": "Princeton LayeredDepth",
+      "category": "dataset",
+      "role": "Real and Infinigen-synthetic multi-layer RGB-D perception corpus for transparent glassware, vessels, and refractive surfaces grounding L1 lab-hands visual perception (ICCV 2025)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "CC0-1.0",
+      "osi_approved": false,
+      "license_evidence": "https://huggingface.co/datasets/princeton-vl/LayeredDepth",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "site",
+          "url": "https://layereddepth.cs.princeton.edu/"
+        },
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2503.11633"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/princeton-vl/LayeredDepth"
+        },
+        {
+          "label": "HF",
+          "url": "https://huggingface.co/datasets/princeton-vl/LayeredDepth"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [
+        "PNG/Parquet Multi-Layer Depth"
+      ],
+      "has_simulator": true,
+      "analytical_modalities": [
+        "optical_imaging"
+      ],
+      "allowed_purposes": [
+        "train_commercial",
+        "train_academic",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": "princeton-vl/LayeredDepth",
+      "doi": "10.48550/arXiv.2503.11633",
+      "tasks": [
+        "transparent_object_depth",
+        "multi_layer_depth_estimation",
+        "glassware_perception"
+      ],
+      "record_count": "1,500 real-world annotated images + 15,300 synthetic multi-layer transparent-object scenes",
+      "last_checked": "2026-11-27"
+    },
+    {
+      "id": "labutopia",
+      "name": "LabUtopia",
+      "category": "simulation_and_verification",
+      "role": "High-fidelity Isaac-based lab scenes and hierarchical embodied agent benchmark (curated in L4 lab-rehearsal)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/Rui-li023/LabUtopia/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2505.22634"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/Rui-li023/LabUtopia"
+        },
+        {
+          "label": "lab-rehearsal",
+          "url": "https://github.com/yaniguan/lab-rehearsal"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "eval_only",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": "10.48550/arXiv.2505.22634",
+      "tasks": [
+        "embodied_manipulation",
+        "hierarchical_planning"
+      ],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "autobio",
+      "name": "AutoBio",
+      "category": "simulation_and_verification",
+      "role": "MuJoCo biology lab manipulation simulation for pipetting, centrifuges, and thermal cyclers (curated in L4 lab-rehearsal)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "NOASSERTION",
+      "osi_approved": false,
+      "license_evidence": "https://github.com/autobio-bench/AutoBio",
+      "commercial_use_ok": false,
+      "links": [
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2505.14030"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/autobio-bench/AutoBio"
+        },
+        {
+          "label": "lab-rehearsal",
+          "url": "https://github.com/yaniguan/lab-rehearsal"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Held-out embodied lab manipulation benchmark (NOASSERTION license); exclude evaluation scenes from L3 training corpora.",
+      "huggingface_id": null,
+      "doi": "10.48550/arXiv.2505.14030",
+      "tasks": [
+        "pipetting_sim",
+        "instrument_manipulation"
+      ],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "matterix",
+      "name": "MATTERIX",
+      "category": "simulation_and_verification",
+      "role": "Multiscale digital twin combining robotic manipulation, liquid/powder handling, and reaction kinetics (curated in L4 lab-rehearsal)",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "NOASSERTION",
+      "osi_approved": false,
+      "license_evidence": "https://arxiv.org/abs/2601.13232",
+      "commercial_use_ok": false,
+      "links": [
+        {
+          "label": "paper",
+          "url": "https://arxiv.org/abs/2601.13232"
+        },
+        {
+          "label": "lab-rehearsal",
+          "url": "https://github.com/yaniguan/lab-rehearsal"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": true,
+      "allowed_purposes": [
+        "tool_integration",
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": "10.48550/arXiv.2601.13232",
+      "tasks": [
+        "digital_twin",
+        "chemistry_simulation"
+      ],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "lean4-minif2f",
+      "name": "Lean 4 & miniF2F",
+      "category": "simulation_and_verification",
+      "role": "Interactive theorem prover kernel and formal benchmark backing L4 lab-verify and L6 YLM LabLean proofs",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "Apache-2.0",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/leanprover/lean4/blob/master/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "Lean 4",
+          "url": "https://github.com/leanprover/lean4"
+        },
+        {
+          "label": "miniF2F",
+          "url": "https://github.com/facebookresearch/miniF2F"
+        },
+        {
+          "label": "lab-verify",
+          "url": "https://github.com/yaniguan/lab-verify"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "tool_integration",
+        "eval_only",
+        "train_commercial",
+        "train_academic"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": null,
+      "huggingface_id": null,
+      "doi": "10.48550/arXiv.2109.00110",
+      "tasks": [
+        "formal_verification",
+        "theorem_proving"
+      ],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    },
+    {
+      "id": "spider-2",
+      "name": "Spider 2.0",
+      "category": "simulation_and_verification",
+      "role": "Enterprise database-grounded text-to-SQL benchmark cross-indexed with L4 lab-verify 4-layer SQL gate",
+      "layer": null,
+      "maintenance_status": "active",
+      "spdx_license": "MIT",
+      "osi_approved": true,
+      "license_evidence": "https://github.com/xlang-ai/Spider2/blob/main/LICENSE",
+      "commercial_use_ok": true,
+      "links": [
+        {
+          "label": "site",
+          "url": "https://spider2-sql.github.io/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/xlang-ai/Spider2"
+        },
+        {
+          "label": "lab-verify",
+          "url": "https://github.com/yaniguan/lab-verify"
+        }
+      ],
+      "supported_hardware": [],
+      "protocol_formats": [],
+      "has_simulator": false,
+      "allowed_purposes": [
+        "eval_only"
+      ],
+      "scraping_policy": "git_or_hf_download",
+      "contamination_warning": "Held-out SQL benchmark cross-referenced with lab-verify.",
+      "huggingface_id": null,
+      "doi": "10.48550/arXiv.2411.07763",
+      "tasks": [
+        "text_to_sql",
+        "execution_verification"
+      ],
+      "record_count": null,
+      "last_checked": "2026-11-18"
+    }
+  ]
+}
