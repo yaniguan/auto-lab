@@ -3,23 +3,37 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "autolab-hub"
-version = "0.1.0"
-description = "Unified architecture hub, catalog CLI, closed-loop simulator, and audit index for the 7-layer Robot AI Auto-Lab stack."
+name = "autolab"
+version = "0.2.0"
+description = "One package for the self-driving lab stack: protocol IR, rehearsal and safety gates, scheduling, hardware execution, and experiment decisions."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
-authors = [
-  {name = "Yani Guan"}
+authors = [{name = "Yani Guan"}]
+dependencies = [
+  "numpy>=1.24",
+  "pyyaml>=6.0",
 ]
-dependencies = []
 
 [project.optional-dependencies]
+# Protocol IR (pydantic models) and the sourcing layer (RDKit, HTTP catalog clients).
+chem = ["pydantic>=2.5", "rdkit>=2023.9", "httpx>=0.25"]
+# Bayesian design, conformal prediction, attribution, motion planning.
+decision = ["scipy>=1.10", "scikit-learn>=1.3", "pandas>=2.0", "threadpoolctl>=3.1"]
+# CP-SAT scheduling.
+schedule = ["ortools>=9.8"]
+# Signed safety envelopes in the gate.
+gate = ["cryptography>=41"]
+# Differential checks against the official Opentrons simulator.
+opentrons = ["opentrons>=8.0"]
+all = ["autolab[chem,decision,schedule,gate]"]
 dev = [
+  "autolab[all]",
+  "jsonschema>=4.19",
   "pytest>=7.4",
-]
-real-data = [
-  "opentrons>=8.0",
+  "pytest-xdist>=3.5",
+  "pytest-timeout>=2.2",
+  "ruff>=0.5",
 ]
 
 [project.scripts]
@@ -29,6 +43,21 @@ autolab = "autolab.cli:main"
 where = ["."]
 include = ["autolab*"]
 
+[tool.setuptools.package-data]
+"autolab.hardware.motion" = ["data/*.json"]
+"autolab.decision.design" = ["resources/*.csv"]
+"autolab.decision.atlas" = ["resources/*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q -ra"
+pythonpath = ["."]
+addopts = "-q -ra --import-mode=importlib"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["lean", "paper", "site"]
+
+[tool.ruff.lint]
+select = ["F"]
+ignore = ["F841"]

@@ -10,7 +10,7 @@
 
 Stateless laboratory agents fail across multi-week campaigns in two opposite ways:
 1. **Amnesia**: Starting every session blank, repeating subtle rheology/sealing/stoichiometry failures.
-2. **Over-Documentation Context Rot**: Passively appending thousands of raw sensor lines into prompt files (as documented in Anthropic's *The Components of Agent Memory*, Martin 2026), which buries true physical invariants under stale or unattributed hardware glitches.
+2. **Over-Documentation Context Rot**: Passively appending thousands of raw sensor lines into prompt files (Martin 2026), which buries true physical invariants under stale or unattributed hardware glitches.
 
 By contrast, a **well-trained senior undergraduate researcher** can walk back into a wet lab after **6 months away from an instrument** ("rusty skill") or face a **brand-new reagent/assay** ("novel concept transfer") and succeed on the first run—because they pair a **lean mental index** with **causal derivations at the bottom of their lab notebook** and **active tool lookup**.
 

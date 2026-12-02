@@ -2,7 +2,7 @@ import AutoLabLean.NovelDirections
 /-!
 # AutoLabLean.AgentMemory: Formal 4-Layer "Undergrad" Memory, Bottom Reasoning Traces & Dreaming
 
-Inspired by Anthropic's *The Components of Agent Memory* (Transcripts -> Memory Notes ->
+Inspired by the layered memory design of Martin (2026) (Transcripts -> Memory Notes ->
 Structured Concept Wikis -> Bounded Injected Context + offline *Dreaming* consolidation)
 and modeled after how a well-trained undergraduate laboratory researcher rapidly:
 1. **Re-masters rusty protocols** untouched for months by re-reading causal *Bottom Reasoning Traces*
