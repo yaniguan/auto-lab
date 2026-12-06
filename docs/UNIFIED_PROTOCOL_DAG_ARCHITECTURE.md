@@ -41,6 +41,8 @@ flowchart TD
 | `eln` | `compile_eln_to_dag` | Lowers `ADD`, `QUENCH`, `STIR`, `HEAT_CHILL`, `WASH`, `CENTRIFUGE`, and `SAMPLE` records with nested `amount`/`conditions` and `quench_deadline` (`max_lag_s`) edges. |
 | `prose` | `LLMProtocolDAGParser` | Pluggable stdlib-HTTPS OpenAI/Gemini/Anthropic JSON backends + offline `HybridDiscourseDAGBackend` with CEGAR verifier-guided self-repair (`max_repairs=3`). |
 
+The HTTP LLM backends have no default model: pass `model=...` or set the `LLM_MODEL` environment variable.
+
 ---
 
 ## Formal Verification Gate (`verify_protocol_dag` <-> Lean 4.36.0)
