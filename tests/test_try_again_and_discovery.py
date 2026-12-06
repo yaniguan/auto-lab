@@ -269,7 +269,7 @@ def test_all_4_discovery_domains_exceed_100x_with_zero_false_negatives() -> None
 
 
 def test_committed_results_json_and_cli_entrypoints() -> None:
-    res_path = REPO_ROOT / "results" / "autonomous_100x_discovery_results.json"
+    res_path = REPO_ROOT / "results" / "autonomous_discovery_results.json"
     assert res_path.is_file(), f"Missing {res_path}"
     data = json.loads(res_path.read_text(encoding="utf-8"))
 

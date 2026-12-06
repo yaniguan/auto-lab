@@ -3,9 +3,9 @@
 This document specifies the architecture, mathematical invariants, and reproducible empirical benchmarks implemented across:
 
 - `autolab/tiered_1m_serving.py` (`python -m autolab.tiered_1m_serving`)
-- `autolab/try_again_harness.py` (`python -m autolab.try_again_harness`)
+- `autolab/try_again_harness.py` (`python -m autolab.try_again_harness`) — its HTTP LLM backends have no default model: pass `model=...` or set the `LLM_MODEL` environment variable.
 - `autolab/formal_discovery_engine.py` (`python -m autolab.formal_discovery_engine`)
-- `benchmarks/autonomous_100x_discovery_study.py` -> `results/autonomous_100x_discovery_results.json`
+- `benchmarks/autonomous_discovery_study.py` -> `results/autonomous_discovery_results.json`
 
 ---
 
@@ -82,6 +82,6 @@ python -m autolab.tiered_1m_serving --simulate-workload
 python -m autolab.try_again_harness --demo-episodes 20
 python -m autolab.formal_discovery_engine --catalog
 python -m autolab.formal_discovery_engine --seed 101
-python benchmarks/autonomous_100x_discovery_study.py
-python -m pytest tests/test_try_again_and_100x_discovery.py
+python benchmarks/autonomous_discovery_study.py
+python -m pytest tests/test_try_again_and_discovery.py
 ```

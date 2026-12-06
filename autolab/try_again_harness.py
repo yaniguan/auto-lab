@@ -47,6 +47,17 @@ from autolab.tiered_1m_serving import (
 )
 
 
+def _resolve_llm_model(model: "str | None") -> str:
+    """Return the explicit model name, else ``$LLM_MODEL``; no vendor model is assumed."""
+    resolved = model or os.environ.get("LLM_MODEL")
+    if not resolved:
+        raise ValueError(
+            "No LLM model configured: pass model=... or set the LLM_MODEL environment variable."
+        )
+    return resolved
+
+
+
 def canonical_step_signature(step: Any) -> str:
     """Deterministic SHA-256 short signature for any structured step or hypothesis clause."""
     serialized = json.dumps(step, sort_keys=True, separators=(",", ":"), default=str)
@@ -231,12 +242,12 @@ class OpenAICompatibleStepBackend:
 
     def __init__(
         self,
-        model: str = "Qwen4-35B-A3B",
+        model: str | None = None,
         base_url: str = "https://api.openai.com/v1",
         api_key: str | None = None,
         timeout_s: float = 30.0,
     ) -> None:
-        self.model = model
+        self.model = _resolve_llm_model(model)
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key if api_key is not None else os.environ.get("OPENAI_API_KEY", "")
         self.timeout_s = timeout_s
@@ -292,11 +303,11 @@ class GeminiStepBackend:
 
     def __init__(
         self,
-        model: str = "gemini-2.5-pro",
+        model: str | None = None,
         api_key: str | None = None,
         timeout_s: float = 30.0,
     ) -> None:
-        self.model = model
+        self.model = _resolve_llm_model(model)
         self.api_key = api_key if api_key is not None else os.environ.get("GEMINI_API_KEY", "")
         self.timeout_s = timeout_s
 
@@ -343,11 +354,11 @@ class AnthropicStepBackend:
 
     def __init__(
         self,
-        model: str = "claude-sonnet-4-20250514",
+        model: str | None = None,
         api_key: str | None = None,
         timeout_s: float = 30.0,
     ) -> None:
-        self.model = model
+        self.model = _resolve_llm_model(model)
         self.api_key = api_key if api_key is not None else os.environ.get("ANTHROPIC_API_KEY", "")
         self.timeout_s = timeout_s
 

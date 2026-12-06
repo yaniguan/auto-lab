@@ -1,6 +1,6 @@
 """Reproducible Multi-Seed Benchmark: CoScientist `Try-Again@5` & `>100x` Discovery.
 
-Executes and writes `results/autonomous_100x_discovery_results.json` measuring:
+Executes and writes `results/autonomous_discovery_results.json` measuring:
   (A) 3-Tier Single-GPU 1M-Context Serving Profile (`Qwen4-35B-A3B` + `MiniMax-M4`):
       exact 1,048,576-token cache budget (~8.10 GiB vs 192.0 GiB dense BF16) and
       3-tier cascade FLOP reduction.
@@ -41,7 +41,7 @@ from autolab.tiered_1m_serving import (
 )
 from autolab.try_again_harness import CoScientistTryAgainHarness
 
-DEFAULT_OUTPUT_PATH = REPO_ROOT / "results" / "autonomous_100x_discovery_results.json"
+DEFAULT_OUTPUT_PATH = REPO_ROOT / "results" / "autonomous_discovery_results.json"
 
 
 def _mean(xs: Sequence[float]) -> float:
@@ -228,14 +228,14 @@ def run_master_benchmark(
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="python benchmarks/autonomous_100x_discovery_study.py",
+        prog="python benchmarks/autonomous_discovery_study.py",
         description="Run reproducible multi-seed Try-Again@5 and >100x formal discovery benchmark.",
     )
     parser.add_argument(
         "--output",
         type=Path,
         default=DEFAULT_OUTPUT_PATH,
-        help="Output JSON path (default: results/autonomous_100x_discovery_results.json).",
+        help="Output JSON path (default: results/autonomous_discovery_results.json).",
     )
     args = parser.parse_args(argv)
 
