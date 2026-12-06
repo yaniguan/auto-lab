@@ -41,6 +41,17 @@ from autolab.protocol_dag import (
     verify_protocol_dag,
 )
 
+
+def _resolve_llm_model(model: "str | None") -> str:
+    """Return the explicit model name, else ``$LLM_MODEL``; no vendor model is assumed."""
+    resolved = model or os.environ.get("LLM_MODEL")
+    if not resolved:
+        raise ValueError(
+            "No LLM model configured: pass model=... or set the LLM_MODEL environment variable."
+        )
+    return resolved
+
+
 SYSTEM_PROMPT_AUTOLAB_DAG = """You are the Auto-Lab neuro-symbolic protocol compiler targeting `autolab-protocol-dag/v1`.
 Translate free-form wet-lab or synthesis instructions into strict JSON:
 {
@@ -176,12 +187,12 @@ class OpenAICompatibleBackend:
         *,
         api_key: str | None = None,
         base_url: str | None = None,
-        model: str = "gpt-4o-mini",
+        model: str | None = None,
         timeout_s: float = 30.0,
     ) -> None:
         self.api_key = (api_key or os.environ.get("OPENAI_API_KEY", "")).strip()
         self.base_url = (base_url or os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")).rstrip("/")
-        self.model = model
+        self.model = _resolve_llm_model(model)
         self.timeout_s = timeout_s
         if not self.api_key:
             raise ValueError("OpenAICompatibleBackend requires OPENAI_API_KEY or explicit api_key")
@@ -219,11 +230,11 @@ class GeminiBackend:
         self,
         *,
         api_key: str | None = None,
-        model: str = "gemini-2.5-flash",
+        model: str | None = None,
         timeout_s: float = 30.0,
     ) -> None:
         self.api_key = (api_key or os.environ.get("GEMINI_API_KEY", "")).strip()
-        self.model = model
+        self.model = _resolve_llm_model(model)
         self.timeout_s = timeout_s
         if not self.api_key:
             raise ValueError("GeminiBackend requires GEMINI_API_KEY or explicit api_key")
@@ -256,11 +267,11 @@ class AnthropicBackend:
         self,
         *,
         api_key: str | None = None,
-        model: str = "claude-3-5-haiku-latest",
+        model: str | None = None,
         timeout_s: float = 30.0,
     ) -> None:
         self.api_key = (api_key or os.environ.get("ANTHROPIC_API_KEY", "")).strip()
-        self.model = model
+        self.model = _resolve_llm_model(model)
         self.timeout_s = timeout_s
         if not self.api_key:
             raise ValueError("AnthropicBackend requires ANTHROPIC_API_KEY or explicit api_key")
