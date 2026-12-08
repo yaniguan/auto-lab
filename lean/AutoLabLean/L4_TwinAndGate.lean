@@ -544,4 +544,230 @@ theorem sorry_proof_always_denied (p : LeanProofCheck) (hs : p.hasSorryOrAdmit =
   unfold checkLeanProofGate
   simp [firstViolation, hs]
 
+/-! ## 3. Capability-Typed `REHEARSAL_CAP` Step Language (`lab-rehearsal`)
+
+Extends the 7-operator `lab-rehearsal` step language (`RehearsalStep`) with four typed
+liquid-handling capabilities that real Opentrons protocols use and that the base language
+can only reject or over-approximate:
+
+1. **`airTransfer src dst v`** (dispense-height class `air`): the dispense happens at or above
+   the destination well top, so the tip never touches the destination liquid. Every base
+   `transfer` predicate is checked unchanged; only the tip lineage differs: after the step the
+   tip carries the *source* lineage instead of the destination lineage.
+2. **`sameWellReturn w v`** (pre-wet strokes and `disposal_volume` returns into the well the
+   liquid came from): net-zero for the well, checked like a 1-stroke mix with its own rules
+   (`return_*`), instead of tripping `distinct_transfer_wells`.
+3. **`wasteToTrash src v`** (trash as a sink well with unbounded capacity): liquid aspirated
+   from `src` is discarded into the trash. It is removed from `src` under the same dead-volume
+   and lineage checks as an aspiration, and is accounted in `CapState.wasted`, so the total
+   `deck volume + wasted` is conserved.
+4. **`blowoutTransfer src dst v`** (`disposal_volume` residual blown out into a deck well other
+   than its source): an unmetered delivery, so the pipette range is relaxed to `1 ≤ v ≤ pipMax`;
+   every other `transfer` predicate and effect is unchanged (contact lineage).
+
+`base st` embeds every existing `RehearsalStep` with exactly the same checks and effects, so a
+`REHEARSAL_CAP` line that only uses base steps returns the same verdict as `REHEARSAL`.
+
+Kernel-checked facts below are stated as `example`s so the published theorem and `#guard`
+counts of the hub kernel stay unchanged.
+-/
+
+inductive CapStep where
+  | base (st : RehearsalStep)
+  | airTransfer (srcId dstId vol : Nat)
+  | sameWellReturn (wellId vol : Nat)
+  | wasteToTrash (srcId vol : Nat)
+  | blowoutTransfer (srcId dstId vol : Nat)
+  deriving DecidableEq, Repr
+
+/-- Deck state plus the total volume (0.1 uL) discarded into the trash sink. -/
+structure CapState where
+  deck   : DeckState
+  wasted : Nat
+  deriving DecidableEq, Repr
+
+def checkCapStep (s : DeckState) (st : CapStep) : Option RegimeViolation :=
+  match st with
+  | .base b => checkDeckStep s b
+  | .airTransfer srcId dstId v => checkDeckStep s (.transfer srcId dstId v)
+  | .blowoutTransfer srcId dstId v => checkDeckStep { s with pipMin := 1 } (.transfer srcId dstId v)
+  | .sameWellReturn wid v =>
+    match findWell wid s.wells with
+    | some w =>
+      firstViolation
+        [ (decide (s.pipMin ≤ v ∧ v ≤ s.pipMax),
+            { repo := .labRehearsal, rule := "return_volume_range",
+              detail := "same-well return volume outside pipette [pipMin, pipMax] bounds" }),
+          (decide (!w.frozen && !w.sealed),
+            { repo := .labRehearsal, rule := "return_open_thawed_well",
+              detail := "cannot aspirate from and return into a frozen or sealed well" }),
+          (tipMayEnterWell s.tip w,
+            { repo := .labRehearsal, rule := "no_return_cross_contamination",
+              detail := "used tip would cross-contaminate the well it returns liquid to" }),
+          (decide (w.deadVol + v ≤ w.vol),
+            { repo := .labRehearsal, rule := "return_sufficient_well_volume",
+              detail := "same-well return volume exceeds recoverable liquid in well" }) ]
+    | none =>
+      some { repo := .labRehearsal, rule := "known_well_id",
+             detail := "same-well return references an unknown well ID" }
+  | .wasteToTrash srcId v =>
+    match findWell srcId s.wells with
+    | some w =>
+      firstViolation
+        [ (decide (0 < v ∧ v ≤ s.pipMax),
+            { repo := .labRehearsal, rule := "waste_volume_range",
+              detail := "trash disposal volume must be positive and within pipMax" }),
+          (decide (!w.frozen && !w.sealed),
+            { repo := .labRehearsal, rule := "waste_open_thawed_well",
+              detail := "cannot aspirate waste from a frozen or sealed well" }),
+          (tipMayEnterWell s.tip w,
+            { repo := .labRehearsal, rule := "no_waste_cross_contamination",
+              detail := "used tip would cross-contaminate the well it aspirates waste from" }),
+          (decide (w.deadVol + v ≤ w.vol),
+            { repo := .labRehearsal, rule := "waste_recoverable_volume",
+              detail := "trash disposal underflows source volume or dead-volume reserve" }) ]
+    | none =>
+      some { repo := .labRehearsal, rule := "known_well_id",
+             detail := "trash disposal references an unknown well ID" }
+
+def applyCapStep (s : CapState) (st : CapStep) : CapState :=
+  match st with
+  | .base b => { s with deck := applyDeckStep s.deck b }
+  | .airTransfer srcId dstId v =>
+    match findWell srcId s.deck.wells, findWell dstId s.deck.wells with
+    | some src, some _ =>
+      let w1 := updateWell srcId (takeFromWell v) s.deck.wells
+      let w2 := updateWell dstId (addToWell src v) w1
+      let srcAfter := (findWell srcId w2).getD src
+      { s with deck := { s.deck with wells := w2, tip := stepTipAfterWell srcAfter } }
+    | _, _ => s
+  | .blowoutTransfer srcId dstId v => { s with deck := applyDeckStep s.deck (.transfer srcId dstId v) }
+  | .sameWellReturn wid _ =>
+    match findWell wid s.deck.wells with
+    | some w => { s with deck := { s.deck with tip := stepTipAfterWell w } }
+    | none   => s
+  | .wasteToTrash srcId v =>
+    match findWell srcId s.deck.wells with
+    | some w =>
+      let w1 := updateWell srcId (takeFromWell v) s.deck.wells
+      let srcAfter := (findWell srcId w1).getD w
+      { deck := { s.deck with wells := w1, tip := stepTipAfterWell srcAfter },
+        wasted := s.wasted + v }
+    | none => s
+
+def runCapSteps (s : CapState) : List CapStep → Except RegimeViolation CapState
+  | [] => .ok s
+  | st :: rest =>
+    match checkCapStep s.deck st with
+    | some v => .error v
+    | none   => runCapSteps (applyCapStep s st) rest
+
+def checkCapRehearsal (s : DeckState) (protoHash : Nat) (steps : List CapStep) :
+    Except RegimeViolation CapState :=
+  match initDeckOK s protoHash with
+  | some v => .error v
+  | none   =>
+    match runCapSteps { deck := s, wasted := 0 } steps with
+    | .error v => .error v
+    | .ok sEnd =>
+      if sEnd.deck.tip == .noTip then .ok sEnd
+      else .error { repo := .labRehearsal, rule := "tip_dropped_at_end",
+                    detail := "protocol finished with a tip still mounted on the pipette" }
+
+def capAllowed (s : DeckState) (protoHash : Nat) (steps : List CapStep) : Bool :=
+  match checkCapRehearsal s protoHash steps with
+  | .ok _    => true
+  | .error _ => false
+
+def capRule (s : DeckState) (protoHash : Nat) (steps : List CapStep) : String :=
+  match checkCapRehearsal s protoHash steps with
+  | .ok _    => "valid"
+  | .error v => v.rule
+
+/-! ### Kernel-checked facts -/
+
+/-- Base steps embed with identical verdicts and deck effects. -/
+example : ∀ (steps : List RehearsalStep) (s : DeckState) (w : Nat),
+    runCapSteps { deck := s, wasted := w } (steps.map .base) =
+      (runRehearsalSteps s steps).map (fun d => { deck := d, wasted := w }) := by
+  intro steps
+  induction steps with
+  | nil => intro s w; rfl
+  | cons st rest ih =>
+    intro s w
+    simp only [List.map, runCapSteps, runRehearsalSteps, checkCapStep, applyCapStep]
+    cases checkDeckStep s st with
+    | some v => rfl
+    | none => exact ih _ _
+
+/-- A certified trash disposal conserves `deck volume + wasted`. -/
+example (s : CapState) (srcId v : Nat) (hok : checkCapStep s.deck (.wasteToTrash srcId v) = none) :
+    totalWellsVol (applyCapStep s (.wasteToTrash srcId v)).deck.wells
+      + (applyCapStep s (.wasteToTrash srcId v)).wasted
+      = totalWellsVol s.deck.wells + s.wasted := by
+  simp only [checkCapStep] at hok
+  cases hfw : findWell srcId s.deck.wells with
+  | none => simp [hfw] at hok
+  | some w =>
+    simp only [hfw, firstViolation_cons, firstViolation_nil, and_true, decide_eq_true_eq] at hok
+    rcases hok with ⟨_, _, _, hen⟩
+    have hup := totalWellsVol_update srcId (takeFromWell v) w s.deck.wells hfw
+    simp only [takeFromWell] at hup
+    simp only [applyCapStep, hfw]
+    omega
+
+/-- The trash sink is unbounded: disposal never fails on the sink's own capacity. -/
+private def capDemoDeck : DeckState :=
+  { wells := [ { wellId := 1, vol := 2000, cap := 3000, deadVol := 50, soluteAmt := 0,
+                 hasBuffer := true, hasSample := false, frozen := false, sealed := false },
+               { wellId := 2, vol := 0, cap := 2000, deadVol := 50, soluteAmt := 0,
+                 hasBuffer := false, hasSample := false, frozen := false, sealed := false } ],
+    tip := .noTip, pipMin := 10, pipMax := 3000, failedHashes := [] }
+
+example : capAllowed capDemoDeck 7
+    [.base .pickTip, .base (.transfer 1 2 500), .wasteToTrash 1 200, .base .dropTip] = true := by
+  decide
+
+/-- Waste cannot draw below the source dead volume. -/
+example : capRule capDemoDeck 7
+    [.base .pickTip, .wasteToTrash 1 1960, .base .dropTip] = "waste_recoverable_volume" := by
+  decide
+
+/-- A pre-wet stroke is a same-well return, not a forbidden self-transfer. -/
+example : capRule capDemoDeck 7
+    [.base .pickTip, .base (.transfer 1 1 200), .base .dropTip] = "distinct_transfer_wells" := by
+  decide
+
+example : capAllowed capDemoDeck 7
+    [.base .pickTip, .sameWellReturn 1 200, .base (.transfer 1 2 200), .base .dropTip] = true := by
+  decide
+
+/-- A 0.5 uL blowout residual is below `pipMin` but is not a metered dispense. -/
+example : capRule capDemoDeck 7
+    [.base .pickTip, .base (.transfer 1 2 5), .base .dropTip] = "pipette_volume_range" := by
+  decide
+
+example : capAllowed capDemoDeck 7
+    [.base .pickTip, .base (.transfer 1 2 500), .blowoutTransfer 1 2 5, .base .dropTip] = true := by
+  decide
+
+/-- After an air dispense the tip keeps the source lineage, so it may re-enter the source. -/
+private def capSampleDeck : DeckState :=
+  { wells := [ { wellId := 1, vol := 2000, cap := 3000, deadVol := 50, soluteAmt := 2000,
+                 hasBuffer := false, hasSample := true, frozen := false, sealed := false },
+               { wellId := 2, vol := 1000, cap := 3000, deadVol := 50, soluteAmt := 0,
+                 hasBuffer := true, hasSample := false, frozen := false, sealed := false },
+               { wellId := 3, vol := 1000, cap := 3000, deadVol := 50, soluteAmt := 0,
+                 hasBuffer := true, hasSample := false, frozen := false, sealed := false } ],
+    tip := .noTip, pipMin := 10, pipMax := 3000, failedHashes := [] }
+
+example : capRule capSampleDeck 9
+    [.base .pickTip, .base (.transfer 1 2 300), .base (.transfer 1 3 300), .base .dropTip]
+      = "no_tip_cross_contamination" := by
+  decide
+
+example : capAllowed capSampleDeck 9
+    [.base .pickTip, .airTransfer 1 2 300, .airTransfer 1 3 300, .base .dropTip] = true := by
+  decide
+
 end AutoLabLean

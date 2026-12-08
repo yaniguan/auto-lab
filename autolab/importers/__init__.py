@@ -1,6 +1,7 @@
 """Protocol importers mapping external robot formats into Auto-Lab `REHEARSAL` specs."""
 
 from autolab.importers.opentrons_runlog import (
+    ImportCapabilities,
     ImportedRehearsalProtocol,
     UnsupportedProtocolStepError,
     import_runlog,
@@ -10,6 +11,7 @@ from autolab.importers.opentrons_runlog import (
 )
 
 __all__ = [
+    "ImportCapabilities",
     "ImportedRehearsalProtocol",
     "UnsupportedProtocolStepError",
     "import_runlog",

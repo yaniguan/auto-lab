@@ -54,6 +54,23 @@ private def parseSteps (spec : String) : Except String (List RehearsalStep) :=
       | ["inc", w, t, d] => pure (.incubate (← parseNat w) (← parseNat t) (← parseNat d))
       | _ => throw s!"unknown step or wrong field count: {quote tok}"
 
+/-- Parse a semicolon-separated list of capability-typed `REHEARSAL_CAP` steps: every base step
+    token plus `xfera:src:dst:vol` (air dispense), `xferb:src:dst:vol` (blowout residual into a
+    deck well), `ret:well:vol` (same-well return) and `waste:src:vol` (trash sink). -/
+private def parseCapSteps (spec : String) : Except String (List CapStep) :=
+  if spec.isEmpty then pure []
+  else
+    (spec.splitOn ";").mapM fun (tok : String) => do
+      match tok.splitOn ":" with
+      | ["xfera", s, d, v] => pure (.airTransfer (← parseNat s) (← parseNat d) (← parseNat v))
+      | ["xferb", s, d, v] => pure (.blowoutTransfer (← parseNat s) (← parseNat d) (← parseNat v))
+      | ["ret", w, v] => pure (.sameWellReturn (← parseNat w) (← parseNat v))
+      | ["waste", s, v] => pure (.wasteToTrash (← parseNat s) (← parseNat v))
+      | _ =>
+        match (← parseSteps tok) with
+        | [b] => pure (.base b)
+        | _ => throw s!"unknown step or wrong field count: {quote tok}"
+
 /-- Parse semicolon-separated deck wells:
     `id:vol:cap:dead:solute:buf:samp:frozen:sealed` -/
 private def parseWells (spec : String) : Except String (List DeckWell) :=
@@ -113,6 +130,15 @@ private def evalBatchCols (cols : List String) : Except String String :=
     let steps ← parseSteps stepsSpec
     return match checkRehearsal deck (← parseNat pHash) steps with
     | .ok sEnd => s!"OK\tlab-rehearsal\tvalid\t{totalWellsVol sEnd.wells}"
+    | .error v => s!"ERR\t{v.repo.name}\t{v.rule}\t{v.detail}"
+  | ["REHEARSAL_CAP", pipMin, pipMax, pHash, failedCsv, wellsSpec, stepsSpec] => do
+    let failed ← if failedCsv.isEmpty then pure [] else (failedCsv.splitOn ",").mapM parseNat
+    let deck : DeckState :=
+      { wells := (← parseWells wellsSpec), tip := .noTip,
+        pipMin := (← parseNat pipMin), pipMax := (← parseNat pipMax), failedHashes := failed }
+    let steps ← parseCapSteps stepsSpec
+    return match checkCapRehearsal deck (← parseNat pHash) steps with
+    | .ok sEnd => s!"OK\tlab-rehearsal\tvalid\t{totalWellsVol sEnd.deck.wells}:{sEnd.wasted}"
     | .error v => s!"ERR\t{v.repo.name}\t{v.rule}\t{v.detail}"
   | ["SQL", nonEmpty, stmts, astRO, authRO, sysTbl, unkCols, xJoin, goldOK, ceOK, propsOK] => do
     let sq : SqlCandidateCheck :=
@@ -189,6 +215,7 @@ private def commandRepo : String → String
   | "CONFORMAL" => "lab-decide"
   | "BUYMAKE"   => "buy-or-make"
   | "REHEARSAL" => "lab-rehearsal"
+  | "REHEARSAL_CAP" => "lab-rehearsal"
   | "SQL"       => "lab-verify"
   | "REWARD"    => "labbench-posttrain"
   | "ATTRIB"    => "attribution"

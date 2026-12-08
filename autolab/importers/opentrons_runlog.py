@@ -14,6 +14,20 @@ Strict fail-closed contract:
   `return_tip`, `unseal` / reopening a sealed thermocycler before further steps,
   liquid disposal to trash, or simultaneous tips on multiple mounts) raise
   `UnsupportedProtocolStepError(reason)` and are NEVER dropped silently.
+
+Opt-in capability-typed lowering (`ImportCapabilities`, all off by default, so the default
+output is unchanged) targets the `REHEARSAL_CAP` language of
+`autolab.rehearsal_capabilities` / `AutoLabLean.RehearsalCapabilities`:
+- `trash_sink`: liquid dispensed or blown out into the trash becomes `waste` steps
+  (trash is a sink well with unbounded capacity), placed at the aspiration that drew it;
+  a residual blown out into another deck well becomes an unmetered `xferb` into that well.
+- `dispense_height`: a dispense at or above the well top (`.top()`) is an air dispense
+  (`xfera`, the tip keeps the source lineage); anything below the top stays a contact `xfer`.
+- `same_well_return`: liquid returned into the well it was aspirated from (pre-wet strokes,
+  `disposal_volume` returns) becomes a `ret` step instead of a self-`xfer`.
+- `expand_multichannel`: protocols that mix 1-channel and 8-channel pipettes are lowered by
+  expanding every 8-channel tip cycle into 8 per-channel lanes on the column wells
+  (`autolab.importers.multichannel`), so each channel is checked on its own well and volume.
 """
 
 from __future__ import annotations
@@ -43,6 +57,20 @@ class UnsupportedProtocolStepError(ValueError):
 
 
 @dataclass(frozen=True)
+class ImportCapabilities:
+    """Opt-in capability-typed lowering switches (see module docstring)."""
+
+    trash_sink: bool = False
+    dispense_height: bool = False
+    same_well_return: bool = False
+    expand_multichannel: bool = False
+
+    @classmethod
+    def all(cls) -> "ImportCapabilities":
+        return cls(trash_sink=True, dispense_height=True, same_well_return=True, expand_multichannel=True)
+
+
+@dataclass(frozen=True)
 class ImportedRehearsalProtocol:
     """Lowered `REHEARSAL` deck & step sequence with full provenance."""
 
@@ -56,6 +84,8 @@ class ImportedRehearsalProtocol:
     channel_mode: str = "single"
     pipette_models: tuple[str, ...] = ()
     non_mutating_commands: tuple[str, ...] = ()
+    capabilities_used: tuple[str, ...] = ()
+    undeclared_volume_well_ids: tuple[int, ...] = ()
 
     def to_tsv(self) -> str:
         return format_rehearsal_tsv(
@@ -314,6 +344,34 @@ def _extract_instrument_info(inst: Any) -> tuple[str, str, float, float, int]:
     return mount, model, min_v, max_v, ch
 
 
+DISPENSE_HEIGHT_KEY = "_autolab_dispense_height"
+
+
+def _dispense_height_class(payload: Mapping[str, Any]) -> str:
+    """Return `"air"` if a dispense happens at or above the well top, else `"contact"`.
+
+    Uses the runlog `Location` point relative to `Well.top()`. Anything that cannot be resolved
+    (mock string locations, missing geometry, any point below the top) is `"contact"`.
+    """
+    tagged = payload.get(DISPENSE_HEIGHT_KEY)
+    if tagged in ("air", "contact"):
+        return str(tagged)
+    loc = payload.get("location")
+    if isinstance(loc, Mapping):
+        return "air" if loc.get("dispense_height") == "air" else "contact"
+    point = getattr(loc, "point", None)
+    holder = getattr(loc, "labware", None)
+    if point is None or holder is None:
+        return "contact"
+    try:
+        well = holder.as_well()
+        top_z = float(well.top().point.z)
+        z = float(point.z)
+    except Exception:
+        return "contact"
+    return "air" if z >= top_z - 1e-6 else "contact"
+
+
 def _classify_node(node: _RunlogNode) -> str:
     """Classify an Opentrons runlog node into a canonical command kind (never returning None)."""
     name = node.name or ""
@@ -462,14 +520,26 @@ def import_runlog(
     initial_liquids: Mapping[tuple[str, str], Mapping[str, Any]] | None = None,
     failed_hashes: Sequence[int] = (),
     allow_pause: bool = False,
+    capabilities: ImportCapabilities | None = None,
 ) -> ImportedRehearsalProtocol:
     """Lower an Opentrons simulation runlog into an `ImportedRehearsalProtocol`.
 
     Raises `UnsupportedProtocolStepError` on any unsupported step or hardware mode.
-    Never drops unsupported steps silently.
+    Never drops unsupported steps silently. `capabilities` enables the opt-in
+    `REHEARSAL_CAP` lowering; the default emits only base `REHEARSAL` steps.
     """
     if not runlog:
         raise UnsupportedProtocolStepError("empty_runlog", "Protocol simulation produced zero runlog commands")
+
+    caps = capabilities or ImportCapabilities()
+    caps_used: set[str] = set()
+    if caps.expand_multichannel:
+        from autolab.importers.multichannel import expand_mixed_multichannel_runlog
+
+        expanded = expand_mixed_multichannel_runlog(runlog, tag_dispense_height=caps.dispense_height)
+        if expanded is not None:
+            runlog = expanded
+            caps_used.add("multichannel_lanes")
 
     roots = _build_command_tree(runlog)
     well_registry: dict[tuple[str, str], _WellMeta] = {}
@@ -477,6 +547,9 @@ def import_runlog(
     channels_seen: set[int] = set()
     mounted_tips: set[str] = set()
     barrel_queue: list[tuple[tuple[str, str], int]] = []
+    # `raw_steps` index at which each barrel entry was aspirated (kept aligned with `barrel_queue`)
+    barrel_pos: list[int] = []
+    contact_since_aspirate = False
     air_gap_tenths = 0
 
     # Symbolic steps temporarily hold `(slot_key, well_name)` keys until deterministic well IDs are assigned
@@ -519,8 +592,30 @@ def import_runlog(
             pipettes_seen[mount] = (model, min(prev[1], min_v), max(prev[2], max_v), ch)
         return mount
 
+    def _waste_from_barrel(tenths: int | None) -> None:
+        """Route `tenths` (all if None) of the barrel, oldest first, into the trash sink.
+
+        Each `waste` step is inserted where its liquid was aspirated, so the source loses the
+        volume at aspiration time and the tip lineage follows the real order of contacts.
+        """
+        remaining = sum(v for _, v in barrel_queue) if tenths is None else tenths
+        while remaining > 0 and barrel_queue:
+            s_key, avail = barrel_queue[0]
+            pos = barrel_pos[0]
+            chunk = min(avail, remaining)
+            raw_steps.insert(pos, ("waste", s_key, chunk))
+            for i in range(len(barrel_pos)):
+                if barrel_pos[i] >= pos:
+                    barrel_pos[i] += 1
+            remaining -= chunk
+            if chunk == avail:
+                barrel_queue.pop(0)
+                barrel_pos.pop(0)
+            else:
+                barrel_queue[0] = (s_key, avail - chunk)
+
     def _visit(node: _RunlogNode) -> None:
-        nonlocal air_gap_tenths, tc_sealed, tc_reopened_after_seal
+        nonlocal air_gap_tenths, tc_sealed, tc_reopened_after_seal, contact_since_aspirate
 
         kind = _classify_node(node)
         p = node.payload
@@ -606,6 +701,8 @@ def import_runlog(
                 barrel_queue[-1] = (s_key, barrel_queue[-1][1] + v_tenth)
             else:
                 barrel_queue.append((s_key, v_tenth))
+                barrel_pos.append(len(raw_steps))
+            contact_since_aspirate = False
             return
 
         if kind == "AIR_GAP":
@@ -639,16 +736,54 @@ def import_runlog(
                         "dispense_exceeds_aspirated_barrel_volume",
                         f"Dispensed {disp_tenth / 10.0:.1f} uL into {d_key}, but barrel holds {total_avail / 10.0:.1f} uL",
                     )
+            # Air dispense keeps the source lineage only if the tip touched nothing since one source
+            air = (
+                caps.dispense_height
+                and _dispense_height_class(p) == "air"
+                and not contact_since_aspirate
+                and len({k for k, _ in barrel_queue}) == 1
+            )
             remaining = disp_tenth
             while remaining > 0 and barrel_queue:
                 s_key, avail = barrel_queue[0]
                 chunk = min(avail, remaining)
-                raw_steps.append(("xfer", s_key, d_key, chunk))
+                if caps.same_well_return and s_key == d_key:
+                    raw_steps.append(("ret", s_key, chunk))
+                elif air:
+                    raw_steps.append(("xfera", s_key, d_key, chunk))
+                else:
+                    raw_steps.append(("xfer", s_key, d_key, chunk))
                 remaining -= chunk
                 if chunk == avail:
                     barrel_queue.pop(0)
+                    if barrel_pos:
+                        barrel_pos.pop(0)
                 else:
                     barrel_queue[0] = (s_key, avail - chunk)
+            if not air:
+                contact_since_aspirate = True
+            return
+
+        if kind == "DISPENSE_IN_DISPOSAL_LOCATION" and caps.trash_sink:
+            if "instrument" in p:
+                _record_pipette(p["instrument"])
+            disp_tenth = _ul_to_tenths(float(p["volume"]), "dispense to trash")
+            if air_gap_tenths > 0:
+                used_air = min(air_gap_tenths, disp_tenth)
+                air_gap_tenths -= used_air
+                disp_tenth -= used_air
+            if disp_tenth == 0:
+                return
+            total_avail = sum(v for _, v in barrel_queue)
+            if disp_tenth > total_avail:
+                if disp_tenth - total_avail == 1 and barrel_queue:
+                    disp_tenth = total_avail
+                else:
+                    raise UnsupportedProtocolStepError(
+                        "dispense_exceeds_aspirated_barrel_volume",
+                        f"Dispensed {disp_tenth / 10.0:.1f} uL into trash, but barrel holds {total_avail / 10.0:.1f} uL",
+                    )
+            _waste_from_barrel(disp_tenth)
             return
 
         if kind == "DISPENSE_IN_DISPOSAL_LOCATION":
@@ -668,8 +803,25 @@ def import_runlog(
                     b_key = _extract_well_meta(loc, well_registry)
                     if all(s_key == b_key for s_key, _ in barrel_queue):
                         barrel_queue.clear()
+                        barrel_pos.clear()
                         non_mutating.append("BLOW_OUT_TO_SOURCE")
                         return
+                if caps.trash_sink and (kind == "BLOW_OUT_IN_DISPOSAL_LOCATION" or _is_disposal_object(loc)):
+                    _waste_from_barrel(None)
+                    non_mutating.append("BLOW_OUT_TO_TRASH")
+                    return
+                if caps.trash_sink and loc is not None:
+                    # Residual blown out into another deck well lands in that well (unmetered)
+                    b_key = _extract_well_meta(loc, well_registry)
+                    _guard_not_reopened_tc(b_key)
+                    for s_key, avail in barrel_queue:
+                        if s_key != b_key:
+                            raw_steps.append(("xferb", s_key, b_key, avail))
+                    barrel_queue.clear()
+                    barrel_pos.clear()
+                    contact_since_aspirate = True
+                    non_mutating.append("BLOW_OUT_TO_WELL")
+                    return
                 rem = sum(v for _, v in barrel_queue)
                 raise UnsupportedProtocolStepError(
                     "residual_disposal_volume_blown_out_to_trash",
@@ -798,6 +950,12 @@ def import_runlog(
             non_mutating.append("PAUSE")
             return
 
+        if kind == "TOUCH_TIP" and raw_steps and raw_steps[-1][0] == "xfera":
+            # Touching the destination wall after an air dispense counts as contact
+            _, s_key, d_key, v = raw_steps[-1]
+            raw_steps[-1] = ("xfer", s_key, d_key, v)
+            contact_since_aspirate = True
+
         if kind in (
             "TOUCH_TIP",
             "HOME",
@@ -903,7 +1061,19 @@ def import_runlog(
 
     for st in raw_steps:
         op = st[0]
-        if op == "xfer":
+        if op == "waste":
+            _, sk, v = st
+            first_touch_op.setdefault(sk, "src")
+            running_delta[sk] -= v
+            if running_delta[sk] < min_delta[sk]:
+                min_delta[sk] = running_delta[sk]
+        elif op == "ret":
+            _, wk, v = st
+            first_touch_op.setdefault(wk, "src")
+            needed = v - running_delta[wk]
+            if needed > max_mix_deficit[wk]:
+                max_mix_deficit[wk] = needed
+        elif op in ("xfer", "xfera", "xferb"):
             _, sk, dk, v = st
             first_touch_op.setdefault(sk, "src")
             first_touch_op.setdefault(dk, "dst")
@@ -919,6 +1089,7 @@ def import_runlog(
                 max_mix_deficit[wk] = needed
 
     wells_out: list[dict[str, Any]] = []
+    undeclared_ids: list[int] = []
     for k in sorted_keys:
         wm = well_registry[k]
         wid = key_to_id[k]
@@ -930,6 +1101,9 @@ def import_runlog(
         if wm.explicit_liquid_vol_ul is not None:
             init_vol = max(0, int(round(wm.explicit_liquid_vol_ul * 10.0 / divisor)))
         else:
+            if first_touch_op.get(k) in ("dst", "mix"):
+                # Pre-run content of a well that first receives liquid is not declared anywhere
+                undeclared_ids.append(wid)
             req_draw = max(-min_delta[k], max_mix_deficit[k])
             if req_draw > 0:
                 # Cap pre-staged volume at `cap_tenth`: if a protocol tries to draw more from one well
@@ -970,9 +1144,12 @@ def import_runlog(
         op = st[0]
         if op in ("pick", "drop"):
             lowered_steps.append((op,))
-        elif op == "xfer":
+        elif op in ("xfer", "xfera", "xferb"):
             _, sk, dk, v = st
-            lowered_steps.append(("xfer", key_to_id[sk], key_to_id[dk], int(v)))
+            lowered_steps.append((op, key_to_id[sk], key_to_id[dk], int(v)))
+        elif op in ("ret", "waste"):
+            _, wk, v = st
+            lowered_steps.append((op, key_to_id[wk], int(v)))
         elif op == "mix":
             _, wk, v, reps = st
             lowered_steps.append(("mix", key_to_id[wk], int(v), int(reps)))
@@ -984,6 +1161,9 @@ def import_runlog(
             _, wk = st
             lowered_steps.append((op, key_to_id[wk]))
 
+    cap_op_names = {"xfera": "air_dispense", "xferb": "blowout_routing", "ret": "same_well_return", "waste": "trash_sink"}
+    caps_used |= {cap_op_names[st[0]] for st in lowered_steps if st[0] in cap_op_names}
+
     return ImportedRehearsalProtocol(
         pip_min=pip_min,
         pip_max=pip_max,
@@ -992,9 +1172,15 @@ def import_runlog(
         wells=wells_out,
         steps=lowered_steps,
         well_labels=id_to_label,
-        channel_mode="8_channel_per_nozzle" if active_channels == 8 else "single",
+        channel_mode=(
+            "8_channel_lanes"
+            if "multichannel_lanes" in caps_used
+            else ("8_channel_per_nozzle" if active_channels == 8 else "single")
+        ),
         pipette_models=pip_models,
         non_mutating_commands=tuple(non_mutating),
+        capabilities_used=tuple(sorted(caps_used)),
+        undeclared_volume_well_ids=tuple(undeclared_ids),
     )
 
 
@@ -1060,19 +1246,15 @@ def _require_opentrons_simulate():
     return ot_simulate
 
 
-def simulate_and_import_protocol(
+def simulate_runlog(
     protocol_path_or_source: Path | str,
     *,
     file_name: str | None = None,
     protocol_id: str | None = None,
     custom_labware_defs: Sequence[Mapping[str, Any]] | None = None,
     custom_labware_paths: Sequence[str | Path] | None = None,
-    initial_liquids: Mapping[tuple[str, str], Mapping[str, Any]] | None = None,
-    failed_hashes: Sequence[int] = (),
-    allow_pause: bool = False,
-) -> ImportedRehearsalProtocol:
-    """Simulate a real `.py` or `.json` Opentrons protocol on CPU via `opentrons.simulate.simulate()`
-    and lower its structured runlog into `REHEARSAL` deck + steps."""
+) -> tuple[list[Mapping[str, Any]], str]:
+    """Simulate a real `.py` or `.json` Opentrons protocol on CPU and return `(runlog, protocol_id)`."""
     ot_simulate = _require_opentrons_simulate()
 
     if isinstance(protocol_path_or_source, Path) or (
@@ -1106,13 +1288,37 @@ def simulate_and_import_protocol(
                 propagate_logs=False,
                 log_level="error",
             )
+    return runlog, eff_id
 
+
+def simulate_and_import_protocol(
+    protocol_path_or_source: Path | str,
+    *,
+    file_name: str | None = None,
+    protocol_id: str | None = None,
+    custom_labware_defs: Sequence[Mapping[str, Any]] | None = None,
+    custom_labware_paths: Sequence[str | Path] | None = None,
+    initial_liquids: Mapping[tuple[str, str], Mapping[str, Any]] | None = None,
+    failed_hashes: Sequence[int] = (),
+    allow_pause: bool = False,
+    capabilities: ImportCapabilities | None = None,
+) -> ImportedRehearsalProtocol:
+    """Simulate a real `.py` or `.json` Opentrons protocol on CPU via `opentrons.simulate.simulate()`
+    and lower its structured runlog into `REHEARSAL` deck + steps."""
+    runlog, eff_id = simulate_runlog(
+        protocol_path_or_source,
+        file_name=file_name,
+        protocol_id=protocol_id,
+        custom_labware_defs=custom_labware_defs,
+        custom_labware_paths=custom_labware_paths,
+    )
     return import_runlog(
         runlog,
         protocol_id=eff_id,
         initial_liquids=initial_liquids,
         failed_hashes=failed_hashes,
         allow_pause=allow_pause,
+        capabilities=capabilities,
     )
 
 
@@ -1121,6 +1327,7 @@ def simulate_and_import_protobuild(
     *,
     protocol_id: str | None = None,
     allow_pause: bool = False,
+    capabilities: ImportCapabilities | None = None,
 ) -> ImportedRehearsalProtocol:
     """Simulate and import a pre-parsed `Opentrons/Protocols` `protoBuilds/<slug>/<name>.py.json` bundle."""
     if isinstance(protobuild_path_or_obj, Path):
@@ -1137,4 +1344,5 @@ def simulate_and_import_protobuild(
         protocol_id=eff_id,
         custom_labware_defs=custom_defs,
         allow_pause=allow_pause,
+        capabilities=capabilities,
     )
