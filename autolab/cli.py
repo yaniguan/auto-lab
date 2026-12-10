@@ -22,6 +22,7 @@ from autolab.hal import (
     HalTransportError,
     HardwareSafetyError,
     HeartbeatWatchdog,
+    LedgerTamperError,
     OpentronsHttpHalTransport,
     RobotHalController,
     SimHalTransport,
@@ -370,7 +371,11 @@ def _cmd_hal_preflight(args: argparse.Namespace) -> int:
             hal.dispense("plate:A1", 50.0, z_mm=13.0)
             hal.drop_tip("trash:A1")
             hal.finish_execution()
-            audit = verify_dryrun_ledger(recorder.getvalue())
+            audit = verify_dryrun_ledger(
+                recorder.getvalue(),
+                expected_head_hash=recorder.head_hash,
+                expected_count=recorder.seq,
+            )
             recorder.close()
             audit_summary = {
                 "valid": audit.valid,
@@ -385,7 +390,7 @@ def _cmd_hal_preflight(args: argparse.Namespace) -> int:
             "preflight": pf_report,
             "dry_run_audit": audit_summary,
         }
-    except (HardwareSafetyError, HalTransportError) as exc:
+    except (HardwareSafetyError, HalTransportError, LedgerTamperError) as exc:
         if recorder is not None:
             recorder.close()
         err_payload = {

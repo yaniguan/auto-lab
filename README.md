@@ -135,7 +135,8 @@ auto-lab/
 │   ├── TRUST_REGIME_STUDY.md     # Formal Lean 4 Trust Regime, real Opentrons audit & real-vs-simulated table
 │   ├── NOVEL_DIRECTIONS_FROM_COMMUNITY.md # 4 next-gen directions synthesized from 2025-2026 discourse
 │   ├── AGENT_MEMORY_ARCHITECTURE.md # 4-Layer Undergrad Memory, Bottom Reasoning Traces & Dreaming
-│   └── ISSUES_AUDIT_INDEX.md     # Master index of all filed GitHub Issues across the audited repos
+│   ├── ISSUES_AUDIT_INDEX.md     # Master index of all filed GitHub Issues across the audited repos
+│   └── DEXTEROUS_HAND_COMPLIANT_JOINTS.md # Design proposal: manipulation primitives, compliant control & staged hand hardware
 ├── lean/                         # AutoLabLean Hub Kernel: Lean 4.36.0 (50 theorems, 27 #guard checks, 0 sorry)
 │   ├── AutoLabLean/              # L6 -> L0 specs, bounded autonomy, frontiers & agent memory theorems
 │   ├── Main.lean                 # Native `autolab-lean` showcase & `--batch-tsv` runtime verifier

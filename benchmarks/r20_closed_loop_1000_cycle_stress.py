@@ -14,7 +14,7 @@ import math
 from pathlib import Path
 import tempfile
 import time
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 from autolab.catalog import REPO_ROOT
 from autolab.closed_loop_fast import (
@@ -54,6 +54,13 @@ def _pct_ms(sorted_ns: Sequence[int], pct: float) -> float:
     hi = min(len(sorted_ns) - 1, lo + 1)
     frac = pos - lo
     return round((sorted_ns[lo] * (1.0 - frac) + sorted_ns[hi] * frac) / 1e6, 3)
+
+
+def _halted_safely(out: Mapping[str, Any]) -> bool:
+    """A fault counts as caught only if nothing was dispatched or the HAL reached SAFE_HOLD."""
+    return bool(out.get("halted")) and (
+        out.get("hal_commands_dispatched", 0) == 0 or out.get("hal_state") == HardwareState.SAFE_HOLD.value
+    )
 
 
 def _base_nominal_packet(cycle_idx: int) -> dict[str, Any]:
@@ -171,7 +178,7 @@ def run_r20_closed_loop_benchmark(
                     HalCommand(opcode=HalOpcode.MOVE_TO, well_id="plate:A1", z_mm=5.0),
                 )
                 out = orch.execute_cycle(pkt, inject_hal_commands=bad_cmds)
-                if out.get("halted") and not out.get("hal_dispatched"):
+                if _halted_safely(out):
                     fault_caught += 1
                     fault_counts["z_crash_below_clearance"] += 1
                 orch.reset_deck_and_recover()
@@ -183,7 +190,7 @@ def run_r20_closed_loop_benchmark(
                     gate.compile_command(HalCommand(opcode=HalOpcode.ASPIRATE, well_id="reservoir:sample", volume_ul=50.0)),
                 )
                 out = orch.execute_cycle(pkt, inject_hal_commands=bad_cmds)
-                if out.get("halted") and not out.get("hal_dispatched"):
+                if _halted_safely(out):
                     fault_caught += 1
                     fault_counts["wet_tip_cross_contamination"] += 1
                 orch.reset_deck_and_recover()
@@ -197,7 +204,7 @@ def run_r20_closed_loop_benchmark(
                     gate.compile_command(HalCommand(opcode=HalOpcode.DISPENSE, well_id="plate:B1", volume_ul=200.0)),
                 )
                 out = orch.execute_cycle(pkt, inject_hal_commands=bad_cmds)
-                if out.get("halted") and not out.get("hal_dispatched"):
+                if _halted_safely(out):
                     fault_caught += 1
                     fault_counts["well_overfill_hazard"] += 1
                 orch.reset_deck_and_recover()
@@ -213,7 +220,7 @@ def run_r20_closed_loop_benchmark(
                 # L6 Out-of-domain Cyclosporin-A macrocycle -> conformal gate abstains before robot motion!
                 pkt["candidate_smiles"] = CYCLOSPORIN_A_SMILES
                 out = orch.execute_cycle(pkt, well_slot_idx=4)
-                if out.get("halted") and not out.get("hal_dispatched"):
+                if _halted_safely(out):
                     fault_caught += 1
                     fault_counts["ood_macrocycle_abstain"] += 1
             else:
