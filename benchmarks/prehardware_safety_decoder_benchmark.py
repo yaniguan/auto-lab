@@ -39,7 +39,6 @@ from autolab.hal import (
     build_standard_96well_deck,
 )
 from autolab.prehardware_safety_decoder import (
-    ConformalStratum,
     EpistemicClaimBadge,
     HardwareDispatchStatus,
     PreHardwareProtocolSpec,

@@ -20,8 +20,6 @@ from typing import Any, Mapping, Sequence
 
 from autolab.catalog import REPO_ROOT
 from autolab.hal import (
-    HalCommand,
-    HalOpcode,
     HardwareSafetyError,
     HardwareState,
     HeartbeatWatchdog,

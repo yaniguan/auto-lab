@@ -5,8 +5,6 @@ from __future__ import annotations
 import json
 import os
 import re
-from dataclasses import replace
-from pathlib import Path
 
 import pytest
 
@@ -28,13 +26,11 @@ from autolab.prehardware_safety_decoder import (
     EmpiricalReadoutCertificate,
     EpistemicClaimBadge,
     ExactRationalLean4SafetyGate,
-    HardwareDispatchStatus,
     LEAN_SAFETY_DECODER_DIR,
     LEAN_SAFETY_DECODER_FILE,
     MatSciBertConformalObstructionRouter,
     PreHardwareProtocolSpec,
     PreHardwareSafetyDecoder,
-    PreconditionVerdict,
     Qwen3PreconditionTryAgainDecoder,
     REQUIRED_SAFETY_DECODER_THEOREMS,
     STANDARD_LEAN4_AXIOMS,

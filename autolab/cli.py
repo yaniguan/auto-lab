@@ -1,23 +1,14 @@
-"""Command-line interface for the Auto-Lab multi-repository hub."""
+"""Single ``autolab`` command line for every layer of the package."""
 
 from __future__ import annotations
 
 import argparse
 import json
-import subprocess
+import importlib
 import sys
-from pathlib import Path
 
-from autolab.catalog import (
-    COMPANION_REPOS,
-    CORE_REPO_NAMES,
-    LAYERS,
-    REPO_ROOT,
-    get_repo,
-    load_catalog,
-    load_issues_index,
-)
-from autolab.hal import (
+from autolab.catalog import COMPANION_REPOS, LAYERS, modules_for_layer
+from autolab.hardware.hal import (
     DryRunRecorderTransport,
     HalTransportError,
     HardwareSafetyError,
@@ -30,68 +21,32 @@ from autolab.hal import (
     run_hal_microbench,
     verify_dryrun_ledger,
 )
-from autolab.loop_demo import SCENARIOS, run_closed_loop_scenario
-from autolab.memory import build_seed_undergrad_memory
-from autolab.trust_regime import LeanBatchKernel, audit_lean_sources, find_autolab_lean_binary
+from autolab.loop import SCENARIOS, run_closed_loop_scenario
+from autolab.decision.memory import build_seed_undergrad_memory
+from autolab.rehearsal.gate.trust_regime import LeanBatchKernel, audit_lean_sources, find_autolab_lean_binary
 
 
-def _cmd_layers(_args: argparse.Namespace) -> int:
-    print("Auto-Lab 7-Layer Embodied Co-Scientist Hierarchy (Top-Down Brain -> Edge Body)\n")
-    catalog = load_catalog()
-    by_layer: dict[str, list[str]] = {layer.code: [] for layer in LAYERS}
-    for r in catalog:
-        by_layer.setdefault(r["layer"], []).append(r["repo"])
-
+def _cmd_modules(_args: argparse.Namespace) -> int:
     for layer in LAYERS:
-        members = ", ".join(by_layer.get(layer.code, [])) or "(loading)"
-        print(f"[{layer.code}] {layer.name}  ({layer.brain_analogy})")
-        print(f"     Repos : {members}")
-        print(f"     Role  : {layer.summary}\n")
-
-    print("Connected Companion Organs:")
+        print(f"[{layer}]")
+        for mod in modules_for_layer(layer):
+            print(f"  {mod.package:28s} (was {mod.replaces}) - {mod.role}")
+    print("\nCompanion projects (separate repositories):")
     for comp in COMPANION_REPOS:
-        print(f"  - [{comp['layer']}] {comp['repo']:16s} : {comp['organ']} ({comp['url']})")
+        print(f"  {comp['repo']:20s} - {comp['role']}")
     return 0
 
 
-def _cmd_list(args: argparse.Namespace) -> int:
-    catalog = load_catalog()
-    issues_idx = load_issues_index().get("repos", {})
-    if args.layer:
-        target = args.layer.strip().upper()
-        catalog = [r for r in catalog if r["layer"].upper() == target]
-
-    print(f"{'Layer':5s} | {'Repository':22s} | {'Issues':6s} | {'HEAD':10s} | Role")
-    print("-" * 96)
-    for r in catalog:
-        icount = issues_idx.get(r["repo"], {}).get("count", r.get("issue_count", 0))
-        head = str(r.get("commit_head", "-"))[:10]
-        tagline = r.get("tagline", "")[:46]
-        print(f"{r['layer']:5s} | {r['repo']:22s} | {icount:6d} | {head:10s} | {tagline}")
-    return 0
-
-
-def _cmd_inspect(args: argparse.Namespace) -> int:
-    repo = get_repo(args.repo)
-    if args.json:
-        print(json.dumps(repo, indent=2, ensure_ascii=False))
-        return 0
-
-    print(f"=== {repo['repo']} ({repo['layer']} · {repo['layer_name']}) ===")
-    print(f"URL     : {repo['url']}")
-    print(f"Tagline : {repo['tagline']}\n")
-    for key, label in (
-        ("object", "1. Object"),
-        ("data", "2. Data"),
-        ("model", "3. Model"),
-        ("training", "4. Training"),
-        ("history", "5. History"),
-    ):
-        print(f"{label}:\n  {repo.get(key, '')}\n")
-    print("6. Unique Properties:")
-    for prop in repo.get("unique_properties", []):
-        print(f"  - {prop}")
-    return 0
+# Tool name -> module whose ``main(argv)`` implements it.
+TOOLS: dict[str, tuple[str, str]] = {
+    "protocol": ("autolab.protocol.cli", "Protocol density reports and quantity parsing"),
+    "rehearse": ("autolab.rehearsal.cli", "Rehearse protocols on the deck-state twin"),
+    "gate": ("autolab.rehearsal.gate.cli", "Default-deny protocol, Lean and Lean-MCP gates"),
+    "twins": ("autolab.rehearsal.twins.cli", "Generate and evaluate protocol error twins"),
+    "schedule": ("autolab.schedule.cli", "Solve, check, pad and co-execute schedules"),
+    "opentrons": ("autolab.hardware.opentrons.cli", "Compile, check and run Opentrons protocols"),
+    "sourcing": ("autolab.decision.sourcing.cli", "Make-vs-buy triage for target molecules"),
+}
 
 
 def _cmd_loop(args: argparse.Namespace) -> int:
@@ -113,53 +68,17 @@ def _cmd_loop(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_status(args: argparse.Namespace) -> int:
-    workspace_root = Path(args.root).resolve()
-    print(f"Checking 14 sibling repositories under {workspace_root}\n")
-    print(f"{'Repository':22s} | {'Present':7s} | {'Branch':14s} | {'HEAD':8s} | {'Clean':5s} | {'Profile Doc'}")
-    print("-" * 88)
-    missing = 0
-    for name in CORE_REPO_NAMES:
-        rdir = workspace_root / name
-        if not (rdir / ".git").exists():
-            print(f"{name:22s} | {'NO':7s} | {'-':14s} | {'-':8s} | {'-':5s} | -")
-            missing += 1
-            continue
-        branch = subprocess.check_output(
-            ["git", "-C", str(rdir), "rev-parse", "--abbrev-ref", "HEAD"], text=True
-        ).strip()
-        sha = subprocess.check_output(
-            ["git", "-C", str(rdir), "rev-parse", "--short", "HEAD"], text=True
-        ).strip()
-        porcelain = subprocess.check_output(
-            ["git", "-C", str(rdir), "status", "--porcelain"], text=True
-        ).strip()
-        has_doc = (rdir / "docs" / "ARCHITECTURE_AND_HISTORY.md").exists()
-        print(
-            f"{name:22s} | {'YES':7s} | {branch[:14]:14s} | {sha[:8]:8s} | "
-            f"{'YES' if not porcelain else 'DIRTY':5s} | {'YES' if has_doc else 'NO'}"
-        )
-    return 1 if missing else 0
-
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="autolab",
-        description="CLI for the 7-Layer Robot AI Auto-Lab infrastructure & post-training stack.",
+        description="Auto-Lab: protocol, rehearsal, schedule, hardware and decision tools.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_layers = sub.add_parser("layers", help="Show the 7-layer Brain-to-Body architecture")
-    p_layers.set_defaults(func=_cmd_layers)
-
-    p_list = sub.add_parser("list", help="List all 14 core Auto-Lab repositories")
-    p_list.add_argument("--layer", help="Filter by layer code (L0..L6)")
-    p_list.set_defaults(func=_cmd_list)
-
-    p_insp = sub.add_parser("inspect", help="Inspect Object/Data/Model/Training/History/Properties of a repo")
-    p_insp.add_argument("repo", help="Repository name (e.g. labbench-posttrain, lab-decide)")
-    p_insp.add_argument("--json", action="store_true", help="Emit raw JSON")
-    p_insp.set_defaults(func=_cmd_inspect)
+    p_mod = sub.add_parser("modules", help="Show layers, modules and the repositories they replace")
+    p_mod.set_defaults(func=_cmd_modules)
+    for name, (_, help_text) in TOOLS.items():
+        sub.add_parser(name, help=help_text, add_help=False)
 
     p_loop = sub.add_parser("loop", help="Run a deterministic 7-layer closed-loop scenario trace")
     p_loop.add_argument(
@@ -173,19 +92,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_loop.add_argument("--json", action="store_true", help="Emit JSON trace")
     p_loop.set_defaults(func=_cmd_loop)
 
-    p_status = sub.add_parser("status", help="Check local checkout health of all 14 sibling repos")
-    p_status.add_argument(
-        "--root",
-        default=str(REPO_ROOT.parent),
-        help="Parent directory holding the 14 cloned repositories",
-    )
-    p_status.set_defaults(func=_cmd_status)
-
     p_trust = sub.add_parser("trust", help="Inspect the Lean 4 AutoLabLean Trust Regime & empirical lift")
     p_trust.add_argument("--json", action="store_true", help="Emit JSON summary")
     p_trust.set_defaults(func=_cmd_trust)
 
-    p_mem = sub.add_parser("memory", help="Inspect & test the 4-layer Undergrad Agent Memory + Dreaming")
+    p_mem = sub.add_parser("memory", help="Inspect and test the 4-layer lab memory with offline dreaming")
     p_mem.add_argument("--json", action="store_true", help="Emit JSON summary")
     p_mem.set_defaults(func=_cmd_memory)
 
@@ -264,7 +175,7 @@ def _cmd_memory(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(payload, indent=2))
         return 0
-    print("=== Auto-Lab 4-Layer 'Undergrad' Agent Memory & Dreaming ===")
+    print("=== Auto-Lab 4-layer lab memory and dreaming ===")
     print(
         f"Dreaming : {dream.raw_candidates} raw notes -> {dream.injected_notes_count} injected "
         f"({dream.injected_tokens}/{dream.token_budget} tok, {dream.quarantined_unverified_or_rote} poisoned/rote quarantined)"
@@ -280,65 +191,17 @@ def _cmd_memory(args: argparse.Namespace) -> int:
 def _cmd_trust(args: argparse.Namespace) -> int:
     audit = audit_lean_sources()
     bin_path = find_autolab_lean_binary()
-    results_file = REPO_ROOT / "benchmarks" / "results" / "trust_regime_results.json"
-    study = json.loads(results_file.read_text(encoding="utf-8")) if results_file.exists() else None
-
     if args.json:
-        print(
-            json.dumps(
-                {
-                    "lean_audit": audit,
-                    "binary_compiled": bin_path is not None,
-                    "study": study["experiments"] if study else None,
-                },
-                indent=2,
-            )
-        )
+        print(json.dumps({"lean_audit": audit, "binary_compiled": bin_path is not None}, indent=2))
         return 0 if audit["zero_sorry_verified"] else 1
-
-    print("=== AutoLabLean Formal Trust Regime (leanprover/lean4:v4.36.0) ===")
+    print("=== AutoLabLean trust regime ===")
     print(f"Files    : {audit['file_count']} Lean 4 modules")
-    print(f"Theorems : {audit['theorem_count']} machine-checked theorems, {audit['guard_count']} #guard witnesses")
-    print(f"Hygiene  : zero_sorry_verified={audit['zero_sorry_verified']} | native_binary={'READY' if bin_path else 'NOT_BUILT'}")
-    if study:
-        e1 = study["experiments"]["exp1_molecular_discovery"]["regimes"]
-        e2 = study["experiments"]["exp2_protocol_synthesis"]["regimes"]
-        e3 = study["experiments"]["exp3_fleet_scheduling"]["regimes"]
-        e5 = study["experiments"]["exp5_rlvr_posttraining"]["regimes"]
-        cpsat = e3.get("cpsat") or e3.get("lean_gated_cpsat", {})
-        print("\nBenchmark Summary (see README 'What Is Real vs. Simulated' table):")
-        print(
-            f"  1. Real ESOL Held-Out logS    : MAE {e1['ungated']['prediction_mae']} -> {e1['lean_trust']['prediction_mae']}, "
-            f"empirical 90% cov {e1['ungated']['empirical_coverage_pct']}% -> {e1['lean_trust']['empirical_coverage_pct']}% "
-            f"(gate violations {e1['lean_trust']['boundary_violation_pct']}% by construction)"
-        )
-        print(
-            f"  2. Protocol Synthesis (sim)   : independent stepbot sim faults "
-            f"{e2['ungated_top1'].get('independent_sim_fault_pct', 'n/a')}% -> "
-            f"{e2['lean_best_of_8_plus_guided_repair'].get('independent_sim_fault_pct', 0.0)}%, "
-            f"Lean-certified completion {e2['ungated_top1']['valid_completion_pct']}% -> "
-            f"{e2['lean_best_of_8_plus_guided_repair']['valid_completion_pct']}%"
-        )
-        print(
-            f"  3. Fleet Scheduling (labshift): greedy {e3['ungated_greedy']['feasible_instances']} "
-            f"({e3['ungated_greedy']['mean_makespan_min']}m) -> cpsat {cpsat.get('feasible_instances')} "
-            f"({cpsat.get('mean_makespan_min')}m)"
-        )
-        print(
-            f"  5. 6-Arm Bandit Sim (no LLM)  : verified arm mass {e5['soft_additive_reward_grpo']['true_verified_accuracy_pct']}% -> "
-            f"{e5['lean_trust_gated_grpo']['true_verified_accuracy_pct']}% (GPU LLM RLVR: PENDING)"
-        )
-    ot_file = REPO_ROOT / "benchmarks" / "results" / "opentrons_library_rehearsal.json"
-    if ot_file.exists():
-        ot = json.loads(ot_file.read_text(encoding="utf-8"))
-        s = ot.get("summary", {})
-        print(
-            f"  6. Real Opentrons Library     : {s.get('n_imported')}/{s.get('n_total')} imported, "
-            f"{s.get('n_allowed')} allowed, {s.get('n_denied')} denied "
-            f"(false-alarm rate on audited denies: {s.get('audited_false_alarm_rate_pct')}%)"
-        )
+    print(f"Theorems : {audit['theorem_count']} theorems, {audit['guard_count']} #guard witnesses")
+    print(
+        f"Hygiene  : zero_sorry_verified={audit['zero_sorry_verified']} | "
+        f"native_binary={'READY' if bin_path else 'NOT_BUILT'}"
+    )
     return 0 if audit["zero_sorry_verified"] else 1
-
 
 def _cmd_hal_preflight(args: argparse.Namespace) -> int:
     wells = build_standard_96well_deck(tip_count=8)
@@ -445,6 +308,10 @@ def _cmd_hal_bench(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] in TOOLS:
+        module = importlib.import_module(TOOLS[argv[0]][0])
+        return int(module.main(argv[1:]) or 0)
     parser = build_parser()
     args = parser.parse_args(argv)
     return int(args.func(args))

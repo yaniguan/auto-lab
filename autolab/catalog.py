@@ -1,4 +1,4 @@
-"""Typed registry and catalog loader for the 7-layer Auto-Lab architecture."""
+"""Map of the consolidated package: layers, modules, and the standalone repos they replace."""
 
 from __future__ import annotations
 
@@ -13,74 +13,65 @@ ISSUES_INDEX_PATH = REPO_ROOT / "catalog" / "issues_index.json"
 
 
 @dataclass(frozen=True)
-class LayerSpec:
-    code: str
-    order: int
-    name: str
-    brain_analogy: str
-    color: str
-    summary: str
+class Module:
+    package: str
+    layer: str
+    replaces: str
+    role: str
 
 
-LAYERS: tuple[LayerSpec, ...] = (
-    LayerSpec(
-        code="L6",
-        order=6,
-        name="Metacognitive & Epistemic Brain",
-        brain_analogy="Prefrontal & Anterior Cingulate Cortex",
-        color="purple",
-        summary="Surfaces opposing scientific rationales, proposes discriminating experiments, and abstains outside calibrated conformal trust regions.",
-    ),
-    LayerSpec(
-        code="L5",
-        order=5,
-        name="Executive Planning, Procurement & Scheduling",
-        brain_analogy="Dorsolateral Prefrontal & Basal Ganglia",
-        color="blue",
-        summary="Triages make-vs-buy molecular availability with listed-price lower bounds, maps lab standards, and schedules shared instrument pools via CP-SAT.",
-    ),
-    LayerSpec(
-        code="L4",
-        order=4,
-        name="Digital-Twin Rehearsal, Default-Deny Gate & Causal Attribution",
-        brain_analogy="Premotor Simulation, Inhibitory Gate & Error-Monitoring Cortex",
-        color="teal",
-        summary="Recalls historical failures, dry-runs deck operations in a digital twin, enforces default-deny checks (Lean, SQL, lean-mcp/v1), and separates post-run robot artifacts or precursor ghost peaks from proof-carrying negative results.",
-    ),
-    LayerSpec(
-        code="L3",
-        order=3,
-        name="Post-Training RLVR, Error Twins & GPU Packing",
-        brain_analogy="Hippocampal Replay & Cerebellar Plasticity",
-        color="amber",
-        summary="Generates seeded protocol error twins, batches validation and packed BF16 training on a single GPU, and runs SFT -> DPO/MPO/TROPD -> PPO/GRPO/GDPO+DAPO with SplitGuard.",
-    ),
-    LayerSpec(
-        code="L2",
-        order=2,
-        name="Multimodal Sensory & Protocol Cortex",
-        brain_analogy="Auditory & Language Comprehension Cortex",
-        color="blue",
-        summary="Extracts structured amounts, temperatures, times, and speeds from wet-lab text and monitors machine acoustic anomalies with speech-band privacy filtering.",
-    ),
-    LayerSpec(
-        code="L1",
-        order=1,
-        name="Protocol Compiler & Visuo-Tactile Manipulation",
-        brain_analogy="Primary Motor & Somatosensory Cortex",
-        color="teal",
-        summary="Compiles declarative YAML/JSON steps into deterministic Opentrons API v2 code with volume tracking, and plans collision-free RRT paths with last-centimeter touch.",
-    ),
-    LayerSpec(
-        code="L0",
-        order=0,
-        name="Edge Body & Quantized Runtime",
-        brain_analogy="Spinal Cord & Peripheral Compute",
-        color="purple",
-        summary="Distills teacher models into compact students quantized to int8 and 4-bit so routine bench loops execute locally on low-power edge boards.",
-    ),
+LAYERS: tuple[str, ...] = ("protocol", "rehearsal", "schedule", "hardware", "decision")
+
+MODULES: tuple[Module, ...] = (
+    Module("autolab.protocol", "protocol", "assayfold, lab-ears (protocol)",
+           "Protocol schema, unit normalization, density/cleaning, rule and learned taggers, run-log import."),
+    Module("autolab.rehearsal", "rehearsal", "lab-rehearsal",
+           "Deck-state digital twin: volumes, tips, contamination, thermal state, episodic memory."),
+    Module("autolab.rehearsal.gate", "rehearsal", "lab-verify",
+           "Default-deny gates: protocol checks, Lean proofs, signed Lean-MCP capability envelopes."),
+    Module("autolab.rehearsal.twins", "rehearsal", "twinstep",
+           "Seeded protocol error twins, dependency ordering, baseline verifier, co-execution."),
+    Module("autolab.schedule", "schedule", "labshift",
+           "Instrument scheduling (greedy, LNS, CP-SAT), time padding, duty cycle, trajectories."),
+    Module("autolab.hardware.opentrons", "hardware", "stepbot",
+           "YAML protocol compiler, Opentrons codegen and simulation checks, robot HTTP runtime."),
+    Module("autolab.hardware.hal", "hardware", "auto-lab",
+           "Hardware abstraction layer with pre-execution safety gate, watchdog and dry-run ledger."),
+    Module("autolab.hardware.motion", "hardware", "lab-hands",
+           "Kinematics, collision, motion planning, time-optimal trajectories, slosh, tactile insertion."),
+    Module("autolab.hardware.acoustic", "hardware", "lab-ears (acoustic)",
+           "Acoustic feature extraction and anomaly detection for instrument monitoring."),
+    Module("autolab.hardware.edge", "hardware", "lab-feet",
+           "Distillation, int8/int4 quantization, C99 export and runtime for edge controllers."),
+    Module("autolab.decision.design", "decision", "lab-decide",
+           "Conformal trust regions and acquisition functions for experiment design."),
+    Module("autolab.decision.why", "decision", "lab-ask-why",
+           "Epistemic probes: BM25 retrieval, Socratic why-questions, abstention metrics."),
+    Module("autolab.decision.sourcing", "decision", "buy-or-make",
+           "Make-vs-buy triage: stock lookup, retrosynthesis routes, cost bounds."),
+    Module("autolab.decision.attrib", "decision", "lab-attrib",
+           "Post-run attribution: spectral/XRD deconvolution, blame and certified negative ledger."),
+    Module("autolab.decision.atlas", "decision", "lab-automation-atlas",
+           "Curated lab-automation atlas with SPDX license and link checks."),
 )
 
+# Standalone repositories whose code now lives in this package.
+CONSOLIDATED_REPOS: tuple[str, ...] = (
+    "lab-ask-why", "lab-decide", "buy-or-make", "lab-automation-atlas", "lab-verify",
+    "lab-attrib", "labfill", "lab-ears", "lab-hands", "lab-feet", "lab-rehearsal",
+    "labshift", "assayfold", "twinstep", "stepbot",
+)
+
+# Separate projects that stay in their own repositories.
+COMPANION_REPOS: tuple[dict[str, str], ...] = (
+    {"repo": "labbench-posttrain", "role": "Post-training data, packing and RL recipes."},
+    {"repo": "YLM", "role": "Geometry-aware language model and LabLean protocol specification."},
+    {"repo": "WignerFlow", "role": "Equivariant molecular-dynamics world model."},
+    {"repo": "ouroboros-ocsr", "role": "Chemical structure recognition from images."},
+)
+
+
+# Historical 15-repository L6 -> L0 audit & log-routing order preserved for reflection/routing tools.
 CORE_REPO_NAMES: tuple[str, ...] = (
     "lab-ask-why",
     "lab-decide",
@@ -99,40 +90,11 @@ CORE_REPO_NAMES: tuple[str, ...] = (
     "lab-feet",
 )
 
-COMPANION_REPOS: tuple[dict[str, str], ...] = (
-    {
-        "repo": "YLM",
-        "url": "https://github.com/yaniguan/YLM",
-        "page": "https://yaniguan.github.io/YLM/",
-        "layer": "L6",
-        "organ": "3D Geometry + Language Core Brain & LabLean Ledger",
-        "summary": "SE(3)-equivariant cross-attention where text tokens query l >= 1 spherical tensors directly, plus the canonical LabLean 4 protocol specification.",
-    },
-    {
-        "repo": "WignerFlow",
-        "url": "https://github.com/yaniguan/WignerFlow",
-        "page": "https://yaniguan.github.io/WignerFlow/",
-        "layer": "L4",
-        "organ": "50-fs Equivariant Physics World Model & [physics] Gate",
-        "summary": "Integrator-free O(3)-equivariant flow matching jumping 50 fs/step, serving sub-second FrameSplit CPU rollouts and strict [physics] domain checks.",
-    },
-    {
-        "repo": "ouroboros-ocsr",
-        "url": "https://github.com/yaniguan/ouroboros-ocsr",
-        "page": "https://yaniguan.github.io/ouroboros-ocsr/",
-        "layer": "L2",
-        "organ": "SE(2)-Equivariant Chemical Vision (Eyes)",
-        "summary": "Reads rotated 2D chemical drawings from papers and patents into stereochemically aware SMILES verified against 3D conformers.",
-    },
-    {
-        "repo": "assayfold",
-        "url": "https://github.com/yaniguan/assayfold",
-        "page": "",
-        "layer": "L2",
-        "organ": "License-Gated Open Science Data Schema & Ingestion",
-        "summary": "Normalizes 27 open lab sources into one SHA-256-sealed, case-sensitive UCUM-unit, 118-element & 3D force-validated, content-deduplicated (source|global), SPDX & eval_only RAG-gated schema with preserved benchmark canaries.",
-    },
-)
+
+def modules_for_layer(layer: str) -> list[Module]:
+    if layer not in LAYERS:
+        raise KeyError(f"unknown layer {layer!r}; expected one of {LAYERS}")
+    return [m for m in MODULES if m.layer == layer]
 
 
 def load_catalog(path: Path | None = None) -> list[dict[str, Any]]:
@@ -157,6 +119,6 @@ def load_issues_index(path: Path | None = None) -> dict[str, Any]:
 def get_repo(name: str, path: Path | None = None) -> dict[str, Any]:
     norm = name.strip().lower()
     for item in load_catalog(path):
-        if item["repo"].lower() == norm:
+        if item.get("repo", "").lower() == norm:
             return item
     raise KeyError(f"Unknown Auto-Lab repository: {name!r}")

@@ -1,6 +1,8 @@
-"""Protocol importers mapping external robot formats into Auto-Lab `REHEARSAL` specs."""
+"""Backwards-compatible protocol importers package re-exporting ``autolab.protocol.opentrons_runlog``."""
 
-from autolab.importers.opentrons_runlog import (
+from __future__ import annotations
+
+from autolab.protocol.opentrons_runlog import (
     ImportCapabilities,
     ImportedRehearsalProtocol,
     UnsupportedProtocolStepError,
