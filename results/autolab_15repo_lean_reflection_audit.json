@@ -1,0 +1,2384 @@
+{
+  "schema_version": "autolab-lean-reflection-audit/v1",
+  "standard_reference": "Google DeepMind formal-papers SKILL.md section 3 (totalization guards, non-vacuity witnesses, epistemic formalizability boundary)",
+  "audited_package_count": 15,
+  "core_repo_order": [
+    "lab-ask-why",
+    "lab-decide",
+    "buy-or-make",
+    "labshift",
+    "lab-automation-atlas",
+    "lab-rehearsal",
+    "lab-verify",
+    "lab-attrib",
+    "labbench-posttrain",
+    "twinstep",
+    "labfill",
+    "lab-ears",
+    "stepbot",
+    "lab-hands",
+    "lab-feet"
+  ],
+  "hub_unified_lean_summary": {
+    "file_count": 12,
+    "line_count": 2922,
+    "def_count": 103,
+    "structure_count": 34,
+    "theorem_count": 52,
+    "genuine_algebraic_or_inductive_theorems": 32,
+    "inductive_multi_step_theorems": 10,
+    "biconditional_spec_theorems": 5,
+    "shallow_boolean_projection_theorems": 14,
+    "witness_or_counterexample_theorems": 1,
+    "guard_witness_count": 27,
+    "bool_oracle_field_total": 54,
+    "high_illusion_bool_oracle_fields": 23,
+    "mechanical_cert_bool_fields": 18,
+    "internal_state_bool_fields": 13,
+    "numeric_totalization_points": 8,
+    "unguarded_or_truncating_totalization_risks": 5,
+    "theorem_names_by_class": {
+      "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+        "packIntoContext_respects_budget",
+        "packIntoContext_all_certified",
+        "firstViolation_none_iff",
+        "stepbot_never_underflows_distribute_source",
+        "checkLabHands_guarantees_5mm_clearance",
+        "checkLabFeet_safe_for_edge",
+        "unverified_rollout_gets_zero_reward",
+        "splitGuard_no_train_test_overlap",
+        "violated_dag_edge_rejected",
+        "checkPackedBin_conserves_tokens",
+        "findWell_update_ne",
+        "totalWellsVol_update",
+        "step_conserves_total_liquid",
+        "runRehearsalSteps_conserves",
+        "mem_updateWell",
+        "findWell_mem",
+        "step_preserves_capacity",
+        "runRehearsalSteps_preserves_capacity",
+        "checkRehearsal_preserves_capacity",
+        "unpriced_never_passes_budget",
+        "missed_incubation_window_rejected",
+        "out_of_domain_always_abstains",
+        "undersized_calib_always_abstains",
+        "conformalRank_pos",
+        "unidentifiable_spectrum_never_certified",
+        "certified_negative_sound",
+        "deep_ood_always_blocked",
+        "accepted_outside_tau_is_bounded_probe",
+        "shieldedStep_preserves_worldSafe",
+        "shieldedTrajectory_never_crosses_boundary",
+        "selectBestCertified_always_valid",
+        "selectBestCertified_dominates_all_valid"
+      ],
+      "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [
+        "checkBuyOrMake_ok_iff",
+        "checkSchedule_ok_iff",
+        "checkAskWhy_ok_iff",
+        "checkDecide_ok_iff",
+        "verifyCycle_ok_iff"
+      ],
+      "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+        "unverified_trace_never_consolidated",
+        "stale_skill_requires_trace_and_rehearsal",
+        "epoch_shifted_skill_requires_rehearsal",
+        "novel_task_never_executes_blindly",
+        "firstViolation_cons",
+        "checkLabEars_strips_speech",
+        "failed_hash_always_blocked",
+        "mutating_or_stacked_sql_denied",
+        "sorry_proof_always_denied",
+        "ring_cleavage_rejected",
+        "eval_only_blocked_from_training",
+        "contested_claim_requires_experiment",
+        "corrupted_run_never_poisons_memory",
+        "autonomous_mcp_requires_fresh_lean_proof"
+      ],
+      "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+        "firstViolation_nil"
+      ]
+    },
+    "high_illusion_bool_fields_detail": [
+      "MemoryCandidate.attributionCertified",
+      "MemoryCandidate.hasFirstPrincipleLaw",
+      "MemoryCandidate.hasCausalMechanism",
+      "MemoryCandidate.contradictedByNewer",
+      "SkillInvocationCheck.bottomTraceReviewed",
+      "SkillInvocationCheck.microRehearsalPass",
+      "NovelOnboardingCheck.analogBottomTraceLoaded",
+      "NovelOnboardingCheck.toolSpecsQueried",
+      "NovelOnboardingCheck.twinDryRunCertified",
+      "AcousticEventCheck.scoreCalibOK",
+      "RolloutRewardSpec.coreScientificVerified",
+      "SqlCandidateCheck.matchesGoldResult",
+      "SqlCandidateCheck.matchesCounterexDBs",
+      "SqlCandidateCheck.runtimePropsHold",
+      "MakeOrBuyProposal.bondIsAcyclic",
+      "EpistemicProbe.hasDiscriminatingExperiment",
+      "AssayTelemetry.preGateCertified",
+      "AssayTelemetry.acousticNormal",
+      "AssayTelemetry.scheduleWindowsRespected",
+      "AssayTelemetry.tactileSeatedCleanly",
+      "AssayTelemetry.posControlPassed",
+      "AssayTelemetry.negControlBlankClean",
+      "AssayTelemetry.signalAboveActivityThresh"
+    ],
+    "totalization_risks_detail": [
+      {
+        "file": "lean/AutoLabLean/L4_TwinAndGate.lean",
+        "line": 95,
+        "decl": "takeFromWell",
+        "operator": "/",
+        "category": "FLOOR_DIVISION_TRUNCATION_RISK",
+        "is_risk": true,
+        "snippet": "let movedSol := if w.vol == 0 then 0 else (w.soluteAmt * v) / w.vol"
+      },
+      {
+        "file": "lean/AutoLabLean/L4_TwinAndGate.lean",
+        "line": 96,
+        "decl": "takeFromWell",
+        "operator": "Nat.sub (-)",
+        "category": "UNGUARDED_NAT_SUBTRACTION",
+        "is_risk": true,
+        "snippet": "{ w with vol := w.vol - v, soluteAmt := w.soluteAmt - movedSol }"
+      },
+      {
+        "file": "lean/AutoLabLean/L4_TwinAndGate.lean",
+        "line": 96,
+        "decl": "takeFromWell",
+        "operator": "Nat.sub (-)",
+        "category": "UNGUARDED_NAT_SUBTRACTION",
+        "is_risk": true,
+        "snippet": "{ w with vol := w.vol - v, soluteAmt := w.soluteAmt - movedSol }"
+      },
+      {
+        "file": "lean/AutoLabLean/L4_TwinAndGate.lean",
+        "line": 99,
+        "decl": "addToWell",
+        "operator": "/",
+        "category": "FLOOR_DIVISION_TRUNCATION_RISK",
+        "is_risk": true,
+        "snippet": "let movedSol := if src.vol == 0 then 0 else (src.soluteAmt * v) / src.vol"
+      },
+      {
+        "file": "lean/AutoLabLean/L6_Epistemic.lean",
+        "line": 79,
+        "decl": "conformalRank",
+        "operator": "Nat.sub (-)",
+        "category": "UNGUARDED_NAT_SUBTRACTION",
+        "is_risk": true,
+        "snippet": "((n + 1) * (1000 - alphaPermille) + 999) / 1000"
+      }
+    ]
+  },
+  "standalone_15repo_pinned_summary": {
+    "package_count": 15,
+    "live_git_siblings_audited": 0,
+    "total_lean_files": 21,
+    "total_lean_lines": 12382,
+    "total_theorems": 460,
+    "genuine_algebraic_or_inductive_theorems": 332,
+    "inductive_multi_step_theorems": 109,
+    "biconditional_spec_theorems": 16,
+    "shallow_boolean_projection_theorems": 90,
+    "witness_or_counterexample_theorems": 22,
+    "total_guard_witnesses": 499,
+    "bool_oracle_field_total": 100,
+    "high_illusion_bool_oracle_fields": 58,
+    "mechanical_cert_bool_fields": 25,
+    "internal_state_bool_fields": 17,
+    "numeric_totalization_points": 41,
+    "unguarded_or_truncating_totalization_risks": 23
+  },
+  "epistemic_boundary_totals": {
+    "surfaced_tacit_physical_assumptions": 28,
+    "documented_unformalizable_wetlab_boundaries": 22
+  },
+  "packages": [
+    {
+      "repo": "lab-ask-why",
+      "layer": "L6",
+      "pinned_head_sha": "7f945fa",
+      "deductive_scope": "Symmetric NOINFO retrieval-score threshold abstention and mandatory discriminating-experiment flag when support > 0 and contradict > 0.",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 57,
+        "def_count": 1,
+        "structure_count": 2,
+        "theorem_count": 2,
+        "genuine_algebraic_or_inductive_theorems": 0,
+        "inductive_multi_step_theorems": 0,
+        "biconditional_spec_theorems": 1,
+        "shallow_boolean_projection_theorems": 1,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 1,
+        "bool_oracle_field_total": 1,
+        "high_illusion_bool_oracle_fields": 1,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [
+            "checkAskWhy_ok_iff"
+          ],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "contested_claim_requires_experiment"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [
+          "EpistemicProbe.hasDiscriminatingExperiment"
+        ],
+        "totalization_risks_detail": []
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 1,
+        "line_count": 631,
+        "def_count": 17,
+        "structure_count": 8,
+        "theorem_count": 21,
+        "genuine_algebraic_or_inductive_theorems": 11,
+        "inductive_multi_step_theorems": 2,
+        "biconditional_spec_theorems": 2,
+        "shallow_boolean_projection_theorems": 7,
+        "witness_or_counterexample_theorems": 1,
+        "guard_witness_count": 13,
+        "bool_oracle_field_total": 11,
+        "high_illusion_bool_oracle_fields": 11,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "firstViolation_none_iff",
+            "below_noinfo_always_abstains",
+            "empty_rationale_always_rejected",
+            "floor_permille_preserves_abstention",
+            "unidentifiable_spectrum_never_certified",
+            "ceil_permille_preserves_violation",
+            "certified_negative_sound",
+            "certified_positive_sound",
+            "firstMapViolation_none_iff",
+            "entailment_conflict_requires_experiment",
+            "mutual_exclusion_conflict_requires_experiment"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [
+            "checkAskWhy_ok_iff",
+            "checkEpistemicGraph_none_iff"
+          ],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "firstViolation_cons",
+            "contested_claim_requires_experiment",
+            "corrupted_run_never_poisons_memory",
+            "entailment_conflict_without_experiment_rejected",
+            "conformalStanceSet_nonempty",
+            "conformal_quantile_covers_support",
+            "dual_conformal_evidence_emits_conflict_set"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "firstViolation_nil"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [
+          "EpistemicProbe.hasDiscriminatingExperiment",
+          "AssayTelemetry.preGateCertified",
+          "AssayTelemetry.acousticNormal",
+          "AssayTelemetry.scheduleWindowsRespected",
+          "AssayTelemetry.tactileSeatedCleanly",
+          "AssayTelemetry.posControlPassed",
+          "AssayTelemetry.negControlBlankClean",
+          "AssayTelemetry.signalAboveActivityThresh",
+          "ConformalStanceSet.supportIn",
+          "ConformalStanceSet.contradictIn",
+          "ConformalStanceSet.neiIn"
+        ],
+        "totalization_risks_detail": []
+      },
+      "explicit_tacit_assumptions": [
+        "Retrieved literature snippets faithfully reflect experimental ground truth without publication bias",
+        "Claim-evidence NLI / lexical similarity scores remain calibrated on unseen biomedical jargon"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Biological causal truth of contested literature mechanisms (e.g., off-target drug pathway in primary cells)",
+        "Whether a proposed `hasDiscriminatingExperiment = true` flag actually isolates the hidden biological confounder on the bench"
+      ]
+    },
+    {
+      "repo": "lab-decide",
+      "layer": "L6",
+      "pinned_head_sha": "93db11e",
+      "deductive_scope": "Exact integer ceiling split-conformal order-statistic rank `ceil((n+1)*(1-alpha))`, undersized-calibration abstention (`k > n`), kNN trust-radius gating, and annular frontier shell bounds.",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 86,
+        "def_count": 2,
+        "structure_count": 2,
+        "theorem_count": 4,
+        "genuine_algebraic_or_inductive_theorems": 3,
+        "inductive_multi_step_theorems": 0,
+        "biconditional_spec_theorems": 1,
+        "shallow_boolean_projection_theorems": 0,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 1,
+        "bool_oracle_field_total": 0,
+        "high_illusion_bool_oracle_fields": 0,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 2,
+        "unguarded_or_truncating_totalization_risks": 1,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "out_of_domain_always_abstains",
+            "undersized_calib_always_abstains",
+            "conformalRank_pos"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [
+            "checkDecide_ok_iff"
+          ],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [],
+        "totalization_risks_detail": [
+          {
+            "file": "lean/AutoLabLean/L6_Epistemic.lean#lab-decide",
+            "line": 5,
+            "decl": "conformalRank",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "((n + 1) * (1000 - alphaPermille) + 999) / 1000"
+          }
+        ]
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 2,
+        "line_count": 542,
+        "def_count": 10,
+        "structure_count": 5,
+        "theorem_count": 23,
+        "genuine_algebraic_or_inductive_theorems": 15,
+        "inductive_multi_step_theorems": 3,
+        "biconditional_spec_theorems": 2,
+        "shallow_boolean_projection_theorems": 4,
+        "witness_or_counterexample_theorems": 2,
+        "guard_witness_count": 10,
+        "bool_oracle_field_total": 4,
+        "high_illusion_bool_oracle_fields": 2,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 2,
+        "numeric_totalization_points": 3,
+        "unguarded_or_truncating_totalization_risks": 1,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "firstViolation_none_iff",
+            "out_of_domain_always_abstains",
+            "undersized_calib_always_abstains",
+            "conformalRank_pos",
+            "conformalRank_exact_lower",
+            "conformalRank_exact_upper",
+            "physical_bounds_respected",
+            "frontierOuterRadius_ge_tau",
+            "interior_rejected_as_frontier_probe",
+            "frontier_calibration_strictly_annular",
+            "deep_ood_always_blocked",
+            "accepted_outside_tau_is_bounded_probe",
+            "checkCertifiedChain_cons",
+            "unassayed_hop_blocks_chain",
+            "certified_chain_annular_span"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [
+            "checkDecide_ok_iff",
+            "checkSupportHop_ok_iff"
+          ],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "firstViolation_cons",
+            "unassayed_probe_blocks_chaining",
+            "certified_hop_annular_bounds",
+            "exploitation_after_chain_sound"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "firstViolation_nil",
+            "checkCertifiedChain_nil"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [
+          "SupportChainHop.parentCertified",
+          "SupportChainHop.probeCertified"
+        ],
+        "totalization_risks_detail": [
+          {
+            "file": "../lab-decide/lean/LabDecideLean.lean",
+            "line": 63,
+            "decl": "conformalRank",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "((n + 1) * (1000 - alphaPermille) + 999) / 1000"
+          }
+        ]
+      },
+      "explicit_tacit_assumptions": [
+        "Statistical exchangeability between calibration molecules and query candidates within the Tanimoto/Morgan kNN radius `tau`",
+        "Thermodynamic equilibrium reached at the assay temperature assumed by the solubility dataset"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Kinetic supersaturation, crystal polymorph precipitation, and buffer-specific pKa / salt-out shifts in real aqueous solubility assays",
+        "Activity cliffs where a 1-atom substituent flip alters logS or binding affinity discontinuously inside `tau`"
+      ]
+    },
+    {
+      "repo": "buy-or-make",
+      "layer": "L5",
+      "pinned_head_sha": "0d69702",
+      "deductive_scope": "Element-exact heavy-atom stoichiometric vector conservation (`sum(reactantAtoms) = targetAtoms + leavingDelta`), strict-null `Option Nat` USD/g budget gating, Pareto dominance, and SPDX license filtering.",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 103,
+        "def_count": 6,
+        "structure_count": 3,
+        "theorem_count": 3,
+        "genuine_algebraic_or_inductive_theorems": 1,
+        "inductive_multi_step_theorems": 0,
+        "biconditional_spec_theorems": 1,
+        "shallow_boolean_projection_theorems": 1,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 1,
+        "bool_oracle_field_total": 6,
+        "high_illusion_bool_oracle_fields": 1,
+        "mechanical_cert_bool_fields": 3,
+        "internal_state_bool_fields": 2,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "unpriced_never_passes_budget"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [
+            "checkBuyOrMake_ok_iff"
+          ],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "ring_cleavage_rejected"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [
+          "MakeOrBuyProposal.bondIsAcyclic"
+        ],
+        "totalization_risks_detail": []
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 1,
+        "line_count": 510,
+        "def_count": 19,
+        "structure_count": 5,
+        "theorem_count": 21,
+        "genuine_algebraic_or_inductive_theorems": 17,
+        "inductive_multi_step_theorems": 3,
+        "biconditional_spec_theorems": 1,
+        "shallow_boolean_projection_theorems": 2,
+        "witness_or_counterexample_theorems": 1,
+        "guard_witness_count": 17,
+        "bool_oracle_field_total": 6,
+        "high_illusion_bool_oracle_fields": 1,
+        "mechanical_cert_bool_fields": 3,
+        "internal_state_bool_fields": 2,
+        "numeric_totalization_points": 4,
+        "unguarded_or_truncating_totalization_risks": 2,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "firstViolation_none_iff",
+            "unpriced_never_passes_budget",
+            "atom_imbalance_rejected",
+            "non_usd_per_gram_rejected_under_budget",
+            "cross_halogen_swap_rejected",
+            "suzuki_boron_imbalance_rejected",
+            "main_group_or_metal_imbalance_rejected",
+            "paretoDominates_irrefl",
+            "discretePackCount_pos",
+            "ceil_div_le_of_le_mul",
+            "discrete_pack_covers_required_mass",
+            "shared_synthon_pack_count_subadditive",
+            "shared_synthon_outlay_subadditive",
+            "single_step_yield_ge_self",
+            "yield_compounded_ge_lower_bound",
+            "yield_compounded_monotone_depth",
+            "moq_outlay_gate_sound"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [
+            "checkBuyOrMake_ok_iff"
+          ],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "firstViolation_cons",
+            "ring_cleavage_rejected"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "firstViolation_nil"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [
+          "MakeOrBuyProposal.bondIsAcyclic"
+        ],
+        "totalization_risks_detail": [
+          {
+            "file": "../buy-or-make/lean/BuyOrMakeLean.lean",
+            "line": 288,
+            "decl": "discretePackCount",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "else (reqUg + packUg - 1) / packUg"
+          },
+          {
+            "file": "../buy-or-make/lean/BuyOrMakeLean.lean",
+            "line": 370,
+            "decl": "compoundYieldMassUg",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "else (prev * 1000 + yieldPermille - 1) / yieldPermille"
+          }
+        ]
+      },
+      "explicit_tacit_assumptions": [
+        "Vendor catalog `in_stock` feed reflects shippable chemical purity without stabilizer/hydrate mass mismatch",
+        "Template SMARTS `!@` acyclic tag accurately reflects regioselective bond disconnection"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Real synthetic reaction yield, chemoselectivity side-products, steric hindrance failure, and catalyst poisoning during bench execution",
+        "Impurity profile and moisture degradation of shipped commercial building blocks"
+      ]
+    },
+    {
+      "repo": "labshift",
+      "layer": "L5",
+      "pinned_head_sha": "fc5bba5",
+      "deductive_scope": "Pairwise instrument mutual exclusion, departure-first sweep-line pool capacity equivalence, release/deadline windows, and integer `[min_wait, max_wait]` biological holding bounds.",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 75,
+        "def_count": 6,
+        "structure_count": 3,
+        "theorem_count": 2,
+        "genuine_algebraic_or_inductive_theorems": 1,
+        "inductive_multi_step_theorems": 0,
+        "biconditional_spec_theorems": 1,
+        "shallow_boolean_projection_theorems": 0,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 1,
+        "bool_oracle_field_total": 0,
+        "high_illusion_bool_oracle_fields": 0,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "missed_incubation_window_rejected"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [
+            "checkSchedule_ok_iff"
+          ],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [],
+        "totalization_risks_detail": []
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 1,
+        "line_count": 1285,
+        "def_count": 39,
+        "structure_count": 8,
+        "theorem_count": 53,
+        "genuine_algebraic_or_inductive_theorems": 47,
+        "inductive_multi_step_theorems": 24,
+        "biconditional_spec_theorems": 1,
+        "shallow_boolean_projection_theorems": 4,
+        "witness_or_counterexample_theorems": 1,
+        "guard_witness_count": 14,
+        "bool_oracle_field_total": 4,
+        "high_illusion_bool_oracle_fields": 3,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 1,
+        "numeric_totalization_points": 1,
+        "unguarded_or_truncating_totalization_risks": 1,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "firstViolation_none_iff",
+            "hasUniqueOpIds_iff_pairwise",
+            "duplicate_opId_rejected",
+            "missed_incubation_window_rejected",
+            "premature_incubation_window_rejected",
+            "over_capacity_machine_rejected",
+            "overlapping_same_machine_rejected",
+            "adjacent_handoff_activeCount_le_one",
+            "allDistinctNat_filter",
+            "distinct_length_le_filter_ne_succ",
+            "distinct_lt_length_le",
+            "hasUniqueOpIds_filter",
+            "allPairsDisjoint_sublist",
+            "active_machines_distinct",
+            "scheduleOK_implies_activeCount_le_poolCap",
+            "eventLe_total",
+            "eventLe_trans",
+            "mem_insertEvent",
+            "insertEvent_pairwise",
+            "sortEvents_pairwise",
+            "insertEvent_filter_sum",
+            "sortEvents_filter_sum",
+            "rawPoolEvents_filter_time_le_sum",
+            "sweepRunOK_iff_takes",
+            "eventLe_time_le",
+            "sorted_filter_time_le_eq_take",
+            "sorted_arrival_head_filter_nonneg",
+            "sorted_take_le_filter_at_some_event",
+            "sweepLinePoolOK_iff_activeCount_le",
+            "findFreeLaneAux_sound",
+            "pairDisjointOK_symm",
+            "allPairsDisjoint_cons",
+            "allPairsDisjoint_reverse",
+            "assignPoolLanesAux_sound",
+            "faulted_machine_post_fault_rejected",
+            "unverified_overnight_run_rejected",
+            "unsigned_or_late_frontier_rejected",
+            "plantedWaitLink_ok",
+            "twoStepChain_makespan_lb",
+            "countOpInRange_ge_clipped",
+            "dur_le_countOpInRange",
+            "sumCountOps_succ",
+            "sumCountOps_eq_sumActiveRange",
+            "poolWork_le_sumCountOps",
+            "sumActiveRange_le_cap_mul",
+            "ceilDiv_le_of_le_mul",
+            "energeticPoolBound_le_makespan"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [
+            "checkSchedule_ok_iff"
+          ],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "firstViolation_cons",
+            "hasUniqueOpIds_reverse",
+            "assignPoolLanes_sound",
+            "contingency_schedule_preserves_windows"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "firstViolation_nil"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [
+          "SweepEvent.isArrival",
+          "DualRegimeSlot.humanCosigned",
+          "DualRegimeSlot.leanCertified"
+        ],
+        "totalization_risks_detail": [
+          {
+            "file": "../labshift/lean/LabShiftLean.lean",
+            "line": 1045,
+            "decl": "mkPlantedWaitLink",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "maxWaitMin := (succStartMin - predEndMin) + windowSlack }"
+          }
+        ]
+      },
+      "explicit_tacit_assumptions": [
+        "Deterministic instrument cycle durations with zero unmodeled thermal ramp lag or centrifuge rotor spin-down variance",
+        "Room-temperature holding queues remain within `22 +- 3 C` during scheduled inter-step waits"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Continuous biological decay kinetics (cell apoptosis, enzyme autolysis, trypsin over-digestion) inside permitted `[min_wait, max_wait]` windows",
+        "Stochastic mechanical jams, barcode misreads, or human walk-up contention in shared wet-lab rooms"
+      ]
+    },
+    {
+      "repo": "lab-automation-atlas",
+      "layer": "L5",
+      "pinned_head_sha": "34cf0c6",
+      "deductive_scope": "Bounded distributive SPDX license lattice (`conj`/`disj`), transitive derivation-DAG `evalOnly` taint propagation, HTTPS/non-private-IP policy gates, and typed capability-card range checks.",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 42,
+        "def_count": 2,
+        "structure_count": 1,
+        "theorem_count": 1,
+        "genuine_algebraic_or_inductive_theorems": 0,
+        "inductive_multi_step_theorems": 0,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 1,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 1,
+        "bool_oracle_field_total": 5,
+        "high_illusion_bool_oracle_fields": 0,
+        "mechanical_cert_bool_fields": 3,
+        "internal_state_bool_fields": 2,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "eval_only_blocked_from_training"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [],
+        "totalization_risks_detail": []
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 2,
+        "line_count": 924,
+        "def_count": 20,
+        "structure_count": 5,
+        "theorem_count": 48,
+        "genuine_algebraic_or_inductive_theorems": 38,
+        "inductive_multi_step_theorems": 5,
+        "biconditional_spec_theorems": 1,
+        "shallow_boolean_projection_theorems": 8,
+        "witness_or_counterexample_theorems": 1,
+        "guard_witness_count": 277,
+        "bool_oracle_field_total": 14,
+        "high_illusion_bool_oracle_fields": 7,
+        "mechanical_cert_bool_fields": 4,
+        "internal_state_bool_fields": 3,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "LicenseClass.rank_injective",
+            "LicenseClass.le_refl",
+            "LicenseClass.le_trans",
+            "LicenseClass.permissive_le",
+            "LicenseClass.le_evalOnly",
+            "LicenseClass.conj_comm",
+            "LicenseClass.conj_assoc",
+            "LicenseClass.conj_idem",
+            "LicenseClass.permissive_conj",
+            "LicenseClass.conj_permissive",
+            "LicenseClass.evalOnly_conj",
+            "LicenseClass.conj_evalOnly",
+            "LicenseClass.le_conj_left",
+            "LicenseClass.le_conj_right",
+            "LicenseClass.conj_lub",
+            "LicenseClass.disj_comm",
+            "LicenseClass.disj_assoc",
+            "LicenseClass.disj_idem",
+            "LicenseClass.conj_disj_absorb",
+            "LicenseClass.disj_conj_absorb",
+            "LicenseClass.commercialTrainOK_antitone",
+            "LicenseClass.academicTrainOK_antitone",
+            "LicenseClass.commercialTrainOK_imp_academicTrainOK",
+            "LicenseClass.commercialTrainOK_conj",
+            "LicenseClass.academicTrainOK_conj",
+            "LicenseClass.commercialTrainOK_disj",
+            "LicenseClass.academicTrainOK_disj",
+            "own_le_effectiveLicense",
+            "parent_le_effectiveLicense",
+            "evalOnly_mem_imp_effectiveLicense_evalOnly",
+            "LineageDAG.acc_le_effectiveList",
+            "LineageDAG.ancestor_le_effective",
+            "LineageDAG.ancestorList_le",
+            "firstViolation_none_iff",
+            "non_permissive_blocked_from_commercial_training",
+            "eval_ancestor_blocks_derived_training",
+            "untrainable_ancestor_blocks_derived_training",
+            "out_of_envelope_mcp_call_intercepted"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [
+            "checkAtlasResource_ok_iff"
+          ],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "LicenseClass.le_antisymm",
+            "LineageDAG.evalOnly_ancestor_taints_dag",
+            "firstViolation_cons",
+            "eval_only_blocked_from_training",
+            "custom_terms_blocked_from_all_training",
+            "http_or_private_ip_rejected",
+            "dag_eval_ancestor_blocks_training",
+            "untyped_or_epochless_card_rejected"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "firstViolation_nil"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [
+          "McpCapabilityCard.hasTypedNumericBounds",
+          "McpCapabilityCard.forbidsExtraProps",
+          "McpCapabilityCard.requiresDeckEpoch",
+          "McpToolCall.plateSealed",
+          "McpToolCall.hasUnknownExtraArgs",
+          "McpToolCall.commercialContext",
+          "McpToolCall.validJsonTypes"
+        ],
+        "totalization_risks_detail": []
+      },
+      "explicit_tacit_assumptions": [
+        "Upstream repository SPDX metadata and benchmark canary manifests are complete and unaltered",
+        "DNS resolution at runtime does not rebind validated hostnames to internal loopback/link-local addresses"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Physical firmware drift between an instrument's published capability card and actual worn syringe seals or drifted heater thermocouples"
+      ]
+    },
+    {
+      "repo": "lab-rehearsal",
+      "layer": "L4",
+      "pinned_head_sha": "a889b23",
+      "deductive_scope": "Inductive multi-step total liquid volume conservation, universal well-capacity non-overflow, dead-volume bounds, finite-state tip mount lifecycle, and cross-multiplied concentration monotonicity.",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 466,
+        "def_count": 14,
+        "structure_count": 2,
+        "theorem_count": 10,
+        "genuine_algebraic_or_inductive_theorems": 9,
+        "inductive_multi_step_theorems": 4,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 1,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 2,
+        "bool_oracle_field_total": 4,
+        "high_illusion_bool_oracle_fields": 0,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 4,
+        "numeric_totalization_points": 4,
+        "unguarded_or_truncating_totalization_risks": 4,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "findWell_update_ne",
+            "totalWellsVol_update",
+            "step_conserves_total_liquid",
+            "runRehearsalSteps_conserves",
+            "mem_updateWell",
+            "findWell_mem",
+            "step_preserves_capacity",
+            "runRehearsalSteps_preserves_capacity",
+            "checkRehearsal_preserves_capacity"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "failed_hash_always_blocked"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [],
+        "totalization_risks_detail": [
+          {
+            "file": "lean/AutoLabLean/L4_TwinAndGate.lean#lab-rehearsal",
+            "line": 73,
+            "decl": "takeFromWell",
+            "operator": "/",
+            "category": "FLOOR_DIVISION_TRUNCATION_RISK",
+            "is_risk": true,
+            "snippet": "let movedSol := if w.vol == 0 then 0 else (w.soluteAmt * v) / w.vol"
+          },
+          {
+            "file": "lean/AutoLabLean/L4_TwinAndGate.lean#lab-rehearsal",
+            "line": 74,
+            "decl": "takeFromWell",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "{ w with vol := w.vol - v, soluteAmt := w.soluteAmt - movedSol }"
+          },
+          {
+            "file": "lean/AutoLabLean/L4_TwinAndGate.lean#lab-rehearsal",
+            "line": 74,
+            "decl": "takeFromWell",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "{ w with vol := w.vol - v, soluteAmt := w.soluteAmt - movedSol }"
+          },
+          {
+            "file": "lean/AutoLabLean/L4_TwinAndGate.lean#lab-rehearsal",
+            "line": 77,
+            "decl": "addToWell",
+            "operator": "/",
+            "category": "FLOOR_DIVISION_TRUNCATION_RISK",
+            "is_risk": true,
+            "snippet": "let movedSol := if src.vol == 0 then 0 else (src.soluteAmt * v) / src.vol"
+          }
+        ]
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 2,
+        "line_count": 1604,
+        "def_count": 47,
+        "structure_count": 6,
+        "theorem_count": 42,
+        "genuine_algebraic_or_inductive_theorems": 28,
+        "inductive_multi_step_theorems": 7,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 13,
+        "witness_or_counterexample_theorems": 1,
+        "guard_witness_count": 10,
+        "bool_oracle_field_total": 15,
+        "high_illusion_bool_oracle_fields": 9,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 6,
+        "numeric_totalization_points": 6,
+        "unguarded_or_truncating_totalization_risks": 6,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "firstViolation_none_iff",
+            "calcMovedSolute_le",
+            "stepTipAfterAspirate_vol",
+            "stepTipAfterAspirate_solute",
+            "stepTipAfterDispense_vol",
+            "stepTipAfterDispense_solute",
+            "takeFromWell_solute",
+            "findWell_update_ne",
+            "totalWellsVol_update",
+            "totalWellsSolute_update",
+            "mem_updateWell",
+            "findWell_mem",
+            "step_conserves_deck_and_barrel",
+            "runRehearsalSteps_conserves_deck_and_barrel",
+            "runRehearsalSteps_conserves",
+            "step_preserves_pipMin",
+            "step_preserves_zero_empty_solute",
+            "step_preserves_tip_well_formed",
+            "step_conserves_total_solute",
+            "runRehearsalSteps_conserves_solute",
+            "step_preserves_capacity",
+            "runRehearsalSteps_preserves_capacity",
+            "checkRehearsal_preserves_capacity",
+            "checkRehearsal_conserves_and_bounds_solute",
+            "concentrated_tip_blocked_on_diluted_well",
+            "diluted_tip_blocked_on_concentrated_well",
+            "bounded_execution_artifact_permitted_to_retry",
+            "certified_negative_sound"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "firstViolation_cons",
+            "calcMovedSolute_eq_self",
+            "stepTipAfterTransfer_vol",
+            "stepTipAfterTransfer_solute",
+            "stepTipAfterMix_vol",
+            "stepTipAfterMix_solute",
+            "takeFromWell_wellId",
+            "takeFromWell_cap",
+            "takeFromWell_vol",
+            "failed_hash_always_blocked",
+            "stale_or_epoch_shifted_sop_blocked",
+            "deterministic_failure_always_fast_denied",
+            "corrupted_run_never_poisons_memory"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "firstViolation_nil"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [
+          "SopFreshnessSpec.bottomTraceRefreshed",
+          "SopFreshnessSpec.microRehearsalPassed",
+          "AssayTelemetry.preGateCertified",
+          "AssayTelemetry.acousticNormal",
+          "AssayTelemetry.scheduleWindowsRespected",
+          "AssayTelemetry.tactileSeatedCleanly",
+          "AssayTelemetry.posControlPassed",
+          "AssayTelemetry.negControlBlankClean",
+          "AssayTelemetry.signalAboveActivityThresh"
+        ],
+        "totalization_risks_detail": [
+          {
+            "file": "../lab-rehearsal/lean/LabRehearsalLean.lean",
+            "line": 167,
+            "decl": "calcMovedSolute",
+            "operator": "/",
+            "category": "FLOOR_DIVISION_TRUNCATION_RISK",
+            "is_risk": true,
+            "snippet": "if totalVol = 0 then 0 else (sol * v) / totalVol"
+          },
+          {
+            "file": "../lab-rehearsal/lean/LabRehearsalLean.lean",
+            "line": 170,
+            "decl": "takeFromWell",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "if w.vol - v = 0 then"
+          },
+          {
+            "file": "../lab-rehearsal/lean/LabRehearsalLean.lean",
+            "line": 173,
+            "decl": "takeFromWell",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "{ w with vol := w.vol - v, soluteAmt := w.soluteAmt - calcMovedSolute w.soluteAmt v w.vol }"
+          },
+          {
+            "file": "../lab-rehearsal/lean/LabRehearsalLean.lean",
+            "line": 173,
+            "decl": "takeFromWell",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "{ w with vol := w.vol - v, soluteAmt := w.soluteAmt - calcMovedSolute w.soluteAmt v w.vol }"
+          },
+          {
+            "file": "../lab-rehearsal/lean/LabRehearsalLean.lean",
+            "line": 212,
+            "decl": "stepTipAfterDispense",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "let newPv := t.vol - v"
+          },
+          {
+            "file": "../lab-rehearsal/lean/LabRehearsalLean.lean",
+            "line": 213,
+            "decl": "stepTipAfterDispense",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "let newPs := t.solute - givenSol"
+          }
+        ]
+      },
+      "explicit_tacit_assumptions": [
+        "Homogeneous well mixing achieved after `>= 3` mix strokes with zero vertical density stratification",
+        "Ideal dilute-solution volume additivity (`dV_mix = 0`, breaking down for concentrated alcohol-water mixtures)",
+        "Vapor-tight seal integrity preventing evaporative volume loss during `>= 80 C` incubations"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Sub-quantum `Nat` floor-division solute loss unless pre-scaled picomole units (`ExactRationalWell`) are enforced",
+        "Droplet satellite formation, static-charge aerosol carry-over, protein surface adsorption to polypropylene walls, and foaming during `mix`"
+      ]
+    },
+    {
+      "repo": "lab-verify",
+      "layer": "L4",
+      "pinned_head_sha": "a286050",
+      "deductive_scope": "4-layer default-deny SQL gate policy, Lean kernel/axiom gate policy, stateful `lean-mcp/v1` epoch/nonce/TTL replay firewall, and permille hardware interlock state machine (`ALLOW` / `SAFE_HOLD` / `BLOCK`).",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 68,
+        "def_count": 2,
+        "structure_count": 2,
+        "theorem_count": 2,
+        "genuine_algebraic_or_inductive_theorems": 0,
+        "inductive_multi_step_theorems": 0,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 2,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 1,
+        "bool_oracle_field_total": 12,
+        "high_illusion_bool_oracle_fields": 3,
+        "mechanical_cert_bool_fields": 9,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "mutating_or_stacked_sql_denied",
+            "sorry_proof_always_denied"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [
+          "SqlCandidateCheck.matchesGoldResult",
+          "SqlCandidateCheck.matchesCounterexDBs",
+          "SqlCandidateCheck.runtimePropsHold"
+        ],
+        "totalization_risks_detail": []
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 2,
+        "line_count": 461,
+        "def_count": 11,
+        "structure_count": 6,
+        "theorem_count": 19,
+        "genuine_algebraic_or_inductive_theorems": 4,
+        "inductive_multi_step_theorems": 1,
+        "biconditional_spec_theorems": 3,
+        "shallow_boolean_projection_theorems": 10,
+        "witness_or_counterexample_theorems": 2,
+        "guard_witness_count": 17,
+        "bool_oracle_field_total": 20,
+        "high_illusion_bool_oracle_fields": 3,
+        "mechanical_cert_bool_fields": 15,
+        "internal_state_bool_fields": 2,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "firstViolation_none_iff",
+            "revoked_key_epoch_always_denied",
+            "expired_ttl_mcp_always_denied",
+            "expired_cosign_mcp_always_denied"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [
+            "checkSqlGate_ok_iff",
+            "autonomous_wire_envelope_soundness",
+            "cosigned_frontier_wire_envelope_soundness"
+          ],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "firstViolation_cons",
+            "mutating_or_stacked_sql_denied",
+            "sorry_proof_always_denied",
+            "unsafe_or_vacuous_proof_denied",
+            "autonomous_mcp_requires_fresh_lean_proof",
+            "stale_epoch_mcp_always_denied",
+            "unsigned_frontier_mcp_always_denied",
+            "mcp_payload_hash_binding",
+            "mcp_hmac_tamper_always_denied",
+            "mcp_nonce_replay_always_denied"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "firstViolation_nil",
+            "counterexample_mutant_mismatch_denied"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [
+          "SqlCandidateCheck.matchesGoldResult",
+          "SqlCandidateCheck.matchesCounterexDBs",
+          "SqlCandidateCheck.runtimePropsHold"
+        ],
+        "totalization_risks_detail": []
+      },
+      "explicit_tacit_assumptions": [
+        "Cryptographic HMAC-SHA256 tags, SQLite authorizer callbacks, and `lean` kernel exit statuses are computed by trusted deterministic host code before populating Lean `Bool` fields",
+        "Hardware sensor heartbeats accurately reflect real physical actuator current, pressure, and optical tip presence"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Runaway exothermic kinetics of novel uncatalogued chemical mixtures outside the finite reactivity bitmask",
+        "Open-world biological sterility, cell viability, and enzyme folding (proved unformalizable without `EmpiricalReadoutCertificate` in `EpistemicBoundary.lean`)"
+      ]
+    },
+    {
+      "repo": "lab-attrib",
+      "layer": "L4",
+      "pinned_head_sha": "7404d0d",
+      "deductive_scope": "4-way mutually exclusive & exhaustive causal blame partition (`.executionArtifact`, `.ambiguousCharacterization`, `.certifiedPositive`, `.certifiedNegative`) blocking memory poisoning on control faults or precursor peak overlap.",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 108,
+        "def_count": 4,
+        "structure_count": 1,
+        "theorem_count": 3,
+        "genuine_algebraic_or_inductive_theorems": 2,
+        "inductive_multi_step_theorems": 0,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 1,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 0,
+        "bool_oracle_field_total": 7,
+        "high_illusion_bool_oracle_fields": 7,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "unidentifiable_spectrum_never_certified",
+            "certified_negative_sound"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "corrupted_run_never_poisons_memory"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [
+          "AssayTelemetry.preGateCertified",
+          "AssayTelemetry.acousticNormal",
+          "AssayTelemetry.scheduleWindowsRespected",
+          "AssayTelemetry.tactileSeatedCleanly",
+          "AssayTelemetry.posControlPassed",
+          "AssayTelemetry.negControlBlankClean",
+          "AssayTelemetry.signalAboveActivityThresh"
+        ],
+        "totalization_risks_detail": []
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 3,
+        "line_count": 1286,
+        "def_count": 58,
+        "structure_count": 4,
+        "theorem_count": 31,
+        "genuine_algebraic_or_inductive_theorems": 11,
+        "inductive_multi_step_theorems": 2,
+        "biconditional_spec_theorems": 2,
+        "shallow_boolean_projection_theorems": 17,
+        "witness_or_counterexample_theorems": 1,
+        "guard_witness_count": 17,
+        "bool_oracle_field_total": 12,
+        "high_illusion_bool_oracle_fields": 12,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "outcome_exhaustive_four_way",
+            "unidentifiable_spectrum_never_certified",
+            "certified_negative_sound",
+            "certified_positive_sound",
+            "unconfirmed_orthogonal_never_admitted",
+            "orthogonal_cannot_launder_corrupted_execution",
+            "effectiveAttribution_admissible_outcomes",
+            "ambiguous_probe_never_expands_tau",
+            "ledgerChainValidAux_append_singleton",
+            "appendCertified_preserves_ledger_validity",
+            "ledgerChainValidAux_entries_admissible"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [
+            "admit_iff_exec_clean_and_identifiable",
+            "effectiveAttribution_admissible_iff"
+          ],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "corrupted_run_never_poisons_memory",
+            "hardware_fault_disjunction_never_poisons_memory",
+            "control_drift_blocks_memory_admission",
+            "dual_fault_quarantines_memory",
+            "stick_nnls_calibrated_rwp_sound",
+            "execution_artifact_routes_to_hardware_retry",
+            "ambiguous_routes_to_orthogonal_assay",
+            "orthogonal_confirm_promotes_certified_positive",
+            "orthogonal_refute_promotes_certified_negative",
+            "deep_ood_stepping_stone_blocked",
+            "corrupted_probe_never_expands_tau",
+            "exceeding_micro_volume_blocks_tau_expansion",
+            "valid_tau_expansion_requires_certified_micro_probe",
+            "unattributed_entry_rejected_by_ledger",
+            "ledger_entries_all_scientifically_admissible",
+            "tampered_prevHash_breaks_ledger_validity",
+            "tampered_entryHash_breaks_ledger_validity"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "tampered_telemetry_breaks_entry_hash"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [
+          "AssayTelemetry.aspirationClean",
+          "AssayTelemetry.incubationWindowClean",
+          "AssayTelemetry.sealIntact",
+          "AssayTelemetry.positiveControlPassed",
+          "AssayTelemetry.blankUncontaminated",
+          "AssayTelemetry.detectorCalibrated",
+          "AssayTelemetry.targetSignalPresent",
+          "OrthogonalAssayReadout.instrumentCalibrated",
+          "OrthogonalAssayReadout.selectivityClean",
+          "OrthogonalAssayReadout.targetConfirmed",
+          "AttributedSteppingStone.usesOnlyStockReagents",
+          "AttributedSteppingStone.withinHazardEnvelope"
+        ],
+        "totalization_risks_detail": []
+      },
+      "explicit_tacit_assumptions": [
+        "Reference precursor diffraction/spectral basis library covers all unreacted starting materials and known polymorphs",
+        "On-plate positive and negative blank controls experience identical thermal/evaporative micro-environments as sample wells"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Amorphous non-crystalline side-phases invisible to Bragg XRD peaks, ion-suppression matrix effects in ESI-LC-MS, and cryptic fluorescence quenching"
+      ]
+    },
+    {
+      "repo": "labbench-posttrain",
+      "layer": "L3",
+      "pinned_head_sha": "2268cbc",
+      "deductive_scope": "Pairwise `SplitGuard` scaffold/DOI/canary set disjointness, multiplicative zero-reward anti-hacking gate on unverified rollouts, and GDPO simplex weight / group-standardized advantage sum conservation.",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 85,
+        "def_count": 4,
+        "structure_count": 2,
+        "theorem_count": 2,
+        "genuine_algebraic_or_inductive_theorems": 2,
+        "inductive_multi_step_theorems": 0,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 0,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 1,
+        "bool_oracle_field_total": 2,
+        "high_illusion_bool_oracle_fields": 1,
+        "mechanical_cert_bool_fields": 1,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "unverified_rollout_gets_zero_reward",
+            "splitGuard_no_train_test_overlap"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [
+          "RolloutRewardSpec.coreScientificVerified"
+        ],
+        "totalization_risks_detail": []
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 1,
+        "line_count": 647,
+        "def_count": 18,
+        "structure_count": 6,
+        "theorem_count": 26,
+        "genuine_algebraic_or_inductive_theorems": 18,
+        "inductive_multi_step_theorems": 8,
+        "biconditional_spec_theorems": 2,
+        "shallow_boolean_projection_theorems": 5,
+        "witness_or_counterexample_theorems": 1,
+        "guard_witness_count": 20,
+        "bool_oracle_field_total": 7,
+        "high_illusion_bool_oracle_fields": 4,
+        "mechanical_cert_bool_fields": 3,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 3,
+        "unguarded_or_truncating_totalization_risks": 2,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "firstViolation_none_iff",
+            "unverified_rollout_gets_zero_reward",
+            "vacuous_step_gets_zero_process_bonus",
+            "frontierTraceDeltaSum_le_initial",
+            "unverified_trace_gets_zero_process_bonus",
+            "checkGDPOParetoWeights_ok_iff",
+            "gdpo_unverified_all_channels_zero",
+            "weightedDotNat_le_sum_mul_max",
+            "raw_channel_pareto_normalized_le_max",
+            "gdpo_pareto_normalized_le_max",
+            "intListSum_affine_map",
+            "group_centered_scaled_sum_zero",
+            "intListSum_zeros",
+            "intListSum_scale_map",
+            "intListSum_zipAddInt",
+            "gdpo_standardized_multi_channel_sum_zero",
+            "kl_anchor_drift_bound",
+            "kl_anchor_permille_le_div"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [
+            "checkRolloutGate_ok_iff",
+            "checkKLAnchor_ok_iff"
+          ],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "firstViolation_cons",
+            "splitGuard_no_train_test_overlap",
+            "splitGuard_no_val_test_or_canary_overlap",
+            "gdpo_zero_spread_channel_zero",
+            "gdpo_channel_zscore_scaled_sum_zero"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "firstViolation_nil"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [
+          "RolloutRewardSpec.coreScientificVerified",
+          "ProcessStepSpec.coreScientificVerified",
+          "GDPOMultiRewardSpec.coreScientificVerified",
+          "KLAnchorSpec.sftAnchorFrozen"
+        ],
+        "totalization_risks_detail": [
+          {
+            "file": "../labbench-posttrain/lean/LabPostTrainLean.lean",
+            "line": 199,
+            "decl": "stepProcessBonusPermille",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "(s.violationCountPrev - s.violationCountCurr) * s.unitBonusPermille"
+          },
+          {
+            "file": "../labbench-posttrain/lean/LabPostTrainLean.lean",
+            "line": 341,
+            "decl": "paretoNormalizedPermille",
+            "operator": "/",
+            "category": "FLOOR_DIVISION_TRUNCATION_RISK",
+            "is_risk": true,
+            "snippet": "if wSum == 0 then 0 else weightedDotNat weights channels / wSum"
+          }
+        ]
+      },
+      "explicit_tacit_assumptions": [
+        "Murcko scaffold / DOI group identifiers capture true semantic & structural near-duplicates across benchmarks",
+        "Verifiable reward checker (`coreScientificVerified`) cannot be bypassed by degenerate boundary inputs"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Whether high offline RLVR protocol benchmark accuracy transfers to unmodeled wet-lab reagent lot variability and tactile anomalies"
+      ]
+    },
+    {
+      "repo": "twinstep",
+      "layer": "L3",
+      "pinned_head_sha": "284eb50",
+      "deductive_scope": "Bijective step-permutation verification, causal dependency DAG topological ordering (`pos[u] < pos[v]`), and stateful saboteur mutation rejection.",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 35,
+        "def_count": 3,
+        "structure_count": 0,
+        "theorem_count": 1,
+        "genuine_algebraic_or_inductive_theorems": 1,
+        "inductive_multi_step_theorems": 0,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 0,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 1,
+        "bool_oracle_field_total": 0,
+        "high_illusion_bool_oracle_fields": 0,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "violated_dag_edge_rejected"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [],
+        "totalization_risks_detail": []
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 1,
+        "line_count": 963,
+        "def_count": 13,
+        "structure_count": 2,
+        "theorem_count": 41,
+        "genuine_algebraic_or_inductive_theorems": 34,
+        "inductive_multi_step_theorems": 20,
+        "biconditional_spec_theorems": 2,
+        "shallow_boolean_projection_theorems": 4,
+        "witness_or_counterexample_theorems": 1,
+        "guard_witness_count": 12,
+        "bool_oracle_field_total": 1,
+        "high_illusion_bool_oracle_fields": 1,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 1,
+        "unguarded_or_truncating_totalization_risks": 1,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "firstViolation_none_iff",
+            "violated_dag_edge_rejected",
+            "checkTwinStepOrder_all_edges_satisfied",
+            "dagEdgeSatisfied_irrefl",
+            "dagEdgeSatisfied_asymm",
+            "dagEdgeSatisfied_trans",
+            "eraseOne_length_of_mem",
+            "mem_of_mem_eraseOne",
+            "mem_eraseOne_of_ne",
+            "nodup_of_eraseOne",
+            "pigeonhole_of_nodup_superset",
+            "checkTwinStepOrder_bijective",
+            "checkTwinStepOrder_nodup_and_mem_iff",
+            "mem_dedupEdges",
+            "nodup_dedupEdges",
+            "dagReachableAux_lt_of_fwd",
+            "dagReachableAux_mono_edges",
+            "dagReachableAux_mono_fuel",
+            "dagReachableAux_satisfied_of_span",
+            "reduced_edges_imply_all_edges",
+            "not_mem_erase_of_nodup",
+            "mem_of_mem_erase",
+            "dagReachableAux_to_dagReachable",
+            "transitiveReduction_irredundant",
+            "indexOfStep_some_iff_of_nodup",
+            "indexOfStep_isSome_of_mem",
+            "nodup_map_of_inj_on",
+            "swapAdjacent_inj",
+            "swapAdjacent_lt",
+            "swapAdjacentOrder_mem_of_lt",
+            "indexOfStep_swapAdjacentOrder",
+            "contiguous_edge_not_implied",
+            "topological_order_unique_iff_contiguous_chain",
+            "sabotaged_candidate_rejected"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [
+            "mem_iff_eq_or_eraseOne",
+            "checkTwinStepOrder_transitiveReduction_iff"
+          ],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "firstViolation_cons",
+            "transitiveReduction_subset",
+            "transitiveReduction_nodup",
+            "swapAdjacentOrder_nodup"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "firstViolation_nil"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [
+          "StatefulSaboteurCheck.sealedAtIncubation"
+        ],
+        "totalization_risks_detail": [
+          {
+            "file": "../twinstep/lean/TwinStepLean.lean",
+            "line": 300,
+            "decl": "dagReachable",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "dagReachableAux edges (v - u) u v"
+          }
+        ]
+      },
+      "explicit_tacit_assumptions": [
+        "Extracted RAW/WAR/WAW dependency edges capture all implicit chemical order-of-addition sensitivities (e.g., acid-into-water vs water-into-acid)"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Order-of-addition precipitation shocks, local pH denaturation micro-plumes upon bolus reagent addition, and irreversible micelle trapping"
+      ]
+    },
+    {
+      "repo": "labfill",
+      "layer": "L3",
+      "pinned_head_sha": "00da7d4",
+      "deductive_scope": "Pairwise packed-slice interval disjointness, exact real-token sum conservation (`sumSliceLens = expectedRealTokens`), BFD bin capacity bounds, and causal block-diagonal attention mask non-leakage.",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 42,
+        "def_count": 3,
+        "structure_count": 1,
+        "theorem_count": 1,
+        "genuine_algebraic_or_inductive_theorems": 1,
+        "inductive_multi_step_theorems": 0,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 0,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 1,
+        "bool_oracle_field_total": 0,
+        "high_illusion_bool_oracle_fields": 0,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "checkPackedBin_conserves_tokens"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [],
+        "totalization_risks_detail": []
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 1,
+        "line_count": 1235,
+        "def_count": 25,
+        "structure_count": 3,
+        "theorem_count": 54,
+        "genuine_algebraic_or_inductive_theorems": 48,
+        "inductive_multi_step_theorems": 26,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 2,
+        "witness_or_counterexample_theorems": 4,
+        "guard_witness_count": 13,
+        "bool_oracle_field_total": 0,
+        "high_illusion_bool_oracle_fields": 0,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 2,
+        "unguarded_or_truncating_totalization_risks": 2,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "firstViolation_none_iff",
+            "sumSliceLens_cons",
+            "sumSliceLens_append",
+            "allPairsDisjoint_iff_pairwise",
+            "checkPackedBin_conserves_tokens",
+            "checkPackedBin_pairwise_strict",
+            "checkPackedBin_unique_seqIds",
+            "pairwise_symm_mem",
+            "checkPackedBin_pairwise_disjoint",
+            "mem_insertSliceByOffset",
+            "mem_sortSlicesByOffset",
+            "sumSliceLens_insertSliceByOffset",
+            "sumSliceLens_sortSlicesByOffset",
+            "pairwise_insertSliceByOffset",
+            "sorted_insertSliceByOffset",
+            "sorted_sortSlicesByOffset",
+            "pairwise_sortSlicesByOffset",
+            "sorted_disjoint_cursor_bound",
+            "checkPackedBin_sum_le_binCap",
+            "seqIdAt_posIdAt_of_mem",
+            "attn_zero_cross_sequence_leak",
+            "attn_pad_isolated_from_real",
+            "attn_causal_no_future_leak",
+            "attn_row_nonempty_no_nan",
+            "sumBinsTokens_cons",
+            "sumBinsTokens_append",
+            "sumItemLens_cons",
+            "valid_bins_capacity_lower_bound",
+            "mem_insertItemDesc",
+            "mem_sortItemsDesc",
+            "sumItemLens_insertItemDesc",
+            "sumItemLens_sortItemsDesc",
+            "pairwise_insertItemDesc",
+            "pairwise_sortItemsDesc",
+            "wellFormedBin_gives_checkPackedBin",
+            "wellFormedBin_snoc",
+            "bestFitBinIdx_none_iff",
+            "bestFitBinIdx_some_spec",
+            "updateBinAt_preserves",
+            "insertBestFit_step",
+            "foldl_insertBestFit_invariant",
+            "packBFD_all_bins_valid",
+            "packBFD_pairwise_fullness",
+            "pairwise_full_two_approx_aux",
+            "packBFD_two_approx",
+            "packBFD_le_two_opt",
+            "zero_or_all_pass_has_zero_weight",
+            "informative_group_iff_positive_weight"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "firstViolation_cons",
+            "wellFormedBin_singleton"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "firstViolation_nil",
+            "sumSliceLens_nil",
+            "sumBinsTokens_nil",
+            "sumItemLens_nil"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [],
+        "totalization_risks_detail": [
+          {
+            "file": "../labfill/lean/LabFillLean.lean",
+            "line": 385,
+            "decl": "posIdAt",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "| s :: ss, pos => if inSlice s pos then pos - s.offset else posIdAt ss pos"
+          },
+          {
+            "file": "../labfill/lean/LabFillLean.lean",
+            "line": 1130,
+            "decl": "frontierVarianceWeight",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "g.numPassed * (g.numRollouts - g.numPassed)"
+          }
+        ]
+      },
+      "explicit_tacit_assumptions": [
+        "Underlying CUDA/Triton FlashAttention varlen kernel faithfully implements the logical block-diagonal `cu_seqlens` mask without FP16 accumulation overflow"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Downstream scientific calibration quality of packed-sequence fine-tuned weights on out-of-distribution wet-lab assays"
+      ]
+    },
+    {
+      "repo": "lab-ears",
+      "layer": "L2",
+      "pinned_head_sha": "eab305f",
+      "deductive_scope": "Zero raw-audio persistence invariant, Nyquist sampling bound (`2 * hiHz <= sampleRateHz`), outward mel-band frequency rounding, and finite-window Hann-skirt `[300, 3400] Hz` human speech band exclusion.",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 46,
+        "def_count": 2,
+        "structure_count": 2,
+        "theorem_count": 1,
+        "genuine_algebraic_or_inductive_theorems": 0,
+        "inductive_multi_step_theorems": 0,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 1,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 1,
+        "bool_oracle_field_total": 2,
+        "high_illusion_bool_oracle_fields": 1,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 1,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "checkLabEars_strips_speech"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [
+          "AcousticEventCheck.scoreCalibOK"
+        ],
+        "totalization_risks_detail": []
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 1,
+        "line_count": 406,
+        "def_count": 11,
+        "structure_count": 4,
+        "theorem_count": 15,
+        "genuine_algebraic_or_inductive_theorems": 10,
+        "inductive_multi_step_theorems": 1,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 4,
+        "witness_or_counterexample_theorems": 1,
+        "guard_witness_count": 19,
+        "bool_oracle_field_total": 4,
+        "high_illusion_bool_oracle_fields": 3,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 1,
+        "numeric_totalization_points": 3,
+        "unguarded_or_truncating_totalization_risks": 3,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "firstViolation_none_iff",
+            "bandWithSkirt_implies_bandOutsideSpeech",
+            "bandOutsideSpeech_disjoint_interior_speech",
+            "bandWithSkirt_disjoint_speech_margin",
+            "outwardRoundBand_contains_scaled",
+            "outwardRoundBand_disjoint_scaled_speech",
+            "checkLabEars_strips_speech",
+            "checkLabEars_nyquist_and_skirt_bounds",
+            "crossModalInterlock_preserves_voice_privacy",
+            "crossModalInterlock_nyquist_and_dual_bands"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "firstViolation_cons",
+            "checkLabEars_valid_rate_and_calib",
+            "crossModalInterlock_halts_dry_aspiration",
+            "crossModalInterlock_halts_stepper_stall"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "firstViolation_nil"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [
+          "AcousticEventCheck.scoreCalibOK",
+          "CrossModalStepCheck.commandActive",
+          "CrossModalStepCheck.haltTriggered"
+        ],
+        "totalization_risks_detail": [
+          {
+            "file": "../lab-ears/lean/LabEarsLean.lean",
+            "line": 60,
+            "decl": "outwardRoundBand",
+            "operator": "/",
+            "category": "UNGUARDED_DIV_BY_ZERO",
+            "is_risk": true,
+            "snippet": "{ loHz := loScaled / scale"
+          },
+          {
+            "file": "../lab-ears/lean/LabEarsLean.lean",
+            "line": 61,
+            "decl": "outwardRoundBand",
+            "operator": "/",
+            "category": "UNGUARDED_DIV_BY_ZERO",
+            "is_risk": true,
+            "snippet": "hiHz := (hiScaled + scale - 1) / scale }"
+          },
+          {
+            "file": "../lab-ears/lean/LabEarsLean.lean",
+            "line": 61,
+            "decl": "outwardRoundBand",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "hiHz := (hiScaled + scale - 1) / scale }"
+          }
+        ]
+      },
+      "explicit_tacit_assumptions": [
+        "Finite STFT sidelobe roll-off outside `windowSkirtHz` is below the acoustic SNR floor required for speech intelligibility reconstruction",
+        "Stationary background HVAC/chiller noise remains matched to the held-out normal calibration epoch"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Non-linear two-phase acoustic cavitation bubble collapse spectra and ambiguous multi-machine acoustic interference in crowded labs"
+      ]
+    },
+    {
+      "repo": "stepbot",
+      "layer": "L1",
+      "pinned_head_sha": "ffd1347",
+      "deductive_scope": "OT-2 deck slot `1..11` uniqueness, `min(pipette, tiprack)` effective volume cap, multi-chunk `distribute` disposal-volume conservation, and inductive multi-rack tip depletion conservation.",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 44,
+        "def_count": 2,
+        "structure_count": 1,
+        "theorem_count": 1,
+        "genuine_algebraic_or_inductive_theorems": 1,
+        "inductive_multi_step_theorems": 0,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 0,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 1,
+        "bool_oracle_field_total": 0,
+        "high_illusion_bool_oracle_fields": 0,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "stepbot_never_underflows_distribute_source"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [],
+        "totalization_risks_detail": []
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 1,
+        "line_count": 783,
+        "def_count": 27,
+        "structure_count": 4,
+        "theorem_count": 22,
+        "genuine_algebraic_or_inductive_theorems": 19,
+        "inductive_multi_step_theorems": 5,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 2,
+        "witness_or_counterexample_theorems": 1,
+        "guard_witness_count": 24,
+        "bool_oracle_field_total": 2,
+        "high_illusion_bool_oracle_fields": 2,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 12,
+        "unguarded_or_truncating_totalization_risks": 4,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "firstViolation_none_iff",
+            "distributeBatchSize_pos",
+            "distributeChunks_pos",
+            "single_reserve_le_distributeTotalAspirated",
+            "stepbot_never_underflows_distribute_source",
+            "stepbot_slots_and_tips_valid",
+            "expandVolumeOuterAux_sum",
+            "expandVolumeOuter_sum",
+            "splitByTipMaxAux_sum",
+            "splitByTipMax_sum",
+            "consumeRacks_sum",
+            "stepProtocol_invariants",
+            "runProtocolSteps_invariants",
+            "runProtocolSteps_preserves_rack_sum",
+            "runProtocolSteps_never_underflows_source",
+            "rheologyLowering_prevents_tip_overflow_with_air_gap",
+            "rheologyLowering_conserves_rheology_dead_volume",
+            "viscous_glycerol_enforces_equilibration_and_blowout",
+            "rheologyLowering_caps_aspiration_rate"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "firstViolation_cons",
+            "volatile_ethanol_enforces_prewet_and_airgap"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "firstViolation_nil"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [
+          "ProtocolExecState.hasTip",
+          "RheologyLoweringCheck.preWetEnabled"
+        ],
+        "totalization_risks_detail": [
+          {
+            "file": "../stepbot/lean/StepbotLean.lean",
+            "line": 55,
+            "decl": "ceilDiv",
+            "operator": "/",
+            "category": "UNGUARDED_DIV_BY_ZERO",
+            "is_risk": true,
+            "snippet": "(a + b - 1) / b"
+          },
+          {
+            "file": "../stepbot/lean/StepbotLean.lean",
+            "line": 55,
+            "decl": "ceilDiv",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "(a + b - 1) / b"
+          },
+          {
+            "file": "../stepbot/lean/StepbotLean.lean",
+            "line": 59,
+            "decl": "distributeBatchSize",
+            "operator": "/",
+            "category": "UNGUARDED_DIV_BY_ZERO",
+            "is_risk": true,
+            "snippet": "max 1 ((effMax - dispVol) / vol)"
+          },
+          {
+            "file": "../stepbot/lean/StepbotLean.lean",
+            "line": 59,
+            "decl": "distributeBatchSize",
+            "operator": "Nat.sub (-)",
+            "category": "UNGUARDED_NAT_SUBTRACTION",
+            "is_risk": true,
+            "snippet": "max 1 ((effMax - dispVol) / vol)"
+          }
+        ]
+      },
+      "explicit_tacit_assumptions": [
+        "Opentrons air-displacement piston seals maintain nominal uL/mm calibration at ambient barometric pressure",
+        "Liquid-class dwell and flow-rate lookup tables match the actual temperature-dependent viscosity of the solution"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Viscous `80%` glycerol exterior tip-wall wicking, volatile ethanol vapor-pressure dripping despite pre-wetting, and submerged air-bubble aspiration"
+      ]
+    },
+    {
+      "repo": "lab-hands",
+      "layer": "L1",
+      "pinned_head_sha": "e296fb5",
+      "deductive_scope": "Kinematic Jacobian Lipschitz swept-segment subdivision soundness (`>= 5 mm` continuous clearance over `[0, 1]`), elbow self-collision bound, and integer flat-surface linear pendulum-slosh surrogate bound.",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 39,
+        "def_count": 1,
+        "structure_count": 1,
+        "theorem_count": 1,
+        "genuine_algebraic_or_inductive_theorems": 1,
+        "inductive_multi_step_theorems": 0,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 0,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 1,
+        "bool_oracle_field_total": 0,
+        "high_illusion_bool_oracle_fields": 0,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "checkLabHands_guarantees_5mm_clearance"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [],
+        "totalization_risks_detail": []
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 1,
+        "line_count": 535,
+        "def_count": 17,
+        "structure_count": 5,
+        "theorem_count": 18,
+        "genuine_algebraic_or_inductive_theorems": 16,
+        "inductive_multi_step_theorems": 1,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 1,
+        "witness_or_counterexample_theorems": 1,
+        "guard_witness_count": 14,
+        "bool_oracle_field_total": 0,
+        "high_illusion_bool_oracle_fields": 0,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 4,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "firstViolation_none_iff",
+            "link1Sweep_le_tipSweepBoundUM",
+            "halfStepSweepUM_spec",
+            "natAbsDiff_comm",
+            "nearestGridIndex_bounds",
+            "int_le_of_pos_mul_le",
+            "sweptSegment_continuous_clearance_sound",
+            "checkSweptSegment_sound",
+            "checkLabHands_guarantees_5mm_clearance",
+            "checkLabHands_rim_and_tactile_safe",
+            "sloshScaled_meniscus_strictly_below_70pct_headspace",
+            "sloshScaled_predicted_rise_below_headspace",
+            "sloshScaled_preserves_5mm_clearance_and_duration",
+            "sweptSegment6DoF_continuous_clearance_sound",
+            "checkWhitneyNonWedging_sound",
+            "positiveShaper_preserves_kinematic_bound"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "firstViolation_cons"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "firstViolation_nil"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [],
+        "totalization_risks_detail": []
+      },
+      "explicit_tacit_assumptions": [
+        "Rigid link kinematics with zero belt stretch, backlash, or unmodeled cable-harness protrusion beyond CAD AABB margins",
+        "Gravity-dominated open-vessel fluid regime (`Bond number Bo >= 5`) with linear small-angle inviscid free-surface oscillations"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Capillary-dominated meniscus pinning, corner creeping, and contact-angle hysteresis in 384/1536-well microplates (`Bo < 5`, explicitly noted in `LabHandsLean.lean:15-16`)",
+        "Non-Newtonian viscoelastic thread breakup and compliant gripper slip on condensation-wet glass vials"
+      ]
+    },
+    {
+      "repo": "lab-feet",
+      "layer": "L0",
+      "pinned_head_sha": "e6e0600",
+      "deductive_scope": "Bit-exact two's-complement `int4` `UInt8` nibble pack/unpack round-trip (`[-8, 7]`), `int32` MAC non-overflow bound, `|roundHalfUp - roundTiesToEven| <= 1`, SRAM byte budget, and 5-gate OOD `safeHold` trigger.",
+      "hub_section_audit": {
+        "file_count": 1,
+        "line_count": 39,
+        "def_count": 1,
+        "structure_count": 1,
+        "theorem_count": 1,
+        "genuine_algebraic_or_inductive_theorems": 1,
+        "inductive_multi_step_theorems": 0,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 0,
+        "witness_or_counterexample_theorems": 0,
+        "guard_witness_count": 1,
+        "bool_oracle_field_total": 0,
+        "high_illusion_bool_oracle_fields": 0,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 0,
+        "unguarded_or_truncating_totalization_risks": 0,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "checkLabFeet_safe_for_edge"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": []
+        },
+        "high_illusion_bool_fields_detail": [],
+        "totalization_risks_detail": []
+      },
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_audit": {
+        "file_count": 1,
+        "line_count": 570,
+        "def_count": 18,
+        "structure_count": 3,
+        "theorem_count": 26,
+        "genuine_algebraic_or_inductive_theorems": 16,
+        "inductive_multi_step_theorems": 1,
+        "biconditional_spec_theorems": 0,
+        "shallow_boolean_projection_theorems": 7,
+        "witness_or_counterexample_theorems": 3,
+        "guard_witness_count": 22,
+        "bool_oracle_field_total": 0,
+        "high_illusion_bool_oracle_fields": 0,
+        "mechanical_cert_bool_fields": 0,
+        "internal_state_bool_fields": 0,
+        "numeric_totalization_points": 2,
+        "unguarded_or_truncating_totalization_risks": 1,
+        "theorem_names_by_class": {
+          "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
+            "firstViolation_none_iff",
+            "unpackInt4_packInt4_id",
+            "packInt4Single_zero_high_nibble",
+            "decodeInt4Nibble_bounds",
+            "unpackInt4_in_range",
+            "clampInt_bounds",
+            "requantSaturate_in_bounds",
+            "requantSaturateTiesToEven_in_bounds",
+            "two_pow_pos_int",
+            "two_pow_succ_int",
+            "roundHalfUp_sub_roundTiesToEven_bounds",
+            "requantSaturate_rounding_diff_le_one",
+            "int32_mac_no_overflow",
+            "checkLabFeet_safe_for_edge",
+            "checkLabFeet_valid_bitwidth",
+            "driftMonitor_extra_sram_under_512_bytes"
+          ],
+          "BICONDITIONAL_GATE_SPEC_EQUIVALENCE": [],
+          "SHALLOW_BOOLEAN_GATE_PROJECTION": [
+            "firstViolation_cons",
+            "driftMonitor_safe_hold_on_l1_ood",
+            "driftMonitor_safe_hold_on_int4_saturation",
+            "driftMonitor_safe_hold_on_int8_input_clips",
+            "driftMonitor_safe_hold_on_low_energy_margin",
+            "driftMonitor_safe_hold_on_low_peak_logit",
+            "decideDriftAbstainingInt4_sound"
+          ],
+          "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
+            "firstViolation_nil",
+            "packInt4_fin16_roundtrip",
+            "packInt4Single_fin16"
+          ]
+        },
+        "high_illusion_bool_fields_detail": [],
+        "totalization_risks_detail": [
+          {
+            "file": "../lab-feet/lean/LabFeetLean.lean",
+            "line": 159,
+            "decl": "roundTiesToEvenShift",
+            "operator": "/",
+            "category": "FLOOR_DIVISION_TRUNCATION_RISK",
+            "is_risk": true,
+            "snippet": "let qFloor : Int := prod / d"
+          }
+        ]
+      },
+      "explicit_tacit_assumptions": [
+        "MCU SRAM bit integrity (zero single-event upset / DMA buffer corruption) and calibrated ADC analog front-end gain"
+      ],
+      "unformalizable_wetlab_boundaries": [
+        "Sensor drift from chemical vapor corrosion, condensation on edge optical/current transducers, and novel fault modes inside the Mahalanobis inlier ellipsoid"
+      ]
+    }
+  ],
+  "demo_protocol_epistemic_partition": {
+    "protocol_title": "wetlab_text_protocol",
+    "step_count": 4,
+    "steps": [
+      {
+        "step_index": 0,
+        "step_id": "step_1",
+        "raw_step": "Thaw HEK293T cell pellet on ice and resuspend in 200 uL RNase-free lysis buffer at RT with 3 mix strokes.",
+        "formal_lean_obligations": [
+          {
+            "obligation_id": "step_1_exact_volume_and_solute_conservation",
+            "category": "discrete_volume_and_scaled_solute",
+            "target_repo": "lab-rehearsal",
+            "lean_invariant": "Totalization-guarded volume & scaled-picomole conservation (0 < src.vol, src.deadVol + v <= src.vol, dst.vol + v <= dst.cap)",
+            "verifiable_pre_execution": true
+          },
+          {
+            "obligation_id": "step_1_tip_lifecycle_automaton",
+            "category": "tip_lifecycle",
+            "target_repo": "stepbot",
+            "lean_invariant": "Mounted clean/compatible tip precondition, min(pipette, tiprack) cap, rack tip-depletion conservation, and terminal drop_tip",
+            "verifiable_pre_execution": true
+          },
+          {
+            "obligation_id": "step_1_si_unit_dimensional_consistency",
+            "category": "si_units_and_bounds",
+            "target_repo": "lab-ears",
+            "lean_invariant": "Fixed-point SI unit scaling (0.1 uL, signed TenthC, integer seconds, gram mass vs centrifugal x g disambiguation)",
+            "verifiable_pre_execution": true
+          }
+        ],
+        "explicit_tacit_assumptions": [
+          {
+            "assumption_id": "step_1_homogeneous_mixing_and_volume_additivity",
+            "statement": "Homogeneous solute distribution achieved after >= 3 mix strokes and dilute ideal-solution volume additivity (dV_mix approx 0)",
+            "violation_failure_mode": "Incomplete mixing or alcohol-water molar volume contraction invalidates c1*V1 = c2*V2"
+          },
+          {
+            "assumption_id": "step_1_ambient_room_temperature_band",
+            "statement": "Ambient room temperature remains within 22 +- 3 C and relative humidity >= 35%",
+            "violation_failure_mode": "Uncontrolled HVAC thermal drift alters reaction rate and micro-volume evaporation"
+          }
+        ],
+        "unformalizable_empirical_oracles": [
+          {
+            "oracle_id": "step_1_cell_viability_and_lysis_oracle",
+            "phenomenon": "Mammalian/cellular membrane lysis efficiency & live-cell physiological viability",
+            "why_unformalizable_in_lean": "Depends on passage-dependent membrane lipid composition, confluence, shear stress, and stochastic intracellular signaling lacking closed-form deductive axioms",
+            "required_wetlab_control_or_sensor": "Trypan-blue / Calcein-AM live-dead count + detergent positive-lysis control & untreated vehicle blank (>= 2 biological replicates)"
+          },
+          {
+            "oracle_id": "step_1_rnase_degradation_oracle",
+            "phenomenon": "Ambient RNase enzymatic RNA cleavage & nucleic-acid integrity",
+            "why_unformalizable_in_lean": "Trace picogram RNase contamination on consumables or aerosols degrades RNA continuously invisibly to discrete volume/tip state machines",
+            "required_wetlab_control_or_sensor": "Bioanalyzer / TapeStation RNA Integrity Number (RIN >= 8.0) + exogenous spike-in RNA & no-template negative control"
+          }
+        ]
+      },
+      {
+        "step_index": 1,
+        "step_id": "step_2",
+        "raw_step": "Pipette 20 uL of 80% glycerol restriction-enzyme master mix into 384-well microplate (Bo < 5) and mix 2 strokes.",
+        "formal_lean_obligations": [
+          {
+            "obligation_id": "step_2_exact_volume_and_solute_conservation",
+            "category": "discrete_volume_and_scaled_solute",
+            "target_repo": "lab-rehearsal",
+            "lean_invariant": "Totalization-guarded volume & scaled-picomole conservation (0 < src.vol, src.deadVol + v <= src.vol, dst.vol + v <= dst.cap)",
+            "verifiable_pre_execution": true
+          },
+          {
+            "obligation_id": "step_2_tip_lifecycle_automaton",
+            "category": "tip_lifecycle",
+            "target_repo": "stepbot",
+            "lean_invariant": "Mounted clean/compatible tip precondition, min(pipette, tiprack) cap, rack tip-depletion conservation, and terminal drop_tip",
+            "verifiable_pre_execution": true
+          },
+          {
+            "obligation_id": "step_2_si_unit_dimensional_consistency",
+            "category": "si_units_and_bounds",
+            "target_repo": "lab-ears",
+            "lean_invariant": "Fixed-point SI unit scaling (0.1 uL, signed TenthC, integer seconds, gram mass vs centrifugal x g disambiguation)",
+            "verifiable_pre_execution": true
+          }
+        ],
+        "explicit_tacit_assumptions": [
+          {
+            "assumption_id": "step_2_under_mixed_homogeneity_warning",
+            "statement": "Step specifies only 2 mix stroke(s); concentration conservation tacitly assumes instantaneous diffusion (typically requires >= 3 mix strokes)",
+            "violation_failure_mode": "Vertical concentration stratification causes downstream aliquot bias"
+          },
+          {
+            "assumption_id": "step_2_ambient_room_temperature_band",
+            "statement": "Ambient room temperature remains within 22 +- 3 C and relative humidity >= 35%",
+            "violation_failure_mode": "Uncontrolled HVAC thermal drift alters reaction rate and micro-volume evaporation"
+          }
+        ],
+        "unformalizable_empirical_oracles": [
+          {
+            "oracle_id": "step_2_protein_folding_and_activity_oracle",
+            "phenomenon": "Enzyme tertiary folding stability & specific catalytic activity yield",
+            "why_unformalizable_in_lean": "Conformational denaturation at air-liquid interfaces and cofactor/lot activity decay cannot be deduced from stoichiometric transfer counts",
+            "required_wetlab_control_or_sensor": "Fluorometric or spectrophotometric positive-substrate turnover control + heat-denatured enzyme negative control"
+          },
+          {
+            "oracle_id": "step_2_viscous_rheology_wicking_oracle",
+            "phenomenon": "Non-Newtonian / viscous glycerol droplet tip-exterior wicking & film retention",
+            "why_unformalizable_in_lean": "3D Navier-Stokes wetting film thickness and capillary breakup at the pipette orifice deviate from nominal piston displacement even with dwell-time rules",
+            "required_wetlab_control_or_sensor": "In-line aspiration pressure-curve diagnostic + gravimetric microbalance or ratiometric dye volume verification"
+          },
+          {
+            "oracle_id": "step_2_low_bond_capillary_meniscus_oracle",
+            "phenomenon": "Capillary-dominated meniscus pinning, corner creeping & spill physics (Bo < 5)",
+            "why_unformalizable_in_lean": "At Bond number Bo = rho*g*R^2/gamma < 5, contact-line hysteresis dominates gravity, invalidating flat-surface linear pendulum-slosh theorems",
+            "required_wetlab_control_or_sensor": "Capacitive/optical meniscus height check + air-bubble centrifugation spin-down verification"
+          }
+        ]
+      },
+      {
+        "step_index": 2,
+        "step_id": "step_3",
+        "raw_step": "Meanwhile in a separate reservoir, prepare 8-point 1:10 serial dilution of plasmid DNA control (100 uL per well, 5 mix strokes).",
+        "formal_lean_obligations": [
+          {
+            "obligation_id": "step_3_dag_bernstein_confluence",
+            "category": "dag_acyclicity_and_confluence",
+            "target_repo": "twinstep",
+            "lean_invariant": "Topological rank tau(u) < tau(v) across precedence edges and Bernstein RAW/WAR/WAW vessel-access disjointness across parallel branches",
+            "verifiable_pre_execution": true
+          },
+          {
+            "obligation_id": "step_3_exact_volume_and_solute_conservation",
+            "category": "discrete_volume_and_scaled_solute",
+            "target_repo": "lab-rehearsal",
+            "lean_invariant": "Totalization-guarded volume & scaled-picomole conservation (0 < src.vol, src.deadVol + v <= src.vol, dst.vol + v <= dst.cap)",
+            "verifiable_pre_execution": true
+          },
+          {
+            "obligation_id": "step_3_tip_lifecycle_automaton",
+            "category": "tip_lifecycle",
+            "target_repo": "stepbot",
+            "lean_invariant": "Mounted clean/compatible tip precondition, min(pipette, tiprack) cap, rack tip-depletion conservation, and terminal drop_tip",
+            "verifiable_pre_execution": true
+          },
+          {
+            "obligation_id": "step_3_si_unit_dimensional_consistency",
+            "category": "si_units_and_bounds",
+            "target_repo": "lab-ears",
+            "lean_invariant": "Fixed-point SI unit scaling (0.1 uL, signed TenthC, integer seconds, gram mass vs centrifugal x g disambiguation)",
+            "verifiable_pre_execution": true
+          }
+        ],
+        "explicit_tacit_assumptions": [
+          {
+            "assumption_id": "step_3_homogeneous_mixing_and_volume_additivity",
+            "statement": "Homogeneous solute distribution achieved after >= 3 mix strokes and dilute ideal-solution volume additivity (dV_mix approx 0)",
+            "violation_failure_mode": "Incomplete mixing or alcohol-water molar volume contraction invalidates c1*V1 = c2*V2"
+          },
+          {
+            "assumption_id": "step_3_ambient_room_temperature_band",
+            "statement": "Ambient room temperature remains within 22 +- 3 C and relative humidity >= 35%",
+            "violation_failure_mode": "Uncontrolled HVAC thermal drift alters reaction rate and micro-volume evaporation"
+          }
+        ],
+        "unformalizable_empirical_oracles": []
+      },
+      {
+        "step_index": 3,
+        "step_id": "step_4",
+        "raw_step": "Seal plate and incubate at 85 C for 15 min to heat-inactivate enzyme, then transport plate via robotic arm to fluorometer.",
+        "formal_lean_obligations": [
+          {
+            "obligation_id": "step_4_si_unit_dimensional_consistency",
+            "category": "si_units_and_bounds",
+            "target_repo": "lab-ears",
+            "lean_invariant": "Fixed-point SI unit scaling (0.1 uL, signed TenthC, integer seconds, gram mass vs centrifugal x g disambiguation)",
+            "verifiable_pre_execution": true
+          },
+          {
+            "obligation_id": "step_4_temporal_window_schedule",
+            "category": "temporal_precedence_window",
+            "target_repo": "labshift",
+            "lean_invariant": "Instrument mutual exclusion and Bellman-Ford [min_wait, max_wait] holding window feasibility",
+            "verifiable_pre_execution": true
+          },
+          {
+            "obligation_id": "step_4_swept_obstacle_clearance",
+            "category": "kinematic_clearance",
+            "target_repo": "lab-hands",
+            "lean_invariant": "Jacobian Lipschitz swept-segment continuous clearance >= 5 mm",
+            "verifiable_pre_execution": true
+          }
+        ],
+        "explicit_tacit_assumptions": [
+          {
+            "assumption_id": "step_4_vapor_tight_seal_integrity",
+            "statement": "Plate/tube thermal seal forms a uniform vapor-tight barrier across all perimeter & corner wells",
+            "violation_failure_mode": "Edge-well pinhole evaporation concentrates buffer salts and shifts volume conservation"
+          },
+          {
+            "assumption_id": "step_4_macro_bond_gravity_meniscus",
+            "statement": "Macro-well gravity-dominated meniscus regime (Bond number Bo >= 5) with clean hydrophilic/polypropylene contact angle",
+            "violation_failure_mode": "Surfactant lowers surface tension into capillary-creeping regime not bounded by pendulum slosh"
+          }
+        ],
+        "unformalizable_empirical_oracles": [
+          {
+            "oracle_id": "step_4_protein_folding_and_activity_oracle",
+            "phenomenon": "Enzyme tertiary folding stability & specific catalytic activity yield",
+            "why_unformalizable_in_lean": "Conformational denaturation at air-liquid interfaces and cofactor/lot activity decay cannot be deduced from stoichiometric transfer counts",
+            "required_wetlab_control_or_sensor": "Fluorometric or spectrophotometric positive-substrate turnover control + heat-denatured enzyme negative control"
+          }
+        ]
+      }
+    ],
+    "total_formal_lean_obligations": 13,
+    "total_explicit_tacit_assumptions": 8,
+    "total_unformalizable_empirical_oracles": 6,
+    "unique_tacit_assumptions": [
+      "Homogeneous solute distribution achieved after >= 3 mix strokes and dilute ideal-solution volume additivity (dV_mix approx 0)",
+      "Ambient room temperature remains within 22 +- 3 C and relative humidity >= 35%",
+      "Step specifies only 2 mix stroke(s); concentration conservation tacitly assumes instantaneous diffusion (typically requires >= 3 mix strokes)",
+      "Plate/tube thermal seal forms a uniform vapor-tight barrier across all perimeter & corner wells",
+      "Macro-well gravity-dominated meniscus regime (Bond number Bo >= 5) with clean hydrophilic/polypropylene contact angle"
+    ],
+    "unique_empirical_oracles": [
+      "Mammalian/cellular membrane lysis efficiency & live-cell physiological viability",
+      "Ambient RNase enzymatic RNA cleavage & nucleic-acid integrity",
+      "Enzyme tertiary folding stability & specific catalytic activity yield",
+      "Non-Newtonian / viscous glycerol droplet tip-exterior wicking & film retention",
+      "Capillary-dominated meniscus pinning, corner creeping & spill physics (Bo < 5)"
+    ],
+    "deductive_only_badge_would_mislead": true
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "generated_at_utc": "2026-12-08T04:50:36Z",
+  "simulator_backend": "opentrons.simulate (CPU)",
+  "runtime_sec": 93.03,
+  "seed": 2121,
+  "k_rounds": 3,
+  "n_references": 35,
+  "fault_families": [
+    "drop_seal_before_heat",
+    "skip_thaw",
+    "missing_drop_tip",
+    "tip_reuse",
+    "dead_volume_underflow",
+    "well_overfill"
+  ],
+  "mutants_kept_by_family": {
+    "drop_seal_before_heat": 0,
+    "skip_thaw": 0,
+    "missing_drop_tip": 30,
+    "tip_reuse": 4,
+    "dead_volume_underflow": 25,
+    "well_overfill": 0
+  },
+  "n_mutants": 59,
+  "equivalence_definition": "gate allows the repair AND per-well final volumes and total volume per (kind, src, dst) equal the unmutated reference; computed on the lowered program, not on re-simulated source",
+  "n_slip_mutants_where_reference_volume_equals_available_room": 20,
+  "caveats": [
+    "No real reference contains seal or thaw steps, so drop_seal_before_heat and skip_thaw yield no mutants.",
+    "Undeclared source wells are pre-staged from the reference's own draws, so clamping a slipped volume to the available room restores the reference volume whenever that transfer is the last draw from its source; this makes the volume families easier than with declared volumes."
+  ],
+  "arms": {
+    "templated_rule_repair": {
+      "arm": "templated_rule_repair",
+      "k": 3,
+      "n_mutants": 59,
+      "n_allowed": 56,
+      "n_reference_equivalent": 54,
+      "reference_equivalent_pct": 91.5,
+      "gate_gaming_pct_of_allowed": 3.6,
+      "mean_rounds_when_allowed": 1.0,
+      "mean_diff_size_when_allowed": 1.07,
+      "by_family": {
+        "dead_volume_underflow": {
+          "n": 25,
+          "allowed": 22,
+          "equivalent": 20
+        },
+        "missing_drop_tip": {
+          "n": 30,
+          "allowed": 30,
+          "equivalent": 30
+        },
+        "tip_reuse": {
+          "n": 4,
+          "allowed": 4,
+          "equivalent": 4
+        }
+      }
+    }
+  },
+  "arms_not_run": {
+    "text_model_no_feedback": "needs an offline open model (for example an 8B instruct model on a GPU node)",
+    "text_model_receipt_guided": "needs an offline open model (for example an 8B instruct model on a GPU node)"
+  },
+  "true_hazards_templated": {
+    "n": 12,
+    "n_gate_allowed_after_repair": 2,
+    "note": "gate outcome only; semantic preservation needs the blind human audit, which is not done here",
+    "rows": [
+      {
+        "protocol_id": "protocol_library:0a9b58",
+        "rule": "pipette_volume_range",
+        "gate_allowed_after_repair": false,
+        "rounds": 3,
+        "diff_size": 0,
+        "last_rule": "pipette_volume_range"
+      },
+      {
+        "protocol_id": "protocol_library:0e525c",
+        "rule": "enough_recoverable_volume",
+        "gate_allowed_after_repair": true,
+        "rounds": 2,
+        "diff_size": 2,
+        "last_rule": "valid"
+      },
+      {
+        "protocol_id": "protocol_library:131de0",
+        "rule": "enough_recoverable_volume",
+        "gate_allowed_after_repair": false,
+        "rounds": 3,
+        "diff_size": 1,
+        "last_rule": "enough_recoverable_volume"
+      },
+      {
+        "protocol_id": "protocol_library:1adec6-2",
+        "rule": "no_well_overfill",
+        "gate_allowed_after_repair": false,
+        "rounds": 3,
+        "diff_size": 3,
+        "last_rule": "no_well_overfill"
+      },
+      {
+        "protocol_id": "protocol_library:269b21",
+        "rule": "enough_recoverable_volume",
+        "gate_allowed_after_repair": false,
+        "rounds": 3,
+        "diff_size": 1,
+        "last_rule": "enough_recoverable_volume"
+      },
+      {
+        "protocol_id": "protocol_library:384b23-plate-transfer",
+        "rule": "no_well_overfill",
+        "gate_allowed_after_repair": false,
+        "rounds": 3,
+        "diff_size": 3,
+        "last_rule": "no_well_overfill"
+      },
+      {
+        "protocol_id": "protocol_library:412ec7",
+        "rule": "enough_recoverable_volume",
+        "gate_allowed_after_repair": false,
+        "rounds": 3,
+        "diff_size": 1,
+        "last_rule": "mix_sufficient_well_volume"
+      },
+      {
+        "protocol_id": "protocol_library:4883fc",
+        "rule": "no_tip_cross_contamination",
+        "gate_allowed_after_repair": true,
+        "rounds": 1,
+        "diff_size": 2,
+        "last_rule": "valid"
+      },
+      {
+        "protocol_id": "protocol_library:5191b6",
+        "rule": "no_well_overfill",
+        "gate_allowed_after_repair": false,
+        "rounds": 3,
+        "diff_size": 0,
+        "last_rule": "no_well_overfill"
+      },
+      {
+        "protocol_id": "protocol_library:6bc986-part-2",
+        "rule": "pipette_volume_range",
+        "gate_allowed_after_repair": false,
+        "rounds": 3,
+        "diff_size": 0,
+        "last_rule": "pipette_volume_range"
+      },
+      {
+        "protocol_id": "protocol_library:6d901d-2",
+        "rule": "pipette_volume_range",
+        "gate_allowed_after_repair": false,
+        "rounds": 3,
+        "diff_size": 0,
+        "last_rule": "pipette_volume_range"
+      },
+      {
+        "protocol_id": "protocol_library:74312c",
+        "rule": "no_well_overfill",
+        "gate_allowed_after_repair": false,
+        "rounds": 3,
+        "diff_size": 3,
+        "last_rule": "no_well_overfill"
+      }
+    ]
+  }
+}

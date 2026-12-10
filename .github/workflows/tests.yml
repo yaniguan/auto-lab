@@ -64,6 +64,8 @@ jobs:
         env:
           AUTOLAB_REQUIRE_LEAN: "1"
         run: |
+          export PATH="$HOME/.elan/bin:$PATH"
           python -m pip install -e ".[dev]"
+          python -c "from autolab.prehardware_safety_decoder import prepare_isolated_lean_safety_build; assert prepare_isolated_lean_safety_build() is not None"
           python -m pytest -n auto --timeout 600
 

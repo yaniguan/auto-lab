@@ -5,6 +5,7 @@ from __future__ import annotations
 import http.server
 import json
 import math
+import socket
 import threading
 import time
 from pathlib import Path
@@ -543,3 +544,165 @@ def test_cli_hal_subcommands(capsys: pytest.CaptureFixture[str], tmp_path: Path)
     assert bench_json["sim_hal_interlock"]["volume_drift_nl"] == 0
     assert bench_json["estop_latch_rejection"]["leaked_commands"] == 0
     assert bench_json["dryrun_sha256_recorder"]["chain_verified"] is True
+
+
+class _FlakySimTransport(SimHalTransport):
+    """`SimHalTransport` that raises `fail_with` (once armed) instead of executing a command."""
+
+    __slots__ = ("fail_with",)
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.fail_with: Exception | None = None
+
+    def dispatch_raw(self, *args: Any) -> int:
+        if self.fail_with is not None:
+            raise self.fail_with
+        return super().dispatch_raw(*args)
+
+
+def _make_armed_flaky_hal() -> tuple[RobotHalController, _FlakySimTransport, HeartbeatWatchdog]:
+    clk = [1_000_000_000]
+    wd = HeartbeatWatchdog(max_heartbeat_gap_ms=100.0, clock_ns=lambda: clk[0])
+    sim = _FlakySimTransport()
+    wells = build_standard_96well_deck(tip_count=8, reservoir_buffer_ul=2000.0, reservoir_sample_ul=1000.0)
+    hal = RobotHalController(sim, wells, watchdog=wd, clock_ns=lambda: clk[0])
+    wd.beat_all()
+    hal.run_preflight()
+    hal.arm()
+    return hal, sim, wd
+
+
+def _recover(hal: RobotHalController, sim: _FlakySimTransport) -> None:
+    sim.fail_with = None
+    hal.run_preflight()
+    hal.arm()
+
+
+def test_failed_dispatch_rolls_back_aspirate_and_dispense_then_recovers() -> None:
+    hal, sim, _wd = _make_armed_flaky_hal()
+    gate = hal.gate
+    hal.pick_up_tip("tiprack:A1")
+    buffer_ul = gate.well_volume_ul("reservoir:buffer")
+    total_nl = gate.total_liquid_nl
+
+    # Compiled command exercises the inlined snapshot path.
+    sim.fail_with = HalTransportError("connection_failed", "refused", executed=False)
+    with pytest.raises(HalTransportError) as exc_asp:
+        hal.execute(gate.compile_command(HalCommand(HalOpcode.ASPIRATE, well_id="reservoir:buffer", volume_ul=50.0)))
+    assert exc_asp.value.code == "connection_failed"
+    assert hal.state is HardwareState.SAFE_HOLD
+    assert sim.emergency_stopped is True
+    assert gate.well_volume_ul("reservoir:buffer") == buffer_ul
+    assert gate.tip_vol_nl == 0
+    assert gate.tip_reagent_mask == 0
+    assert gate.total_liquid_nl == total_nl
+    assert gate.state_uncertain is False
+
+    _recover(hal, sim)
+    hal.aspirate("reservoir:buffer", 50.0)
+    plate_mask = gate._well_reagent_mask[gate.resolve_well_idx("plate:A1")]
+    tip_mask = gate.tip_reagent_mask
+
+    sim.fail_with = HalTransportError("no_active_run", "not started", executed=False)
+    with pytest.raises(HalTransportError):
+        hal.dispense("plate:A1", 50.0)
+    assert gate.well_volume_ul("plate:A1") == 0.0
+    assert gate._well_reagent_mask[gate.resolve_well_idx("plate:A1")] == plate_mask
+    assert gate.tip_vol_nl == 50_000
+    assert gate.tip_reagent_mask == tip_mask
+
+    _recover(hal, sim)
+    hal.dispense("reservoir:buffer", 50.0)
+    hal.drop_tip("trash:A1")
+    assert gate.tip_mounted is False
+    assert gate.total_liquid_nl == total_nl
+
+
+def test_failed_pick_up_tip_restores_tip_rack_slot() -> None:
+    hal, sim, _wd = _make_armed_flaky_hal()
+    gate = hal.gate
+    slot = gate.resolve_well_idx("tiprack:A1")
+
+    sim.fail_with = HalTransportError("connection_failed", "refused", executed=False)
+    with pytest.raises(HalTransportError):
+        hal.pick_up_tip("tiprack:A1")
+    assert gate._well_has_tip[slot] is True
+    assert gate.tip_mounted is False
+
+    _recover(hal, sim)
+    hal.pick_up_tip("tiprack:A1")
+    assert gate._well_has_tip[slot] is False
+    assert gate.tip_mounted is True
+
+
+def test_unknown_dispatch_outcome_blocks_arm_until_resync() -> None:
+    hal, sim, _wd = _make_armed_flaky_hal()
+    gate = hal.gate
+    hal.pick_up_tip("tiprack:A1")
+
+    sim.fail_with = HalTransportError("connection_failed", "timed out")  # executed=None
+    with pytest.raises(HalTransportError):
+        hal.aspirate("reservoir:buffer", 50.0)
+    assert hal.state is HardwareState.SAFE_HOLD
+    assert gate.state_uncertain is True
+
+    sim.fail_with = None
+    hal.run_preflight()
+    with pytest.raises(HardwareSafetyError) as exc_arm:
+        hal.arm()
+    assert exc_arm.value.rule == "deck_state_uncertain"
+    assert hal.state is HardwareState.PREFLIGHT_OK
+
+    with pytest.raises(ValueError):
+        gate.resync({"reservoir:buffer": -1.0}, tip_mounted=True)
+    assert gate.state_uncertain is True
+
+    # Operator measured that the aspirate did happen and then emptied the tip back.
+    gate.resync({"reservoir:buffer": 1950.0}, tip_mounted=True)
+    assert gate.state_uncertain is False
+    assert gate.well_volume_ul("reservoir:buffer") == 1950.0
+    assert gate.tip_mounted is True and gate.tip_vol_nl == 0
+    assert hal.arm() is HardwareState.ARMED
+    hal.drop_tip("trash:A1")
+
+    gate.state_uncertain = True
+    gate.reset_deck_state()
+    assert gate.state_uncertain is False
+
+
+def test_plain_transport_exception_is_wrapped_and_triggers_safe_hold() -> None:
+    hal, sim, _wd = _make_armed_flaky_hal()
+    gate = hal.gate
+    hal.pick_up_tip("tiprack:A1")
+    buffer_ul = gate.well_volume_ul("reservoir:buffer")
+
+    boom = RuntimeError("serial port vanished")
+    sim.fail_with = boom
+    with pytest.raises(HalTransportError) as exc_rt:
+        hal.aspirate("reservoir:buffer", 50.0)
+    assert exc_rt.value.code == "transport_exception"
+    assert exc_rt.value.executed is None
+    assert exc_rt.value.__cause__ is boom
+    assert hal.state is HardwareState.SAFE_HOLD
+    assert sim.last_stop_reason == "SAFE_HOLD:transport_error:transport_exception"
+    assert gate.well_volume_ul("reservoir:buffer") == buffer_ul
+    assert gate.tip_vol_nl == 0
+    assert gate.state_uncertain is True
+
+
+def test_opentrons_transport_marks_never_sent_commands_as_not_executed() -> None:
+    transport = OpentronsHttpHalTransport(timeout_s=1.0)
+    with pytest.raises(HalTransportError) as exc_norun:
+        transport.dispatch_raw(0, -1, None, 0.0, 0.0, 100.0, 0.0, 1, math.nan, "tempdeck_1", 92.86, 0)
+    assert exc_norun.value.code == "no_active_run"
+    assert exc_norun.value.executed is False
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    refused = OpentronsHttpHalTransport(f"http://127.0.0.1:{port}", timeout_s=3.0)
+    with pytest.raises(HalTransportError) as exc_refused:
+        refused.check_health_and_calibration()
+    assert exc_refused.value.code == "connection_failed"
+    assert exc_refused.value.executed is False

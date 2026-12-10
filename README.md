@@ -112,10 +112,17 @@ python -m pytest -n auto
 Tests that need the official Opentrons simulator or a built `autolab-lean` binary are skipped with a
 reason when those are missing; set `AUTOLAB_REQUIRE_LEAN=1` to turn the Lean skips into failures.
 
-## Formal checks
+## Formal checks & design notes
 
 [`lean/`](lean/) holds the `AutoLabLean` Lake package (Lean 4) with the trust-regime theorems that the
-gate mirrors in Python. Build it with `cd lean && lake build`.
+gate mirrors in Python (`cd lean && lake build`), and [`lean_safety_decoder/`](lean_safety_decoder/) holds
+the pre-hardware conformal / Try-Again@5 rational safety gate (`SafetyDecoderGate.lean`). Additional
+design notes and empirical audits live in [`docs/`](docs/) (including
+[`DEXTEROUS_HAND_COMPLIANT_JOINTS.md`](docs/DEXTEROUS_HAND_COMPLIANT_JOINTS.md),
+[`PREHARDWARE_SAFETY_DECODER.md`](docs/PREHARDWARE_SAFETY_DECODER.md),
+[`WHAT_CAN_AND_CANNOT_BE_FORMALIZED_IN_LEAN.md`](docs/WHAT_CAN_AND_CANNOT_BE_FORMALIZED_IN_LEAN.md),
+[`CAPABILITY_REHEARSAL_AND_REPAIR.md`](docs/CAPABILITY_REHEARSAL_AND_REPAIR.md), and
+[`PUBLIC_LAB_LOG_PIPELINES.md`](docs/PUBLIC_LAB_LOG_PIPELINES.md)).
 
 ## Citation
 

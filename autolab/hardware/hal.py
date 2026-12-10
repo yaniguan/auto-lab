@@ -84,14 +84,25 @@ class HardwareSafetyError(RuntimeError):
 
 
 class HalTransportError(RuntimeError):
-    """Raised when physical or mock robot transport communication fails."""
+    """Raised when physical or mock robot transport communication fails.
 
-    __slots__ = ("code", "detail", "status_code")
+    `executed` records whether the robot acted on the command: `False` when it provably
+    never reached the robot, `True` when it is known to have run, `None` when unknown.
+    """
 
-    def __init__(self, code: str, detail: str, status_code: int | None = None) -> None:
+    __slots__ = ("code", "detail", "status_code", "executed")
+
+    def __init__(
+        self,
+        code: str,
+        detail: str,
+        status_code: int | None = None,
+        executed: bool | None = None,
+    ) -> None:
         self.code = code
         self.detail = detail
         self.status_code = status_code
+        self.executed = executed
         suffix = f" (HTTP {status_code})" if status_code is not None else ""
         super().__init__(f"{code}{suffix}: {detail}")
 
@@ -335,6 +346,7 @@ class PreExecutionSafetyGate:
         "tip_vol_nl",
         "tip_reagent_mask",
         "initial_total_nl",
+        "state_uncertain",
     )
 
     def __init__(
@@ -439,6 +451,8 @@ class PreExecutionSafetyGate:
         self.tip_vol_nl: int = 0
         self.tip_reagent_mask: int = 0
         self.initial_total_nl: int = sum(wvol)
+        # Set when a dispatch failed without knowing whether the robot acted; blocks arming.
+        self.state_uncertain: bool = False
 
     def reset_deck_state(self) -> None:
         self._well_vol_nl[:] = self._init_vol_nl
@@ -447,6 +461,57 @@ class PreExecutionSafetyGate:
         self.tip_mounted = False
         self.tip_vol_nl = 0
         self.tip_reagent_mask = 0
+        self.state_uncertain = False
+
+    def resync(self, volumes_ul: Mapping[str, float], *, tip_mounted: bool = False) -> None:
+        """Overwrite tracked state with operator-measured well volumes and tip status.
+
+        Wells not listed keep their tracked volume. The tip barrel is declared empty; a
+        still-mounted tip keeps its reagent mask so the wet-tip interlock stays conservative.
+        """
+        updates: list[tuple[int, int]] = []
+        for well_id, vol_ul in volumes_ul.items():
+            w = self.resolve_well_idx(well_id)
+            if isinstance(vol_ul, bool) or not math.isfinite(vol_ul):
+                raise ValueError(f"Non-finite resync volume {vol_ul!r} for well {well_id!r}")
+            vol_nl = int(round(vol_ul * 1000.0))
+            if not (0 <= vol_nl <= self._well_cap_nl[w]):
+                raise ValueError(f"Resync volume {vol_ul!r} uL outside [0, capacity] for well {well_id!r}")
+            updates.append((w, vol_nl))
+        for w, vol_nl in updates:
+            self._well_vol_nl[w] = vol_nl
+        self.tip_mounted = bool(tip_mounted)
+        self.tip_vol_nl = 0
+        if not self.tip_mounted:
+            self.tip_reagent_mask = 0
+        self.state_uncertain = False
+
+    def _snapshot(self, well_idx: int, well_id: str | None) -> tuple[int, int, int, bool, bool, int, int]:
+        """Capture the state `validate_and_commit_raw` may mutate for one command."""
+        w = well_idx
+        if w < 0:
+            w = self._well_index.get(well_id, -1) if well_id is not None else -1
+        elif w >= len(self._well_ids):
+            w = -1
+        if w < 0:
+            return (-1, 0, 0, False, self.tip_mounted, self.tip_vol_nl, self.tip_reagent_mask)
+        return (
+            w,
+            self._well_vol_nl[w],
+            self._well_reagent_mask[w],
+            self._well_has_tip[w],
+            self.tip_mounted,
+            self.tip_vol_nl,
+            self.tip_reagent_mask,
+        )
+
+    def _restore(self, snap: tuple[int, int, int, bool, bool, int, int]) -> None:
+        """Roll back a command's committed state after the transport failed to execute it."""
+        w, vol_nl, mask, has_tip, self.tip_mounted, self.tip_vol_nl, self.tip_reagent_mask = snap
+        if w >= 0:
+            self._well_vol_nl[w] = vol_nl
+            self._well_reagent_mask[w] = mask
+            self._well_has_tip[w] = has_tip
 
     def resolve_well_idx(self, well_id: str) -> int:
         idx = self._well_index.get(well_id)
@@ -516,6 +581,8 @@ class PreExecutionSafetyGate:
         active_state: HardwareState = HardwareState.EXECUTING,
     ) -> tuple[int, float, float, float]:
         """Validate safety invariants and atomically commit state updates (< 5 us)."""
+        if not 0 <= opcode < len(OPCODE_NAMES):
+            raise HardwareSafetyError("unknown_opcode", f"Unsupported HAL opcode {opcode!r}", active_state)
         if opcode == 0:  # HalOpcode.HOME
             return -1, 0.0, 0.0, self._safe_travel_z
 
@@ -879,11 +946,18 @@ class DryRunAuditReport:
     last_monotonic_ns: int | None
 
 
-def verify_dryrun_ledger(ledger: Path | str | Sequence[str]) -> DryRunAuditReport:
+def verify_dryrun_ledger(
+    ledger: Path | str | Sequence[str],
+    *,
+    expected_head_hash: str | None = None,
+    expected_count: int | None = None,
+) -> DryRunAuditReport:
     """Verify every SHA-256 hash link, sequence counter, and monotonic timestamp in a JSONL ledger.
 
-    Raises `LedgerTamperError` immediately on any modified parameter, broken `prev_hash`,
-    forged `entry_hash`, sequence gap/reordering, or non-monotonic timestamp.
+    Raises `LedgerTamperError` immediately on an empty ledger, any modified parameter, broken
+    `prev_hash`, forged `entry_hash`, sequence gap/reordering, or non-monotonic timestamp.
+    The chain alone cannot detect entries deleted from the end; pass the recorder's
+    `head_hash` / `seq` as `expected_head_hash` / `expected_count` to reject truncation.
     """
     if isinstance(ledger, Path):
         lines = ledger.read_text(encoding="utf-8").splitlines()
@@ -897,6 +971,8 @@ def verify_dryrun_ledger(ledger: Path | str | Sequence[str]) -> DryRunAuditRepor
         lines = list(ledger)
 
     non_empty = [ln for ln in lines if ln.strip()]
+    if not non_empty:
+        raise LedgerTamperError(0, "Empty ledger: no recorded entries")
     prev_hash = GENESIS_PREV_HASH
     first_ns: int | None = None
     prev_ns: int = -1
@@ -946,6 +1022,17 @@ def verify_dryrun_ledger(ledger: Path | str | Sequence[str]) -> DryRunAuditRepor
             first_ns = mono_ns
         prev_ns = mono_ns
         prev_hash = expected_hash
+
+    if expected_count is not None and len(non_empty) != expected_count:
+        raise LedgerTamperError(
+            len(non_empty),
+            f"Entry count mismatch: expected {expected_count}, got {len(non_empty)} (truncated or extended)",
+        )
+    if expected_head_hash is not None and not hmac.compare_digest(prev_hash, expected_head_hash):
+        raise LedgerTamperError(
+            len(non_empty),
+            f"Head hash mismatch: expected {expected_head_hash[:16]}..., got {prev_hash[:16]}...",
+        )
 
     return DryRunAuditReport(
         valid=True,
@@ -1197,7 +1284,9 @@ class OpentronsHttpHalTransport(HalTransport):
                     detail = str(exc)
                 raise HalTransportError("http_error", detail or str(exc), status_code=int(exc.code)) from exc
             except (urllib.error.URLError, TimeoutError, OSError) as exc:
-                raise HalTransportError("connection_failed", str(exc)) from exc
+                # A refused connection never reached the robot; timeouts/resets are ambiguous.
+                refused = isinstance(getattr(exc, "reason", exc), ConnectionRefusedError)
+                raise HalTransportError("connection_failed", str(exc), executed=False if refused else None) from exc
             try:
                 parsed = json.loads(raw_bytes.decode("utf-8")) if raw_bytes else {}
             except json.JSONDecodeError as exc:
@@ -1280,7 +1369,11 @@ class OpentronsHttpHalTransport(HalTransport):
         monotonic_ns: int,
     ) -> dict[str, Any]:
         if not self.active_run_id:
-            raise HalTransportError("no_active_run", "Cannot dispatch command before preflight creates an active /runs ID")
+            raise HalTransportError(
+                "no_active_run",
+                "Cannot dispatch command before preflight creates an active /runs ID",
+                executed=False,
+            )
 
         lw_id, well_name = self._resolve_labware_well(well_id)
         bottom_z = self._well_bottom_z_map.get(well_id or "", 0.0)
@@ -1605,6 +1698,13 @@ class RobotHalController:
                 f"Must be in PREFLIGHT_OK before arm(), current state is {self._state.value}",
                 self._state,
             )
+        if self._gate.state_uncertain:
+            raise HardwareSafetyError(
+                "deck_state_uncertain",
+                "A failed dispatch may have moved liquid or tips; call gate.resync(...) or "
+                "gate.reset_deck_state() before arming",
+                self._state,
+            )
         stalled = self._watchdog.find_stalled_subsystem(self._clock_ns())
         if stalled is not None:
             self.trigger_safe_hold(f"watchdog_timeout:{stalled}")
@@ -1672,22 +1772,50 @@ class RobotHalController:
                 HardwareState.SAFE_HOLD,
             )
 
-        w_idx, rx, ry, rz = self._gate.validate_and_commit_raw(
-            int(cmd.opcode),
-            cmd.well_idx,
-            cmd.well_id,
-            cmd.x_mm,
-            cmd.y_mm,
-            cmd.z_mm,
-            cmd.volume_ul,
-            cmd.repetitions,
-            cmd.temp_c,
-            HardwareState.EXECUTING,
-        )
-        well_label = self._gate._well_ids[w_idx] if w_idx >= 0 else None
+        gate = self._gate
+        opcode = int(cmd.opcode)
+        # Snapshot state that PICK_UP_TIP..MIX (2-6) may commit so a failed dispatch can roll
+        # it back. Compiled commands take an inlined copy of `gate._snapshot` (hot path).
+        snap = None
+        if 2 <= opcode <= 6:
+            w = cmd.well_idx
+            if 0 <= w < len(gate._well_ids):
+                snap = (
+                    w,
+                    gate._well_vol_nl[w],
+                    gate._well_reagent_mask[w],
+                    gate._well_has_tip[w],
+                    gate.tip_mounted,
+                    gate.tip_vol_nl,
+                    gate.tip_reagent_mask,
+                )
+            else:
+                snap = gate._snapshot(w, cmd.well_id)
+        try:
+            w_idx, rx, ry, rz = gate.validate_and_commit_raw(
+                opcode,
+                cmd.well_idx,
+                cmd.well_id,
+                cmd.x_mm,
+                cmd.y_mm,
+                cmd.z_mm,
+                cmd.volume_ul,
+                cmd.repetitions,
+                cmd.temp_c,
+                HardwareState.EXECUTING,
+            )
+        except HardwareSafetyError:
+            raise
+        except Exception as exc:
+            # A malformed command crashed the gate itself; undo any partial commit and hold.
+            if snap is not None:
+                gate._restore(snap)
+            self.trigger_safe_hold(f"gate_exception:{type(exc).__name__}")
+            raise
+        well_label = gate._well_ids[w_idx] if w_idx >= 0 else None
         try:
             res = self._transport.dispatch_raw(
-                int(cmd.opcode),
+                opcode,
                 w_idx,
                 well_label,
                 rx,
@@ -1700,9 +1828,20 @@ class RobotHalController:
                 cmd.flow_rate_ul_s,
                 now_ns,
             )
-        except HalTransportError as exc:
-            self.trigger_safe_hold(f"transport_error:{exc.code}")
-            raise
+        except Exception as exc:
+            if isinstance(exc, HalTransportError):
+                err = exc
+            else:
+                err = HalTransportError("transport_exception", f"{type(exc).__name__}: {exc}")
+            # Roll back unless the robot is known to have acted; if unknown, block re-arming.
+            if snap is not None and err.executed is not True:
+                gate._restore(snap)
+            if err.executed is None:
+                gate.state_uncertain = True
+            self.trigger_safe_hold(f"transport_error:{err.code}")
+            if err is exc:
+                raise
+            raise err from exc
         self._executed_count += 1
         return res
 

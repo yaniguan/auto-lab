@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+CATALOG_PATH = REPO_ROOT / "catalog" / "repos.json"
+ISSUES_INDEX_PATH = REPO_ROOT / "catalog" / "issues_index.json"
 
 
 @dataclass(frozen=True)
@@ -67,7 +71,54 @@ COMPANION_REPOS: tuple[dict[str, str], ...] = (
 )
 
 
+# Historical 15-repository L6 -> L0 audit & log-routing order preserved for reflection/routing tools.
+CORE_REPO_NAMES: tuple[str, ...] = (
+    "lab-ask-why",
+    "lab-decide",
+    "buy-or-make",
+    "labshift",
+    "lab-automation-atlas",
+    "lab-rehearsal",
+    "lab-verify",
+    "lab-attrib",
+    "labbench-posttrain",
+    "twinstep",
+    "labfill",
+    "lab-ears",
+    "stepbot",
+    "lab-hands",
+    "lab-feet",
+)
+
+
 def modules_for_layer(layer: str) -> list[Module]:
     if layer not in LAYERS:
         raise KeyError(f"unknown layer {layer!r}; expected one of {LAYERS}")
     return [m for m in MODULES if m.layer == layer]
+
+
+def load_catalog(path: Path | None = None) -> list[dict[str, Any]]:
+    target = path or CATALOG_PATH
+    if not target.exists():
+        return []
+    with target.open("r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    if isinstance(data, dict) and "repos" in data:
+        return list(data["repos"])
+    return list(data)
+
+
+def load_issues_index(path: Path | None = None) -> dict[str, Any]:
+    target = path or ISSUES_INDEX_PATH
+    if not target.exists():
+        return {"total_issues": 0, "repos": {}}
+    with target.open("r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def get_repo(name: str, path: Path | None = None) -> dict[str, Any]:
+    norm = name.strip().lower()
+    for item in load_catalog(path):
+        if item.get("repo", "").lower() == norm:
+            return item
+    raise KeyError(f"Unknown Auto-Lab repository: {name!r}")

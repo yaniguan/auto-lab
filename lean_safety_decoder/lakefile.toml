@@ -1,0 +1,6 @@
+name = "lean_safety_decoder"
+version = "0.1.0"
+defaultTargets = ["SafetyDecoderGate"]
+
+[[lean_lib]]
+name = "SafetyDecoderGate"

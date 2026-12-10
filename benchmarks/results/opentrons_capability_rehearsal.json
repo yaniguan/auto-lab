@@ -1,0 +1,5946 @@
+{
+  "generated_at_utc": "2026-12-08T04:40:28Z",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "simulator_backend": "opentrons.simulate (CPU)",
+  "runtime_sec": 116.57,
+  "pinned_repositories": {
+    "Opentrons/Protocols": {
+      "git_url": "https://github.com/Opentrons/Protocols",
+      "commit_sha": "2f447c936b49720d68154054e94d58e1d33ccba5",
+      "upstream_license": "LicenseRef-Opentrons-Protocol-Library-Public (public library; no root SPDX file)"
+    },
+    "Opentrons/opentrons": {
+      "git_url": "https://github.com/Opentrons/opentrons",
+      "commit_sha": "84a9956efccae8783f1a49ec14873222956f3284",
+      "upstream_license": "Apache-2.0"
+    }
+  },
+  "baseline_false_alarm_rate_pct": 47.8,
+  "false_alarm_gap_tags": {
+    "protocol_library:00a214-protocol-1": "dispense_height",
+    "protocol_library:154ec5": "same_well_return",
+    "protocol_library:543bf9": "same_well_return",
+    "protocol_library:60d861-2": "same_well_return",
+    "protocol_library:6cb818": "same_well_return",
+    "protocol_library:422b1e": "unknown_initial_volume",
+    "protocol_library:0961d2-part1": "unknown_initial_volume",
+    "protocol_library:158d42": "unknown_initial_volume",
+    "protocol_library:6c27ee": "unknown_initial_volume",
+    "protocol_library:76c562": "unknown_initial_volume",
+    "protocol_library:56b4ec": "other"
+  },
+  "false_alarm_gap_counts": {
+    "dispense_height": 1,
+    "same_well_return": 4,
+    "unknown_initial_volume": 5,
+    "other": 1
+  },
+  "audit_policy": "Deny labels are reused only from the existing code-grounded audit in real_protocol_rehearsal.py. Every other deny is listed under pending_manual_audit and is not counted in any false-alarm rate.",
+  "arms": {
+    "baseline": {
+      "capabilities": {
+        "trash_sink": false,
+        "dispense_height": false,
+        "same_well_return": false,
+        "expand_multichannel": false
+      },
+      "summary": {
+        "n_total": 85,
+        "n_imported": 58,
+        "n_unsupported": 27,
+        "n_allowed": 35,
+        "n_denied": 23,
+        "lean_python_mirror_mismatches": 0,
+        "rehearsal_vs_rehearsal_cap_mismatches_on_base_programs": 0,
+        "audited_true_hazards_still_denied": 12,
+        "audited_true_hazards_total": 12,
+        "audited_false_alarms_still_denied": 11,
+        "audited_false_alarms_total": 11,
+        "audited_denies_count": 23,
+        "audited_false_alarm_rate_pct_among_labeled_denies": 47.8,
+        "pending_manual_audit_count": 0,
+        "soft_warning_unknown_initial_volume_count": 5,
+        "n_newly_imported": 0
+      },
+      "volume_accounting": {
+        "checked": 58,
+        "exact": 56,
+        "blowout_to_source": 2,
+        "lowered_exceeds_aspirated": 0
+      },
+      "unsupported_by_reason": {
+        "mixed_single_and_multichannel_pipettes": 7,
+        "magnetic_module_command": 5,
+        "residual_disposal_volume_blown_out_to_trash": 5,
+        "manual_human_pause_intervention": 3,
+        "undispensed_liquid_discarded_with_tip": 3,
+        "liquid_dispense_to_trash_unsupported": 1,
+        "non_positive_volume": 1,
+        "simultaneous_multi_pipette_tips": 1,
+        "thermocycler_profile_without_pipetted_wells": 1
+      },
+      "deny_counts_by_rule": {
+        "enough_recoverable_volume": 5,
+        "distinct_transfer_wells": 4,
+        "mix_sufficient_well_volume": 4,
+        "no_well_overfill": 4,
+        "no_tip_cross_contamination": 3,
+        "pipette_volume_range": 3
+      },
+      "false_alarms_still_denied": [
+        {
+          "protocol_id": "protocol_library:00a214-protocol-1",
+          "gap": "dispense_height",
+          "rule": "no_tip_cross_contamination"
+        },
+        {
+          "protocol_id": "protocol_library:0961d2-part1",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:154ec5",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:158d42",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:422b1e",
+          "gap": "unknown_initial_volume",
+          "rule": "enough_recoverable_volume"
+        },
+        {
+          "protocol_id": "protocol_library:543bf9",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:56b4ec",
+          "gap": "other",
+          "rule": "no_tip_cross_contamination"
+        },
+        {
+          "protocol_id": "protocol_library:60d861-2",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:6c27ee",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:6cb818",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:76c562",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        }
+      ],
+      "pending_manual_audit": [],
+      "protocols": [
+        {
+          "protocol_id": "protocol_library:00222e-dd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 30,
+          "n_steps": 42,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0045f1",
+          "status": "unsupported",
+          "unsupported_reason": "liquid_dispense_to_trash_unsupported"
+        },
+        {
+          "protocol_id": "protocol_library:00a214-protocol-1",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 14,
+          "n_steps": 29,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 17,
+          "failing_step": [
+            "xfer",
+            1,
+            7,
+            1400
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:00a6e5",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        },
+        {
+          "protocol_id": "protocol_library:00c517-pt2",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:00f7b1_part10",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:010d6c",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:017860",
+          "status": "unsupported",
+          "unsupported_reason": "simultaneous_multi_pipette_tips"
+        },
+        {
+          "protocol_id": "protocol_library:019a7d",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:01b4a2",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:022a99",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 96,
+          "n_steps": 52,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:02b308",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 308,
+          "n_steps": 616,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:030dd8-amplify",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:0451f3",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:04711e",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:04fed3",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:0556be-bmda",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 45,
+          "n_steps": 1084,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:056f47",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 26,
+          "n_steps": 72,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:058124",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:05f673",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 3,
+          "n_steps": 7,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:060c4f",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 32,
+          "n_steps": 40,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:06ab09",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 22,
+          "n_steps": 33,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:06e5b6",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "protocol_library:075bee",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 97,
+          "n_steps": 300,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:079db2",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 172,
+          "n_steps": 258,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:08878b",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "protocol_library:08aeaa",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:08e3eb",
+          "status": "unsupported",
+          "unsupported_reason": "non_positive_volume"
+        },
+        {
+          "protocol_id": "protocol_library:0961d2-part1",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 49,
+          "n_steps": 192,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "mix",
+            13,
+            60,
+            5
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:09cdbe",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 12,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0a9b58",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 3,
+          "n_steps": 6,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 4,
+          "failing_step": [
+            "xfer",
+            2,
+            3,
+            105
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:0bd707",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 170,
+          "n_steps": 672,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0df680",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 36,
+          "n_steps": 378,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0e525c",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 24,
+          "n_steps": 81,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 25,
+          "failing_step": [
+            "xfer",
+            18,
+            8,
+            1600
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:0f7910",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 4,
+          "n_steps": 8,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:131de0",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 62,
+          "n_steps": 244,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 3,
+          "failing_step": [
+            "xfer",
+            1,
+            14,
+            100
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:154ec5",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 7,
+          "n_steps": 20,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            5,
+            5,
+            60
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:158d42",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 143,
+          "n_steps": 383,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 7,
+          "failing_step": [
+            "mix",
+            90,
+            500,
+            5
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:1601a9",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 25,
+          "n_steps": 95,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:17cb2d",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 50,
+          "n_steps": 52,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:18050b",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 80,
+          "n_steps": 120,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:18e62e",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 96,
+          "n_steps": 240,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1980cd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 25,
+          "n_steps": 28,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1adec6-2",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 14,
+          "n_steps": 18,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "xfer",
+            13,
+            1,
+            2500
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:1c8468",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 3,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1dec68",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 192,
+          "n_steps": 288,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1f8b55",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 116,
+          "n_steps": 344,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:269b21",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 158,
+          "n_steps": 408,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 58,
+          "failing_step": [
+            "xfer",
+            133,
+            13,
+            50
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:274d2a",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 7,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:2942dd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 186,
+          "n_steps": 920,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:2ee5be",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 99,
+          "n_steps": 194,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:30174a",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 0,
+          "n_steps": 2,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:3359a5",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 9,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:33y0f3",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 100,
+          "n_steps": 190,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:37de37",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 20,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:384b23-plate-transfer",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 192,
+          "n_steps": 288,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            25,
+            49,
+            2000
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:412ec7",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 12,
+          "n_steps": 66,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 28,
+          "failing_step": [
+            "xfer",
+            2,
+            5,
+            1000
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:4175de",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 3,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:422b1e",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 8,
+          "n_steps": 26,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 4,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            10000
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:470d8c",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 73,
+          "n_steps": 80,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4883fc",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 9,
+          "n_steps": 27,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 16,
+          "failing_step": [
+            "xfer",
+            2,
+            6,
+            335
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:49b828",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 97,
+          "n_steps": 196,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4b76c0",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 4,
+          "n_steps": 5,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4e4c0c",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 64,
+          "n_steps": 202,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:5191b6",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 18,
+          "n_steps": 75,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 61,
+          "failing_step": [
+            "xfer",
+            15,
+            7,
+            2700
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:543bf9",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 20,
+          "n_steps": 156,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            2,
+            2,
+            208
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:56b4ec",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 85,
+          "n_steps": 267,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 29,
+          "failing_step": [
+            "xfer",
+            3,
+            4,
+            400
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:60d861-2",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 49,
+          "n_steps": 97,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 25,
+          "failing_step": [
+            "xfer",
+            49,
+            49,
+            20
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6bc986-part-2",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 13,
+          "n_steps": 14,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            40
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6c27ee",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "mix",
+            2,
+            300,
+            10
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6cb818",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 16,
+          "n_steps": 86,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 26,
+          "failing_step": [
+            "xfer",
+            1,
+            1,
+            200
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6d901d-2",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 4,
+          "n_steps": 9,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            10
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:74312c",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 251,
+          "n_steps": 504,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            251,
+            1,
+            100
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:76c562",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 7,
+          "n_steps": 21,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 11,
+          "failing_step": [
+            "mix",
+            4,
+            50,
+            3
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:3/simple.json",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        },
+        {
+          "protocol_id": "opentrons_fixture:3/testAllAtomicSingleV3.json",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/pipetteMultiChannelProtocolV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/simpleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testMagneticModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testTemperatureModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testThermocyclerModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "thermocycler_profile_without_pipetted_wells"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/transferSettings.json",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/multipleTipracks.json",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/multipleTipracksWithTC.json",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/simpleV5.json",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        }
+      ],
+      "newly_imported": []
+    },
+    "trash_sink": {
+      "capabilities": {
+        "trash_sink": true,
+        "dispense_height": false,
+        "same_well_return": false,
+        "expand_multichannel": false
+      },
+      "summary": {
+        "n_total": 85,
+        "n_imported": 62,
+        "n_unsupported": 23,
+        "n_allowed": 39,
+        "n_denied": 23,
+        "lean_python_mirror_mismatches": 0,
+        "rehearsal_vs_rehearsal_cap_mismatches_on_base_programs": 0,
+        "audited_true_hazards_still_denied": 12,
+        "audited_true_hazards_total": 12,
+        "audited_false_alarms_still_denied": 11,
+        "audited_false_alarms_total": 11,
+        "audited_denies_count": 23,
+        "audited_false_alarm_rate_pct_among_labeled_denies": 47.8,
+        "pending_manual_audit_count": 0,
+        "soft_warning_unknown_initial_volume_count": 5,
+        "n_newly_imported": 4
+      },
+      "volume_accounting": {
+        "checked": 62,
+        "exact": 60,
+        "blowout_to_source": 2,
+        "lowered_exceeds_aspirated": 0
+      },
+      "unsupported_by_reason": {
+        "mixed_single_and_multichannel_pipettes": 7,
+        "magnetic_module_command": 5,
+        "manual_human_pause_intervention": 4,
+        "undispensed_liquid_discarded_with_tip": 3,
+        "dispense_exceeds_aspirated_barrel_volume": 1,
+        "non_positive_volume": 1,
+        "simultaneous_multi_pipette_tips": 1,
+        "thermocycler_profile_without_pipetted_wells": 1
+      },
+      "deny_counts_by_rule": {
+        "enough_recoverable_volume": 5,
+        "distinct_transfer_wells": 4,
+        "mix_sufficient_well_volume": 4,
+        "no_well_overfill": 4,
+        "no_tip_cross_contamination": 3,
+        "pipette_volume_range": 3
+      },
+      "false_alarms_still_denied": [
+        {
+          "protocol_id": "protocol_library:00a214-protocol-1",
+          "gap": "dispense_height",
+          "rule": "no_tip_cross_contamination"
+        },
+        {
+          "protocol_id": "protocol_library:0961d2-part1",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:154ec5",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:158d42",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:422b1e",
+          "gap": "unknown_initial_volume",
+          "rule": "enough_recoverable_volume"
+        },
+        {
+          "protocol_id": "protocol_library:543bf9",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:56b4ec",
+          "gap": "other",
+          "rule": "no_tip_cross_contamination"
+        },
+        {
+          "protocol_id": "protocol_library:60d861-2",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:6c27ee",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:6cb818",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:76c562",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        }
+      ],
+      "pending_manual_audit": [],
+      "protocols": [
+        {
+          "protocol_id": "protocol_library:00222e-dd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 30,
+          "n_steps": 42,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0045f1",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 152,
+          "n_steps": 176,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "trash_sink"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:00a214-protocol-1",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 14,
+          "n_steps": 29,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 17,
+          "failing_step": [
+            "xfer",
+            1,
+            7,
+            1400
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:00a6e5",
+          "status": "unsupported",
+          "unsupported_reason": "dispense_exceeds_aspirated_barrel_volume"
+        },
+        {
+          "protocol_id": "protocol_library:00c517-pt2",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:00f7b1_part10",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:010d6c",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:017860",
+          "status": "unsupported",
+          "unsupported_reason": "simultaneous_multi_pipette_tips"
+        },
+        {
+          "protocol_id": "protocol_library:019a7d",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:01b4a2",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:022a99",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 96,
+          "n_steps": 52,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:02b308",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 308,
+          "n_steps": 616,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:030dd8-amplify",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:0451f3",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:04711e",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:04fed3",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:0556be-bmda",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 45,
+          "n_steps": 1084,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:056f47",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 26,
+          "n_steps": 72,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:058124",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:05f673",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 3,
+          "n_steps": 7,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:060c4f",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 32,
+          "n_steps": 40,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:06ab09",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 22,
+          "n_steps": 33,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:06e5b6",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "protocol_library:075bee",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 97,
+          "n_steps": 300,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:079db2",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 172,
+          "n_steps": 258,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:08878b",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "protocol_library:08aeaa",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:08e3eb",
+          "status": "unsupported",
+          "unsupported_reason": "non_positive_volume"
+        },
+        {
+          "protocol_id": "protocol_library:0961d2-part1",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 49,
+          "n_steps": 192,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "mix",
+            13,
+            60,
+            5
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:09cdbe",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 12,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0a9b58",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 3,
+          "n_steps": 6,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 4,
+          "failing_step": [
+            "xfer",
+            2,
+            3,
+            105
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:0bd707",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 170,
+          "n_steps": 672,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0df680",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 36,
+          "n_steps": 378,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0e525c",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 24,
+          "n_steps": 81,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 25,
+          "failing_step": [
+            "xfer",
+            18,
+            8,
+            1600
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:0f7910",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 4,
+          "n_steps": 8,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:131de0",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 62,
+          "n_steps": 244,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 3,
+          "failing_step": [
+            "xfer",
+            1,
+            14,
+            100
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:154ec5",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 7,
+          "n_steps": 20,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            5,
+            5,
+            60
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:158d42",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 143,
+          "n_steps": 383,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 7,
+          "failing_step": [
+            "mix",
+            90,
+            500,
+            5
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:1601a9",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 25,
+          "n_steps": 95,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:17cb2d",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 50,
+          "n_steps": 52,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:18050b",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 80,
+          "n_steps": 120,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:18e62e",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 96,
+          "n_steps": 240,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1980cd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 25,
+          "n_steps": 28,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1adec6-2",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 14,
+          "n_steps": 18,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "xfer",
+            13,
+            1,
+            2500
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:1c8468",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 3,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1dec68",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 192,
+          "n_steps": 288,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1f8b55",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 116,
+          "n_steps": 344,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:269b21",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 158,
+          "n_steps": 408,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 58,
+          "failing_step": [
+            "xfer",
+            133,
+            13,
+            50
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:274d2a",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 7,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:2942dd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 186,
+          "n_steps": 920,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:2ee5be",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 99,
+          "n_steps": 194,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:30174a",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 0,
+          "n_steps": 2,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:3359a5",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 9,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:33y0f3",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 100,
+          "n_steps": 190,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:37de37",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 20,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:384b23-plate-transfer",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 192,
+          "n_steps": 288,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            25,
+            49,
+            2000
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:412ec7",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 12,
+          "n_steps": 66,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 28,
+          "failing_step": [
+            "xfer",
+            2,
+            5,
+            1000
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:4175de",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 3,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:422b1e",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 8,
+          "n_steps": 26,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 4,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            10000
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:470d8c",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 73,
+          "n_steps": 80,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4883fc",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 9,
+          "n_steps": 27,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 16,
+          "failing_step": [
+            "xfer",
+            2,
+            6,
+            335
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:49b828",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 97,
+          "n_steps": 196,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4b76c0",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 4,
+          "n_steps": 5,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4e4c0c",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 64,
+          "n_steps": 202,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:5191b6",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 18,
+          "n_steps": 75,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 61,
+          "failing_step": [
+            "xfer",
+            15,
+            7,
+            2700
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:543bf9",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 20,
+          "n_steps": 156,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            2,
+            2,
+            208
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:56b4ec",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 85,
+          "n_steps": 267,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 29,
+          "failing_step": [
+            "xfer",
+            3,
+            4,
+            400
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:60d861-2",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 49,
+          "n_steps": 97,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 25,
+          "failing_step": [
+            "xfer",
+            49,
+            49,
+            20
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6bc986-part-2",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 13,
+          "n_steps": 14,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            40
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6c27ee",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "mix",
+            2,
+            300,
+            10
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6cb818",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 16,
+          "n_steps": 86,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 26,
+          "failing_step": [
+            "xfer",
+            1,
+            1,
+            200
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6d901d-2",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 4,
+          "n_steps": 9,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            10
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:74312c",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 251,
+          "n_steps": 504,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            251,
+            1,
+            100
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:76c562",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 7,
+          "n_steps": 21,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 11,
+          "failing_step": [
+            "mix",
+            4,
+            50,
+            3
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:3/simple.json",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "blowout_routing"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:3/testAllAtomicSingleV3.json",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/pipetteMultiChannelProtocolV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/simpleV4.json",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "blowout_routing"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testMagneticModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testTemperatureModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testThermocyclerModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "thermocycler_profile_without_pipetted_wells"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/transferSettings.json",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/multipleTipracks.json",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/multipleTipracksWithTC.json",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/simpleV5.json",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "blowout_routing"
+          ]
+        }
+      ],
+      "newly_imported": [
+        "opentrons_fixture:3/simple.json",
+        "opentrons_fixture:4/simpleV4.json",
+        "opentrons_fixture:5/simpleV5.json",
+        "protocol_library:0045f1"
+      ]
+    },
+    "trash_sink+multichannel": {
+      "capabilities": {
+        "trash_sink": true,
+        "dispense_height": false,
+        "same_well_return": false,
+        "expand_multichannel": true
+      },
+      "summary": {
+        "n_total": 85,
+        "n_imported": 68,
+        "n_unsupported": 17,
+        "n_allowed": 42,
+        "n_denied": 26,
+        "lean_python_mirror_mismatches": 0,
+        "rehearsal_vs_rehearsal_cap_mismatches_on_base_programs": 0,
+        "audited_true_hazards_still_denied": 12,
+        "audited_true_hazards_total": 12,
+        "audited_false_alarms_still_denied": 11,
+        "audited_false_alarms_total": 11,
+        "audited_denies_count": 23,
+        "audited_false_alarm_rate_pct_among_labeled_denies": 47.8,
+        "pending_manual_audit_count": 3,
+        "soft_warning_unknown_initial_volume_count": 5,
+        "n_newly_imported": 10
+      },
+      "volume_accounting": {
+        "checked": 68,
+        "exact": 66,
+        "blowout_to_source": 2,
+        "lowered_exceeds_aspirated": 0
+      },
+      "unsupported_by_reason": {
+        "magnetic_module_command": 5,
+        "manual_human_pause_intervention": 3,
+        "simultaneous_multi_pipette_tips": 2,
+        "undispensed_liquid_discarded_with_tip": 2,
+        "dispense_exceeds_aspirated_barrel_volume": 1,
+        "multichannel_cycle_interleaves_other_pipette": 1,
+        "multichannel_unsupported_labware_geometry": 1,
+        "non_positive_volume": 1,
+        "thermocycler_profile_without_pipetted_wells": 1
+      },
+      "deny_counts_by_rule": {
+        "distinct_transfer_wells": 6,
+        "enough_recoverable_volume": 5,
+        "mix_sufficient_well_volume": 4,
+        "no_well_overfill": 4,
+        "no_tip_cross_contamination": 3,
+        "pipette_volume_range": 3,
+        "no_mix_cross_contamination": 1
+      },
+      "false_alarms_still_denied": [
+        {
+          "protocol_id": "protocol_library:00a214-protocol-1",
+          "gap": "dispense_height",
+          "rule": "no_tip_cross_contamination"
+        },
+        {
+          "protocol_id": "protocol_library:0961d2-part1",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:154ec5",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:158d42",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:422b1e",
+          "gap": "unknown_initial_volume",
+          "rule": "enough_recoverable_volume"
+        },
+        {
+          "protocol_id": "protocol_library:543bf9",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:56b4ec",
+          "gap": "other",
+          "rule": "no_tip_cross_contamination"
+        },
+        {
+          "protocol_id": "protocol_library:60d861-2",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:6c27ee",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:6cb818",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:76c562",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        }
+      ],
+      "pending_manual_audit": [
+        {
+          "protocol_id": "protocol_library:04711e",
+          "rule": "distinct_transfer_wells",
+          "failing_step_index": 10,
+          "failing_step": [
+            "xfer",
+            203,
+            203,
+            3000
+          ],
+          "capabilities_used": [
+            "multichannel_lanes"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:04fed3",
+          "rule": "no_mix_cross_contamination",
+          "failing_step_index": 43,
+          "failing_step": [
+            "mix",
+            1,
+            200,
+            3
+          ],
+          "capabilities_used": [
+            "multichannel_lanes"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/transferSettings.json",
+          "rule": "distinct_transfer_wells",
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            2,
+            2,
+            1000
+          ],
+          "capabilities_used": [
+            "multichannel_lanes",
+            "trash_sink"
+          ]
+        }
+      ],
+      "protocols": [
+        {
+          "protocol_id": "protocol_library:00222e-dd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 30,
+          "n_steps": 42,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0045f1",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 152,
+          "n_steps": 176,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "trash_sink"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:00a214-protocol-1",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 14,
+          "n_steps": 29,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 17,
+          "failing_step": [
+            "xfer",
+            1,
+            7,
+            1400
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:00a6e5",
+          "status": "unsupported",
+          "unsupported_reason": "dispense_exceeds_aspirated_barrel_volume"
+        },
+        {
+          "protocol_id": "protocol_library:00c517-pt2",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:00f7b1_part10",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:010d6c",
+          "status": "unsupported",
+          "unsupported_reason": "simultaneous_multi_pipette_tips"
+        },
+        {
+          "protocol_id": "protocol_library:017860",
+          "status": "unsupported",
+          "unsupported_reason": "simultaneous_multi_pipette_tips"
+        },
+        {
+          "protocol_id": "protocol_library:019a7d",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 50,
+          "n_steps": 208,
+          "channel_mode": "8_channel_lanes",
+          "capabilities_used": [
+            "multichannel_lanes"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:01b4a2",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:022a99",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 96,
+          "n_steps": 52,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:02b308",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 308,
+          "n_steps": 616,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:030dd8-amplify",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:0451f3",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:04711e",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 203,
+          "n_steps": 538,
+          "channel_mode": "8_channel_lanes",
+          "capabilities_used": [
+            "multichannel_lanes"
+          ],
+          "failing_step_index": 10,
+          "failing_step": [
+            "xfer",
+            203,
+            203,
+            3000
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:04fed3",
+          "status": "denied",
+          "rule": "no_mix_cross_contamination",
+          "n_wells": 28,
+          "n_steps": 55,
+          "channel_mode": "8_channel_lanes",
+          "capabilities_used": [
+            "multichannel_lanes"
+          ],
+          "failing_step_index": 43,
+          "failing_step": [
+            "mix",
+            1,
+            200,
+            3
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:0556be-bmda",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 45,
+          "n_steps": 1084,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:056f47",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 26,
+          "n_steps": 72,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:058124",
+          "status": "unsupported",
+          "unsupported_reason": "multichannel_cycle_interleaves_other_pipette"
+        },
+        {
+          "protocol_id": "protocol_library:05f673",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 3,
+          "n_steps": 7,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:060c4f",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 32,
+          "n_steps": 40,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:06ab09",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 22,
+          "n_steps": 33,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:06e5b6",
+          "status": "unsupported",
+          "unsupported_reason": "multichannel_unsupported_labware_geometry"
+        },
+        {
+          "protocol_id": "protocol_library:075bee",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 97,
+          "n_steps": 300,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:079db2",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 172,
+          "n_steps": 258,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:08878b",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "protocol_library:08aeaa",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:08e3eb",
+          "status": "unsupported",
+          "unsupported_reason": "non_positive_volume"
+        },
+        {
+          "protocol_id": "protocol_library:0961d2-part1",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 49,
+          "n_steps": 192,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "mix",
+            13,
+            60,
+            5
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:09cdbe",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 12,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0a9b58",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 3,
+          "n_steps": 6,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 4,
+          "failing_step": [
+            "xfer",
+            2,
+            3,
+            105
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:0bd707",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 170,
+          "n_steps": 672,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0df680",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 36,
+          "n_steps": 378,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0e525c",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 24,
+          "n_steps": 81,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 25,
+          "failing_step": [
+            "xfer",
+            18,
+            8,
+            1600
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:0f7910",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 4,
+          "n_steps": 8,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:131de0",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 62,
+          "n_steps": 244,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 3,
+          "failing_step": [
+            "xfer",
+            1,
+            14,
+            100
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:154ec5",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 7,
+          "n_steps": 20,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            5,
+            5,
+            60
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:158d42",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 143,
+          "n_steps": 383,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 7,
+          "failing_step": [
+            "mix",
+            90,
+            500,
+            5
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:1601a9",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 25,
+          "n_steps": 95,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:17cb2d",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 50,
+          "n_steps": 52,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:18050b",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 80,
+          "n_steps": 120,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:18e62e",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 96,
+          "n_steps": 240,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1980cd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 25,
+          "n_steps": 28,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1adec6-2",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 14,
+          "n_steps": 18,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "xfer",
+            13,
+            1,
+            2500
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:1c8468",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 3,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1dec68",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 192,
+          "n_steps": 288,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1f8b55",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 116,
+          "n_steps": 344,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:269b21",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 158,
+          "n_steps": 408,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 58,
+          "failing_step": [
+            "xfer",
+            133,
+            13,
+            50
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:274d2a",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 7,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:2942dd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 186,
+          "n_steps": 920,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:2ee5be",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 99,
+          "n_steps": 194,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:30174a",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 0,
+          "n_steps": 2,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:3359a5",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 9,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:33y0f3",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 100,
+          "n_steps": 190,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:37de37",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 20,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:384b23-plate-transfer",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 192,
+          "n_steps": 288,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            25,
+            49,
+            2000
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:412ec7",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 12,
+          "n_steps": 66,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 28,
+          "failing_step": [
+            "xfer",
+            2,
+            5,
+            1000
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:4175de",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 3,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:422b1e",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 8,
+          "n_steps": 26,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 4,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            10000
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:470d8c",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 73,
+          "n_steps": 80,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4883fc",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 9,
+          "n_steps": 27,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 16,
+          "failing_step": [
+            "xfer",
+            2,
+            6,
+            335
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:49b828",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 97,
+          "n_steps": 196,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4b76c0",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 4,
+          "n_steps": 5,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4e4c0c",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 64,
+          "n_steps": 202,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:5191b6",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 18,
+          "n_steps": 75,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 61,
+          "failing_step": [
+            "xfer",
+            15,
+            7,
+            2700
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:543bf9",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 20,
+          "n_steps": 156,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            2,
+            2,
+            208
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:56b4ec",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 85,
+          "n_steps": 267,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 29,
+          "failing_step": [
+            "xfer",
+            3,
+            4,
+            400
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:60d861-2",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 49,
+          "n_steps": 97,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 25,
+          "failing_step": [
+            "xfer",
+            49,
+            49,
+            20
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6bc986-part-2",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 13,
+          "n_steps": 14,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            40
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6c27ee",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "mix",
+            2,
+            300,
+            10
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6cb818",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 16,
+          "n_steps": 86,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 26,
+          "failing_step": [
+            "xfer",
+            1,
+            1,
+            200
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6d901d-2",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 4,
+          "n_steps": 9,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            10
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:74312c",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 251,
+          "n_steps": 504,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            251,
+            1,
+            100
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:76c562",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 7,
+          "n_steps": 21,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 11,
+          "failing_step": [
+            "mix",
+            4,
+            50,
+            3
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:3/simple.json",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "blowout_routing"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:3/testAllAtomicSingleV3.json",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/pipetteMultiChannelProtocolV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/simpleV4.json",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "blowout_routing"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testMagneticModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testTemperatureModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testThermocyclerModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "thermocycler_profile_without_pipetted_wells"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/transferSettings.json",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 7,
+          "n_steps": 54,
+          "channel_mode": "8_channel_lanes",
+          "capabilities_used": [
+            "multichannel_lanes",
+            "trash_sink"
+          ],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            2,
+            2,
+            1000
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/multipleTipracks.json",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 291,
+          "channel_mode": "8_channel_lanes",
+          "capabilities_used": [
+            "multichannel_lanes"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/multipleTipracksWithTC.json",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 291,
+          "channel_mode": "8_channel_lanes",
+          "capabilities_used": [
+            "multichannel_lanes"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/simpleV5.json",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "blowout_routing"
+          ]
+        }
+      ],
+      "newly_imported": [
+        "opentrons_fixture:3/simple.json",
+        "opentrons_fixture:4/simpleV4.json",
+        "opentrons_fixture:4/transferSettings.json",
+        "opentrons_fixture:5/multipleTipracks.json",
+        "opentrons_fixture:5/multipleTipracksWithTC.json",
+        "opentrons_fixture:5/simpleV5.json",
+        "protocol_library:0045f1",
+        "protocol_library:019a7d",
+        "protocol_library:04711e",
+        "protocol_library:04fed3"
+      ]
+    },
+    "dispense_height": {
+      "capabilities": {
+        "trash_sink": false,
+        "dispense_height": true,
+        "same_well_return": false,
+        "expand_multichannel": false
+      },
+      "summary": {
+        "n_total": 85,
+        "n_imported": 58,
+        "n_unsupported": 27,
+        "n_allowed": 35,
+        "n_denied": 23,
+        "lean_python_mirror_mismatches": 0,
+        "rehearsal_vs_rehearsal_cap_mismatches_on_base_programs": 0,
+        "audited_true_hazards_still_denied": 12,
+        "audited_true_hazards_total": 12,
+        "audited_false_alarms_still_denied": 11,
+        "audited_false_alarms_total": 11,
+        "audited_denies_count": 23,
+        "audited_false_alarm_rate_pct_among_labeled_denies": 47.8,
+        "pending_manual_audit_count": 0,
+        "soft_warning_unknown_initial_volume_count": 5,
+        "n_newly_imported": 0
+      },
+      "volume_accounting": {
+        "checked": 58,
+        "exact": 56,
+        "blowout_to_source": 2,
+        "lowered_exceeds_aspirated": 0
+      },
+      "unsupported_by_reason": {
+        "mixed_single_and_multichannel_pipettes": 7,
+        "magnetic_module_command": 5,
+        "residual_disposal_volume_blown_out_to_trash": 5,
+        "manual_human_pause_intervention": 3,
+        "undispensed_liquid_discarded_with_tip": 3,
+        "liquid_dispense_to_trash_unsupported": 1,
+        "non_positive_volume": 1,
+        "simultaneous_multi_pipette_tips": 1,
+        "thermocycler_profile_without_pipetted_wells": 1
+      },
+      "deny_counts_by_rule": {
+        "enough_recoverable_volume": 5,
+        "distinct_transfer_wells": 4,
+        "mix_sufficient_well_volume": 4,
+        "no_well_overfill": 4,
+        "no_tip_cross_contamination": 3,
+        "pipette_volume_range": 3
+      },
+      "false_alarms_still_denied": [
+        {
+          "protocol_id": "protocol_library:00a214-protocol-1",
+          "gap": "dispense_height",
+          "rule": "no_tip_cross_contamination"
+        },
+        {
+          "protocol_id": "protocol_library:0961d2-part1",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:154ec5",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:158d42",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:422b1e",
+          "gap": "unknown_initial_volume",
+          "rule": "enough_recoverable_volume"
+        },
+        {
+          "protocol_id": "protocol_library:543bf9",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:56b4ec",
+          "gap": "other",
+          "rule": "no_tip_cross_contamination"
+        },
+        {
+          "protocol_id": "protocol_library:60d861-2",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:6c27ee",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:6cb818",
+          "gap": "same_well_return",
+          "rule": "distinct_transfer_wells"
+        },
+        {
+          "protocol_id": "protocol_library:76c562",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        }
+      ],
+      "pending_manual_audit": [],
+      "protocols": [
+        {
+          "protocol_id": "protocol_library:00222e-dd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 30,
+          "n_steps": 42,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0045f1",
+          "status": "unsupported",
+          "unsupported_reason": "liquid_dispense_to_trash_unsupported"
+        },
+        {
+          "protocol_id": "protocol_library:00a214-protocol-1",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 14,
+          "n_steps": 29,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [
+            "air_dispense"
+          ],
+          "failing_step_index": 17,
+          "failing_step": [
+            "xfer",
+            1,
+            7,
+            1400
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:00a6e5",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        },
+        {
+          "protocol_id": "protocol_library:00c517-pt2",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:00f7b1_part10",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:010d6c",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:017860",
+          "status": "unsupported",
+          "unsupported_reason": "simultaneous_multi_pipette_tips"
+        },
+        {
+          "protocol_id": "protocol_library:019a7d",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:01b4a2",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:022a99",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 96,
+          "n_steps": 52,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:02b308",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 308,
+          "n_steps": 616,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:030dd8-amplify",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:0451f3",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:04711e",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:04fed3",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:0556be-bmda",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 45,
+          "n_steps": 1084,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:056f47",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 26,
+          "n_steps": 72,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:058124",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:05f673",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 3,
+          "n_steps": 7,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:060c4f",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 32,
+          "n_steps": 40,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:06ab09",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 22,
+          "n_steps": 33,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:06e5b6",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "protocol_library:075bee",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 97,
+          "n_steps": 300,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:079db2",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 172,
+          "n_steps": 258,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:08878b",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "protocol_library:08aeaa",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:08e3eb",
+          "status": "unsupported",
+          "unsupported_reason": "non_positive_volume"
+        },
+        {
+          "protocol_id": "protocol_library:0961d2-part1",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 49,
+          "n_steps": 192,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "mix",
+            13,
+            60,
+            5
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:09cdbe",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 12,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0a9b58",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 3,
+          "n_steps": 6,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 4,
+          "failing_step": [
+            "xfer",
+            2,
+            3,
+            105
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:0bd707",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 170,
+          "n_steps": 672,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0df680",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 36,
+          "n_steps": 378,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0e525c",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 24,
+          "n_steps": 81,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 25,
+          "failing_step": [
+            "xfer",
+            18,
+            8,
+            1600
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:0f7910",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 4,
+          "n_steps": 8,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:131de0",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 62,
+          "n_steps": 244,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 3,
+          "failing_step": [
+            "xfer",
+            1,
+            14,
+            100
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:154ec5",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 7,
+          "n_steps": 20,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            5,
+            5,
+            60
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:158d42",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 143,
+          "n_steps": 383,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 7,
+          "failing_step": [
+            "mix",
+            90,
+            500,
+            5
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:1601a9",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 25,
+          "n_steps": 95,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:17cb2d",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 50,
+          "n_steps": 52,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:18050b",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 80,
+          "n_steps": 120,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:18e62e",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 96,
+          "n_steps": 240,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1980cd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 25,
+          "n_steps": 28,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1adec6-2",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 14,
+          "n_steps": 18,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "xfer",
+            13,
+            1,
+            2500
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:1c8468",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 3,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1dec68",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 192,
+          "n_steps": 288,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1f8b55",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 116,
+          "n_steps": 344,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "air_dispense"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:269b21",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 158,
+          "n_steps": 408,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 58,
+          "failing_step": [
+            "xfer",
+            133,
+            13,
+            50
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:274d2a",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 7,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:2942dd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 186,
+          "n_steps": 920,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:2ee5be",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 99,
+          "n_steps": 194,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:30174a",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 0,
+          "n_steps": 2,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:3359a5",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 9,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:33y0f3",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 100,
+          "n_steps": 190,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [
+            "air_dispense"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:37de37",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 20,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:384b23-plate-transfer",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 192,
+          "n_steps": 288,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            25,
+            49,
+            2000
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:412ec7",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 12,
+          "n_steps": 66,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 28,
+          "failing_step": [
+            "xfer",
+            2,
+            5,
+            1000
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:4175de",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 3,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:422b1e",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 8,
+          "n_steps": 26,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 4,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            10000
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:470d8c",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 73,
+          "n_steps": 80,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4883fc",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 9,
+          "n_steps": 27,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 16,
+          "failing_step": [
+            "xfer",
+            2,
+            6,
+            335
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:49b828",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 97,
+          "n_steps": 196,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4b76c0",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 4,
+          "n_steps": 5,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "air_dispense"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:4e4c0c",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 64,
+          "n_steps": 202,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:5191b6",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 18,
+          "n_steps": 75,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 61,
+          "failing_step": [
+            "xfer",
+            15,
+            7,
+            2700
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:543bf9",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 20,
+          "n_steps": 156,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            2,
+            2,
+            208
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:56b4ec",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 85,
+          "n_steps": 267,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 29,
+          "failing_step": [
+            "xfer",
+            3,
+            4,
+            400
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:60d861-2",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 49,
+          "n_steps": 97,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 25,
+          "failing_step": [
+            "xfer",
+            49,
+            49,
+            20
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6bc986-part-2",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 13,
+          "n_steps": 14,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            40
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6c27ee",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "mix",
+            2,
+            300,
+            10
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6cb818",
+          "status": "denied",
+          "rule": "distinct_transfer_wells",
+          "n_wells": 16,
+          "n_steps": 86,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 26,
+          "failing_step": [
+            "xfer",
+            1,
+            1,
+            200
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6d901d-2",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 4,
+          "n_steps": 9,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            10
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:74312c",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 251,
+          "n_steps": 504,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            251,
+            1,
+            100
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:76c562",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 7,
+          "n_steps": 21,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 11,
+          "failing_step": [
+            "mix",
+            4,
+            50,
+            3
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:3/simple.json",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        },
+        {
+          "protocol_id": "opentrons_fixture:3/testAllAtomicSingleV3.json",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/pipetteMultiChannelProtocolV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/simpleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testMagneticModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testTemperatureModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testThermocyclerModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "thermocycler_profile_without_pipetted_wells"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/transferSettings.json",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/multipleTipracks.json",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/multipleTipracksWithTC.json",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/simpleV5.json",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        }
+      ],
+      "newly_imported": []
+    },
+    "dispense_height+same_well_return": {
+      "capabilities": {
+        "trash_sink": false,
+        "dispense_height": true,
+        "same_well_return": true,
+        "expand_multichannel": false
+      },
+      "summary": {
+        "n_total": 85,
+        "n_imported": 58,
+        "n_unsupported": 27,
+        "n_allowed": 39,
+        "n_denied": 19,
+        "lean_python_mirror_mismatches": 0,
+        "rehearsal_vs_rehearsal_cap_mismatches_on_base_programs": 0,
+        "audited_true_hazards_still_denied": 12,
+        "audited_true_hazards_total": 12,
+        "audited_false_alarms_still_denied": 7,
+        "audited_false_alarms_total": 11,
+        "audited_denies_count": 19,
+        "audited_false_alarm_rate_pct_among_labeled_denies": 36.8,
+        "pending_manual_audit_count": 0,
+        "soft_warning_unknown_initial_volume_count": 5,
+        "n_newly_imported": 0
+      },
+      "volume_accounting": {
+        "checked": 58,
+        "exact": 56,
+        "blowout_to_source": 2,
+        "lowered_exceeds_aspirated": 0
+      },
+      "unsupported_by_reason": {
+        "mixed_single_and_multichannel_pipettes": 7,
+        "magnetic_module_command": 5,
+        "residual_disposal_volume_blown_out_to_trash": 5,
+        "manual_human_pause_intervention": 3,
+        "undispensed_liquid_discarded_with_tip": 3,
+        "liquid_dispense_to_trash_unsupported": 1,
+        "non_positive_volume": 1,
+        "simultaneous_multi_pipette_tips": 1,
+        "thermocycler_profile_without_pipetted_wells": 1
+      },
+      "deny_counts_by_rule": {
+        "enough_recoverable_volume": 5,
+        "mix_sufficient_well_volume": 4,
+        "no_well_overfill": 4,
+        "no_tip_cross_contamination": 3,
+        "pipette_volume_range": 3
+      },
+      "false_alarms_still_denied": [
+        {
+          "protocol_id": "protocol_library:00a214-protocol-1",
+          "gap": "dispense_height",
+          "rule": "no_tip_cross_contamination"
+        },
+        {
+          "protocol_id": "protocol_library:0961d2-part1",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:158d42",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:422b1e",
+          "gap": "unknown_initial_volume",
+          "rule": "enough_recoverable_volume"
+        },
+        {
+          "protocol_id": "protocol_library:56b4ec",
+          "gap": "other",
+          "rule": "no_tip_cross_contamination"
+        },
+        {
+          "protocol_id": "protocol_library:6c27ee",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:76c562",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        }
+      ],
+      "pending_manual_audit": [],
+      "protocols": [
+        {
+          "protocol_id": "protocol_library:00222e-dd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 30,
+          "n_steps": 42,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0045f1",
+          "status": "unsupported",
+          "unsupported_reason": "liquid_dispense_to_trash_unsupported"
+        },
+        {
+          "protocol_id": "protocol_library:00a214-protocol-1",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 14,
+          "n_steps": 29,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [
+            "air_dispense"
+          ],
+          "failing_step_index": 17,
+          "failing_step": [
+            "xfer",
+            1,
+            7,
+            1400
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:00a6e5",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        },
+        {
+          "protocol_id": "protocol_library:00c517-pt2",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:00f7b1_part10",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:010d6c",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:017860",
+          "status": "unsupported",
+          "unsupported_reason": "simultaneous_multi_pipette_tips"
+        },
+        {
+          "protocol_id": "protocol_library:019a7d",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:01b4a2",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:022a99",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 96,
+          "n_steps": 52,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:02b308",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 308,
+          "n_steps": 616,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:030dd8-amplify",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:0451f3",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:04711e",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:04fed3",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "protocol_library:0556be-bmda",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 45,
+          "n_steps": 1084,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:056f47",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 26,
+          "n_steps": 72,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:058124",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:05f673",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 3,
+          "n_steps": 7,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:060c4f",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 32,
+          "n_steps": 40,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:06ab09",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 22,
+          "n_steps": 33,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:06e5b6",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "protocol_library:075bee",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 97,
+          "n_steps": 300,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:079db2",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 172,
+          "n_steps": 258,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:08878b",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "protocol_library:08aeaa",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:08e3eb",
+          "status": "unsupported",
+          "unsupported_reason": "non_positive_volume"
+        },
+        {
+          "protocol_id": "protocol_library:0961d2-part1",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 49,
+          "n_steps": 192,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "mix",
+            13,
+            60,
+            5
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:09cdbe",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 12,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0a9b58",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 3,
+          "n_steps": 6,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 4,
+          "failing_step": [
+            "xfer",
+            2,
+            3,
+            105
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:0bd707",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 170,
+          "n_steps": 672,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0df680",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 36,
+          "n_steps": 378,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0e525c",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 24,
+          "n_steps": 81,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 25,
+          "failing_step": [
+            "xfer",
+            18,
+            8,
+            1600
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:0f7910",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 4,
+          "n_steps": 8,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:131de0",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 62,
+          "n_steps": 244,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [
+            "same_well_return"
+          ],
+          "failing_step_index": 3,
+          "failing_step": [
+            "xfer",
+            1,
+            14,
+            100
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:154ec5",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 7,
+          "n_steps": 20,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "same_well_return"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:158d42",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 143,
+          "n_steps": 383,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 7,
+          "failing_step": [
+            "mix",
+            90,
+            500,
+            5
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:1601a9",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 25,
+          "n_steps": 95,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:17cb2d",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 50,
+          "n_steps": 52,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:18050b",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 80,
+          "n_steps": 120,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:18e62e",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 96,
+          "n_steps": 240,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1980cd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 25,
+          "n_steps": 28,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1adec6-2",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 14,
+          "n_steps": 18,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "xfer",
+            13,
+            1,
+            2500
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:1c8468",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 3,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1dec68",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 192,
+          "n_steps": 288,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1f8b55",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 116,
+          "n_steps": 344,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "air_dispense"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:269b21",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 158,
+          "n_steps": 408,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 58,
+          "failing_step": [
+            "xfer",
+            133,
+            13,
+            50
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:274d2a",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 7,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:2942dd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 186,
+          "n_steps": 920,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:2ee5be",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 99,
+          "n_steps": 194,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:30174a",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 0,
+          "n_steps": 2,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:3359a5",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 9,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:33y0f3",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 100,
+          "n_steps": 190,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [
+            "air_dispense"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:37de37",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 20,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:384b23-plate-transfer",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 192,
+          "n_steps": 288,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            25,
+            49,
+            2000
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:412ec7",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 12,
+          "n_steps": 66,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 28,
+          "failing_step": [
+            "xfer",
+            2,
+            5,
+            1000
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:4175de",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 3,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:422b1e",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 8,
+          "n_steps": 26,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 4,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            10000
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:470d8c",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 73,
+          "n_steps": 80,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4883fc",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 9,
+          "n_steps": 27,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 16,
+          "failing_step": [
+            "xfer",
+            2,
+            6,
+            335
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:49b828",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 97,
+          "n_steps": 196,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4b76c0",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 4,
+          "n_steps": 5,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "air_dispense"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:4e4c0c",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 64,
+          "n_steps": 202,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:5191b6",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 18,
+          "n_steps": 75,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 61,
+          "failing_step": [
+            "xfer",
+            15,
+            7,
+            2700
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:543bf9",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 20,
+          "n_steps": 156,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "same_well_return"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:56b4ec",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 85,
+          "n_steps": 267,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 29,
+          "failing_step": [
+            "xfer",
+            3,
+            4,
+            400
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:60d861-2",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 49,
+          "n_steps": 97,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [
+            "same_well_return"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6bc986-part-2",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 13,
+          "n_steps": 14,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            40
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6c27ee",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "mix",
+            2,
+            300,
+            10
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6cb818",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 16,
+          "n_steps": 86,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "same_well_return"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6d901d-2",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 4,
+          "n_steps": 9,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            10
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:74312c",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 251,
+          "n_steps": 504,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            251,
+            1,
+            100
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:76c562",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 7,
+          "n_steps": 21,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 11,
+          "failing_step": [
+            "mix",
+            4,
+            50,
+            3
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:3/simple.json",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        },
+        {
+          "protocol_id": "opentrons_fixture:3/testAllAtomicSingleV3.json",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/pipetteMultiChannelProtocolV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/simpleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testMagneticModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testTemperatureModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testThermocyclerModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "thermocycler_profile_without_pipetted_wells"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/transferSettings.json",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/multipleTipracks.json",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/multipleTipracksWithTC.json",
+          "status": "unsupported",
+          "unsupported_reason": "mixed_single_and_multichannel_pipettes"
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/simpleV5.json",
+          "status": "unsupported",
+          "unsupported_reason": "residual_disposal_volume_blown_out_to_trash"
+        }
+      ],
+      "newly_imported": []
+    },
+    "all": {
+      "capabilities": {
+        "trash_sink": true,
+        "dispense_height": true,
+        "same_well_return": true,
+        "expand_multichannel": true
+      },
+      "summary": {
+        "n_total": 85,
+        "n_imported": 68,
+        "n_unsupported": 17,
+        "n_allowed": 47,
+        "n_denied": 21,
+        "lean_python_mirror_mismatches": 0,
+        "rehearsal_vs_rehearsal_cap_mismatches_on_base_programs": 0,
+        "audited_true_hazards_still_denied": 12,
+        "audited_true_hazards_total": 12,
+        "audited_false_alarms_still_denied": 7,
+        "audited_false_alarms_total": 11,
+        "audited_denies_count": 19,
+        "audited_false_alarm_rate_pct_among_labeled_denies": 36.8,
+        "pending_manual_audit_count": 2,
+        "soft_warning_unknown_initial_volume_count": 6,
+        "n_newly_imported": 10
+      },
+      "volume_accounting": {
+        "checked": 68,
+        "exact": 66,
+        "blowout_to_source": 2,
+        "lowered_exceeds_aspirated": 0
+      },
+      "unsupported_by_reason": {
+        "magnetic_module_command": 5,
+        "manual_human_pause_intervention": 3,
+        "simultaneous_multi_pipette_tips": 2,
+        "undispensed_liquid_discarded_with_tip": 2,
+        "dispense_exceeds_aspirated_barrel_volume": 1,
+        "multichannel_cycle_interleaves_other_pipette": 1,
+        "multichannel_unsupported_labware_geometry": 1,
+        "non_positive_volume": 1,
+        "thermocycler_profile_without_pipetted_wells": 1
+      },
+      "deny_counts_by_rule": {
+        "enough_recoverable_volume": 5,
+        "mix_sufficient_well_volume": 5,
+        "no_well_overfill": 4,
+        "no_tip_cross_contamination": 3,
+        "pipette_volume_range": 3,
+        "no_mix_cross_contamination": 1
+      },
+      "false_alarms_still_denied": [
+        {
+          "protocol_id": "protocol_library:00a214-protocol-1",
+          "gap": "dispense_height",
+          "rule": "no_tip_cross_contamination"
+        },
+        {
+          "protocol_id": "protocol_library:0961d2-part1",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:158d42",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:422b1e",
+          "gap": "unknown_initial_volume",
+          "rule": "enough_recoverable_volume"
+        },
+        {
+          "protocol_id": "protocol_library:56b4ec",
+          "gap": "other",
+          "rule": "no_tip_cross_contamination"
+        },
+        {
+          "protocol_id": "protocol_library:6c27ee",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        },
+        {
+          "protocol_id": "protocol_library:76c562",
+          "gap": "unknown_initial_volume",
+          "rule": "mix_sufficient_well_volume"
+        }
+      ],
+      "pending_manual_audit": [
+        {
+          "protocol_id": "protocol_library:04711e",
+          "rule": "mix_sufficient_well_volume",
+          "failing_step_index": 156,
+          "failing_step": [
+            "mix",
+            105,
+            150,
+            5
+          ],
+          "capabilities_used": [
+            "multichannel_lanes",
+            "same_well_return"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:04fed3",
+          "rule": "no_mix_cross_contamination",
+          "failing_step_index": 43,
+          "failing_step": [
+            "mix",
+            1,
+            200,
+            3
+          ],
+          "capabilities_used": [
+            "multichannel_lanes"
+          ]
+        }
+      ],
+      "protocols": [
+        {
+          "protocol_id": "protocol_library:00222e-dd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 30,
+          "n_steps": 42,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0045f1",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 152,
+          "n_steps": 176,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "air_dispense",
+            "trash_sink"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:00a214-protocol-1",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 14,
+          "n_steps": 29,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [
+            "air_dispense"
+          ],
+          "failing_step_index": 17,
+          "failing_step": [
+            "xfer",
+            1,
+            7,
+            1400
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:00a6e5",
+          "status": "unsupported",
+          "unsupported_reason": "dispense_exceeds_aspirated_barrel_volume"
+        },
+        {
+          "protocol_id": "protocol_library:00c517-pt2",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:00f7b1_part10",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:010d6c",
+          "status": "unsupported",
+          "unsupported_reason": "simultaneous_multi_pipette_tips"
+        },
+        {
+          "protocol_id": "protocol_library:017860",
+          "status": "unsupported",
+          "unsupported_reason": "simultaneous_multi_pipette_tips"
+        },
+        {
+          "protocol_id": "protocol_library:019a7d",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 50,
+          "n_steps": 208,
+          "channel_mode": "8_channel_lanes",
+          "capabilities_used": [
+            "multichannel_lanes"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:01b4a2",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:022a99",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 96,
+          "n_steps": 52,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:02b308",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 308,
+          "n_steps": 616,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:030dd8-amplify",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:0451f3",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "protocol_library:04711e",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 203,
+          "n_steps": 538,
+          "channel_mode": "8_channel_lanes",
+          "capabilities_used": [
+            "multichannel_lanes",
+            "same_well_return"
+          ],
+          "failing_step_index": 156,
+          "failing_step": [
+            "mix",
+            105,
+            150,
+            5
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:04fed3",
+          "status": "denied",
+          "rule": "no_mix_cross_contamination",
+          "n_wells": 28,
+          "n_steps": 55,
+          "channel_mode": "8_channel_lanes",
+          "capabilities_used": [
+            "multichannel_lanes"
+          ],
+          "failing_step_index": 43,
+          "failing_step": [
+            "mix",
+            1,
+            200,
+            3
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:0556be-bmda",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 45,
+          "n_steps": 1084,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:056f47",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 26,
+          "n_steps": 72,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:058124",
+          "status": "unsupported",
+          "unsupported_reason": "multichannel_cycle_interleaves_other_pipette"
+        },
+        {
+          "protocol_id": "protocol_library:05f673",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 3,
+          "n_steps": 7,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:060c4f",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 32,
+          "n_steps": 40,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:06ab09",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 22,
+          "n_steps": 33,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:06e5b6",
+          "status": "unsupported",
+          "unsupported_reason": "multichannel_unsupported_labware_geometry"
+        },
+        {
+          "protocol_id": "protocol_library:075bee",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 97,
+          "n_steps": 300,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:079db2",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 172,
+          "n_steps": 258,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:08878b",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "protocol_library:08aeaa",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "protocol_library:08e3eb",
+          "status": "unsupported",
+          "unsupported_reason": "non_positive_volume"
+        },
+        {
+          "protocol_id": "protocol_library:0961d2-part1",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 49,
+          "n_steps": 192,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "mix",
+            13,
+            60,
+            5
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:09cdbe",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 12,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0a9b58",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 3,
+          "n_steps": 6,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 4,
+          "failing_step": [
+            "xfer",
+            2,
+            3,
+            105
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:0bd707",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 170,
+          "n_steps": 672,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0df680",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 36,
+          "n_steps": 378,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:0e525c",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 24,
+          "n_steps": 81,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 25,
+          "failing_step": [
+            "xfer",
+            18,
+            8,
+            1600
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:0f7910",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 4,
+          "n_steps": 8,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:131de0",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 62,
+          "n_steps": 244,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [
+            "same_well_return"
+          ],
+          "failing_step_index": 3,
+          "failing_step": [
+            "xfer",
+            1,
+            14,
+            100
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:154ec5",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 7,
+          "n_steps": 20,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "same_well_return"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:158d42",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 143,
+          "n_steps": 383,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 7,
+          "failing_step": [
+            "mix",
+            90,
+            500,
+            5
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:1601a9",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 25,
+          "n_steps": 95,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:17cb2d",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 50,
+          "n_steps": 52,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:18050b",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 80,
+          "n_steps": 120,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:18e62e",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 96,
+          "n_steps": 240,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1980cd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 25,
+          "n_steps": 28,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1adec6-2",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 14,
+          "n_steps": 18,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "xfer",
+            13,
+            1,
+            2500
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:1c8468",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 3,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1dec68",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 192,
+          "n_steps": 288,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:1f8b55",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 116,
+          "n_steps": 344,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "air_dispense"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:269b21",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 158,
+          "n_steps": 408,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 58,
+          "failing_step": [
+            "xfer",
+            133,
+            13,
+            50
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:274d2a",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 7,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:2942dd",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 186,
+          "n_steps": 920,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:2ee5be",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 99,
+          "n_steps": 194,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:30174a",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 0,
+          "n_steps": 2,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:3359a5",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 9,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:33y0f3",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 100,
+          "n_steps": 190,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [
+            "air_dispense"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:37de37",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 20,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:384b23-plate-transfer",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 192,
+          "n_steps": 288,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            25,
+            49,
+            2000
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:412ec7",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 12,
+          "n_steps": 66,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 28,
+          "failing_step": [
+            "xfer",
+            2,
+            5,
+            1000
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:4175de",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 3,
+          "channel_mode": "single",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:422b1e",
+          "status": "denied",
+          "rule": "enough_recoverable_volume",
+          "n_wells": 8,
+          "n_steps": 26,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 4,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            10000
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:470d8c",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 73,
+          "n_steps": 80,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4883fc",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 9,
+          "n_steps": 27,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 16,
+          "failing_step": [
+            "xfer",
+            2,
+            6,
+            335
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:49b828",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 97,
+          "n_steps": 196,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:4b76c0",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 4,
+          "n_steps": 5,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "air_dispense"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:4e4c0c",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 64,
+          "n_steps": 202,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": []
+        },
+        {
+          "protocol_id": "protocol_library:5191b6",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 18,
+          "n_steps": 75,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 61,
+          "failing_step": [
+            "xfer",
+            15,
+            7,
+            2700
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:543bf9",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 20,
+          "n_steps": 156,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "same_well_return"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:56b4ec",
+          "status": "denied",
+          "rule": "no_tip_cross_contamination",
+          "n_wells": 85,
+          "n_steps": 267,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 29,
+          "failing_step": [
+            "xfer",
+            3,
+            4,
+            400
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:60d861-2",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 49,
+          "n_steps": 97,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [
+            "same_well_return"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6bc986-part-2",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 13,
+          "n_steps": 14,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            40
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6c27ee",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 2,
+          "failing_step": [
+            "mix",
+            2,
+            300,
+            10
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6cb818",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 16,
+          "n_steps": 86,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "same_well_return"
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:6d901d-2",
+          "status": "denied",
+          "rule": "pipette_volume_range",
+          "n_wells": 4,
+          "n_steps": 9,
+          "channel_mode": "8_channel_per_nozzle",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            1,
+            2,
+            10
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:74312c",
+          "status": "denied",
+          "rule": "no_well_overfill",
+          "n_wells": 251,
+          "n_steps": 504,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 1,
+          "failing_step": [
+            "xfer",
+            251,
+            1,
+            100
+          ]
+        },
+        {
+          "protocol_id": "protocol_library:76c562",
+          "status": "denied",
+          "rule": "mix_sufficient_well_volume",
+          "n_wells": 7,
+          "n_steps": 21,
+          "channel_mode": "single",
+          "capabilities_used": [],
+          "failing_step_index": 11,
+          "failing_step": [
+            "mix",
+            4,
+            50,
+            3
+          ],
+          "soft_warnings": [
+            "unknown_initial_volume"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:3/simple.json",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "blowout_routing"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:3/testAllAtomicSingleV3.json",
+          "status": "unsupported",
+          "unsupported_reason": "manual_human_pause_intervention"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/pipetteMultiChannelProtocolV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/simpleV4.json",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "blowout_routing"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testMagneticModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "magnetic_module_command"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testTemperatureModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "undispensed_liquid_discarded_with_tip"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/testThermocyclerModuleV4.json",
+          "status": "unsupported",
+          "unsupported_reason": "thermocycler_profile_without_pipetted_wells"
+        },
+        {
+          "protocol_id": "opentrons_fixture:4/transferSettings.json",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 7,
+          "n_steps": 54,
+          "channel_mode": "8_channel_lanes",
+          "capabilities_used": [
+            "multichannel_lanes",
+            "same_well_return",
+            "trash_sink"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/multipleTipracks.json",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 291,
+          "channel_mode": "8_channel_lanes",
+          "capabilities_used": [
+            "multichannel_lanes"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/multipleTipracksWithTC.json",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 6,
+          "n_steps": 291,
+          "channel_mode": "8_channel_lanes",
+          "capabilities_used": [
+            "multichannel_lanes"
+          ]
+        },
+        {
+          "protocol_id": "opentrons_fixture:5/simpleV5.json",
+          "status": "allowed",
+          "rule": "valid",
+          "n_wells": 2,
+          "n_steps": 4,
+          "channel_mode": "single",
+          "capabilities_used": [
+            "blowout_routing"
+          ]
+        }
+      ],
+      "newly_imported": [
+        "opentrons_fixture:3/simple.json",
+        "opentrons_fixture:4/simpleV4.json",
+        "opentrons_fixture:4/transferSettings.json",
+        "opentrons_fixture:5/multipleTipracks.json",
+        "opentrons_fixture:5/multipleTipracksWithTC.json",
+        "opentrons_fixture:5/simpleV5.json",
+        "protocol_library:0045f1",
+        "protocol_library:019a7d",
+        "protocol_library:04711e",
+        "protocol_library:04fed3"
+      ]
+    }
+  }
+}
