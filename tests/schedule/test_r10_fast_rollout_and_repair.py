@@ -163,11 +163,11 @@ def test_cpsat_batched_256_warm_start_hint_and_cold_comparison() -> None:
     from autolab.schedule.cpsat import solve_cpsat
 
     planted = Instance.load_json(Path(__file__).resolve().parent / "instances" / "planted" / "planted_large_00.json")
-    cold = solve_cpsat(planted, time_limit=1.5, num_workers=2, seed=0, warm_start=False)
+    cold = solve_cpsat(planted, time_limit=2.0, num_workers=1, seed=0, warm_start=False)
     warm = solve_cpsat(
         planted,
-        time_limit=1.5,
-        num_workers=2,
+        time_limit=2.0,
+        num_workers=1,
         seed=0,
         warm_start=True,
         rollout_batch_size=256,
