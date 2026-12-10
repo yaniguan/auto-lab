@@ -154,6 +154,8 @@ class CompiledClosedLoopOrchestrator:
 
     def reset_deck_and_recover(self) -> None:
         """Reset deck state and recover cleanly after a SAFE_HOLD or E-STOP fault test."""
+        # Reset first: it also clears `state_uncertain`, which would otherwise block `arm()`.
+        self._hal.gate.reset_deck_state()
         if self._hal.state is HardwareState.ESTOP_LATCHED:
             tok = self._hal.request_estop_reset_challenge()
             self._watchdog.beat_all()
@@ -165,7 +167,6 @@ class CompiledClosedLoopOrchestrator:
             self._hal.run_preflight()
             self._hal.arm()
             self._hal.begin_execution()
-        self._hal.gate.reset_deck_state()
 
     def execute_cycle(
         self,
@@ -189,6 +190,7 @@ class CompiledClosedLoopOrchestrator:
             if pkt.get("halted"):
                 self._halted_cycles += 1
                 pkt["hal_dispatched"] = False
+                pkt["hal_commands_dispatched"] = 0
                 pkt["hal_state"] = self._hal.state.value
                 return pkt
 
@@ -197,17 +199,24 @@ class CompiledClosedLoopOrchestrator:
             if inject_hal_commands is not None
             else self._default_cmds[well_slot_idx % 96]
         )
+        dispatched = 0
         try:
             for cmd in cmds:
                 self._hal.execute(cmd)
+                dispatched += 1
             pkt["hal_dispatched"] = True
             pkt["hal_state"] = self._hal.state.value
         except HardwareSafetyError as exc:
+            # Earlier commands already reached the robot; hold so the next cycle cannot
+            # run on top of a half-finished batch (e.g. a tip still mounted).
+            if dispatched and self._hal.state is HardwareState.EXECUTING:
+                self._hal.trigger_safe_hold(f"partial_dispatch:{exc.rule}")
             self._halted_cycles += 1
             pkt["halted"] = True
             pkt["halt_reason"] = f"HAL_{exc.rule}"
             pkt["hal_dispatched"] = False
-            pkt["hal_state"] = exc.state.value
+            pkt["hal_state"] = self._hal.state.value
+        pkt["hal_commands_dispatched"] = dispatched
         return pkt
 
 

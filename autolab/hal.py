@@ -573,6 +573,8 @@ class PreExecutionSafetyGate:
         active_state: HardwareState = HardwareState.EXECUTING,
     ) -> tuple[int, float, float, float]:
         """Validate safety invariants and atomically commit state updates (< 5 us)."""
+        if not 0 <= opcode < len(OPCODE_NAMES):
+            raise HardwareSafetyError("unknown_opcode", f"Unsupported HAL opcode {opcode!r}", active_state)
         if opcode == 0:  # HalOpcode.HOME
             return -1, 0.0, 0.0, self._safe_travel_z
 
@@ -936,11 +938,18 @@ class DryRunAuditReport:
     last_monotonic_ns: int | None
 
 
-def verify_dryrun_ledger(ledger: Path | str | Sequence[str]) -> DryRunAuditReport:
+def verify_dryrun_ledger(
+    ledger: Path | str | Sequence[str],
+    *,
+    expected_head_hash: str | None = None,
+    expected_count: int | None = None,
+) -> DryRunAuditReport:
     """Verify every SHA-256 hash link, sequence counter, and monotonic timestamp in a JSONL ledger.
 
-    Raises `LedgerTamperError` immediately on any modified parameter, broken `prev_hash`,
-    forged `entry_hash`, sequence gap/reordering, or non-monotonic timestamp.
+    Raises `LedgerTamperError` immediately on an empty ledger, any modified parameter, broken
+    `prev_hash`, forged `entry_hash`, sequence gap/reordering, or non-monotonic timestamp.
+    The chain alone cannot detect entries deleted from the end; pass the recorder's
+    `head_hash` / `seq` as `expected_head_hash` / `expected_count` to reject truncation.
     """
     if isinstance(ledger, Path):
         lines = ledger.read_text(encoding="utf-8").splitlines()
@@ -954,6 +963,8 @@ def verify_dryrun_ledger(ledger: Path | str | Sequence[str]) -> DryRunAuditRepor
         lines = list(ledger)
 
     non_empty = [ln for ln in lines if ln.strip()]
+    if not non_empty:
+        raise LedgerTamperError(0, "Empty ledger: no recorded entries")
     prev_hash = GENESIS_PREV_HASH
     first_ns: int | None = None
     prev_ns: int = -1
@@ -1003,6 +1014,17 @@ def verify_dryrun_ledger(ledger: Path | str | Sequence[str]) -> DryRunAuditRepor
             first_ns = mono_ns
         prev_ns = mono_ns
         prev_hash = expected_hash
+
+    if expected_count is not None and len(non_empty) != expected_count:
+        raise LedgerTamperError(
+            len(non_empty),
+            f"Entry count mismatch: expected {expected_count}, got {len(non_empty)} (truncated or extended)",
+        )
+    if expected_head_hash is not None and not hmac.compare_digest(prev_hash, expected_head_hash):
+        raise LedgerTamperError(
+            len(non_empty),
+            f"Head hash mismatch: expected {expected_head_hash[:16]}..., got {prev_hash[:16]}...",
+        )
 
     return DryRunAuditReport(
         valid=True,
@@ -1761,18 +1783,27 @@ class RobotHalController:
                 )
             else:
                 snap = gate._snapshot(w, cmd.well_id)
-        w_idx, rx, ry, rz = gate.validate_and_commit_raw(
-            opcode,
-            cmd.well_idx,
-            cmd.well_id,
-            cmd.x_mm,
-            cmd.y_mm,
-            cmd.z_mm,
-            cmd.volume_ul,
-            cmd.repetitions,
-            cmd.temp_c,
-            HardwareState.EXECUTING,
-        )
+        try:
+            w_idx, rx, ry, rz = gate.validate_and_commit_raw(
+                opcode,
+                cmd.well_idx,
+                cmd.well_id,
+                cmd.x_mm,
+                cmd.y_mm,
+                cmd.z_mm,
+                cmd.volume_ul,
+                cmd.repetitions,
+                cmd.temp_c,
+                HardwareState.EXECUTING,
+            )
+        except HardwareSafetyError:
+            raise
+        except Exception as exc:
+            # A malformed command crashed the gate itself; undo any partial commit and hold.
+            if snap is not None:
+                gate._restore(snap)
+            self.trigger_safe_hold(f"gate_exception:{type(exc).__name__}")
+            raise
         well_label = gate._well_ids[w_idx] if w_idx >= 0 else None
         try:
             res = self._transport.dispatch_raw(
