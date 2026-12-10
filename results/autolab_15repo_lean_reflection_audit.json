@@ -21,9 +21,9 @@
   ],
   "hub_unified_lean_summary": {
     "file_count": 12,
-    "line_count": 2669,
-    "def_count": 94,
-    "structure_count": 33,
+    "line_count": 2922,
+    "def_count": 103,
+    "structure_count": 34,
     "theorem_count": 52,
     "genuine_algebraic_or_inductive_theorems": 32,
     "inductive_multi_step_theorems": 10,
@@ -174,7 +174,7 @@
   },
   "standalone_15repo_pinned_summary": {
     "package_count": 15,
-    "live_git_siblings_audited": 15,
+    "live_git_siblings_audited": 0,
     "total_lean_files": 21,
     "total_lean_lines": 12382,
     "total_theorems": 460,
@@ -234,7 +234,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 631,
@@ -356,7 +356,7 @@
           }
         ]
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 2,
         "line_count": 542,
@@ -473,7 +473,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 510,
@@ -592,7 +592,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 1285,
@@ -734,7 +734,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 2,
         "line_count": 924,
@@ -911,7 +911,7 @@
           }
         ]
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 2,
         "line_count": 1604,
@@ -1066,7 +1066,7 @@
       "deductive_scope": "4-layer default-deny SQL gate policy, Lean kernel/axiom gate policy, stateful `lean-mcp/v1` epoch/nonce/TTL replay firewall, and permille hardware interlock state machine (`ALLOW` / `SAFE_HOLD` / `BLOCK`).",
       "hub_section_audit": {
         "file_count": 1,
-        "line_count": 69,
+        "line_count": 68,
         "def_count": 2,
         "structure_count": 2,
         "theorem_count": 2,
@@ -1098,7 +1098,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 2,
         "line_count": 461,
@@ -1207,7 +1207,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 3,
         "line_count": 1286,
@@ -1328,7 +1328,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 647,
@@ -1452,7 +1452,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 963,
@@ -1578,7 +1578,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 1235,
@@ -1725,7 +1725,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 406,
@@ -1845,7 +1845,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 783,
@@ -1980,7 +1980,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 535,
@@ -2072,7 +2072,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 570,
