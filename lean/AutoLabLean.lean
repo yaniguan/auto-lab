@@ -8,3 +8,6 @@ import AutoLabLean.TrustRegime
 import AutoLabLean.NovelDirections
 import AutoLabLean.AgentMemory
 import AutoLabLean.Examples
+import AutoLabLean.FuzzyIR
+import AutoLabLean.ProtocolDSL
+import AutoLabLean.Protocols

@@ -94,6 +94,7 @@ _INTERNAL_STATE_BOOL_NAMES: frozenset[str] = frozenset(
         "tipattached",
         "requiresnight",
         "humanattended",
+        "humanwatchpoint",
         "prewetted",
     }
 )

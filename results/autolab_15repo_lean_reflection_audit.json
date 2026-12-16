@@ -20,28 +20,44 @@
     "lab-feet"
   ],
   "hub_unified_lean_summary": {
-    "file_count": 12,
-    "line_count": 2922,
-    "def_count": 103,
-    "structure_count": 34,
-    "theorem_count": 52,
-    "genuine_algebraic_or_inductive_theorems": 32,
-    "inductive_multi_step_theorems": 10,
+    "file_count": 15,
+    "line_count": 4325,
+    "def_count": 173,
+    "structure_count": 40,
+    "theorem_count": 72,
+    "genuine_algebraic_or_inductive_theorems": 48,
+    "inductive_multi_step_theorems": 11,
     "biconditional_spec_theorems": 5,
-    "shallow_boolean_projection_theorems": 14,
-    "witness_or_counterexample_theorems": 1,
-    "guard_witness_count": 27,
-    "bool_oracle_field_total": 54,
+    "shallow_boolean_projection_theorems": 17,
+    "witness_or_counterexample_theorems": 2,
+    "guard_witness_count": 40,
+    "bool_oracle_field_total": 57,
     "high_illusion_bool_oracle_fields": 23,
     "mechanical_cert_bool_fields": 18,
-    "internal_state_bool_fields": 13,
-    "numeric_totalization_points": 8,
-    "unguarded_or_truncating_totalization_risks": 5,
+    "internal_state_bool_fields": 16,
+    "numeric_totalization_points": 16,
+    "unguarded_or_truncating_totalization_risks": 6,
     "theorem_names_by_class": {
       "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
         "packIntoContext_respects_budget",
         "packIntoContext_all_certified",
         "firstViolation_none_iff",
+        "interval_add_mem_sound",
+        "interval_sub_mem_sound",
+        "interval_subsetB_sound",
+        "interval_intersect_mem_iff",
+        "interval_intersect_none_disjoint",
+        "alphaCut_thousand",
+        "alphaCut_antitone",
+        "defuzzCore_mem_core",
+        "meet_none_implies_contradiction",
+        "evapInterval_sound",
+        "movedSoluteInterval_sound",
+        "findMissingSensor_some_of_mem",
+        "necessarilySafe_implies_support_verified",
+        "coreSafeNarrowing_implies_narrowed_support_verified",
+        "findMinSafeAlphaPermille_sound",
+        "concrete_transfer_safe_of_evalTransferPair",
         "stepbot_never_underflows_distribute_source",
         "checkLabHands_guarantees_5mm_clearance",
         "checkLabFeet_safe_for_edge",
@@ -85,6 +101,9 @@
         "epoch_shifted_skill_requires_rehearsal",
         "novel_task_never_executes_blindly",
         "firstViolation_cons",
+        "alphaCut_zero",
+        "defuzzCore_mem_support",
+        "undischarged_phenomenon_blocks_compilation",
         "checkLabEars_strips_speech",
         "failed_hash_always_blocked",
         "mutating_or_stacked_sql_denied",
@@ -96,7 +115,8 @@
         "autonomous_mcp_requires_fresh_lean_proof"
       ],
       "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
-        "firstViolation_nil"
+        "firstViolation_nil",
+        "lexicon_entries_well_formed"
       ]
     },
     "high_illusion_bool_fields_detail": [
@@ -125,6 +145,15 @@
       "AssayTelemetry.signalAboveActivityThresh"
     ],
     "totalization_risks_detail": [
+      {
+        "file": "lean/AutoLabLean/FuzzyIR.lean",
+        "line": 348,
+        "decl": "movedSoluteInterval",
+        "operator": "/",
+        "category": "FLOOR_DIVISION_TRUNCATION_RISK",
+        "is_risk": true,
+        "snippet": "hi := (numHi + srcVol.lo - 1) / srcVol.lo }"
+      },
       {
         "file": "lean/AutoLabLean/L4_TwinAndGate.lean",
         "line": 95,
@@ -174,7 +203,7 @@
   },
   "standalone_15repo_pinned_summary": {
     "package_count": 15,
-    "live_git_siblings_audited": 0,
+    "live_git_siblings_audited": 15,
     "total_lean_files": 21,
     "total_lean_lines": 12382,
     "total_theorems": 460,
@@ -234,7 +263,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 631,
@@ -356,7 +385,7 @@
           }
         ]
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 2,
         "line_count": 542,
@@ -473,7 +502,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 510,
@@ -592,7 +621,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 1285,
@@ -734,7 +763,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 2,
         "line_count": 924,
@@ -911,7 +940,7 @@
           }
         ]
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 2,
         "line_count": 1604,
@@ -1098,7 +1127,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 2,
         "line_count": 461,
@@ -1207,7 +1236,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 3,
         "line_count": 1286,
@@ -1328,7 +1357,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 647,
@@ -1452,7 +1481,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 963,
@@ -1578,7 +1607,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 1235,
@@ -1725,7 +1754,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 406,
@@ -1845,7 +1874,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 783,
@@ -1980,7 +2009,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 535,
@@ -2072,7 +2101,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "committed_pinned_sha_snapshot",
+      "standalone_pinned_source": "live_git_pinned_sha",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 570,
