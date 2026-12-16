@@ -42,10 +42,10 @@ def test_committed_15repo_audit_json_integrity_and_zero_personal_paths() -> None
     # Reconcile hub theorem & guard counts with `autolab.trust_regime.audit_lean_sources()`
     base_audit = audit_lean_sources()
     hub = recorded["hub_unified_lean_summary"]
-    assert hub["file_count"] == base_audit["file_count"] == 12
-    assert hub["guard_witness_count"] == base_audit["guard_count"] == 27
-    # 50 unattributed `theorem` lines + 2 `@[simp] theorem` helpers in Basic.lean = 52
-    assert hub["theorem_count"] == base_audit["theorem_count"] + 2 == 52
+    assert hub["file_count"] == base_audit["file_count"] == 15
+    assert hub["guard_witness_count"] == base_audit["guard_count"] == 40
+    # 70 unattributed `theorem` lines + 2 `@[simp] theorem` helpers in Basic.lean = 72
+    assert hub["theorem_count"] == base_audit["theorem_count"] + 2 == 72
     assert (
         hub["genuine_algebraic_or_inductive_theorems"]
         + hub["biconditional_spec_theorems"]

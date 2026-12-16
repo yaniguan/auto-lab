@@ -1,6 +1,8 @@
 import AutoLabLean
 open AutoLabLean
 open AutoLabLean.Examples
+open AutoLabLean.FuzzyIR
+open AutoLabLean.Protocols
 
 private def fmtOptViolation : Option RegimeViolation → String
   | none   => "ALLOW (certified inside Trust Regime)"
@@ -89,6 +91,79 @@ private def parseWells (spec : String) : Except String (List DeckWell) :=
                frozen := (← parseBool frz)
                sealed := (← parseBool sld) }
       | _ => throw s!"bad well spec: {quote tok}"
+
+private def parseFragility : String → Except String CargoFragility
+  | "robust"  | "robustBuffer"         | "0" => pure .robustBuffer
+  | "protein" | "proteinComplex"       | "1" => pure .proteinComplex
+  | "fragile" | "fragileGenomicOrCell" | "2" => pure .fragileGenomicOrCell
+  | s => throw s!"unknown cargo fragility: {quote s}"
+
+private def parseFuzzyVal (spec : String) : Except String FuzzyVal := do
+  match spec.splitOn "," with
+  | [a, b, c, d] =>
+    pure { suppLo := (← parseInt a), coreLo := (← parseInt b),
+           coreHi := (← parseInt c), suppHi := (← parseInt d), label := "fuzzy" }
+  | [a, b, c, d, lbl] =>
+    pure { suppLo := (← parseInt a), coreLo := (← parseInt b),
+           coreHi := (← parseInt c), suppHi := (← parseInt d),
+           label := if lbl.isEmpty then "fuzzy" else lbl }
+  | _ => throw s!"bad FuzzyVal spec: {quote spec}"
+
+private def parseOptInt : String → Except String (Option Int)
+  | "none" | "" => pure none
+  | s => do pure (some (← parseInt s))
+
+private def parseOptNat : String → Except String (Option Nat)
+  | "none" | "" => pure none
+  | s => do pure (some (← parseNat s))
+
+private def parseFuzzyWells (spec : String) : Except String (List FuzzyWellSpec) :=
+  if spec.isEmpty then pure []
+  else
+    (spec.splitOn ";").mapM fun (tok : String) => do
+      match tok.splitOn ":" with
+      | [wid, nm, ivol, dvol, cvol, isol, sld, frag] =>
+        pure { wellId := (← parseNat wid)
+               name := nm
+               initVolNl := (← parseInt ivol)
+               deadVolNl := (← parseInt dvol)
+               capVolNl := (← parseInt cvol)
+               initSoluteFmol := (← parseInt isol)
+               sealed := (← parseBool sld)
+               fragility := (← parseFragility frag) }
+      | _ => throw s!"bad FuzzyWellSpec: {quote tok}"
+
+private def parseFuzzySteps (spec : String) : Except String (List FuzzyStep) :=
+  if spec.isEmpty then pure []
+  else
+    (spec.splitOn ";").mapM fun (tok : String) => do
+      match tok.splitOn ":" with
+      | ["xfer", s, d, vFv, tol, lagFv, ml] =>
+        pure (.transfer (← parseNat s) (← parseNat d) (← parseFuzzyVal vFv)
+                        (← parseInt tol) (← parseFuzzyVal lagFv) (← parseOptInt ml))
+      | ["seal", w] =>
+        pure (.seal (← parseNat w))
+      | ["inc", w, tFv, dFv, ev] =>
+        pure (.incubate (← parseNat w) (← parseFuzzyVal tFv) (← parseFuzzyVal dFv) (← parseInt ev))
+      | ["agit", w, shFv, stFv] =>
+        pure (.agitate (← parseNat w) (← parseFuzzyVal shFv) (← parseFuzzyVal stFv))
+      | ["obs", w, ph, sid, winFv, hc, qw] =>
+        pure (.observeUntil (← parseNat w) ph sid (← parseFuzzyVal winFv) (← parseInt hc) (← parseOptNat qw))
+      | _ => throw s!"unknown FuzzyStep or wrong field count: {quote tok}"
+
+private def encodeHalInstr : HalInstr → String
+  | .halTransfer s d v ml => s!"xfer:{s}:{d}:{v}:{ml}"
+  | .halSeal w => s!"seal:{w}"
+  | .halIncubate w t d => s!"inc:{w}:{t}:{d}"
+  | .halAgitate w sh st => s!"agit:{w}:{sh}:{st}"
+  | .halSensorGuardedWait w ph sid minS optLo optHi hc =>
+      s!"wait:{w}:{ph}:{sid}:{minS}:{optLo}:{optHi}:{hc}"
+
+private def encodeHalList (hs : List HalInstr) : String :=
+  String.intercalate ";" (hs.map encodeHalInstr)
+
+private def sanitizeTsvField (s : String) : String :=
+  s.map (fun c => if c == '\t' || c == '\n' || c == '\r' || c == '|' then ' ' else c)
 
 /-- Evaluate a single TSV command line, split into columns, through the verified Lean 4 checkers.
     Returns `.error detail` if any field fails to parse. -/
@@ -208,6 +283,23 @@ private def evalBatchCols (cols : List String) : Except String String :=
     return match checkNovelOnboarding n with
     | none => "OK\tmemory_novel\tvalid"
     | some v => s!"ERR\t{v.repo.name}\t{v.rule}\t{v.detail}"
+  | ["FUZZY_IR", progName, sensorsCsv, humanWatch, wellsSpec, stepsSpec] => do
+    let sensors := if sensorsCsv.isEmpty then [] else sensorsCsv.splitOn ","
+    let caps : WorkcellCapabilities :=
+      { availableSensors := sensors, humanWatchpoint := (← parseBool humanWatch) }
+    let prog : FuzzyProgram :=
+      { name := progName
+        wells := (← parseFuzzyWells wellsSpec)
+        steps := (← parseFuzzySteps stepsSpec) }
+    return match compileAndVerifyFuzzyIR caps prog with
+    | .necessarilySafe hal slack =>
+        s!"OK\tfuzzy-lab-ir\tNECESSARILY_SAFE\talpha=0|slack={slack}|hal={encodeHalList hal}"
+    | .coreSafeNeedsNarrowing alphaStar hazard narrowedHal =>
+        s!"OK\tfuzzy-lab-ir\tCORE_SAFE_NEEDS_NARROWING\talpha={alphaStar}|hal={encodeHalList narrowedHal}|hazard={sanitizeTsvField hazard}"
+    | .epistemicSensorRequired msg =>
+        s!"ERR\tfuzzy-lab-ir\tEPISTEMIC_SENSOR_REQUIRED\t{sanitizeTsvField msg}"
+    | .necessarilyUnsafe msg =>
+        s!"ERR\tfuzzy-lab-ir\tNECESSARILY_UNSAFE\t{sanitizeTsvField msg}"
   | _ => throw s!"unknown command or wrong number of fields ({cols.length - 1}) for {quote (cols.headD "")}"
 
 /-- Repo label of each command's `OK` line, also used for its `malformed_input` errors. -/
@@ -223,6 +315,7 @@ private def commandRepo : String → String
   | "MCP"       => "mcp"
   | "MEM_SKILL" => "memory_skill"
   | "MEM_NOVEL" => "memory_novel"
+  | "FUZZY_IR"  => "fuzzy-lab-ir"
   | _           => "unknown"
 
 /-- Evaluate a single TSV command line. Input that does not parse is denied as `malformed_input`. -/
