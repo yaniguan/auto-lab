@@ -1,0 +1,158 @@
+"""First-principles physics conservation, formal repair, and catalog tests for all 55 protocols."""
+
+from __future__ import annotations
+
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+from autolab.virtual_world import (
+    antoine_psat_pa,
+    arrhenius_enzyme_rate,
+    audit_and_repair_protocol,
+    compute_evaporation_rate_ul_s,
+    compute_mixing_homogeneity,
+    compute_pipette_air_cushion_shift_ul,
+    load_all_autolab_protocols,
+    simulate_all_protocols_catalog,
+    simulate_protocol_multiphysics,
+    step_bessel_slosh_symplectic,
+)
+
+
+def test_complete_55_protocol_catalog_discovery_across_7_families() -> None:
+    protocols = load_all_autolab_protocols()
+    assert len(protocols) == 55
+
+    counts = Counter(p.family for p in protocols)
+    assert counts == {
+        "biochem_twins": 24,
+        "opentrons_liquid": 9,
+        "fault_rehearsal": 6,
+        "workcell_campaigns": 11,
+        "protein_bioprocess": 2,
+        "chem_sdl_xdl": 2,
+        "embodied_sim2real": 1,
+    }
+    ids = [p.protocol_id for p in protocols]
+    assert len(ids) == len(set(ids)), "Every protocol_id in the 55-protocol catalog must be unique"
+
+
+def test_antoine_and_fickian_well_evaporation_physical_laws() -> None:
+    # Boiling-point saturation vapor pressure of water (~101,325 Pa at 100 C)
+    p25 = antoine_psat_pa(25.0)
+    p37 = antoine_psat_pa(37.0)
+    p100 = antoine_psat_pa(100.0)
+    assert 3_000.0 < p25 < 3_300.0
+    assert p25 < p37 < p100
+    assert p100 == pytest.approx(101_325.0, rel=0.015)
+
+    # Corning 96-well open evaporation at 37 C, RH=72% (~1.2 - 3.0 uL/hr/well)
+    evap_37_open_ul_hr = compute_evaporation_rate_ul_s(37.0, 100.0, 96, rh=0.72, sealed=False) * 3600.0
+    evap_37_sealed_ul_hr = compute_evaporation_rate_ul_s(37.0, 100.0, 96, rh=0.72, sealed=True) * 3600.0
+    evap_25_open_ul_hr = compute_evaporation_rate_ul_s(25.0, 100.0, 96, rh=0.72, sealed=False) * 3600.0
+    evap_rh100 = compute_evaporation_rate_ul_s(37.0, 100.0, 96, rh=1.0, sealed=False)
+
+    assert 1.1 <= evap_37_open_ul_hr <= 3.2
+    assert evap_37_open_ul_hr > evap_25_open_ul_hr
+    assert evap_37_sealed_ul_hr < 0.02 * evap_37_open_ul_hr
+    assert evap_rh100 == pytest.approx(0.0, abs=1e-12)
+
+
+def test_hagen_poiseuille_air_cushion_and_peclet_jet_mixing() -> None:
+    # Vacuum air-cushion expansion yields slight negative bias; P300 < 20 uL has extra penalty vs P20
+    deliv_100, bias_100 = compute_pipette_air_cushion_shift_ul(100.0, 25.0, "p300_single_gen2")
+    assert 98.0 < deliv_100 < 100.0
+    assert -2.0 < bias_100 < 0.0
+
+    _, bias_p300_5ul = compute_pipette_air_cushion_shift_ul(5.0, 25.0, "p300_single_gen2")
+    _, bias_p20_5ul = compute_pipette_air_cushion_shift_ul(5.0, 25.0, "p20_single_gen2")
+    assert abs(bias_p20_5ul) < abs(bias_p300_5ul)
+
+    # Peclet jet mixing increases monotonically with stroke count and stays bounded in (0, 1)
+    eta_0 = compute_mixing_homogeneity(0.25, 0, 50.0, 150.0)
+    eta_3 = compute_mixing_homogeneity(0.25, 3, 50.0, 150.0)
+    eta_8 = compute_mixing_homogeneity(0.25, 8, 50.0, 150.0)
+    assert 0.25 < eta_0 < eta_3 < eta_8 < 1.0
+
+
+def test_arrhenius_denaturation_and_zvd_symplectic_bessel_slosh() -> None:
+    # Peak catalytic rate near T_opt = 37 C, thermal collapse above T_melt = 62 C, no overflow at 95 C
+    r_20 = arrhenius_enzyme_rate(20.0, t_opt_c=37.0, t_melt_c=62.0)
+    r_37 = arrhenius_enzyme_rate(37.0, t_opt_c=37.0, t_melt_c=62.0)
+    r_95 = arrhenius_enzyme_rate(95.0, t_opt_c=37.0, t_melt_c=62.0)
+    assert r_37 > r_20 > 0.0
+    assert 0.0 <= r_95 < 1e-3
+
+    # Symplectic Bessel (1,1) slosh under 3.0 m/s^2 lateral impulse: ZVD shaping strongly damps peak eta
+    _, _, peak_unshaped = step_bessel_slosh_symplectic(0.0, 0.0, 3.0, 0.25, zvd_shaped=False)
+    _, _, peak_zvd = step_bessel_slosh_symplectic(0.0, 0.0, 3.0, 0.25, zvd_shaped=True)
+    assert peak_unshaped > 0.0
+    assert peak_zvd < 0.45 * peak_unshaped
+
+
+def test_lean_fuzzylabir_intercepts_exact_5_seeded_faults_and_50_valid_go() -> None:
+    protocols = load_all_autolab_protocols()
+    repaired_ids = []
+    go_ids = []
+    for proto in protocols:
+        audit, repaired_steps = audit_and_repair_protocol(proto)
+        assert len(repaired_steps) >= len(proto.steps)
+        if audit.repaired_by_twinjepa:
+            repaired_ids.append(proto.protocol_id)
+            assert audit.verdict == "BLOCKED_REPAIRED"
+            assert len(audit.violations) >= 1
+        else:
+            go_ids.append(proto.protocol_id)
+            assert audit.verdict == "GO"
+            assert audit.violations == ()
+
+    assert sorted(repaired_ids) == [
+        "rehearsal/broken_aspirate_empty",
+        "rehearsal/broken_mix_contamination",
+        "rehearsal/broken_out_of_range",
+        "rehearsal/broken_overfill",
+        "rehearsal/broken_tip_reuse",
+    ]
+    assert len(go_ids) == 50
+
+
+def test_multiphysics_monte_carlo_conformal_bounds_across_all_55_protocols() -> None:
+    ledger = simulate_all_protocols_catalog(mc_trials=6, seed=2026)
+    assert ledger["total_protocols"] == 55
+    assert ledger["total_monte_carlo_rollouts"] == 55 * 6
+    agg = ledger["aggregate_metrics"]
+    assert agg["seeded_faults_intercepted_and_repaired"] == 5
+    assert agg["post_shield_safety_violations"] == 0
+    assert agg["mean_assay_z_prime"] > 0.80
+    assert agg["max_slosh_eta_over_headspace"] < 1.0
+    assert agg["min_zmp_margin_mm"] > 10.0
+
+    for item in ledger["protocols"]:
+        # A-stable bounded liquid temperatures (spanning 4 C refrigerated coating/spin to 98 C PCR/XDL)
+        # and ordered 90% conformal bands q05 <= mean <= q95
+        assert all(2.0 <= t_c <= 110.0 for t_c in item["liquid_temp_trace_c"])
+        for q05, mu, q95 in zip(
+            item["conversion_q05_trace"],
+            item["conversion_mean_trace"],
+            item["conversion_q95_trace"],
+            strict=True,
+        ):
+            assert q05 - 1e-6 <= mu <= q95 + 1e-6
+
+    # Single-protocol direct API check on 384-well IC50 assay (far 384-well quadrant P21..P24)
+    ic50 = next(p for p in load_all_autolab_protocols() if p.protocol_id == "twins/ic50_384well_serial_dilution")
+    res_384 = simulate_protocol_multiphysics(ic50, mc_trials=8, seed=7)
+    assert res_384.plate_format == 384
+    assert res_384.active_wells == ("P21", "P22", "P23", "P24")
+
+
+def test_built_webgl2_studio_contains_pbr_shaders_and_55_protocols() -> None:
+    studio_html = Path(__file__).resolve().parents[1] / "docs" / "sim_studio" / "index.html"
+    assert studio_html.exists()
+    text = studio_html.read_text(encoding="utf-8")
+    assert "#version 300 es" in text
+    assert "autolab-55-protocol-multiphysics-sim2real/v1" in text
+    assert "embodied/microduck_ur5e_opentrons_closed_loop_assay" in text
+    assert "rehearsal/broken_tip_reuse" in text
