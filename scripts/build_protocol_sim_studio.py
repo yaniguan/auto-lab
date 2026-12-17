@@ -80,7 +80,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <!-- Top Scientific Command Header -->
   <header class="h-12 px-4 flex items-center justify-between gap-2 border-b border-slate-800 bg-[#0b101c] shrink-0">
     <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-7 h-7 rounded-md bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center font-bold text-slate-950 text-xs shadow shrink-0">AL</div>
+      <a href="https://yaniguan.github.io/auto-lab/" target="_top" title="Auto-Lab Project Home" class="w-7 h-7 rounded-md bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center font-bold text-slate-950 text-xs shadow shrink-0 no-underline">AL</a>
       <div class="flex items-center gap-2 min-w-0">
         <span class="font-semibold text-slate-100 tracking-tight text-sm truncate">Auto-Lab Multi-Physics &amp; Embodied Sim-to-Real Studio</span>
         <span class="hidden md:inline-block px-1.5 py-0.5 text-[10px] rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 mono whitespace-nowrap shrink-0">WebGL2 GGX-PBR · OpenUSD 1.0</span>
@@ -94,6 +94,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <span class="text-slate-400">Faults Repaired: <strong class="text-amber-300">5/5 (100%)</strong></span>
         <span class="text-slate-400">W8A8: <strong class="text-purple-300">0.075 ms</strong></span>
       </div>
+      <a href="https://github.com/yaniguan/auto-lab" target="_blank" rel="noopener" class="hidden lg:inline-block px-2.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium whitespace-nowrap no-underline">
+        GitHub ↗
+      </a>
       <button id="btnOpenTable" class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-medium cursor-pointer whitespace-nowrap">
         All-55 Ledger
       </button>

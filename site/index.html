@@ -92,6 +92,31 @@
       </div>
     </section>
 
+    <!-- 00 / Live Interactive WebGL2 GGX-PBR 3D Sim-to-Real Digital Twin Studio (All 55 Protocols) -->
+    <section class="section wrap" id="sim2real-studio">
+      <div class="section-heading" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> Live WebGL2 GGX-PBR Digital Twin · 55 / 55 Protocols · 1,760 Monte-Carlo Rollouts</p>
+          <h2 style="margin-bottom:6px;">Every Auto-Lab protocol simulated from first-principles physics in 3D.</h2>
+          <p style="color:var(--muted);max-width:760px;font-size:14.5px;line-height:1.55;margin:0;">
+            Interact directly below with all 7 protocol families (24 biochemical assays, 9 Opentrons OT-2/Flex runs, 6 seeded fault twins, 11 multi-instrument campaigns, 2 protein purifications, 2 XDL/SDL syntheses, and the closed-loop <code>OT-Flex → 14-DoF Microduck → Dual-UR5e</code> workcell), coupled differential equations, 96/384-well spatial tensor maps, and Lean 4 <code>FuzzyLabIR</code> + <code>TwinJEPA</code> fault repair.
+          </p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="button primary" href="sim/">Open Full-Screen 3D Studio ↗</a>
+        </div>
+      </div>
+
+      <div style="border-radius:14px;overflow:hidden;border:1px solid #1e293b;box-shadow:0 20px 50px rgba(15,23,42,0.22);background:#090d16;">
+        <iframe
+          src="sim/"
+          title="Auto-Lab WebGL2 GGX-PBR 3D Sim-to-Real Digital Twin Studio (All 55 Protocols)"
+          style="width:100%;height:860px;border:0;display:block;"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </section>
+
     <!-- 01 / Synchronized Line-Art Agent Sketch + Scheme-Icon Repo Relationship Map -->
     <section class="section wrap" id="brain-stack">
       <div class="section-heading" style="margin-bottom:20px;">
@@ -180,6 +205,12 @@
         </div>
 
         <div class="portal-grid">
+          <a class="portal-card" href="sim/">
+            <span class="small-label blue">Featured · WebGL2 GGX-PBR</span>
+            <h3>3D Sim-to-Real Studio (55 Protocols)</h3>
+            <p>Coupled fluidics, Fickian-Antoine evaporation, Bessel (1,1) slosh, 96/384-well tensors &amp; 1,760 Monte-Carlo rollouts.</p>
+            <span class="portal-cta">Launch 3D Digital Twin →</span>
+          </a>
           <a class="portal-card" href="trust/">
             <span class="small-label amber">Subpage 01 · Lean 4.36.0</span>
             <h3>Formal Trust Regime &amp; Memory</h3>
@@ -263,6 +294,7 @@ autolab loop --scenario broken_tip_reuse</pre>
     </a>
     <p>7 Layers · 15 Core Repositories · MIT</p>
     <div style="display:flex;gap:16px;">
+      <a href="sim/">3D Sim-to-Real (55)</a>
       <a href="studio/">Interactive Lab</a>
       <a href="repos/">15 Repos</a>
       <a href="https://github.com/yaniguan/auto-lab" target="_blank" rel="noopener">GitHub ↗</a>

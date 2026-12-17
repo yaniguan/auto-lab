@@ -11,10 +11,35 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 [![tests](https://github.com/yaniguan/auto-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/yaniguan/auto-lab/actions/workflows/tests.yml)
+[![3D Sim-to-Real Studio](https://img.shields.io/badge/WebGL2_3D_Twin-55%2F55_Protocols_(1%2C760_MC)-0ea5e9.svg)](https://yaniguan.github.io/auto-lab/sim/)
 
-[Project website](https://yaniguan.github.io/auto-lab/)
+[Project website](https://yaniguan.github.io/auto-lab/) · [**Launch 3D Sim-to-Real Digital Twin Studio (All 55 Protocols) ↗**](https://yaniguan.github.io/auto-lab/sim/)
+
+<a href="https://yaniguan.github.io/auto-lab/sim/">
+  <img src="assets/sim2real_3d_studio_55_protocols.png" alt="Auto-Lab WebGL2 Cook-Torrance GGX PBR 3D Sim-to-Real Digital Twin Studio across all 55 protocols" width="100%">
+</a>
+
+<sub><b>Interactive WebGL2 GGX-PBR 3D Sim-to-Real Digital Twin Studio</b> — click the preview above to explore all <b>55 / 55 protocols</b> across <b>7 families</b> (<code>1,760</code> Monte-Carlo hardware rollouts, Omniverse Replicator RGB-D/COCO sensor PIP, 96/384-well spatial tensor heatmaps, coupled ODE + 90% conformal bands, Lean 4 <code>FuzzyLabIR</code> + <code>TwinJEPA</code> fault repair, and 1-click OpenUSD <code>#usda 1.0</code> export).</sub>
 
 </div>
+
+## 3D Sim-to-Real Digital Twin Studio (All 55 Protocols)
+
+[`autolab.virtual_world`](autolab/virtual_world/) simulates **100% of the Auto-Lab protocol catalog (`55` protocols $\times$ `32` stochastic hardware Monte-Carlo trials = `1,760` continuous-time trajectories)** by coupling tapered-nozzle Hagen-Poiseuille air-cushion fluidics, Peclet convective-jet homogenization, A-stable Peltier/sample lumped thermodynamics, Fickian-Antoine cylindrical-headspace evaporation, Arrhenius/Hill/qPCR/Monod reaction kinetics, meniscus Beer-Lambert/Mie optical readouts, 10-substep symplectic cylindrical Bessel `(1,1)` free-surface slosh under `ZVD` input shaping, `14-DoF` Microduck wet-floor `LIPM-ZMP` locomotion (`ONNX W8A8` `0.075 ms` + `STS3215` `120 B` `SYNC_WRITE`), and pre-hardware Lean 4 / `FuzzyLabIR` verification + `TwinJEPA` repair:
+
+| Protocol Family | Count | MC Rollouts | Mean Assay $Z'$ | Mean $\%CV$ | Max Bessel $\eta / h$ | Lean 4 / `TwinJEPA` Outcome |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **I. Biochemical Twins** (`examples/twins/*.json`) | `24` | `768` | `0.931` | `1.34%` | `0.068` | `24 / 24` VERIFIED GO |
+| **II. Opentrons OT-2 & Flex** (`YAML` + JSON `v6/v7/v8`) | `9` | `288` | `0.906` | `1.65%` | `0.063` | `9 / 9` VERIFIED GO |
+| **III. Fault Rehearsal** (`examples/rehearsal/*.json`) | `6` | `192` | `0.882` | `1.35%` | `0.068` | `5 / 5` Faults Repaired (`1 / 1` Valid GO) |
+| **IV. Multi-Instrument Workcell Campaigns** (`labshift`) | `11` | `352` | `0.930` | `1.60%` | `0.174` | `11 / 11` VERIFIED GO |
+| **V. Protein Purification Bioprocess** (`Ni-NTA IMAC`, `mAb Protein-A`) | `2` | `64` | `0.938` | `1.55%` | `0.181` | `2 / 2` VERIFIED GO |
+| **VI. Chemputer XDL & Materials SDL** (`Suzuki`, `AuNP LSPR`) | `2` | `64` | `0.928` | `1.64%` | `0.091` | `2 / 2` VERIFIED GO |
+| **VII. Embodied Full-Loop Sim-to-Real** (`OT-Flex -> Microduck -> Dual-UR5e`) | `1` | `32` | `0.947` | `1.14%` | `0.193` | `1 / 1` VERIFIED GO (`ZMP >= 22.4 mm`) |
+| **Total / Catalog Aggregate** | **`55`** | **`1,760`** | **`0.9206`** | **`1.457%`** | **`0.1932` (`< 1.0`)** | **`55 / 55` Safe (`0` Post-Shield Violations)** |
+
+- **Live WebGL2 3D Studio**: [`https://yaniguan.github.io/auto-lab/sim/`](https://yaniguan.github.io/auto-lab/sim/) (also embedded live on the [project homepage](https://yaniguan.github.io/auto-lab/))
+- **Rebuild locally**: `python scripts/build_protocol_sim_studio.py` -> writes [`docs/sim_studio/index.html`](docs/sim_studio/index.html) and [`site/sim/index.html`](site/sim/index.html)
 
 ## Layout
 
@@ -48,6 +73,7 @@ flowchart LR
 | `autolab.decision.sourcing` | `buy-or-make` | Make-vs-buy triage: stock lookup, retrosynthesis routes, cost bounds |
 | `autolab.decision.attrib` | `lab-attrib` | Post-run attribution: spectral/XRD deconvolution, blame, certified negative ledger |
 | `autolab.decision.atlas` | `lab-automation-atlas` | Curated lab-automation atlas with SPDX license and link checks |
+| `autolab.virtual_world` | (new) | OpenUSD / Isaac Sim 14-DoF Microduck SIL, coupled 55-protocol multi-physics engine, WebGL2 PBR 3D Studio |
 
 `labfill` (GPU sequence packing) was not carried over: its checker duplicated the rehearsal twin and its
 packing code belongs with the post-training work in `labbench-posttrain`.
@@ -63,9 +89,10 @@ autolab/
   protocol/    assay protocol IR
   rehearsal/   deck-state twin; gate/ and twins/ sub-packages
   schedule/    instrument scheduling
-  hardware/    opentrons/, motion/, acoustic/, edge/, hal.py
-  decision/    design/, why/, sourcing/, attrib/, atlas/, memory.py
-  cli.py       the single `autolab` entry point
+  hardware/      opentrons/, motion/, acoustic/, edge/, hal.py
+  decision/      design/, why/, sourcing/, attrib/, atlas/, memory.py
+  virtual_world/ OpenUSD URDF/SimReady scene builder, 55-protocol multi-physics & Sim-to-Real engine
+  cli.py         the single `autolab` entry point
 examples/      rehearsal, opentrons and error-twin inputs
 tests/         one folder per module
 lean/          AutoLabLean proofs (Lean 4)
