@@ -8,6 +8,9 @@ from pathlib import Path
 import pytest
 
 from autolab.virtual_world import (
+    LABWARE_MATERIAL_CATALOG,
+    REAGENT_CATALOG,
+    TIP_MATERIAL_CATALOG,
     antoine_psat_pa,
     arrhenius_enzyme_rate,
     audit_and_repair_protocol,
@@ -148,11 +151,42 @@ def test_multiphysics_monte_carlo_conformal_bounds_across_all_55_protocols() -> 
     assert res_384.active_wells == ("P21", "P22", "P23", "P24")
 
 
+def test_reagent_material_duration_and_instrument_counterfactual_physics() -> None:
+    assert len(REAGENT_CATALOG) >= 6
+    assert len(LABWARE_MATERIAL_CATALOG) >= 5
+    assert len(TIP_MATERIAL_CATALOG) >= 3
+
+    # 1. Viscous 50% glycerol increases under-delivery vs aqueous PBS; PTFE tip & slower aspiration mitigate it;
+    #    positive-displacement piston eliminates compressible air-cushion & film retention bias.
+    _, bias_pbs = compute_pipette_air_cushion_shift_ul(50.0, 25.0, "p300_single_gen2", reagent_id="aqueous_pbs")
+    _, bias_gly_pp = compute_pipette_air_cushion_shift_ul(
+        50.0, 25.0, "p300_single_gen2", reagent_id="glycerol_50_mastermix", tip_material_id="virgin_pp_tip", aspiration_time_s=0.35
+    )
+    _, bias_gly_ptfe_slow = compute_pipette_air_cushion_shift_ul(
+        50.0, 25.0, "p300_single_gen2", reagent_id="glycerol_50_mastermix", tip_material_id="low_retention_ptfe_tip", aspiration_time_s=2.0
+    )
+    deliv_pos, bias_pos = compute_pipette_air_cushion_shift_ul(
+        50.0, 25.0, "positive_displacement", reagent_id="glycerol_50_mastermix"
+    )
+    assert abs(bias_gly_pp) > abs(bias_pbs) * 3.0
+    assert abs(bias_gly_ptfe_slow) < abs(bias_gly_pp) * 0.35
+    assert deliv_pos == pytest.approx(50.0, abs=1e-9) and bias_pos == pytest.approx(0.0, abs=1e-9)
+
+    # 2. Volatile 80% ethanol evaporates significantly faster than aqueous PBS, while DMSO evaporates slower.
+    ev_pbs = compute_evaporation_rate_ul_s(37.0, 100.0, 96, rh=0.65, sealed=False, reagent_id="aqueous_pbs")
+    ev_etoh = compute_evaporation_rate_ul_s(37.0, 100.0, 96, rh=0.65, sealed=False, reagent_id="ethanol_80_wash")
+    ev_dmso = compute_evaporation_rate_ul_s(37.0, 100.0, 96, rh=0.65, sealed=False, reagent_id="dmso_100_stock")
+    assert ev_etoh > ev_pbs * 2.5
+    assert ev_dmso < ev_pbs * 0.15
+
+
 def test_built_webgl2_studio_contains_pbr_shaders_and_55_protocols() -> None:
     studio_html = Path(__file__).resolve().parents[1] / "docs" / "sim_studio" / "index.html"
     assert studio_html.exists()
     text = studio_html.read_text(encoding="utf-8")
     assert "#version 300 es" in text
+    assert "solveUR5eIK" in text
+    assert "simulateLiveProtocol" in text
     assert "autolab-55-protocol-multiphysics-sim2real/v1" in text
     assert "embodied/microduck_ur5e_opentrons_closed_loop_assay" in text
     assert "rehearsal/broken_tip_reuse" in text

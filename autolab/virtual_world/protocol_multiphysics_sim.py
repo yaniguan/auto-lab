@@ -118,6 +118,154 @@ class LeanFuzzySafetyAudit:
 
 
 @dataclass(frozen=True)
+class ReagentSpec:
+    """First-principles fluid & biochemical properties for interactive reagent swapping."""
+
+    reagent_id: str
+    label: str
+    density_kg_m3: float
+    viscosity_mult: float
+    surface_tension_n_m: float
+    psat_mult: float
+    freeze_temp_c: float
+    t_opt_c: float
+    t_melt_c: float
+    is_organic: bool
+    rgb: tuple[float, float, float]
+
+
+@dataclass(frozen=True)
+class LabwareMaterialSpec:
+    """Wall thermal conductivity, adsorption, and solvent/thermal limits of labware materials."""
+
+    material_id: str
+    label: str
+    k_wall_w_mk: float
+    tau_thermal_mult: float
+    max_temp_c: float
+    adsorption_loss_frac: float
+    solvent_resistant: bool
+
+
+@dataclass(frozen=True)
+class TipMaterialSpec:
+    """Surface energy, viscous wall-film retention, and LLS precision of pipette tip materials."""
+
+    tip_material_id: str
+    label: str
+    film_retention_pct: float
+    cv_noise_mult: float
+
+
+REAGENT_CATALOG: dict[str, ReagentSpec] = {
+    "aqueous_pbs": ReagentSpec(
+        "aqueous_pbs",
+        "Aqueous PBS / Tris Buffer",
+        1005.0,
+        1.00,
+        0.0720,
+        1.00,
+        0.0,
+        37.0,
+        64.0,
+        False,
+        (0.22, 0.74, 0.97),
+    ),
+    "glycerol_50_mastermix": ReagentSpec(
+        "glycerol_50_mastermix",
+        "50% Glycerol Enzyme Mastermix",
+        1126.0,
+        6.20,
+        0.0660,
+        0.48,
+        -22.0,
+        37.0,
+        63.0,
+        False,
+        (0.66, 0.52, 0.98),
+    ),
+    "ethanol_80_wash": ReagentSpec(
+        "ethanol_80_wash",
+        "80% Ethanol Volatile Wash / SPRI",
+        843.0,
+        1.35,
+        0.0245,
+        2.65,
+        -56.0,
+        25.0,
+        78.0,
+        False,
+        (0.24, 0.90, 0.78),
+    ),
+    "dmso_100_stock": ReagentSpec(
+        "dmso_100_stock",
+        "100% DMSO Compound Stock",
+        1100.0,
+        2.24,
+        0.0435,
+        0.08,
+        18.5,
+        30.0,
+        110.0,
+        True,
+        (0.96, 0.72, 0.22),
+    ),
+    "thermolabile_cas9_igg": ReagentSpec(
+        "thermolabile_cas9_igg",
+        "Thermolabile Cas9 RNP / mAb IgG",
+        1012.0,
+        1.45,
+        0.0580,
+        0.95,
+        0.0,
+        37.0,
+        54.0,
+        False,
+        (0.20, 0.88, 0.56),
+    ),
+    "thermostable_taq_kod": ReagentSpec(
+        "thermostable_taq_kod",
+        "Thermostable Taq / KOD Polymerase",
+        1008.0,
+        1.25,
+        0.0680,
+        0.96,
+        0.0,
+        72.0,
+        97.5,
+        False,
+        (0.98, 0.44, 0.52),
+    ),
+}
+
+LABWARE_MATERIAL_CATALOG: dict[str, LabwareMaterialSpec] = {
+    "pp_standard": LabwareMaterialSpec(
+        "pp_standard", "Polypropylene (PP) Standard Plate", 0.22, 1.00, 121.0, 0.0180, True
+    ),
+    "ps_high_bind": LabwareMaterialSpec(
+        "ps_high_bind", "Polystyrene (PS) High-Bind Optical", 0.14, 1.48, 65.0, 0.0040, False
+    ),
+    "lobind_fluoropolymer": LabwareMaterialSpec(
+        "lobind_fluoropolymer", "LoBind Fluoropolymer / Siliconized PP", 0.24, 0.94, 121.0, 0.0015, True
+    ),
+    "quartz_uv_coc": LabwareMaterialSpec(
+        "quartz_uv_coc", "Quartz / UV-Star Cyclo-Olefin (COC)", 1.38, 0.42, 130.0, 0.0080, True
+    ),
+    "ptfe_borosilicate": LabwareMaterialSpec(
+        "ptfe_borosilicate", "PTFE / Borosilicate Chemputer Reactor", 1.15, 0.50, 220.0, 0.0010, True
+    ),
+}
+
+TIP_MATERIAL_CATALOG: dict[str, TipMaterialSpec] = {
+    "virgin_pp_tip": TipMaterialSpec("virgin_pp_tip", "Standard Virgin PP Tip", 1.25, 1.00),
+    "low_retention_ptfe_tip": TipMaterialSpec("low_retention_ptfe_tip", "Low-Retention PTFE Tip", 0.18, 0.86),
+    "conductive_carbon_lls_tip": TipMaterialSpec(
+        "conductive_carbon_lls_tip", "Conductive Carbon Capacitive LLS Tip", 0.35, 0.62
+    ),
+}
+
+
+@dataclass(frozen=True)
 class ProtocolSimulationResult:
     """Full multi-physics, kinematic, formal-verification & Monte-Carlo Sim-to-Real output."""
 
@@ -166,6 +314,11 @@ class ProtocolSimulationResult:
     pipetting_air_cushion_bias_pct: float
     onnx_w8a8_step_latency_ms: float
     sts3215_packets_verified: int
+    raw_steps: tuple[dict[str, Any], ...] = ()
+    initial_reservoirs_ul: dict[str, float] = field(default_factory=dict)
+    default_reagent_id: str = "aqueous_pbs"
+    default_labware_material: str = "pp_standard"
+    default_tip_material: str = "virgin_pp_tip"
 
 
 # ---------------------------------------------------------------------------
@@ -196,25 +349,38 @@ def compute_pipette_air_cushion_shift_ul(
     target_vol_ul: float,
     temp_c: float,
     pipette_model: str = "p300_single_gen2",
+    *,
+    reagent_id: str = "aqueous_pbs",
+    tip_material_id: str = "virgin_pp_tip",
+    aspiration_time_s: float = 0.45,
 ) -> tuple[float, float]:
     """Return `(delivered_vol_ul, relative_bias_pct)` from Hagen-Poiseuille + hydrostatic air-cushion model."""
     if target_vol_ul <= 0.0:
         return 0.0, 0.0
-    is_p20 = "p20" in pipette_model.lower() or "10ul" in pipette_model.lower()
-    v_dead_ul = 28.0 if is_p20 else 340.0
+    reag = REAGENT_CATALOG.get(reagent_id, REAGENT_CATALOG["aqueous_pbs"])
+    tip_mat = TIP_MATERIAL_CATALOG.get(tip_material_id, TIP_MATERIAL_CATALOG["virgin_pp_tip"])
+    low_model = pipette_model.lower()
+    is_pos_disp = "positive_displacement" in low_model or "piston" in low_model or "chemputer" in low_model
+    is_p20 = "p20" in low_model or "10ul" in low_model
+    v_dead_ul = 0.0 if is_pos_disp else (28.0 if is_p20 else 340.0)
     r_tip_m = 0.00022 if is_p20 else 0.00042
     # Exact analytical Hagen-Poiseuille effective throat length L_eff = r_tip / (3 * tan(theta))
     # for a tapered conical polypropylene pipette tip (half-angle theta ~ 2.1 deg)
     l_tip_m = 0.0021 if is_p20 else 0.0038
-    q_m3_s = (target_vol_ul * 1e-9) / 0.45  # aspiration flow rate
-    mu = water_viscosity_pa_s(temp_c)
+    t_asp = max(0.15, float(aspiration_time_s))
+    q_m3_s = (target_vol_ul * 1e-9) / t_asp
+    mu = water_viscosity_pa_s(temp_c) * reag.viscosity_mult
     dp_visc = (8.0 * mu * l_tip_m * q_m3_s) / (math.pi * (r_tip_m ** 4))
     h_col_m = min(0.038, 0.006 + (target_vol_ul / 300.0) * 0.026)
-    dp_hydro = 1005.0 * GRAVITY_M_S2 * h_col_m
+    dp_hydro = reag.density_kg_m3 * GRAVITY_M_S2 * h_col_m
     # Air cushion expands slightly under vacuum head -(dp_hydro + dp_visc)
     dv_ul = -v_dead_ul * ((dp_hydro + dp_visc) / P_ATM_PA)
+    # Viscous tip wall-film retention loss (scales with excess viscosity above water, mitigated by PTFE tips)
+    if reag.viscosity_mult > 1.35 and not is_pos_disp:
+        film_loss_frac = (tip_mat.film_retention_pct * 0.01) * min(3.5, (reag.viscosity_mult - 1.0) / 2.2)
+        dv_ul -= target_vol_ul * film_loss_frac
     # Out-of-range under-volume penalty on P300 (< 20 uL)
-    if not is_p20 and target_vol_ul < 20.0:
+    if not is_p20 and not is_pos_disp and target_vol_ul < 20.0:
         dv_ul -= 0.045 * (20.0 - target_vol_ul)
     delivered = max(0.05, target_vol_ul + dv_ul)
     bias_pct = 100.0 * (delivered - target_vol_ul) / max(target_vol_ul, 1e-6)
@@ -247,12 +413,15 @@ def compute_evaporation_rate_ul_s(
     plate_format: int = 96,
     rh: float = 0.72,
     sealed: bool = False,
+    *,
+    reagent_id: str = "aqueous_pbs",
 ) -> float:
     """Fickian headspace + lid boundary-layer diffusive evaporation rate in uL/s.
 
     Calibrated to Corning 96/384-well flat-bottom geometry (well depth H = 10.67 / 11.56 mm,
     r = 3.43 / 1.82 mm), reproducing experimental ~1.6-2.4 uL/hr/well at 37 C unsealed.
     """
+    reag = REAGENT_CATALOG.get(reagent_id, REAGENT_CATALOG["aqueous_pbs"])
     seal_factor = 0.992 if sealed else 0.0
     r_well_m = 0.00343 if plate_format == 96 else 0.00182
     h_well_m = 0.01067 if plate_format == 96 else 0.01156
@@ -262,10 +431,10 @@ def compute_evaporation_rate_ul_s(
     l_eff_m = (h_well_m - h_liq_m) + 0.7854 * r_well_m + 0.0125
     t_k = max(274.15, float(temp_c) + 273.15)
     d_vap = vapor_diffusivity_m2_s(temp_c)
-    p_sat = antoine_psat_pa(temp_c)
+    p_sat = antoine_psat_pa(temp_c) * reag.psat_mult
     c_sat_kg_m3 = (M_WATER_KG_MOL * p_sat) / (R_GAS_J_MOL_K * t_k)
     dm_kg_s = (area_m2 * d_vap / l_eff_m) * c_sat_kg_m3 * max(0.0, 1.0 - rh) * (1.0 - seal_factor)
-    return float(dm_kg_s * 1.0e6)
+    return float((dm_kg_s / (reag.density_kg_m3 / 1000.0)) * 1.0e6)
 
 
 def arrhenius_enzyme_rate(temp_c: float, t_opt_c: float = 37.0, t_melt_c: float = 62.0) -> float:
@@ -1245,7 +1414,14 @@ def _run_single_realization(
                 "source": st.source,
                 "dest": st.dest,
                 "volume_ul": round(st.volume_ul, 2),
+                "mix_cycles": st.mix_cycles,
+                "target_temp_c": round(st.temp_c, 2),
                 "temp_c": round(t_liq, 2),
+                "duration_s": round(dur, 2),
+                "rpm_or_rcf": round(st.rpm_or_rcf, 1),
+                "wavelength_nm": st.wavelength_nm or proto.wavelength_nm,
+                "pipette_model": st.pipette_model,
+                "new_tip": st.new_tip,
                 "t_start_s": round(t_start, 2),
                 "t_end_s": round(t_cur, 2),
                 "sealed": st.sealed,
@@ -1408,6 +1584,23 @@ def simulate_protocol_multiphysics(
         zmp_margin_mm_trace=tuple(round(float(x), 2) for x in zm_grid),
         clearance_mm_trace=tuple(round(float(x), 2) for x in cl_grid),
         step_timeline=tuple(nom["events"]),
+        raw_steps=tuple(asdict(s) for s in proto.steps),
+        initial_reservoirs_ul=dict(proto.initial_reservoirs_ul),
+        default_reagent_id=(
+            "thermostable_taq_kod"
+            if proto.kinetic_regime == "pcr_thermal_cycling"
+            else (
+                "thermolabile_cas9_igg"
+                if "crispr" in proto.protocol_id or "mab" in proto.protocol_id or "elisa" in proto.protocol_id
+                else ("dmso_100_stock" if "ic50" in proto.protocol_id or "xdl" in proto.protocol_id else "aqueous_pbs")
+            )
+        ),
+        default_labware_material=(
+            "ptfe_borosilicate"
+            if proto.family == "chem_sdl_xdl"
+            else ("ps_high_bind" if "elisa" in proto.protocol_id else "pp_standard")
+        ),
+        default_tip_material="low_retention_ptfe_tip" if "gibson" in proto.protocol_id else "virgin_pp_tip",
         lean_audit=lean_audit,
         mc_trials=mc_trials,
         assay_z_prime=round(z_prime, 4),
