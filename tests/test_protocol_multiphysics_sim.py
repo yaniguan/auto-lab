@@ -180,7 +180,11 @@ def test_reagent_material_duration_and_instrument_counterfactual_physics() -> No
     assert ev_dmso < ev_pbs * 0.15
 
 
-def test_built_webgl2_studio_contains_pbr_shaders_and_55_protocols() -> None:
+def test_built_webgl2_studio_contains_pbr_shaders_and_55_protocols(tmp_path: Path) -> None:
+    import re
+    import shutil
+    import subprocess
+
     studio_html = Path(__file__).resolve().parents[1] / "docs" / "sim_studio" / "index.html"
     assert studio_html.exists()
     text = studio_html.read_text(encoding="utf-8")
@@ -190,3 +194,13 @@ def test_built_webgl2_studio_contains_pbr_shaders_and_55_protocols() -> None:
     assert "autolab-55-protocol-multiphysics-sim2real/v1" in text
     assert "embodied/microduck_ur5e_opentrons_closed_loop_assay" in text
     assert "rehearsal/broken_tip_reuse" in text
+
+    # Compile-check every inline <script> block via `node --check` when Node.js is available
+    scripts = re.findall(r"<script>(.*?)</script>", text, flags=re.DOTALL)
+    assert len(scripts) >= 2
+    node_bin = shutil.which("node")
+    if node_bin:
+        js_file = tmp_path / "studio_bundle_check.js"
+        js_file.write_text("\n;\n".join(scripts), encoding="utf-8")
+        proc = subprocess.run([node_bin, "--check", str(js_file)], capture_output=True, text=True, check=False)
+        assert proc.returncode == 0, f"JavaScript SyntaxError in studio HTML:\n{proc.stderr}"

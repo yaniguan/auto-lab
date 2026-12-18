@@ -1358,7 +1358,7 @@
           const st = workingSteps[selectedEditIdx];
           if (!st) return;
           if (b.dataset.durmult) st.duration_s = Math.max(0.5, Math.round(st.duration_s * parseFloat(b.dataset.durmult) * 10) / 10);
-          if (b.dataset.duradd) st.duration_s = Math.round((st.duration_s + parseFloat(b.dataset.duradd)) * 10) / 10);
+          if (b.dataset.duradd) st.duration_s = Math.round((st.duration_s + parseFloat(b.dataset.duradd)) * 10) / 10;
           inpStepDur.value = st.duration_s;
           applyStepEditFromInputs();
         });
