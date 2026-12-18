@@ -260,7 +260,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <span id="timeLabel" class="text-[11px] mono text-slate-300 whitespace-nowrap">t=0.0s / 70.9m</span>
         </div>
 
-        <!-- Row 2: LIVE INTERACTIVE STEP & CONDITION WORKBENCH (延长操作时间 · 换仪器 · 换试剂 · 换条件 · 换材料) -->
+        <!-- Row 2: LIVE INTERACTIVE STEP & CONDITION WORKBENCH (Duration, Instrument, Reagent, Conditions, Materials) -->
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
@@ -275,7 +275,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
           <!-- 5-Dimension Interactive Parameter Grid -->
           <div class="grid grid-cols-12 gap-2 text-[11px]">
-            <!-- (1) 延长/修改操作时间 Duration -->
+            <!-- (1) Step Duration -->
             <div class="col-span-12 sm:col-span-6 p-2 rounded bg-slate-950/90 border border-slate-800/90 space-y-1">
               <div class="flex items-center justify-between text-slate-400">
                 <span class="font-medium text-slate-200">⏱ Operation Duration (s)</span>
@@ -292,7 +292,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               </div>
             </div>
 
-            <!-- (2) 换仪器 Swap Instrument -->
+            <!-- (2) Swap Step Instrument -->
             <div class="col-span-12 sm:col-span-6 p-2 rounded bg-slate-950/90 border border-slate-800/90 space-y-1">
               <div class="flex items-center justify-between text-slate-400">
                 <span class="font-medium text-slate-200">🤖 Step Instrument / Robot</span>
@@ -314,7 +314,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               </select>
             </div>
 
-            <!-- (3) 换条件 Experimental Conditions (Volume, Temp, Mix/RPM, Dest Well, Seal) -->
+            <!-- (3) Experimental Conditions (Volume, Temp, Mix/RPM, Dest Well, Seal) -->
             <div class="col-span-12 p-2 rounded bg-slate-950/90 border border-slate-800/90 grid grid-cols-2 sm:grid-cols-5 gap-2">
               <label class="space-y-0.5">
                 <span class="text-[10px] text-slate-400 block">🌡 Step Temp (°C)</span>
@@ -340,7 +340,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               </div>
             </div>
 
-            <!-- (4) 换试剂 Swap Reagent + (5) 换材料 Swap Plate & Tip Materials -->
+            <!-- (4) Swap Reagent + (5) Swap Plate & Tip Materials -->
             <div class="col-span-12 sm:col-span-4 p-2 rounded bg-slate-950/90 border border-slate-800/90 space-y-1">
               <span class="text-[10.5px] font-medium text-slate-200 block">🧪 Reagent / Liquid Class</span>
               <select id="selReagent" class="w-full ctrl-input">
