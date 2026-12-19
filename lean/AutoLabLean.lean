@@ -11,3 +11,4 @@ import AutoLabLean.Examples
 import AutoLabLean.FuzzyIR
 import AutoLabLean.ProtocolDSL
 import AutoLabLean.Protocols
+import AutoLabLean.ProtoIR

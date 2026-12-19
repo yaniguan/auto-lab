@@ -1,0 +1,674 @@
+{
+ "summary": {
+  "n_references": 35,
+  "syntactic_round_trip": 35,
+  "lean_round_trip": 35,
+  "check_true": 34,
+  "check_as_expected": 35,
+  "vacuous_references": [
+   "protocol_library:30174a"
+  ],
+  "tampered_total": 109,
+  "tampered_rejected": 109,
+  "tampered_by_kind": {
+   "empty_plan": [
+    35,
+    35
+   ],
+   "truncated": [
+    34,
+    34
+   ],
+   "relabeled_resource": [
+    35,
+    35
+   ],
+   "dropped_hole_obligation": [
+    1,
+    1
+   ],
+   "reordered_transfers": [
+    4,
+    4
+   ]
+  },
+  "total_steps": 6577,
+  "wall_seconds": 131.4
+ },
+ "rows": [
+  {
+   "protocol_id": "protocol_library:00222e-dd",
+   "steps": 42,
+   "wells": 30,
+   "holes": 1,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.75,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false,
+    "dropped_hole_obligation": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:00c517-pt2",
+   "steps": 4,
+   "wells": 2,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.42,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:022a99",
+   "steps": 52,
+   "wells": 96,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.68,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:02b308",
+   "steps": 616,
+   "wells": 308,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 2.81,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:0556be-bmda",
+   "steps": 1084,
+   "wells": 45,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 3.42,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false,
+    "reordered_transfers": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:056f47",
+   "steps": 72,
+   "wells": 26,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.65,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false,
+    "reordered_transfers": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:05f673",
+   "steps": 7,
+   "wells": 3,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.46,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:060c4f",
+   "steps": 40,
+   "wells": 32,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.75,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:06ab09",
+   "steps": 33,
+   "wells": 22,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.53,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:075bee",
+   "steps": 300,
+   "wells": 97,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 1.08,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:079db2",
+   "steps": 258,
+   "wells": 172,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 1.2,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:09cdbe",
+   "steps": 12,
+   "wells": 6,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.4,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:0bd707",
+   "steps": 672,
+   "wells": 170,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 2.08,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:0df680",
+   "steps": 378,
+   "wells": 36,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 1.25,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:0f7910",
+   "steps": 8,
+   "wells": 4,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.41,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:1601a9",
+   "steps": 95,
+   "wells": 25,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.75,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:17cb2d",
+   "steps": 52,
+   "wells": 50,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.53,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:18050b",
+   "steps": 120,
+   "wells": 80,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.95,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:18e62e",
+   "steps": 240,
+   "wells": 96,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 1.0,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:1980cd",
+   "steps": 28,
+   "wells": 25,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.43,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:1c8468",
+   "steps": 4,
+   "wells": 3,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.45,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:1dec68",
+   "steps": 288,
+   "wells": 192,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 1.45,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:1f8b55",
+   "steps": 344,
+   "wells": 116,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 1.31,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:274d2a",
+   "steps": 7,
+   "wells": 6,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.35,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:2942dd",
+   "steps": 920,
+   "wells": 186,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 2.77,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:2ee5be",
+   "steps": 194,
+   "wells": 99,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 1.2,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:30174a",
+   "steps": 2,
+   "wells": 0,
+   "holes": 0,
+   "expected_check": false,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.44,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": false,
+   "tampered": {
+    "empty_plan": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:3359a5",
+   "steps": 9,
+   "wells": 6,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.5,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:33y0f3",
+   "steps": 190,
+   "wells": 100,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.91,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false,
+    "reordered_transfers": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:37de37",
+   "steps": 20,
+   "wells": 6,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.43,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false,
+    "reordered_transfers": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:4175de",
+   "steps": 3,
+   "wells": 2,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.39,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:470d8c",
+   "steps": 80,
+   "wells": 73,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.66,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:49b828",
+   "steps": 196,
+   "wells": 97,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.91,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:4b76c0",
+   "steps": 5,
+   "wells": 4,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.49,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  },
+  {
+   "protocol_id": "protocol_library:4e4c0c",
+   "steps": 202,
+   "wells": 64,
+   "holes": 0,
+   "expected_check": true,
+   "syntactic_round_trip": true,
+   "lean_seconds": 0.89,
+   "lean_rc": 0,
+   "lean_round_trip": true,
+   "check": true,
+   "tampered": {
+    "empty_plan": false,
+    "truncated": false,
+    "relabeled_resource": false
+   },
+   "pass": true
+  }
+ ]
+}

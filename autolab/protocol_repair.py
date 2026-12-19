@@ -211,10 +211,55 @@ def liquid_flow(steps: Sequence[Step]) -> Counter[tuple[Any, ...]]:
     return flow
 
 
+def final_state(program: RepairProgram) -> dict[int, tuple[int, int, bool]]:
+    """Per-well final `(vol, soluteAmt, hasSample)` from the twin, not just the volume."""
+    wmap = replay_cap_rehearsal(
+        program.pip_min, program.pip_max, program.proto_hash, program.failed_hashes, program.wells, program.steps
+    )[1]
+    return {wid: (int(w["vol"]), int(w.get("soluteAmt", 0)), bool(w.get("hasSample", False))) for wid, w in wmap.items()}
+
+
+# Steps that change or depend on a well's liquid. Tip handling (pick, drop) and state preparation
+# (seal, unseal, thaw) are checked by the gate and may be inserted by a repair without changing the
+# experiment, so they are left out of the per-well trace.
+_TRACE_OPS = _FLOW_OPS | {"mix", "inc", "ret", "waste", "asp", "disp"}
+
+
+def well_traces(steps: Sequence[Step]) -> dict[Any, tuple[tuple[Any, ...], ...]]:
+    """Order of liquid operations seen by each well.
+
+    Two step lists with equal traces differ only by swaps of steps that share no well, that is,
+    steps that commute. Any reordering of two steps that touch a common well changes that well's trace.
+    """
+    traces: dict[Any, list[tuple[Any, ...]]] = {}
+    for st in steps:
+        op = st[0]
+        if op not in _TRACE_OPS:
+            continue
+        if op in _FLOW_OPS:
+            for well, role, other in ((st[1], "src", st[2]), (st[2], "dst", st[1])):
+                t = traces.setdefault(well, [])
+                if t and t[-1][:3] == (op, role, other):
+                    # A transfer split into several strokes (pipette limit) is one transfer.
+                    t[-1] = (op, role, other, t[-1][3] + int(st[3]))
+                else:
+                    t.append((op, role, other, int(st[3])))
+        else:
+            traces.setdefault(st[1], []).append(tuple(st))
+    return {w: tuple(t) for w, t in traces.items()}
+
+
 def reference_equivalent(repaired: RepairProgram, reference: RepairProgram) -> bool:
-    """Same per-well final volumes and same liquid flow as the reference."""
-    return liquid_flow(repaired.steps) == liquid_flow(reference.steps) and final_volumes(repaired) == final_volumes(
-        reference
+    """Same liquid flow, same per-well operation order and same final well state as the reference.
+
+    The final state compares volume, solute amount and sample presence. The per-well trace makes the
+    check order-aware: reordering two steps that share a well (for example the transfers of a serial
+    dilution) is never equivalent, while steps on disjoint wells may commute.
+    """
+    return (
+        liquid_flow(repaired.steps) == liquid_flow(reference.steps)
+        and well_traces(repaired.steps) == well_traces(reference.steps)
+        and final_state(repaired) == final_state(reference)
     )
 
 
