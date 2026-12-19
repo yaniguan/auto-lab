@@ -2,6 +2,32 @@
 
 from __future__ import annotations
 
+from autolab.world_model.critic import (
+    CriticLoopResult,
+    CriticReport,
+    CriticThresholds,
+    default_rule_based_reviser,
+    evaluate_protocol_critic,
+    protocol_to_dict,
+    run_critic_loop,
+)
+from autolab.world_model.flywheel import (
+    MetricCalibrationParams,
+    WetLabResidualCalibrator,
+    build_brain_context,
+    export_posttrain_preferences,
+    fit_wetlab_residual_calibrator,
+    records_to_jsonl,
+)
+from autolab.world_model.ledger import (
+    RolloutLedger,
+    RolloutRecord,
+    compute_protocol_diff,
+)
+from autolab.world_model.studio_server import (
+    StudioHTTPServer,
+    create_studio_server,
+)
 from autolab.world_model.counterfactual import (
     CounterfactualDOEResult,
     CounterfactualPerturbationEngine,
@@ -30,6 +56,12 @@ from autolab.world_model.jepa import (
     sigreg_loss_numpy,
     vicreg_loss_numpy,
 )
+from autolab.world_model.sim2real_bridge import (
+    Sim2RealRolloutSummary,
+    build_studio_world_model_calibration,
+    encode_protocol_steps_to_wm_arrays,
+    evaluate_protocol_sim2real_rollout,
+)
 from autolab.world_model.spec import (
     ACTION_TYPE_NAMES,
     D_ACTION_DEFAULT,
@@ -47,6 +79,24 @@ from autolab.world_model.spec import (
 )
 
 __all__ = [
+    "CriticLoopResult",
+    "CriticReport",
+    "CriticThresholds",
+    "MetricCalibrationParams",
+    "RolloutLedger",
+    "RolloutRecord",
+    "StudioHTTPServer",
+    "WetLabResidualCalibrator",
+    "build_brain_context",
+    "compute_protocol_diff",
+    "create_studio_server",
+    "default_rule_based_reviser",
+    "evaluate_protocol_critic",
+    "export_posttrain_preferences",
+    "fit_wetlab_residual_calibrator",
+    "protocol_to_dict",
+    "records_to_jsonl",
+    "run_critic_loop",
     "ACTION_TYPE_NAMES",
     "ActionConditionedJEPAWorldModel",
     "ClassicalRidgeBCBaseline",
@@ -69,7 +119,11 @@ __all__ = [
     "SplitConformalLatentGate",
     "StaticMaskedJEPA",
     "TrainOnlyRobustScaler",
+    "Sim2RealRolloutSummary",
     "WorldModelSpec",
+    "build_studio_world_model_calibration",
+    "encode_protocol_steps_to_wm_arrays",
+    "evaluate_protocol_sim2real_rollout",
     "WorldModelTrajectoryBundle",
     "assign_loao_split",
     "build_four_part_world_model_report",
