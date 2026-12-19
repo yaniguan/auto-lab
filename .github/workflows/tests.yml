@@ -64,6 +64,11 @@ jobs:
           cd lean
           lake build
           lake exe autolab-lean
+      - name: ProtoIR per-instance Lean check (35 references, round trip and tampered plans)
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          python -m pip install -e .
+          python scripts/protoir_lean_check.py
       - name: Verify Python <-> Lean 4 kernel parity & zero-sorry audit
         env:
           AUTOLAB_REQUIRE_LEAN: "1"

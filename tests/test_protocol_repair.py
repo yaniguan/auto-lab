@@ -172,3 +172,48 @@ def test_protocol_repair_results_integrity() -> None:
     assert set(res["arms_not_run"]) == {"text_model_no_feedback", "text_model_receipt_guided"}
     hz = res["true_hazards_templated"]
     assert hz["n"] == 12 and hz["n_gate_allowed_after_repair"] == sum(r["gate_allowed_after_repair"] for r in hz["rows"])
+
+
+def _three_well_dilution():
+    from autolab.protocol_repair import RepairProgram
+
+    def well(wid, vol, solute, sample, buffer):
+        return {"wellId": wid, "vol": vol, "cap": 3000, "deadVol": 0, "soluteAmt": solute, "hasBuffer": buffer,
+                "hasSample": sample, "frozen": False, "sealed": False}
+
+    wells = (well(1, 2000, 2000, True, False), well(2, 1000, 0, False, True), well(3, 1000, 0, False, True))
+    ref_steps = (("pick",), ("xfer", 1, 2, 500), ("drop",), ("pick",), ("xfer", 2, 3, 500), ("drop",))
+    bad_steps = (("pick",), ("xfer", 2, 3, 500), ("drop",), ("pick",), ("xfer", 1, 2, 500), ("drop",))
+    ref = RepairProgram(10, 3000, 1, (), wells, ref_steps)
+    return ref, ref.with_steps(bad_steps)
+
+
+def test_reordered_serial_dilution_is_not_reference_equivalent():
+    from autolab.protocol_repair import final_state, reference_equivalent
+
+    ref, bad = _three_well_dilution()
+    assert ref.check().allowed and bad.check().allowed
+    assert final_state(ref)[3] != final_state(bad)[3]
+    assert reference_equivalent(ref, ref) is True
+    assert reference_equivalent(bad, ref) is False
+
+
+def test_steps_on_disjoint_wells_still_commute():
+    from autolab.protocol_repair import reference_equivalent
+
+    ref, _ = _three_well_dilution()
+    a = ref.with_steps((("pick",), ("mix", 1, 100, 2), ("mix", 3, 100, 2), ("drop",)))
+    b = ref.with_steps((("pick",), ("mix", 3, 100, 2), ("mix", 1, 100, 2), ("drop",)))
+    if a.check().allowed and b.check().allowed:
+        assert reference_equivalent(b, a) is True
+
+
+def test_no_adjacent_noncommuting_swap_of_a_reference_is_equivalent():
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "benchmarks" / "results" / "reference_swap_study.json"
+    d = json.loads(path.read_text())
+    assert d["n_references"] == 35
+    assert d["step"]["noncommuting_equivalent_new"] == 0
+    assert d["block"]["noncommuting_equivalent_new"] == 0

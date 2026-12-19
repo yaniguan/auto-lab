@@ -1,0 +1,26 @@
+{
+ "block": {
+  "commuting": 647,
+  "commuting_equivalent_new": 647,
+  "identical_after_swap": 0,
+  "noncommuting": 461,
+  "noncommuting_allowed": 452,
+  "noncommuting_allowed_equivalent_legacy": 452,
+  "noncommuting_equivalent_legacy": 453,
+  "noncommuting_equivalent_new": 0,
+  "swaps": 1108
+ },
+ "n_references": 35,
+ "runtime_sec": 23.63,
+ "step": {
+  "commuting": 4801,
+  "commuting_equivalent_new": 1545,
+  "identical_after_swap": 354,
+  "noncommuting": 1387,
+  "noncommuting_allowed": 1147,
+  "noncommuting_allowed_equivalent_legacy": 1147,
+  "noncommuting_equivalent_legacy": 1154,
+  "noncommuting_equivalent_new": 0,
+  "swaps": 6188
+ }
+}
