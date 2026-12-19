@@ -194,6 +194,11 @@ def test_built_webgl2_studio_contains_pbr_shaders_and_55_protocols(tmp_path: Pat
     assert "autolab-55-protocol-multiphysics-sim2real/v1" in text
     assert "embodied/microduck_ur5e_opentrons_closed_loop_assay" in text
     assert "rehearsal/broken_tip_reuse" in text
+    assert "btnRunRollout" in text
+    assert "selStepOp" in text
+    assert "inpStepSource" in text
+    assert "txtRawJson" in text
+    assert "world_model_calibration" in text
 
     # Compile-check every inline <script> block via `node --check` when Node.js is available
     scripts = re.findall(r"<script>(.*?)</script>", text, flags=re.DOTALL)
