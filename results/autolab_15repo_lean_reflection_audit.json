@@ -20,23 +20,23 @@
     "lab-feet"
   ],
   "hub_unified_lean_summary": {
-    "file_count": 15,
-    "line_count": 4325,
-    "def_count": 173,
-    "structure_count": 40,
-    "theorem_count": 72,
-    "genuine_algebraic_or_inductive_theorems": 48,
+    "file_count": 16,
+    "line_count": 4542,
+    "def_count": 192,
+    "structure_count": 47,
+    "theorem_count": 76,
+    "genuine_algebraic_or_inductive_theorems": 49,
     "inductive_multi_step_theorems": 11,
     "biconditional_spec_theorems": 5,
-    "shallow_boolean_projection_theorems": 17,
+    "shallow_boolean_projection_theorems": 20,
     "witness_or_counterexample_theorems": 2,
     "guard_witness_count": 40,
-    "bool_oracle_field_total": 57,
-    "high_illusion_bool_oracle_fields": 23,
+    "bool_oracle_field_total": 62,
+    "high_illusion_bool_oracle_fields": 26,
     "mechanical_cert_bool_fields": 18,
-    "internal_state_bool_fields": 16,
-    "numeric_totalization_points": 16,
-    "unguarded_or_truncating_totalization_risks": 6,
+    "internal_state_bool_fields": 18,
+    "numeric_totalization_points": 19,
+    "unguarded_or_truncating_totalization_risks": 9,
     "theorem_names_by_class": {
       "GENUINE_ALGEBRAIC_OR_INDUCTIVE": [
         "packIntoContext_respects_budget",
@@ -83,6 +83,7 @@
         "certified_negative_sound",
         "deep_ood_always_blocked",
         "accepted_outside_tau_is_bounded_probe",
+        "check_faithful",
         "shieldedStep_preserves_worldSafe",
         "shieldedTrajectory_never_crosses_boundary",
         "selectBestCertified_always_valid",
@@ -112,7 +113,10 @@
         "eval_only_blocked_from_training",
         "contested_claim_requires_experiment",
         "corrupted_run_never_poisons_memory",
-        "autonomous_mcp_requires_fresh_lean_proof"
+        "autonomous_mcp_requires_fresh_lean_proof",
+        "check_nonempty",
+        "check_resources",
+        "check_expect"
       ],
       "NONVACUITY_OR_COUNTEREXAMPLE_WITNESS": [
         "firstViolation_nil",
@@ -142,7 +146,10 @@
       "AssayTelemetry.tactileSeatedCleanly",
       "AssayTelemetry.posControlPassed",
       "AssayTelemetry.negControlBlankClean",
-      "AssayTelemetry.signalAboveActivityThresh"
+      "AssayTelemetry.signalAboveActivityThresh",
+      "Well.buf",
+      "Well.samp",
+      "Expect.samp"
     ],
     "totalization_risks_detail": [
       {
@@ -198,12 +205,39 @@
         "category": "UNGUARDED_NAT_SUBTRACTION",
         "is_risk": true,
         "snippet": "((n + 1) * (1000 - alphaPermille) + 999) / 1000"
+      },
+      {
+        "file": "lean/AutoLabLean/ProtoIR.lean",
+        "line": 98,
+        "decl": "take",
+        "operator": "/",
+        "category": "FLOOR_DIVISION_TRUNCATION_RISK",
+        "is_risk": true,
+        "snippet": "let moved := if w.vol == 0 then 0 else w.sol * v / w.vol"
+      },
+      {
+        "file": "lean/AutoLabLean/ProtoIR.lean",
+        "line": 99,
+        "decl": "take",
+        "operator": "Nat.sub (-)",
+        "category": "UNGUARDED_NAT_SUBTRACTION",
+        "is_risk": true,
+        "snippet": "({ w with vol := w.vol - v, sol := w.sol - moved }, moved)"
+      },
+      {
+        "file": "lean/AutoLabLean/ProtoIR.lean",
+        "line": 99,
+        "decl": "take",
+        "operator": "Nat.sub (-)",
+        "category": "UNGUARDED_NAT_SUBTRACTION",
+        "is_risk": true,
+        "snippet": "({ w with vol := w.vol - v, sol := w.sol - moved }, moved)"
       }
     ]
   },
   "standalone_15repo_pinned_summary": {
     "package_count": 15,
-    "live_git_siblings_audited": 15,
+    "live_git_siblings_audited": 0,
     "total_lean_files": 21,
     "total_lean_lines": 12382,
     "total_theorems": 460,
@@ -263,7 +297,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 631,
@@ -385,7 +419,7 @@
           }
         ]
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 2,
         "line_count": 542,
@@ -502,7 +536,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 510,
@@ -621,7 +655,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 1285,
@@ -763,7 +797,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 2,
         "line_count": 924,
@@ -940,7 +974,7 @@
           }
         ]
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 2,
         "line_count": 1604,
@@ -1127,7 +1161,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 2,
         "line_count": 461,
@@ -1236,7 +1270,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 3,
         "line_count": 1286,
@@ -1357,7 +1391,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 647,
@@ -1481,7 +1515,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 963,
@@ -1607,7 +1641,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 1235,
@@ -1754,7 +1788,7 @@
         ],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 406,
@@ -1874,7 +1908,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 783,
@@ -2009,7 +2043,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 535,
@@ -2101,7 +2135,7 @@
         "high_illusion_bool_fields_detail": [],
         "totalization_risks_detail": []
       },
-      "standalone_pinned_source": "live_git_pinned_sha",
+      "standalone_pinned_source": "committed_pinned_sha_snapshot",
       "standalone_pinned_audit": {
         "file_count": 1,
         "line_count": 570,
@@ -2175,239 +2209,5 @@
         "Sensor drift from chemical vapor corrosion, condensation on edge optical/current transducers, and novel fault modes inside the Mahalanobis inlier ellipsoid"
       ]
     }
-  ],
-  "demo_protocol_epistemic_partition": {
-    "protocol_title": "wetlab_text_protocol",
-    "step_count": 4,
-    "steps": [
-      {
-        "step_index": 0,
-        "step_id": "step_1",
-        "raw_step": "Thaw HEK293T cell pellet on ice and resuspend in 200 uL RNase-free lysis buffer at RT with 3 mix strokes.",
-        "formal_lean_obligations": [
-          {
-            "obligation_id": "step_1_exact_volume_and_solute_conservation",
-            "category": "discrete_volume_and_scaled_solute",
-            "target_repo": "lab-rehearsal",
-            "lean_invariant": "Totalization-guarded volume & scaled-picomole conservation (0 < src.vol, src.deadVol + v <= src.vol, dst.vol + v <= dst.cap)",
-            "verifiable_pre_execution": true
-          },
-          {
-            "obligation_id": "step_1_tip_lifecycle_automaton",
-            "category": "tip_lifecycle",
-            "target_repo": "stepbot",
-            "lean_invariant": "Mounted clean/compatible tip precondition, min(pipette, tiprack) cap, rack tip-depletion conservation, and terminal drop_tip",
-            "verifiable_pre_execution": true
-          },
-          {
-            "obligation_id": "step_1_si_unit_dimensional_consistency",
-            "category": "si_units_and_bounds",
-            "target_repo": "lab-ears",
-            "lean_invariant": "Fixed-point SI unit scaling (0.1 uL, signed TenthC, integer seconds, gram mass vs centrifugal x g disambiguation)",
-            "verifiable_pre_execution": true
-          }
-        ],
-        "explicit_tacit_assumptions": [
-          {
-            "assumption_id": "step_1_homogeneous_mixing_and_volume_additivity",
-            "statement": "Homogeneous solute distribution achieved after >= 3 mix strokes and dilute ideal-solution volume additivity (dV_mix approx 0)",
-            "violation_failure_mode": "Incomplete mixing or alcohol-water molar volume contraction invalidates c1*V1 = c2*V2"
-          },
-          {
-            "assumption_id": "step_1_ambient_room_temperature_band",
-            "statement": "Ambient room temperature remains within 22 +- 3 C and relative humidity >= 35%",
-            "violation_failure_mode": "Uncontrolled HVAC thermal drift alters reaction rate and micro-volume evaporation"
-          }
-        ],
-        "unformalizable_empirical_oracles": [
-          {
-            "oracle_id": "step_1_cell_viability_and_lysis_oracle",
-            "phenomenon": "Mammalian/cellular membrane lysis efficiency & live-cell physiological viability",
-            "why_unformalizable_in_lean": "Depends on passage-dependent membrane lipid composition, confluence, shear stress, and stochastic intracellular signaling lacking closed-form deductive axioms",
-            "required_wetlab_control_or_sensor": "Trypan-blue / Calcein-AM live-dead count + detergent positive-lysis control & untreated vehicle blank (>= 2 biological replicates)"
-          },
-          {
-            "oracle_id": "step_1_rnase_degradation_oracle",
-            "phenomenon": "Ambient RNase enzymatic RNA cleavage & nucleic-acid integrity",
-            "why_unformalizable_in_lean": "Trace picogram RNase contamination on consumables or aerosols degrades RNA continuously invisibly to discrete volume/tip state machines",
-            "required_wetlab_control_or_sensor": "Bioanalyzer / TapeStation RNA Integrity Number (RIN >= 8.0) + exogenous spike-in RNA & no-template negative control"
-          }
-        ]
-      },
-      {
-        "step_index": 1,
-        "step_id": "step_2",
-        "raw_step": "Pipette 20 uL of 80% glycerol restriction-enzyme master mix into 384-well microplate (Bo < 5) and mix 2 strokes.",
-        "formal_lean_obligations": [
-          {
-            "obligation_id": "step_2_exact_volume_and_solute_conservation",
-            "category": "discrete_volume_and_scaled_solute",
-            "target_repo": "lab-rehearsal",
-            "lean_invariant": "Totalization-guarded volume & scaled-picomole conservation (0 < src.vol, src.deadVol + v <= src.vol, dst.vol + v <= dst.cap)",
-            "verifiable_pre_execution": true
-          },
-          {
-            "obligation_id": "step_2_tip_lifecycle_automaton",
-            "category": "tip_lifecycle",
-            "target_repo": "stepbot",
-            "lean_invariant": "Mounted clean/compatible tip precondition, min(pipette, tiprack) cap, rack tip-depletion conservation, and terminal drop_tip",
-            "verifiable_pre_execution": true
-          },
-          {
-            "obligation_id": "step_2_si_unit_dimensional_consistency",
-            "category": "si_units_and_bounds",
-            "target_repo": "lab-ears",
-            "lean_invariant": "Fixed-point SI unit scaling (0.1 uL, signed TenthC, integer seconds, gram mass vs centrifugal x g disambiguation)",
-            "verifiable_pre_execution": true
-          }
-        ],
-        "explicit_tacit_assumptions": [
-          {
-            "assumption_id": "step_2_under_mixed_homogeneity_warning",
-            "statement": "Step specifies only 2 mix stroke(s); concentration conservation tacitly assumes instantaneous diffusion (typically requires >= 3 mix strokes)",
-            "violation_failure_mode": "Vertical concentration stratification causes downstream aliquot bias"
-          },
-          {
-            "assumption_id": "step_2_ambient_room_temperature_band",
-            "statement": "Ambient room temperature remains within 22 +- 3 C and relative humidity >= 35%",
-            "violation_failure_mode": "Uncontrolled HVAC thermal drift alters reaction rate and micro-volume evaporation"
-          }
-        ],
-        "unformalizable_empirical_oracles": [
-          {
-            "oracle_id": "step_2_protein_folding_and_activity_oracle",
-            "phenomenon": "Enzyme tertiary folding stability & specific catalytic activity yield",
-            "why_unformalizable_in_lean": "Conformational denaturation at air-liquid interfaces and cofactor/lot activity decay cannot be deduced from stoichiometric transfer counts",
-            "required_wetlab_control_or_sensor": "Fluorometric or spectrophotometric positive-substrate turnover control + heat-denatured enzyme negative control"
-          },
-          {
-            "oracle_id": "step_2_viscous_rheology_wicking_oracle",
-            "phenomenon": "Non-Newtonian / viscous glycerol droplet tip-exterior wicking & film retention",
-            "why_unformalizable_in_lean": "3D Navier-Stokes wetting film thickness and capillary breakup at the pipette orifice deviate from nominal piston displacement even with dwell-time rules",
-            "required_wetlab_control_or_sensor": "In-line aspiration pressure-curve diagnostic + gravimetric microbalance or ratiometric dye volume verification"
-          },
-          {
-            "oracle_id": "step_2_low_bond_capillary_meniscus_oracle",
-            "phenomenon": "Capillary-dominated meniscus pinning, corner creeping & spill physics (Bo < 5)",
-            "why_unformalizable_in_lean": "At Bond number Bo = rho*g*R^2/gamma < 5, contact-line hysteresis dominates gravity, invalidating flat-surface linear pendulum-slosh theorems",
-            "required_wetlab_control_or_sensor": "Capacitive/optical meniscus height check + air-bubble centrifugation spin-down verification"
-          }
-        ]
-      },
-      {
-        "step_index": 2,
-        "step_id": "step_3",
-        "raw_step": "Meanwhile in a separate reservoir, prepare 8-point 1:10 serial dilution of plasmid DNA control (100 uL per well, 5 mix strokes).",
-        "formal_lean_obligations": [
-          {
-            "obligation_id": "step_3_dag_bernstein_confluence",
-            "category": "dag_acyclicity_and_confluence",
-            "target_repo": "twinstep",
-            "lean_invariant": "Topological rank tau(u) < tau(v) across precedence edges and Bernstein RAW/WAR/WAW vessel-access disjointness across parallel branches",
-            "verifiable_pre_execution": true
-          },
-          {
-            "obligation_id": "step_3_exact_volume_and_solute_conservation",
-            "category": "discrete_volume_and_scaled_solute",
-            "target_repo": "lab-rehearsal",
-            "lean_invariant": "Totalization-guarded volume & scaled-picomole conservation (0 < src.vol, src.deadVol + v <= src.vol, dst.vol + v <= dst.cap)",
-            "verifiable_pre_execution": true
-          },
-          {
-            "obligation_id": "step_3_tip_lifecycle_automaton",
-            "category": "tip_lifecycle",
-            "target_repo": "stepbot",
-            "lean_invariant": "Mounted clean/compatible tip precondition, min(pipette, tiprack) cap, rack tip-depletion conservation, and terminal drop_tip",
-            "verifiable_pre_execution": true
-          },
-          {
-            "obligation_id": "step_3_si_unit_dimensional_consistency",
-            "category": "si_units_and_bounds",
-            "target_repo": "lab-ears",
-            "lean_invariant": "Fixed-point SI unit scaling (0.1 uL, signed TenthC, integer seconds, gram mass vs centrifugal x g disambiguation)",
-            "verifiable_pre_execution": true
-          }
-        ],
-        "explicit_tacit_assumptions": [
-          {
-            "assumption_id": "step_3_homogeneous_mixing_and_volume_additivity",
-            "statement": "Homogeneous solute distribution achieved after >= 3 mix strokes and dilute ideal-solution volume additivity (dV_mix approx 0)",
-            "violation_failure_mode": "Incomplete mixing or alcohol-water molar volume contraction invalidates c1*V1 = c2*V2"
-          },
-          {
-            "assumption_id": "step_3_ambient_room_temperature_band",
-            "statement": "Ambient room temperature remains within 22 +- 3 C and relative humidity >= 35%",
-            "violation_failure_mode": "Uncontrolled HVAC thermal drift alters reaction rate and micro-volume evaporation"
-          }
-        ],
-        "unformalizable_empirical_oracles": []
-      },
-      {
-        "step_index": 3,
-        "step_id": "step_4",
-        "raw_step": "Seal plate and incubate at 85 C for 15 min to heat-inactivate enzyme, then transport plate via robotic arm to fluorometer.",
-        "formal_lean_obligations": [
-          {
-            "obligation_id": "step_4_si_unit_dimensional_consistency",
-            "category": "si_units_and_bounds",
-            "target_repo": "lab-ears",
-            "lean_invariant": "Fixed-point SI unit scaling (0.1 uL, signed TenthC, integer seconds, gram mass vs centrifugal x g disambiguation)",
-            "verifiable_pre_execution": true
-          },
-          {
-            "obligation_id": "step_4_temporal_window_schedule",
-            "category": "temporal_precedence_window",
-            "target_repo": "labshift",
-            "lean_invariant": "Instrument mutual exclusion and Bellman-Ford [min_wait, max_wait] holding window feasibility",
-            "verifiable_pre_execution": true
-          },
-          {
-            "obligation_id": "step_4_swept_obstacle_clearance",
-            "category": "kinematic_clearance",
-            "target_repo": "lab-hands",
-            "lean_invariant": "Jacobian Lipschitz swept-segment continuous clearance >= 5 mm",
-            "verifiable_pre_execution": true
-          }
-        ],
-        "explicit_tacit_assumptions": [
-          {
-            "assumption_id": "step_4_vapor_tight_seal_integrity",
-            "statement": "Plate/tube thermal seal forms a uniform vapor-tight barrier across all perimeter & corner wells",
-            "violation_failure_mode": "Edge-well pinhole evaporation concentrates buffer salts and shifts volume conservation"
-          },
-          {
-            "assumption_id": "step_4_macro_bond_gravity_meniscus",
-            "statement": "Macro-well gravity-dominated meniscus regime (Bond number Bo >= 5) with clean hydrophilic/polypropylene contact angle",
-            "violation_failure_mode": "Surfactant lowers surface tension into capillary-creeping regime not bounded by pendulum slosh"
-          }
-        ],
-        "unformalizable_empirical_oracles": [
-          {
-            "oracle_id": "step_4_protein_folding_and_activity_oracle",
-            "phenomenon": "Enzyme tertiary folding stability & specific catalytic activity yield",
-            "why_unformalizable_in_lean": "Conformational denaturation at air-liquid interfaces and cofactor/lot activity decay cannot be deduced from stoichiometric transfer counts",
-            "required_wetlab_control_or_sensor": "Fluorometric or spectrophotometric positive-substrate turnover control + heat-denatured enzyme negative control"
-          }
-        ]
-      }
-    ],
-    "total_formal_lean_obligations": 13,
-    "total_explicit_tacit_assumptions": 8,
-    "total_unformalizable_empirical_oracles": 6,
-    "unique_tacit_assumptions": [
-      "Homogeneous solute distribution achieved after >= 3 mix strokes and dilute ideal-solution volume additivity (dV_mix approx 0)",
-      "Ambient room temperature remains within 22 +- 3 C and relative humidity >= 35%",
-      "Step specifies only 2 mix stroke(s); concentration conservation tacitly assumes instantaneous diffusion (typically requires >= 3 mix strokes)",
-      "Plate/tube thermal seal forms a uniform vapor-tight barrier across all perimeter & corner wells",
-      "Macro-well gravity-dominated meniscus regime (Bond number Bo >= 5) with clean hydrophilic/polypropylene contact angle"
-    ],
-    "unique_empirical_oracles": [
-      "Mammalian/cellular membrane lysis efficiency & live-cell physiological viability",
-      "Ambient RNase enzymatic RNA cleavage & nucleic-acid integrity",
-      "Enzyme tertiary folding stability & specific catalytic activity yield",
-      "Non-Newtonian / viscous glycerol droplet tip-exterior wicking & film retention",
-      "Capillary-dominated meniscus pinning, corner creeping & spill physics (Bo < 5)"
-    ],
-    "deductive_only_badge_would_mislead": true
-  }
+  ]
 }
