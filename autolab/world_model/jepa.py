@@ -842,11 +842,12 @@ class _NumpyWorldModelBackend:
                 if float(mask.sum()) < 1.0:
                     mask[:, 0] = 1.0
 
+                drop_meta = bool(self.rng.random() < 0.35)
                 out_mask, cache_mask = self._encode_forward(
-                    self.params, sb, platform_ids=pb, token_mask=mask, inference_zero_metatoken=False
+                    self.params, sb, platform_ids=pb, token_mask=mask, inference_zero_metatoken=drop_meta
                 )
                 out_full, cache_full = self._encode_forward(
-                    self.params, sb, platform_ids=pb, token_mask=None, inference_zero_metatoken=False
+                    self.params, sb, platform_ids=pb, token_mask=None, inference_zero_metatoken=drop_meta
                 )
                 tgt_cur, _ = self._encode_forward(
                     self.target_params, sb, platform_ids=pb, token_mask=None, inference_zero_metatoken=True
@@ -1102,7 +1103,7 @@ if HAS_TORCH:
             z_block = 0.5 * cls_block + 0.5 * self.block_proj(blk_cat)
             z_proto = cls_proto
 
-            z_raw = self.readout_proj(torch.cat([z_step, z_block, z_proto], dim=-1))
+            z_raw = self.readout_proj(torch.cat([z_step, z_block, z_proto], dim=-1)) + 0.35 * z_step + 0.20 * z_block
             z_norm = F.normalize(z_raw, dim=-1)
             return {
                 "fused": z_norm,
@@ -1127,16 +1128,26 @@ if HAS_TORCH:
             self.masked_token_pred = nn.Sequential(nn.Linear(D, D), nn.GELU(), nn.Linear(D, D))
             self.act_type_emb = nn.Embedding(spec.n_action_types, 16)
             self.act_mlp = nn.Sequential(nn.Linear(spec.d_action + 16, D), nn.GELU(), nn.Linear(D, D))
-            self.dynamics_pred = nn.Sequential(
+            self.dynamics_trunk = nn.Sequential(
                 nn.Linear(2 * D, 2 * D),
                 nn.LayerNorm(2 * D),
-                nn.GELU(),
-                nn.Linear(2 * D, D + 1),
+                nn.SiLU(),
+                nn.Linear(2 * D, 2 * D),
+                nn.LayerNorm(2 * D),
+                nn.SiLU(),
             )
+            self.dynamics_delta = nn.Linear(2 * D, D)
+            self.dynamics_gate = nn.Linear(2 * D, D)
+            self.dynamics_unc = nn.Sequential(
+                nn.Linear(2 * D, D // 2),
+                nn.SiLU(),
+                nn.Linear(D // 2, 1),
+            )
+            nn.init.constant_(self.dynamics_gate.bias, -0.4)
             self.intent_policy = nn.Sequential(
                 nn.Linear(3 * D, 2 * D),
                 nn.LayerNorm(2 * D),
-                nn.GELU(),
+                nn.SiLU(),
                 nn.Linear(2 * D, spec.n_action_types + spec.d_action),
             )
 
@@ -1152,10 +1163,13 @@ if HAS_TORCH:
             act_type: torch.Tensor,
         ) -> tuple[torch.Tensor, torch.Tensor]:
             a_emb = self.act_mlp(torch.cat([act_vec_norm, self.act_type_emb(act_type)], dim=-1))
-            out = self.dynamics_pred(torch.cat([z_t, a_emb], dim=-1))
-            delta_z = out[:, : self.spec.d_model]
-            log_unc = torch.clamp(out[:, self.spec.d_model :], -6.0, 4.0)
-            z_next = F.normalize(z_t + 0.65 * delta_z, dim=-1)
+            h_dyn = self.dynamics_trunk(torch.cat([z_t, a_emb], dim=-1))
+            delta_z = self.dynamics_delta(h_dyn)
+            # Tangent-projected gated residual update on the unit hypersphere
+            delta_tan = delta_z - (delta_z * z_t).sum(dim=-1, keepdim=True) * z_t
+            gate = torch.sigmoid(self.dynamics_gate(h_dyn))
+            log_unc = torch.clamp(self.dynamics_unc(h_dyn), -6.0, 4.0)
+            z_next = F.normalize(z_t + gate * delta_tan, dim=-1)
             return z_next, log_unc
 
     class _TorchWorldModelBackend:
@@ -1211,6 +1225,36 @@ if HAS_TORCH:
                     z_next.detach().cpu().numpy().astype(np.float32),
                     unc.detach().cpu().numpy().astype(np.float32),
                 )
+
+        def unroll_closed_loop(
+            self,
+            z_0: np.ndarray,
+            action_vecs_seq: np.ndarray,
+            action_types_seq: np.ndarray,
+        ) -> tuple[np.ndarray, np.ndarray]:
+            z0 = np.asarray(z_0, dtype=np.float32)
+            a_seq = np.asarray(action_vecs_seq, dtype=np.float32)
+            t_seq = np.asarray(action_types_seq, dtype=np.int64)
+            n, horizon, _ = a_seq.shape
+            if not self.spec.enable_dynamics:
+                z_unit = z0 / (np.linalg.norm(z0, axis=-1, keepdims=True) + 1.0e-8)
+                z_traj = np.repeat(z_unit[:, None, :], horizon, axis=1)
+                unc_traj = np.full((n, horizon), 0.25, dtype=np.float32)
+                return z_traj, unc_traj
+            self.module.eval()
+            with torch.no_grad():
+                z_cur = torch.as_tensor(z0, dtype=torch.float32, device=self.device)
+                a_t = torch.as_tensor(a_seq, dtype=torch.float32, device=self.device)
+                at_t = torch.as_tensor(t_seq, dtype=torch.long, device=self.device)
+                z_list = []
+                u_list = []
+                for h_i in range(horizon):
+                    z_cur, log_unc = self.module.step_dynamics(z_cur, a_t[:, h_i, :], at_t[:, h_i])
+                    z_list.append(z_cur)
+                    u_list.append(torch.exp(0.5 * log_unc[:, 0]))
+                z_traj = torch.stack(z_list, dim=1).detach().cpu().numpy().astype(np.float32)
+                unc_traj = torch.stack(u_list, dim=1).detach().cpu().numpy().astype(np.float32)
+                return z_traj, unc_traj
 
         def propose_action_from_intent(
             self,
@@ -1301,8 +1345,10 @@ if HAS_TORCH:
                     if not mask.any():
                         mask[:, 0] = True
 
-                    out_mask = self.module.encoder(sb, platform_ids=pb, token_mask=mask, inference_zero_metatoken=False)
-                    out_full = self.module.encoder(sb, platform_ids=pb, token_mask=None, inference_zero_metatoken=False)
+                    # Metatoken dropout eliminates train-vs-inference zero-metatoken distribution shift
+                    drop_meta = bool(rng.random() < 0.35)
+                    out_mask = self.module.encoder(sb, platform_ids=pb, token_mask=mask, inference_zero_metatoken=drop_meta)
+                    out_full = self.module.encoder(sb, platform_ids=pb, token_mask=None, inference_zero_metatoken=drop_meta)
 
                     with torch.no_grad():
                         tgt_cur = self.module.target_encoder(sb, platform_ids=pb, inference_zero_metatoken=True)
@@ -1312,6 +1358,13 @@ if HAS_TORCH:
                     tgt_tok = F.normalize(tgt_cur["tokens"], dim=-1)
                     m_f = mask.to(pred_tok.dtype)
                     loss_mask = ((1.0 - (pred_tok * tgt_tok).sum(dim=-1)) * m_f).sum() / (m_f.sum() + 1.0e-6)
+                    # Multi-scale JEPA view alignment (masked view -> EMA target fused latent)
+                    loss_view = (1.0 - (out_mask["fused"] * tgt_cur["fused"]).sum(dim=-1)).mean()
+                    loss_scale = (
+                        1.0 - F.cosine_similarity(out_full["step"], tgt_cur["step"], dim=-1)
+                    ).mean() + (
+                        1.0 - F.cosine_similarity(out_full["block"], tgt_cur["block"], dim=-1)
+                    ).mean()
 
                     loss_reg = torch.tensor(0.0, device=self.device)
                     if "sigreg" in self.spec.regularizer:
@@ -1325,7 +1378,7 @@ if HAS_TORCH:
                             else self.spec.reg_weight
                         )
                         loss_reg = loss_reg + w_vic * _vicreg_loss_torch(out_full["raw"], gamma=self.spec.vicreg_gamma)
-                    loss_ssl = loss_mask + loss_reg
+                    loss_ssl = loss_mask + 0.10 * loss_view + loss_reg
 
                     loss_dyn = torch.tensor(0.0, device=self.device)
                     if self.spec.enable_dynamics:
@@ -1338,20 +1391,33 @@ if HAS_TORCH:
                                     sn_all[s_idx], platform_ids=pb, inference_zero_metatoken=True
                                 )["fused"]
                             z_pred_h, log_unc_h = self.module.step_dynamics(z_roll, a_all[s_idx], at_all[s_idx])
-                            w_h = 1.5 if h_i == 0 else (0.75 / float(max(1, H - 1)))
+                            w_h = 1.6 if h_i == 0 else (1.0 / float(max(1, H - 1)))
                             sq_err = (z_pred_h - z_tgt_h).pow(2).sum(dim=-1)
                             cos_err = 1.0 - (z_pred_h * z_tgt_h).sum(dim=-1)
+                            # Latent velocity alignment reduces multi-step directional drift
+                            dv_pred = z_pred_h - z_roll.detach()
+                            dv_tgt = z_tgt_h - z_roll.detach()
+                            vel_active = (dv_tgt.norm(dim=-1) > 1.0e-3).to(v_mask.dtype) * v_mask
+                            vel_cos = 1.0 - F.cosine_similarity(dv_pred, dv_tgt, dim=-1, eps=1.0e-6)
+                            vel_l = (vel_cos * vel_active).sum() / (vel_active.sum() + 1.0e-6)
                             step_l = ((0.5 * sq_err + 0.5 * cos_err) * v_mask).sum() / (v_mask.sum() + 1.0e-6)
-                            loss_dyn = loss_dyn + w_h * step_l
-                            if h_i == 0:
-                                lu = log_unc_h.squeeze(-1)
-                                nll = (torch.exp(-lu) * sq_err.detach() + lu).mean()
-                                loss_dyn = loss_dyn + 0.04 * nll
+                            loss_dyn = loss_dyn + w_h * (step_l + 0.25 * vel_l)
+
+                            # Calibrated heteroscedastic uncertainty across all rollout steps
+                            lu = log_unc_h.squeeze(-1)
+                            err_norm_det = torch.sqrt(sq_err.detach() + 1.0e-6)
+                            pred_rms = torch.exp(0.5 * lu)
+                            nll = ((torch.exp(-lu) * sq_err.detach() + lu) * v_mask).sum() / (v_mask.sum() + 1.0e-6)
+                            cal_l = (F.smooth_l1_loss(pred_rms, err_norm_det, reduction="none") * v_mask).sum() / (
+                                v_mask.sum() + 1.0e-6
+                            )
+                            loss_dyn = loss_dyn + (0.08 * nll + 0.25 * cal_l) / float(h_i + 1)
                             z_roll = z_pred_h
 
-                    zt_det = out_full["fused"].detach()
+                    # Gentle inverse-dynamics gradient (0.15) shapes action-controllable latent features
+                    zt_pol = 0.15 * out_full["fused"] + 0.85 * out_full["fused"].detach()
                     zg_det = tgt_goal["fused"].detach()
-                    pol_out = self.module.intent_policy(torch.cat([zt_det, zg_det, zg_det - zt_det], dim=-1))
+                    pol_out = self.module.intent_policy(torch.cat([zt_pol, zg_det, zg_det - zt_pol], dim=-1))
                     k_act = self.spec.n_action_types
                     loss_pol = 0.6 * (
                         F.cross_entropy(pol_out[:, :k_act], at_all[idx])
@@ -1500,6 +1566,8 @@ class ActionConditionedJEPAWorldModel(LabMultiScaleJEPA):
         t_seq = np.asarray(action_types_seq, dtype=np.int64)
         if a_seq.ndim != 3 or t_seq.ndim != 2 or a_seq.shape[:2] != t_seq.shape:
             raise ValueError("action_vecs_seq must be (B, H, d_action) matching action_types_seq (B, H)")
+        if hasattr(self._engine, "unroll_closed_loop"):
+            return self._engine.unroll_closed_loop(z_cur, a_seq, t_seq)
         horizon = a_seq.shape[1]
         z_steps: list[np.ndarray] = []
         u_steps: list[np.ndarray] = []

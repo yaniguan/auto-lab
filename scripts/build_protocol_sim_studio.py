@@ -27,486 +27,608 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from autolab.virtual_world.protocol_multiphysics_sim import simulate_all_protocols_catalog  # noqa: E402
+from autolab.world_model.sim2real_bridge import build_studio_world_model_calibration  # noqa: E402
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Auto-Lab 55-Protocol Sim-to-Real Digital Twin Studio (Exact 3D IK + Live Multi-Physics)</title>
+  <title>Auto-Lab Sim-to-Real Studio</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
-      background: #080c14;
-      color: #e2e8f0;
+      background: #f8fafc;
+      color: #0f172a;
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 13px;
+      -webkit-font-smoothing: antialiased;
     }
     .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0b101b; }
-    ::-webkit-scrollbar-thumb { background: #283548; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
-    .panel-card {
-      background: linear-gradient(180deg, rgba(16, 23, 38, 0.97) 0%, rgba(10, 15, 26, 0.99) 100%);
-      border: 1px solid #1e293b;
-      border-radius: 10px;
-    }
-    .glass-hud {
-      background: rgba(8, 13, 23, 0.84);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .pill-btn {
-      padding: 3px 8px;
-      border-radius: 5px;
-      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
       font-weight: 500;
-      border: 1px solid #263348;
-      background: #111a2b;
-      color: #94a3b8;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #475569;
       cursor: pointer;
-      transition: all 0.12s;
+      transition: all 0.12s ease;
       white-space: nowrap;
     }
-    .pill-btn:hover { color: #f8fafc; border-color: #38bdf8; }
+    .pill-btn:hover { color: #0f172a; border-color: #cbd5e1; background: #f8fafc; }
     .pill-btn.active {
-      background: #0284c7;
-      border-color: #38bdf8;
+      background: #0f172a;
+      border-color: #0f172a;
       color: #ffffff;
+    }
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: #0f172a; background: #f1f5f9; }
+    .tab-btn.active {
+      color: #0f172a;
+      background: #ffffff;
+      border-color: #e2e8f0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
     }
     .step-row {
       border-left: 3px solid transparent;
       transition: background 0.12s, border-color 0.12s;
     }
-    .step-row:hover { background: rgba(30, 41, 59, 0.55); }
+    .step-row:hover { background: #f8fafc; }
     .step-row.running {
-      background: rgba(14, 165, 233, 0.14);
-      border-left-color: #38bdf8;
+      background: #f0f9ff;
+      border-left-color: #0284c7;
     }
     .step-row.selected-edit {
-      outline: 1px solid rgba(250, 204, 21, 0.55);
+      background: #eff6ff;
+      border-left-color: #2563eb;
     }
     .ctrl-input {
-      background: #070b12;
-      border: 1px solid #243247;
-      border-radius: 5px;
-      color: #f1f5f9;
-      padding: 3px 6px;
-      font-size: 11.5px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      color: #0f172a;
+      padding: 5px 8px;
+      font-size: 12px;
+      transition: border-color 0.12s, box-shadow 0.12s;
     }
-    .ctrl-input:focus { outline: none; border-color: #38bdf8; }
-    input[type="range"] { accent-color: #38bdf8; cursor: pointer; }
+    .ctrl-input:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+    .field-lbl {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+    input[type="range"] { accent-color: #0284c7; }
+    canvas#glCanvas { display: block; width: 100%; height: 100%; cursor: grab; }
+    canvas#glCanvas:active { cursor: grabbing; }
+    details summary::-webkit-details-marker { display: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Scientific Command Header -->
-  <header class="h-12 px-3.5 flex items-center justify-between gap-2 border-b border-slate-800 bg-[#0a0f1a] shrink-0">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <a href="https://yaniguan.github.io/auto-lab/" target="_top" title="Auto-Lab Project Home"
-         class="w-7 h-7 rounded-md bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center font-bold text-slate-950 text-xs shadow shrink-0 no-underline">AL</a>
+  <!-- Minimal Clean Header -->
+  <header class="h-14 px-5 flex items-center justify-between gap-4 border-b border-slate-200 bg-white sticky top-0 z-30">
+    <div class="flex items-center gap-3 min-w-0">
+      <a href="https://yaniguan.github.io/auto-lab/" target="_top" title="Auto-Lab Home"
+         class="w-7 h-7 rounded-lg bg-slate-900 flex items-center justify-center font-semibold text-white text-xs shrink-0 no-underline">AL</a>
+      <span class="font-semibold text-slate-900 tracking-tight text-sm whitespace-nowrap">Auto-Lab Studio</span>
+      <span class="hidden md:inline text-slate-300">/</span>
       <div class="flex items-center gap-2 min-w-0">
-        <span class="font-semibold text-slate-100 tracking-tight text-sm truncate">Auto-Lab Sim-to-Real Digital Twin Studio</span>
-        <span class="hidden md:inline-block px-1.5 py-0.5 text-[10px] rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 mono whitespace-nowrap shrink-0">Exact 6-DoF IK · WebGL2 PBR</span>
-        <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mono whitespace-nowrap shrink-0">55/55 Protocols · Live ODE Solver</span>
+        <select id="famSelect" class="ctrl-input text-xs py-1 max-w-[130px] hidden sm:block" title="Filter protocol family">
+          <option value="all">All (55)</option>
+          <option value="biochem_twins">Assays (24)</option>
+          <option value="opentrons_liquid">OT-Flex (9)</option>
+          <option value="workcell_campaigns">Workcell (11)</option>
+          <option value="fault_rehearsal">Faults (6)</option>
+          <option value="protein_bioprocess">Protein (2)</option>
+          <option value="chem_sdl_xdl">Chem XDL (2)</option>
+          <option value="embodied_sim2real">Embodied (1)</option>
+        </select>
+        <input id="searchBox" type="text" placeholder="Search 55 protocols..." class="ctrl-input py-1 w-36 hidden xl:block" />
+        <select id="protoSelect" class="ctrl-input py-1 max-w-[300px] sm:max-w-[360px] font-medium truncate"></select>
+        <span id="protoCount" class="hidden">55</span>
       </div>
     </div>
+
     <div class="flex items-center gap-2 shrink-0">
-      <div class="hidden 2xl:flex items-center gap-3 px-2.5 py-1 rounded bg-slate-900/90 border border-slate-800 text-xs mono whitespace-nowrap">
-        <span class="text-slate-400">Catalog Z': <strong class="text-emerald-400">0.921</strong></span>
-        <span class="text-slate-400">Mean CV: <strong class="text-sky-300">1.46%</strong></span>
-        <span class="text-slate-400">Faults Repaired: <strong class="text-amber-300">5/5</strong></span>
-        <span class="text-slate-400">W8A8: <strong class="text-purple-300">0.075ms</strong></span>
-      </div>
-      <a href="https://github.com/yaniguan/auto-lab" target="_blank" rel="noopener"
-         class="hidden lg:inline-block px-2.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium whitespace-nowrap no-underline">
-        GitHub ↗
-      </a>
-      <button id="btnOpenTable" class="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-medium cursor-pointer whitespace-nowrap">
-        All-55 Ledger
+      <button id="btnRunRollout" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer shadow-sm transition-colors">
+        Run Rollout
       </button>
-      <button id="btnExportUsd" class="px-2.5 py-1.5 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium cursor-pointer whitespace-nowrap">
-        Export .usda
-      </button>
+      <button id="btnOpenTable" class="pill-btn">All 55</button>
+      <button id="btnExportUsd" class="pill-btn hidden sm:inline-block">Export .usda</button>
     </div>
   </header>
 
-  <!-- Main 3-Column Workstation Grid -->
-  <div class="flex-1 grid grid-cols-12 gap-2.5 p-2.5 min-h-[840px]">
+  <!-- Spacious 2-Column Workspace -->
+  <div class="flex-1 w-full max-w-[1560px] mx-auto grid grid-cols-12 gap-5 p-5 items-start">
 
-    <!-- LEFT DOCK: Compact 55-Protocol Switcher + LIVE SYNCHRONIZED STEP-BY-STEP EXECUTION QUEUE -->
-    <aside class="col-span-12 lg:col-span-3 xl:col-span-3 flex flex-col gap-2.5 max-h-[calc(100vh-66px)]">
+    <!-- LEFT COLUMN: Protocol Steps & Full Detail Editor -->
+    <aside class="col-span-12 lg:col-span-5 flex flex-col gap-4">
 
-      <!-- Compact 55-Protocol Selector Card -->
-      <div class="panel-card p-2.5 space-y-2 shrink-0">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">1 · Select Protocol (<span id="protoCount">55</span>)</span>
-          <span id="protoFamTag" class="text-[10.5px] text-sky-400 mono">biochem_twins</span>
-        </div>
-        <div id="familyPills" class="flex flex-wrap gap-1">
-          <button data-fam="all" class="pill-btn active">All (55)</button>
-          <button data-fam="biochem_twins" class="pill-btn">Assays (24)</button>
-          <button data-fam="opentrons_liquid" class="pill-btn">OT-Flex (9)</button>
-          <button data-fam="fault_rehearsal" class="pill-btn">Faults (6)</button>
-          <button data-fam="workcell_campaigns" class="pill-btn">Campaigns (11)</button>
-          <button data-fam="protein_bioprocess" class="pill-btn">Protein (2)</button>
-          <button data-fam="chem_sdl_xdl" class="pill-btn">XDL/SDL (2)</button>
-          <button data-fam="embodied_sim2real" class="pill-btn">Full-Loop (1)</button>
-        </div>
-        <div class="flex gap-1.5">
-          <input id="searchBox" type="text" placeholder="Filter (CRISPR, 384, qPCR, broken, XDL)..."
-                 class="w-2/5 ctrl-input text-xs" />
-          <select id="protoSelect" class="w-3/5 ctrl-input text-xs font-medium"></select>
-        </div>
-      </div>
-
-      <!-- LIVE SYNCHRONIZED STEP-BY-STEP PROTOCOL SCRIPT -->
-      <div class="panel-card flex-1 flex flex-col overflow-hidden min-h-[420px]">
-        <div class="p-2.5 border-b border-slate-800 flex items-center justify-between gap-1 shrink-0">
-          <div>
-            <div class="text-xs font-semibold text-slate-100">2 · Live Protocol Step Execution</div>
-            <div id="stepQueueMeta" class="text-[10.5px] text-sky-300 mono">Step 1/11 · Click any step to jump &amp; edit</div>
-          </div>
-          <div class="flex items-center gap-1">
-            <button id="btnAddStep" title="Append a new step to this protocol"
-                    class="px-2 py-1 rounded bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-300 text-[11px] font-medium cursor-pointer whitespace-nowrap">
-              + Step
-            </button>
-            <button id="btnResetProto" title="Restore original unmodified protocol"
-                    class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] cursor-pointer whitespace-nowrap">
-              ↺ Reset
-            </button>
-          </div>
-        </div>
-
-        <!-- Scrollable Live Step Cards -->
-        <div id="stepScriptList" class="flex-1 overflow-y-auto divide-y divide-slate-800/70"></div>
-      </div>
-    </aside>
-
-    <!-- CENTER STAGE: WebGL2 PBR 3D Workcell + Step Transport + Interactive Protocol/Condition/Material Editor -->
-    <main class="col-span-12 lg:col-span-5 xl:col-span-5 flex flex-col gap-2.5">
-
-      <!-- WebGL2 3D Viewport Card -->
-      <div class="panel-card relative overflow-hidden flex flex-col" style="height: 448px;">
-        <!-- Top Viewport Live Step & Sub-Phase HUD -->
-        <div class="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-start justify-between gap-2 pointer-events-none">
-          <div class="glass-hud px-2.5 py-1.5 rounded-md pointer-events-auto flex-1 min-w-0">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span id="vpBadge" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 mono shrink-0 whitespace-nowrap">LEAN 4 GO</span>
-              <span id="vpStepNum" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/25 text-sky-200 border border-sky-400/40 mono shrink-0 whitespace-nowrap">STEP 01/11</span>
-              <span id="vpTitle" class="font-semibold text-slate-100 text-xs truncate">CRISPR RNP Cleavage</span>
+      <div class="card overflow-hidden flex flex-col">
+        <!-- Protocol Editor Header -->
+        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 class="text-xs font-semibold text-slate-900 uppercase tracking-wider">Protocol Editor</h2>
+              <span id="modifiedBadge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 text-amber-800 mono">Edited</span>
             </div>
-            <div id="vpStepDesc" class="text-[11px] text-sky-300 mono mt-0.5 truncate">transfer · res:1 → B01 (50.0 µL)</div>
-            <div id="vpSubPhaseDesc" class="text-[10.5px] text-amber-300 mono truncate">▶ Sub-Phase: Gantry XY Traverse -> Aspirate res:1</div>
+            <div id="stepQueueMeta" class="text-[11px] text-slate-500 mono mt-0.5">Step 1/11 · 70.9m total</div>
           </div>
-
-          <!-- Camera Preset Switcher -->
-          <div class="glass-hud p-1 rounded-md flex items-center gap-1 pointer-events-auto shrink-0">
-            <button data-cam="auto" class="cam-btn pill-btn active" title="Automatically frame active robot station">Auto</button>
-            <button data-cam="overview" class="cam-btn pill-btn">All</button>
-            <button data-cam="deck" class="cam-btn pill-btn">OT-Flex</button>
-            <button data-cam="duck" class="cam-btn pill-btn">Duck</button>
-            <button data-cam="ur5e" class="cam-btn pill-btn">UR5e</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btnAddStep" class="pill-btn">+ Step</button>
+            <button id="btnToggleJson" class="pill-btn">Raw JSON</button>
+            <button id="btnResetProto" class="pill-btn">Reset</button>
           </div>
         </div>
 
-        <!-- Main WebGL2 PBR Canvas -->
-        <canvas id="glCanvas" class="w-full h-full block cursor-grab"></canvas>
+        <!-- Visual Mode: Step Queue + Full Step Inspector -->
+        <div id="visualEditorPane" class="flex flex-col">
+          <div id="stepScriptList" class="max-h-[265px] overflow-y-auto divide-y divide-slate-100 border-b border-slate-200"></div>
 
-        <!-- Bottom-Left Live Robot Kinematics & Plate Pose HUD -->
-        <div class="absolute bottom-2.5 left-2.5 z-10 glass-hud px-2.5 py-1.5 rounded-md text-[10.5px] mono space-y-0.5 pointer-events-none max-w-[66%]">
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <span class="text-slate-400">Plate Carrier: <strong id="hudCarrier" class="text-emerald-300">OT-Flex Slot 3</strong></span>
-            <span class="text-slate-400">Block/Liq T: <strong id="hudTemp" class="text-amber-300">24.5 / 24.5 °C</strong></span>
-          </div>
-          <div id="hudKinematics" class="text-sky-200 truncate">Gantry TCP: [-0.825, -0.050, +0.312] m · Tip: Clean P300</div>
-          <div class="flex items-center gap-2.5">
-            <span class="text-slate-400">Slosh η/h: <strong id="hudSlosh" class="text-emerald-300">0.051</strong></span>
-            <span class="text-slate-400">ZMP: <strong id="hudZmp" class="text-slate-200">+52.5 mm</strong></span>
-            <span class="text-slate-400">IK Err: <strong class="text-emerald-300">&lt;0.1 mm</strong></span>
-          </div>
-        </div>
-
-        <!-- Bottom-Right Omniverse Replicator Active-Robot Camera PIP -->
-        <div class="absolute bottom-2.5 right-2.5 z-10 glass-hud rounded-md overflow-hidden w-44 pointer-events-auto">
-          <div class="px-2 py-1 border-b border-slate-700/70 flex items-center justify-between text-[10px] mono">
-            <span id="pipCamLbl" class="text-sky-300 font-semibold truncate">Eye: OT-Flex Wrist</span>
-            <button id="btnPipMode" class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer shrink-0">RGB+COCO</button>
-          </div>
-          <canvas id="pipCanvas" width="176" height="96" class="w-full block"></canvas>
-        </div>
-      </div>
-
-      <!-- Step-Synchronized Transport & Interactive Counterfactual Protocol Workbench -->
-      <div class="panel-card p-2.5 space-y-2.5 flex-1 flex flex-col justify-between">
-
-        <!-- Row 1: Step-Accurate Transport Scrubber -->
-        <div class="flex flex-wrap items-center gap-1.5 pb-2 border-b border-slate-800/90">
-          <button id="btnPrevStep" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs cursor-pointer" title="Previous protocol step">⏮</button>
-          <button id="btnPlay" class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer">Pause</button>
-          <button id="btnNextStep" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs cursor-pointer" title="Next protocol step">⏭</button>
-          <button id="btnRestart" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs cursor-pointer" title="Restart from Step 1">↺</button>
-          <button id="btnTimeMode" class="pill-btn active" title="Step-Sync allocates clear visual time to every robot operation while time-lapsing multi-hour incubations">Step-Sync</button>
-          <div class="flex items-center gap-0.5">
-            <button data-spd="0.5" class="spd-btn pill-btn">0.5×</button>
-            <button data-spd="1" class="spd-btn pill-btn active">1×</button>
-            <button data-spd="2" class="spd-btn pill-btn">2×</button>
-          </div>
-          <input id="timeScrubber" type="range" min="0" max="1000" value="0" class="flex-1 min-w-[90px]" />
-          <span id="timeLabel" class="text-[11px] mono text-slate-300 whitespace-nowrap">t=0.0s / 70.9m</span>
-        </div>
-
-        <!-- Row 2: LIVE INTERACTIVE STEP & CONDITION WORKBENCH (Duration, Instrument, Reagent, Conditions, Materials) -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-xs font-semibold text-amber-300 truncate" id="editHeaderLbl">3 · Edit Step #01 (transfer res:1 → B01)</span>
-              <span id="modifiedBadge" class="hidden px-1.5 py-0.2 rounded text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 mono">MODIFIED · LIVE ODE</span>
+          <!-- Full Step Detail Inspector -->
+          <div class="p-4 space-y-3 bg-white">
+            <div class="flex items-center justify-between gap-2">
+              <span id="editHeaderLbl" class="text-xs font-semibold text-slate-900 truncate">Step #01 Details</span>
+              <label class="flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer shrink-0">
+                <input id="chkFollowActive" type="checkbox" class="accent-sky-600" />
+                <span>Follow playback</span>
+              </label>
             </div>
-            <label class="flex items-center gap-1 text-[10.5px] text-slate-400 cursor-pointer shrink-0">
-              <input id="chkFollowActive" type="checkbox" checked class="accent-sky-400" />
-              <span>Follow playback step</span>
-            </label>
-          </div>
 
-          <!-- 5-Dimension Interactive Parameter Grid -->
-          <div class="grid grid-cols-12 gap-2 text-[11px]">
-            <!-- (1) Step Duration -->
-            <div class="col-span-12 sm:col-span-6 p-2 rounded bg-slate-950/90 border border-slate-800/90 space-y-1">
-              <div class="flex items-center justify-between text-slate-400">
-                <span class="font-medium text-slate-200">⏱ Operation Duration (s)</span>
-                <div class="flex gap-1">
-                  <button data-durmult="0.5" class="dur-btn px-1.5 py-0.2 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 cursor-pointer">×0.5</button>
-                  <button data-durmult="2" class="dur-btn px-1.5 py-0.2 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-sky-300 cursor-pointer">×2</button>
-                  <button data-duradd="600" class="dur-btn px-1.5 py-0.2 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-amber-300 cursor-pointer">+10m</button>
-                  <button data-duradd="1800" class="dur-btn px-1.5 py-0.2 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-amber-300 cursor-pointer">+30m</button>
+            <div class="grid grid-cols-12 gap-2.5">
+              <div class="col-span-6">
+                <label class="field-lbl" for="selStepOp">Operation</label>
+                <select id="selStepOp" class="w-full ctrl-input">
+                  <option value="transfer">transfer</option>
+                  <option value="aspirate">aspirate</option>
+                  <option value="dispense">dispense</option>
+                  <option value="mix">mix</option>
+                  <option value="incubate">incubate</option>
+                  <option value="heat">heat</option>
+                  <option value="cool">cool</option>
+                  <option value="thermocycle">thermocycle</option>
+                  <option value="spin">spin</option>
+                  <option value="wash">wash</option>
+                  <option value="magnetic_engage">magnetic_engage</option>
+                  <option value="measure">measure</option>
+                  <option value="pick_up_tip">pick_up_tip</option>
+                  <option value="drop_tip">drop_tip</option>
+                  <option value="move_plate">move_plate</option>
+                  <option value="seal">seal</option>
+                  <option value="unseal">unseal</option>
+                </select>
+              </div>
+              <div class="col-span-6">
+                <label class="field-lbl" for="selStepInst">Instrument</label>
+                <select id="selStepInst" class="w-full ctrl-input">
+                  <option value="liquid_handler">OT-Flex P300</option>
+                  <option value="liquid_handler_p20">OT-Flex P20 (&lt;20 µL)</option>
+                  <option value="positive_displacement">Positive-Displacement</option>
+                  <option value="thermocycler">On-Deck Thermocycler</option>
+                  <option value="heater_shaker">Heater-Shaker</option>
+                  <option value="mag_deck">Magnetic Deck</option>
+                  <option value="incubator">Convection Incubator</option>
+                  <option value="centrifuge">Centrifuge</option>
+                  <option value="plate_washer">Plate Washer</option>
+                  <option value="plate_reader">Plate Reader</option>
+                  <option value="microduck">Microduck Carrier</option>
+                </select>
+              </div>
+
+              <div class="col-span-6">
+                <label class="field-lbl" for="inpStepSource">Source Well / Slot</label>
+                <input id="inpStepSource" type="text" value="res:1" class="w-full ctrl-input mono" />
+              </div>
+              <div class="col-span-6">
+                <label class="field-lbl" for="inpStepDest">Destination Well / Slot</label>
+                <input id="inpStepDest" type="text" value="B01" class="w-full ctrl-input mono" />
+              </div>
+
+              <div class="col-span-4">
+                <label class="field-lbl" for="inpStepVol">Volume (µL)</label>
+                <input id="inpStepVol" type="number" min="0" max="2000" step="1" value="50" class="w-full ctrl-input mono" />
+              </div>
+              <div class="col-span-4">
+                <label class="field-lbl" for="inpStepConc">Conc. Scale (×)</label>
+                <input id="inpStepConc" type="number" min="0.05" max="20" step="0.1" value="1.0" class="w-full ctrl-input mono" />
+              </div>
+              <div class="col-span-4">
+                <label class="field-lbl" for="inpStepTemp">Temp (°C)</label>
+                <input id="inpStepTemp" type="number" min="2" max="105" step="0.5" value="25" class="w-full ctrl-input mono" />
+              </div>
+
+              <div class="col-span-7">
+                <div class="flex items-center justify-between mb-0.5">
+                  <label class="field-lbl !mb-0" for="inpStepDur">Duration (s)</label>
+                  <div class="flex gap-1">
+                    <button data-durmult="0.5" class="dur-btn px-1.5 py-0.2 rounded bg-slate-100 hover:bg-slate-200 text-[10px] text-slate-700 cursor-pointer">×0.5</button>
+                    <button data-durmult="2" class="dur-btn px-1.5 py-0.2 rounded bg-slate-100 hover:bg-slate-200 text-[10px] text-slate-700 cursor-pointer">×2</button>
+                    <button data-duradd="600" class="dur-btn px-1.5 py-0.2 rounded bg-slate-100 hover:bg-slate-200 text-[10px] text-slate-700 cursor-pointer">+10m</button>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input id="inpStepDur" type="number" min="0.5" max="172800" step="0.5" value="4.0" class="w-24 ctrl-input mono" />
+                  <span id="lblStepDurHuman" class="text-[11px] text-slate-500 mono truncate">4.0s</span>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
-                <input id="inpStepDur" type="number" min="0.5" max="172800" step="0.5" value="4.0" class="w-24 ctrl-input mono" />
-                <span id="lblStepDurHuman" class="text-slate-400 mono text-[10.5px]">4.0 s (affects Q_asp, ΔT, evap &amp; X)</span>
+              <div class="col-span-5">
+                <label class="field-lbl" for="inpStepMix">Mix Cycles</label>
+                <input id="inpStepMix" type="number" min="0" max="30" step="1" value="0" class="w-full ctrl-input mono" />
+              </div>
+
+              <div class="col-span-4">
+                <label class="field-lbl" for="inpStepRpm">Speed (RPM/RCF)</label>
+                <input id="inpStepRpm" type="number" min="0" max="15000" step="50" value="0" class="w-full ctrl-input mono" />
+              </div>
+              <div class="col-span-4">
+                <label class="field-lbl" for="inpStepWl">Wavelength (nm)</label>
+                <input id="inpStepWl" type="number" min="200" max="900" step="5" value="450" class="w-full ctrl-input mono" />
+              </div>
+              <div class="col-span-4">
+                <label class="field-lbl" for="selStepPipette">Pipette</label>
+                <select id="selStepPipette" class="w-full ctrl-input">
+                  <option value="p300_single_gen2">P300 Gen2</option>
+                  <option value="p20_single_gen2">P20 Gen2</option>
+                  <option value="p1000_single_gen2">P1000 Gen2</option>
+                  <option value="positive_displacement">Pos-Disp</option>
+                </select>
+              </div>
+
+              <div class="col-span-12 flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex items-center gap-4">
+                  <label class="flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                    <input id="chkStepNewTip" type="checkbox" checked class="accent-sky-600" />
+                    <span>Fresh Tip</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                    <input id="chkStepSealed" type="checkbox" class="accent-sky-600" />
+                    <span>Plate Sealed</span>
+                  </label>
+                </div>
+                <input id="inpStepNote" type="text" placeholder="Optional step note..." class="ctrl-input text-xs flex-1 min-w-[140px]" />
               </div>
             </div>
+          </div>
+        </div>
 
-            <!-- (2) Swap Step Instrument -->
-            <div class="col-span-12 sm:col-span-6 p-2 rounded bg-slate-950/90 border border-slate-800/90 space-y-1">
-              <div class="flex items-center justify-between text-slate-400">
-                <span class="font-medium text-slate-200">🤖 Step Instrument / Robot</span>
-                <span class="text-[10px] text-sky-400 mono">Re-routes 3D IK</span>
-              </div>
-              <select id="selStepInst" class="w-full ctrl-input">
-                <option value="liquid_handler">Station A · OT-Flex P300 Air-Cushion</option>
-                <option value="liquid_handler_p20">Station A · OT-Flex P20 Precision (&lt;20µL)</option>
-                <option value="positive_displacement">Station A · Positive-Displacement Piston (0 Air Bias)</option>
-                <option value="thermocycler">Station A · On-Deck Sealed Peltier Thermocycler</option>
-                <option value="heater_shaker">Station A · Orbital Heater-Shaker (Thermal + Mix)</option>
-                <option value="mag_deck">Station A · Neodymium Magnetic Bead Deck</option>
-                <option value="incubator">Station B · Convection Incubator (Microduck + UR5e)</option>
-                <option value="centrifuge">Station B · Refrigerated Centrifuge (Microduck + UR5e)</option>
-                <option value="washer">Station B · 8-Channel Plate Washer (Microduck + UR5e)</option>
-                <option value="plate_reader">Station B · Spectro Plate Reader (Microduck + UR5e)</option>
-                <option value="microduck">Corridor · 14-DoF Microduck Wet-Floor Courier</option>
-                <option value="ur5e_bimanual">Station B · Dual-UR5e Bimanual ZVD Handoff</option>
-              </select>
-            </div>
+        <!-- Raw JSON Mode (Full Protocol Power-User Editor) -->
+        <div id="rawJsonPane" class="hidden p-4 space-y-2.5 bg-white">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-700">Edit full protocol JSON (global parameters &amp; steps)</span>
+            <button id="btnApplyJson" class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer">Apply &amp; Rollout</button>
+          </div>
+          <textarea id="txtRawJson" rows="18" spellcheck="false" class="w-full ctrl-input mono text-[11px] leading-relaxed bg-slate-50"></textarea>
+          <div id="jsonErrBanner" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 mono"></div>
+        </div>
+      </div>
 
-            <!-- (3) Experimental Conditions (Volume, Temp, Mix/RPM, Dest Well, Seal) -->
-            <div class="col-span-12 p-2 rounded bg-slate-950/90 border border-slate-800/90 grid grid-cols-2 sm:grid-cols-5 gap-2">
-              <label class="space-y-0.5">
-                <span class="text-[10px] text-slate-400 block">🌡 Step Temp (°C)</span>
-                <input id="inpStepTemp" type="number" min="2" max="105" step="1" value="25" class="w-full ctrl-input mono" />
-              </label>
-              <label class="space-y-0.5">
-                <span class="text-[10px] text-slate-400 block">💧 Volume (µL)</span>
-                <input id="inpStepVol" type="number" min="0" max="500" step="1" value="50" class="w-full ctrl-input mono" />
-              </label>
-              <label class="space-y-0.5">
-                <span class="text-[10px] text-slate-400 block">🌀 Mix Strokes</span>
-                <input id="inpStepMix" type="number" min="0" max="25" step="1" value="3" class="w-full ctrl-input mono" />
-              </label>
-              <label class="space-y-0.5">
-                <span class="text-[10px] text-slate-400 block">🎯 Target Well</span>
-                <input id="inpStepDest" type="text" value="A01" class="w-full ctrl-input mono uppercase" />
-              </label>
-              <div class="flex flex-col justify-end pb-0.5">
-                <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-200">
-                  <input id="chkStepSealed" type="checkbox" class="accent-emerald-400" />
-                  <span>Foil Sealed</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- (4) Swap Reagent + (5) Swap Plate & Tip Materials -->
-            <div class="col-span-12 sm:col-span-4 p-2 rounded bg-slate-950/90 border border-slate-800/90 space-y-1">
-              <span class="text-[10.5px] font-medium text-slate-200 block">🧪 Reagent / Liquid Class</span>
+      <!-- Collapsible Environment, Materials & Safety Disclosure -->
+      <details class="card overflow-hidden">
+        <summary class="px-4 py-3 flex items-center justify-between cursor-pointer select-none bg-white hover:bg-slate-50 transition-colors">
+          <span class="text-xs font-semibold text-slate-800 uppercase tracking-wider">Environment, Materials &amp; Safety</span>
+          <span class="text-[11px] text-slate-400">Expand</span>
+        </summary>
+        <div class="p-4 pt-2 border-t border-slate-100 space-y-3 bg-white">
+          <div class="grid grid-cols-12 gap-2.5">
+            <div class="col-span-6">
+              <label class="field-lbl" for="selReagent">Reagent / Liquid Class</label>
               <select id="selReagent" class="w-full ctrl-input">
-                <option value="aqueous_pbs">Aqueous PBS / Tris (1.0 cP)</option>
-                <option value="glycerol_50_mastermix">50% Glycerol Mastermix (6.2 cP viscous)</option>
-                <option value="ethanol_80_wash">80% Ethanol Wash (Volatile, low γ)</option>
-                <option value="dmso_100_stock">100% DMSO Stock (Freezes &lt;18.5°C)</option>
-                <option value="thermolabile_cas9_igg">Thermolabile Cas9 / IgG (Tm=54°C)</option>
-                <option value="thermostable_taq_kod">Thermostable Taq / KOD (Topt=72°C)</option>
+                <option value="aqueous_pbs">Aqueous PBS Buffer</option>
+                <option value="glycerol_50_mastermix">50% Glycerol Mastermix (Viscous)</option>
+                <option value="ethanol_80_wash">80% Ethanol Wash (Volatile)</option>
+                <option value="dmso_100_stock">100% DMSO Stock</option>
+                <option value="thermolabile_cas9_igg">Thermolabile Cas9 / IgG</option>
+                <option value="thermostable_taq_kod">Thermostable Taq / KOD</option>
               </select>
             </div>
-            <div class="col-span-12 sm:col-span-4 p-2 rounded bg-slate-950/90 border border-slate-800/90 space-y-1">
-              <span class="text-[10.5px] font-medium text-slate-200 block">🧫 Microplate Material</span>
+            <div class="col-span-6">
+              <label class="field-lbl" for="selPlateFmt">Plate Format</label>
+              <select id="selPlateFmt" class="w-full ctrl-input">
+                <option value="96">96-Well Standard</option>
+                <option value="384">384-Well High-Density</option>
+              </select>
+            </div>
+            <div class="col-span-6">
+              <label class="field-lbl" for="selPlateMat">Microplate Material</label>
               <select id="selPlateMat" class="w-full ctrl-input">
-                <option value="pp_standard">Polypropylene (PP · Tmax 121°C)</option>
-                <option value="ps_high_bind">Polystyrene (PS Optical · Warps &gt;65°C)</option>
-                <option value="lobind_fluoropolymer">LoBind Fluoropolymer (0.15% loss)</option>
-                <option value="quartz_uv_coc">Quartz / UV-COC (Fast τ_th 0.42×)</option>
-                <option value="ptfe_borosilicate">PTFE / Borosilicate (Solvent-proof)</option>
+                <option value="pp_standard">Polypropylene (PP)</option>
+                <option value="ps_high_bind">Polystyrene (PS Optical)</option>
+                <option value="lobind_fluoropolymer">LoBind Fluoropolymer</option>
+                <option value="quartz_uv_coc">Quartz / UV-COC</option>
+                <option value="ptfe_borosilicate">PTFE / Borosilicate</option>
               </select>
             </div>
-            <div class="col-span-12 sm:col-span-4 p-2 rounded bg-slate-950/90 border border-slate-800/90 space-y-1">
-              <span class="text-[10.5px] font-medium text-slate-200 block">💉 Pipette Tip Material</span>
+            <div class="col-span-6">
+              <label class="field-lbl" for="selTipMat">Pipette Tip Surface</label>
               <select id="selTipMat" class="w-full ctrl-input">
-                <option value="virgin_pp_tip">Standard Virgin PP Tip</option>
-                <option value="low_retention_ptfe_tip">Low-Retention PTFE Hydrophobic</option>
-                <option value="conductive_carbon_lls_tip">Conductive Carbon Capacitive LLS</option>
+                <option value="virgin_pp_tip">Virgin PP Tip</option>
+                <option value="low_retention_ptfe_tip">Low-Retention PTFE</option>
+                <option value="conductive_carbon_lls_tip">Conductive Carbon LLS</option>
               </select>
             </div>
           </div>
 
-          <!-- Row 3: Ambient Environment & Formal Safety Shield Controls -->
-          <div class="pt-1 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs items-center">
-            <label class="space-y-0.5">
-              <div class="flex justify-between text-[10.5px] text-slate-400"><span>Wet-Floor μ</span><span id="lblMu" class="mono text-slate-200">0.24</span></div>
-              <input id="sldMu" type="range" min="0.12" max="0.85" step="0.02" value="0.24" class="w-full" />
-            </label>
-            <label class="space-y-0.5">
-              <div class="flex justify-between text-[10.5px] text-slate-400"><span>Ambient RH</span><span id="lblRh" class="mono text-slate-200">72%</span></div>
+          <div class="grid grid-cols-3 gap-3 pt-1">
+            <label class="space-y-1">
+              <div class="flex justify-between text-[11px] text-slate-600"><span>Ambient RH</span><span id="lblRh" class="mono font-medium">72%</span></div>
               <input id="sldRh" type="range" min="20" max="90" step="1" value="72" class="w-full" />
             </label>
-            <div class="flex flex-col gap-1">
-              <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-300">
-                <input id="chkZvdShield" type="checkbox" checked class="accent-sky-400" />
+            <label class="space-y-1">
+              <div class="flex justify-between text-[11px] text-slate-600"><span>Wet-Floor μ</span><span id="lblMu" class="mono font-medium">0.24</span></div>
+              <input id="sldMu" type="range" min="0.12" max="0.85" step="0.02" value="0.24" class="w-full" />
+            </label>
+            <label class="space-y-1">
+              <div class="flex justify-between text-[11px] text-slate-600"><span>Sim2Real Gap</span><span id="lblGapScale" class="mono font-medium">1.0×</span></div>
+              <input id="sldGapScale" type="range" min="0.2" max="2.5" step="0.1" value="1.0" class="w-full" />
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <div class="flex items-center gap-4">
+              <label class="flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                <input id="chkZvdShield" type="checkbox" checked class="accent-sky-600" />
                 <span>ZVD Slosh Shield</span>
               </label>
-              <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-300">
-                <input id="chkTwinRepair" type="checkbox" checked class="accent-emerald-400" />
-                <span>TwinJEPA Fault Repair</span>
+              <label class="flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                <input id="chkTwinRepair" type="checkbox" checked class="accent-emerald-600" />
+                <span>Auto Fault Repair</span>
               </label>
             </div>
-            <div class="flex flex-col gap-1">
-              <button id="btnAutoFix" class="px-2 py-0.5 rounded border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 text-[10.5px] font-semibold mono cursor-pointer">
-                ⚡ Repair All Faults
-              </button>
-              <button id="btnEstop" class="px-2 py-0.5 rounded border border-rose-500/60 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 text-[10.5px] font-semibold mono cursor-pointer">
-                E-STOP (0xFE)
-              </button>
+            <div class="flex items-center gap-2">
+              <button id="btnAutoFix" class="pill-btn !text-emerald-700 !border-emerald-200 !bg-emerald-50">Repair Faults</button>
+              <button id="btnEstop" class="pill-btn !text-rose-700 !border-rose-200 !bg-rose-50">E-STOP</button>
             </div>
           </div>
+        </div>
+      </details>
+    </aside>
+
+    <!-- RIGHT COLUMN: Clean 3D Stage + Tabbed Rollout Results -->
+    <main class="col-span-12 lg:col-span-7 flex flex-col gap-4">
+
+      <!-- Clean 3D Digital Twin Stage (Zero Cockpit Clutter) -->
+      <div class="card overflow-hidden">
+        <div class="relative bg-[#0c1220]" style="height: 368px;">
+          <canvas id="glCanvas"></canvas>
+          <!-- Single subtle camera preset pill in top-right -->
+          <div class="absolute top-3 right-3 z-10 flex items-center gap-1 p-1 rounded-lg bg-slate-900/75 backdrop-blur-md border border-white/10">
+            <button data-cam="auto" class="cam-btn px-2 py-0.5 rounded text-[11px] font-medium bg-white/15 text-white cursor-pointer">Auto</button>
+            <button data-cam="deck" class="cam-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer">Deck</button>
+            <button data-cam="duck" class="cam-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer">Carrier</button>
+            <button data-cam="chase" class="cam-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer">Chase</button>
+          </div>
+        </div>
+
+        <!-- Clean 1-Line Playback & Live Status Strip -->
+        <div class="px-4 py-2.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5">
+            <button id="btnPlay" class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium cursor-pointer">Pause</button>
+            <button id="btnPrevStep" class="pill-btn !px-2" title="Previous step">&lsaquo;</button>
+            <button id="btnNextStep" class="pill-btn !px-2" title="Next step">&rsaquo;</button>
+            <button id="btnRestart" class="pill-btn !px-2" title="Restart">&#8634;</button>
+          </div>
+
+          <input id="timeScrubber" type="range" min="0" max="1000" value="0" class="flex-1 min-w-[120px]" />
+
+          <div class="flex items-center gap-1">
+            <button data-spd="0.5" class="spd-btn pill-btn !px-2 !py-0.5">0.5×</button>
+            <button data-spd="1" class="spd-btn pill-btn active !px-2 !py-0.5">1×</button>
+            <button data-spd="2" class="spd-btn pill-btn !px-2 !py-0.5">2×</button>
+          </div>
+        </div>
+
+        <!-- Single Quiet Live Status Line -->
+        <div class="px-4 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3 text-[11.5px] mono">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="vpStepNum" class="font-semibold text-sky-700 shrink-0">Step 1/11</span>
+            <span class="text-slate-300">·</span>
+            <span id="vpStepDesc" class="text-slate-700 truncate">transfer res:1 → B01 (50.0 µL)</span>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span id="hudTemp" class="text-slate-600">25.0 °C</span>
+            <span id="timeLabel" class="text-slate-400">0s</span>
+            <span id="vpBadge" class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">GO</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONE Clean Rollout Results Card with 3 Simple Tabs -->
+      <div class="card overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1 flex-wrap" role="tablist">
+            <button data-tab="summary" class="tab-btn active">Summary &amp; Plate</button>
+            <button data-tab="trajectories" class="tab-btn">Trajectories (ODEs &amp; World Model)</button>
+            <button data-tab="timeline" class="tab-btn">Timeline &amp; Verification</button>
+            <button data-tab="history" class="tab-btn">History &amp; Log <span id="historyCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600 text-[10px] mono">0</span></button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="ledgerSyncPill" class="text-[10.5px] mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Local log</span>
+            <span id="rolloutDeltaPill" class="text-[11px] mono text-slate-500">Baseline rollout</span>
+          </div>
+        </div>
+
+        <!-- TAB 1: Summary KPIs & Microplate State -->
+        <div id="tab-summary" class="p-4 space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <div class="text-[11px] text-slate-500 font-medium">Assay Z'</div>
+              <div id="kpiZ" class="text-lg font-semibold text-emerald-700 mono mt-0.5">0.947</div>
+              <div id="kpiZDelta" class="text-[10.5px] mono text-slate-400 mt-0.5">baseline</div>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <div class="text-[11px] text-slate-500 font-medium">Replicate %CV</div>
+              <div id="kpiCv" class="text-lg font-semibold text-sky-700 mono mt-0.5">1.16%</div>
+              <div id="kpiCvDelta" class="text-[10.5px] mono text-slate-400 mt-0.5">baseline</div>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <div class="text-[11px] text-slate-500 font-medium">Evap Loss</div>
+              <div id="kpiEvap" class="text-lg font-semibold text-amber-700 mono mt-0.5">0.35%</div>
+              <div id="kpiEvapDelta" class="text-[10.5px] mono text-slate-400 mt-0.5">baseline</div>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <div class="text-[11px] text-slate-500 font-medium">Sim-to-Real Gap</div>
+              <div id="kpiBias" class="text-lg font-semibold text-violet-700 mono mt-0.5">1.8%</div>
+              <div id="kpiBiasDelta" class="text-[10.5px] mono text-slate-400 mt-0.5">90% conformal</div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-semibold text-slate-800">Microplate State (<span id="plateFmtLbl">96-Well</span>)</span>
+              <div class="flex gap-1">
+                <button data-pmode="vol" class="pmode-btn pill-btn active !py-0.5">Volume</button>
+                <button data-pmode="optical" class="pmode-btn pill-btn !py-0.5">Optical</button>
+                <button data-pmode="conc" class="pmode-btn pill-btn !py-0.5">Conc</button>
+                <button data-pmode="mix" class="pmode-btn pill-btn !py-0.5">Mixing</button>
+              </div>
+            </div>
+            <canvas id="plateCanvas" width="640" height="176" class="w-full rounded-lg bg-slate-50 border border-slate-200 block cursor-crosshair"></canvas>
+            <div id="wellHoverInfo" class="text-[11px] mono text-slate-500 flex items-center justify-between gap-2">
+              <span class="truncate">Hover any well to inspect live volume, concentration, and mixing state</span>
+              <span id="readoutUnitLbl" class="text-sky-700 shrink-0 whitespace-nowrap">RFU (530 nm)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Coupled ODEs & World-Model Sim-to-Real Trajectories -->
+        <div id="tab-trajectories" class="hidden p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-800">Coupled ODE &amp; AC-JEPA Sim-to-Real Rollout (90% Conformal Band)</span>
+            <span id="regimeBadge" class="text-[10.5px] mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">arrhenius_michaelis_menten</span>
+          </div>
+          <canvas id="odeCanvas" width="640" height="260" class="w-full rounded-lg bg-white border border-slate-200 block"></canvas>
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+              <div class="text-[10.5px] text-slate-500">Sim vs Real Conv. Gap</div>
+              <div id="wmGapStat" class="text-sm font-semibold text-slate-800 mono mt-0.5">0.012</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+              <div class="text-[10.5px] text-slate-500">Mean 90% Conformal Radius</div>
+              <div id="wmUncStat" class="text-sm font-semibold text-sky-700 mono mt-0.5">±0.031</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+              <div class="text-[10.5px] text-slate-500">Tip Delivery Bias</div>
+              <div id="wmTipBiasStat" class="text-sm font-semibold text-violet-700 mono mt-0.5">-0.54%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Multi-Instrument Gantt & Lean 4 Verification -->
+        <div id="tab-timeline" class="hidden p-4 space-y-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-800">Multi-Instrument Timeline (click bar to jump)</span>
+              <span id="ganttMeta" class="mono text-slate-500 text-[11px]">11 ops · 70.9m</span>
+            </div>
+            <canvas id="ganttCanvas" width="640" height="118" class="w-full rounded-lg bg-white border border-slate-200 block cursor-pointer"></canvas>
+          </div>
+
+          <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-600 font-medium">Lean 4 FuzzyLabIR: <strong id="leanVerdictTxt" class="text-emerald-700">VERIFIED GO (0 violations)</strong></span>
+              <span class="text-slate-400 mono text-[11px]">0 sorry</span>
+            </div>
+            <div id="leanSummaryTxt" class="text-slate-600 text-[11.5px] leading-relaxed">All mass, tip-hygiene, thermal-material, and volume invariants satisfied.</div>
+            <div class="pt-1.5 border-t border-slate-200 text-[11px] mono text-slate-500 truncate">
+              HIL Bus: <span id="busFrameTxt" class="text-slate-700">STS3215 ff ff fe 74 83 29 07 00 08 [120B CRC · 0.075ms]</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Rollout History, Comparison, Export & Real Outcome Backfill -->
+        <div id="tab-history" class="hidden p-4 space-y-3.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="historyStatusTxt" class="text-[11px] text-slate-500">Rollouts auto-saved locally in browser storage.</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnRunCritic" class="pill-btn hidden">Run Critic</button>
+              <button id="btnExportJsonl" class="pill-btn">Export JSONL</button>
+              <button id="btnExportPosttrain" class="pill-btn">Export Post-train Pairs</button>
+              <button id="btnClearHistory" class="pill-btn">Clear</button>
+            </div>
+          </div>
+
+          <div id="criticBanner" class="hidden p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-slate-800">Pre-execution Critic: <span id="criticDecisionLbl" class="mono"></span></span>
+              <span id="criticFormalLbl" class="text-[10.5px] mono text-slate-500"></span>
+            </div>
+            <div id="criticFeedbackTxt" class="text-[11px] text-slate-600 leading-relaxed"></div>
+          </div>
+
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold text-slate-700 text-[11.5px]">Compare 2 Runs</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <select id="cmpRunA" class="field-input !w-auto !py-1 text-[11px] mono"></select>
+                <span class="text-slate-400 text-[11px]">vs</span>
+                <select id="cmpRunB" class="field-input !w-auto !py-1 text-[11px] mono"></select>
+              </div>
+            </div>
+            <div id="cmpDiffBox" class="text-[11px] mono text-slate-600 leading-relaxed">Run at least 2 rollouts to compare KPI deltas and parameter diffs.</div>
+          </div>
+
+          <div id="historyList" class="space-y-2 max-h-64 overflow-y-auto pr-0.5"></div>
         </div>
       </div>
     </main>
-
-    <!-- RIGHT DOCK: Live KPIs, Time-Synchronized Microplate Tensor, Gantt + Coupled ODEs & Lean 4 Verifier -->
-    <section class="col-span-12 lg:col-span-4 xl:col-span-4 flex flex-col gap-2.5">
-
-      <!-- Live Recomputed Paper-Grade Quantitative Metrics Grid -->
-      <div class="panel-card p-2.5 grid grid-cols-4 gap-2 text-center">
-        <div class="p-1.5 rounded bg-slate-950/90 border border-slate-800/80">
-          <div class="text-[10px] text-slate-400 uppercase">Assay Z'</div>
-          <div id="kpiZ" class="text-sm font-bold text-emerald-400 mono">0.947</div>
-        </div>
-        <div class="p-1.5 rounded bg-slate-950/90 border border-slate-800/80">
-          <div class="text-[10px] text-slate-400 uppercase">Rep. %CV</div>
-          <div id="kpiCv" class="text-sm font-bold text-sky-300 mono">1.16%</div>
-        </div>
-        <div class="p-1.5 rounded bg-slate-950/90 border border-slate-800/80">
-          <div class="text-[10px] text-slate-400 uppercase">Evap Loss</div>
-          <div id="kpiEvap" class="text-sm font-bold text-amber-300 mono">0.35%</div>
-        </div>
-        <div class="p-1.5 rounded bg-slate-950/90 border border-slate-800/80">
-          <div class="text-[10px] text-slate-400 uppercase">Tip Bias</div>
-          <div id="kpiBias" class="text-sm font-bold text-purple-300 mono">-0.54%</div>
-        </div>
-      </div>
-
-      <!-- Time-Synchronized 96 / 384-Well Spatial Microplate Tensor Map -->
-      <div class="panel-card p-2.5 space-y-1.5">
-        <div class="flex items-center justify-between gap-1 flex-wrap">
-          <span class="text-xs font-semibold text-slate-200">Live Microplate State (<span id="plateFmtLbl">96-Well</span>)</span>
-          <div class="flex gap-1">
-            <button data-pmode="vol" class="pmode-btn pill-btn active">Live Vol (µL)</button>
-            <button data-pmode="optical" class="pmode-btn pill-btn">Optical</button>
-            <button data-pmode="conc" class="pmode-btn pill-btn">Conc</button>
-            <button data-pmode="mix" class="pmode-btn pill-btn">η_mix</button>
-          </div>
-        </div>
-        <canvas id="plateCanvas" width="460" height="146" class="w-full rounded bg-slate-950 border border-slate-800/90 block cursor-crosshair"></canvas>
-        <div id="wellHoverInfo" class="text-[11px] mono text-slate-400 flex items-center justify-between gap-2">
-          <span class="truncate">Wells fill step-by-step as pipette dispenses (hover any well)</span>
-          <span id="readoutUnitLbl" class="text-sky-300 shrink-0 whitespace-nowrap">RFU (530 nm)</span>
-        </div>
-      </div>
-
-      <!-- Multi-Instrument Gantt + 3 Live Coupled ODEs + Lean 4 Verifier -->
-      <div class="panel-card p-2.5 space-y-2 flex-1 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
-            <span class="font-semibold text-slate-200">Multi-Instrument Gantt (click bar to jump)</span>
-            <span id="ganttMeta" class="mono text-sky-300">11 ops · 70.9m</span>
-          </div>
-          <canvas id="ganttCanvas" width="460" height="86" class="w-full rounded bg-slate-950 border border-slate-800/90 block cursor-pointer"></canvas>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="text-xs font-semibold text-slate-200 truncate">Live Coupled ODEs &amp; 90% Conformal Band</span>
-            <span id="regimeBadge" class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 shrink-0 whitespace-nowrap">arrhenius_michaelis_menten</span>
-          </div>
-          <canvas id="odeCanvas" width="460" height="196" class="w-full rounded bg-slate-950 border border-slate-800/90 block"></canvas>
-        </div>
-
-        <!-- Lean 4 / FuzzyLabIR Live Physical Invariant Verifier + 50 Hz STS3215 Bus -->
-        <div class="p-2 rounded bg-slate-950 border border-slate-800/90 space-y-1 text-[11px] mono">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-slate-400 truncate">Lean 4 FuzzyLabIR: <strong id="leanVerdictTxt" class="text-emerald-400">VERIFIED GO (0 violations)</strong></span>
-            <span class="text-slate-500 shrink-0 whitespace-nowrap">0 sorry</span>
-          </div>
-          <div id="leanSummaryTxt" class="text-slate-300 text-[10.5px] leading-snug">All mass, tip-hygiene, thermal-material, and volume invariants satisfied.</div>
-          <div class="pt-1 border-t border-slate-800/80 text-[10.5px] text-slate-400 truncate">
-            HIL Bus: <span id="busFrameTxt" class="text-sky-300">STS3215 ff ff fe 74 83 29 07 00 08 [120B CRC · 0.075ms]</span>
-          </div>
-        </div>
-      </div>
-    </section>
   </div>
 
   <!-- Full 55-Protocol Quantitative Benchmark Modal -->
-  <div id="ledgerModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm p-4 md:p-8 overflow-y-auto">
-    <div class="max-w-6xl mx-auto panel-card overflow-hidden shadow-2xl">
-      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+  <div id="ledgerModal" class="fixed inset-0 z-50 hidden bg-slate-900/45 backdrop-blur-sm p-4 md:p-8 overflow-y-auto">
+    <div class="max-w-5xl mx-auto card overflow-hidden shadow-xl">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div>
-          <h2 class="text-base font-semibold text-slate-100">Complete 55-Protocol Coupled Multi-Physics &amp; Sim-to-Real Verification Ledger</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Click any row to load &amp; execute its step-by-step 3D robotic choreography</p>
+          <h2 class="text-sm font-semibold text-slate-900">55-Protocol Sim-to-Real Verification Ledger</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Click any row to load into the studio</p>
         </div>
-        <button id="btnCloseModal" class="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs cursor-pointer">Close ✕</button>
+        <button id="btnCloseModal" class="pill-btn">Close</button>
       </div>
       <div class="overflow-x-auto max-h-[75vh]">
         <table class="w-full text-left border-collapse text-xs">
-          <thead class="bg-slate-900/95 text-slate-400 sticky top-0">
-            <tr class="border-b border-slate-800">
-              <th class="p-2.5">#</th>
-              <th class="p-2.5">Protocol ID &amp; Title</th>
+          <thead class="bg-slate-50 text-slate-500 sticky top-0 border-b border-slate-200">
+            <tr>
+              <th class="p-2.5">Protocol</th>
               <th class="p-2.5">Family</th>
-              <th class="p-2.5">Fmt</th>
+              <th class="p-2.5">Format</th>
               <th class="p-2.5">Steps</th>
+              <th class="p-2.5">Makespan</th>
               <th class="p-2.5">Assay Z'</th>
               <th class="p-2.5">%CV</th>
-              <th class="p-2.5">Fit R²</th>
-              <th class="p-2.5">Evap %</th>
-              <th class="p-2.5">Bessel η/h</th>
-              <th class="p-2.5">Lean 4 / TwinJEPA</th>
+              <th class="p-2.5">Lean 4 Audit</th>
             </tr>
           </thead>
-          <tbody id="ledgerTableBody" class="divide-y divide-slate-800/70 mono"></tbody>
+          <tbody id="ledgerTableBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
     </div>
@@ -574,7 +696,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       let simState = null;
 
       // DOM elements
+      let baselineMetrics = null;
+      let activeTab = 'summary';
+      let jsonMode = false;
+      let domainGapScale = 1.0;
+
       const elSearch = document.getElementById('searchBox');
+      const elFamSel = document.getElementById('famSelect');
       const elProtoSel = document.getElementById('protoSelect');
       const elProtoCount = document.getElementById('protoCount');
       const elStepList = document.getElementById('stepScriptList');
@@ -582,20 +710,33 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const timeLabel = document.getElementById('timeLabel');
       const sldMu = document.getElementById('sldMu');
       const sldRh = document.getElementById('sldRh');
+      const sldGapScale = document.getElementById('sldGapScale');
       const chkZvdShield = document.getElementById('chkZvdShield');
       const chkTwinRepair = document.getElementById('chkTwinRepair');
       const chkFollowActive = document.getElementById('chkFollowActive');
 
-      const inpStepDur = document.getElementById('inpStepDur');
+      const selStepOp = document.getElementById('selStepOp');
       const selStepInst = document.getElementById('selStepInst');
-      const inpStepTemp = document.getElementById('inpStepTemp');
-      const inpStepVol = document.getElementById('inpStepVol');
-      const inpStepMix = document.getElementById('inpStepMix');
+      const inpStepSource = document.getElementById('inpStepSource');
       const inpStepDest = document.getElementById('inpStepDest');
+      const inpStepVol = document.getElementById('inpStepVol');
+      const inpStepConc = document.getElementById('inpStepConc');
+      const inpStepTemp = document.getElementById('inpStepTemp');
+      const inpStepDur = document.getElementById('inpStepDur');
+      const inpStepMix = document.getElementById('inpStepMix');
+      const inpStepRpm = document.getElementById('inpStepRpm');
+      const inpStepWl = document.getElementById('inpStepWl');
+      const selStepPipette = document.getElementById('selStepPipette');
+      const chkStepNewTip = document.getElementById('chkStepNewTip');
       const chkStepSealed = document.getElementById('chkStepSealed');
+      const inpStepNote = document.getElementById('inpStepNote');
+
       const selReagent = document.getElementById('selReagent');
+      const selPlateFmt = document.getElementById('selPlateFmt');
       const selPlateMat = document.getElementById('selPlateMat');
       const selTipMat = document.getElementById('selTipMat');
+      const txtRawJson = document.getElementById('txtRawJson');
+      const jsonErrBanner = document.getElementById('jsonErrBanner');
 
       function formatDuration(sec) {
         if (sec < 120) return sec.toFixed(1) + 's';
@@ -1084,10 +1225,36 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const cvPct = violations.length ? Math.min(34.0, baseCv + violations.length * 4.8) : baseCv;
         const zPrime = Math.max(0.08, Math.min(0.965, activeProto.assay_z_prime * (0.72 + 0.28 * convProg / Math.max(0.25, activeProto.conversion_mean_trace.slice(-1)[0] || 0.8)) - faultPenalty - (pMat.adsLoss - 0.015) * 1.4));
 
-        // Build 90% conformal band around live traceX
-        const bandSpread = 0.025 + 0.008 * cvPct;
-        const traceQ05 = traceX.map((v, i) => i === 0 ? v : Math.max(0, v - bandSpread * Math.sqrt(i / traceX.length)));
-        const traceQ95 = traceX.map((v, i) => i === 0 ? v : Math.min(1.0, v + bandSpread * Math.sqrt(i / traceX.length)));
+        // Calibrated AC-JEPA Sim-to-Real Rollout & 90% Conformal Band
+        const wmCal = LEDGER.world_model_calibration || {
+          conformal_z_multiplier: 1.645, base_uncertainty: 0.018, drift_decay: 0.92,
+          visc_coeff: 0.0045, volat_coeff: 0.0080, slip_coeff: 0.0250, thermal_slew_coeff: 0.0030
+        };
+        const gapSc = domainGapScale || 1.0;
+        const viscF = Math.max(0, (reag.muMult - 1.0) * 1.4) * wmCal.visc_coeff;
+        const volF = Math.max(0, reag.psatMult - 1.0) * wmCal.volat_coeff * (1.0 - rh);
+        const slipF = Math.max(0, 0.35 - muFloor) * wmCal.slip_coeff;
+        const traceRealX = [];
+        const traceQ05 = [];
+        const traceQ95 = [];
+        let cumDrift = 0.0, sumGap = 0.0, sumUnc = 0.0, maxDrift = 0.0;
+        for (let i = 0; i < traceX.length; i++) {
+          const frac = i / Math.max(1, traceX.length - 1);
+          const tSlew = Math.abs((traceTl[i] || 25.0) - 25.0) / 50.0;
+          const stepBias = gapSc * (viscF + volF + slipF + wmCal.thermal_slew_coeff * tSlew);
+          cumDrift = Math.min(0.28, cumDrift * wmCal.drift_decay + stepBias);
+          maxDrift = Math.max(maxDrift, cumDrift);
+          const uI = gapSc * (wmCal.base_uncertainty + 0.045 * cumDrift + 0.018 * Math.sqrt(frac));
+          const simV = traceX[i];
+          const realV = Math.max(0, Math.min(1.0, simV * (1.0 - 0.35 * cumDrift)));
+          traceRealX.push(realV);
+          traceQ05.push(Math.max(0, realV - wmCal.conformal_z_multiplier * uI));
+          traceQ95.push(Math.min(1.0, realV + wmCal.conformal_z_multiplier * uI));
+          sumGap += Math.abs(simV - realV);
+          sumUnc += wmCal.conformal_z_multiplier * uI;
+        }
+        const wmMeanGap = sumGap / Math.max(1, traceX.length);
+        const wmMeanUnc = sumUnc / Math.max(1, traceX.length);
 
         simState = {
           makespan: Math.max(1.0, tCur),
@@ -1101,7 +1268,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           zPrime,
           peakSlosh,
           minZmp,
-          traceT, traceTb, traceTl, traceX, traceQ05, traceQ95, traceSl
+          wmMeanGap,
+          wmMeanUnc,
+          maxDrift,
+          traceT, traceTb, traceTl, traceX, traceRealX, traceQ05, traceQ95, traceSl
         };
 
         updateStaticKPIsAndStepList();
@@ -1195,22 +1365,47 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         }
       }
 
+      function syncRawJsonFromState() {
+        const payload = {
+          protocol_id: activeProto.protocol_id,
+          title: activeProto.title,
+          plate_format: activeProto.plate_format,
+          reagent_id: reagentId,
+          labware_material: plateMatId,
+          tip_material: tipMatId,
+          ambient_rh: parseInt(sldRh.value, 10) / 100.0,
+          wet_floor_mu: parseFloat(sldMu.value),
+          domain_gap_scale: domainGapScale,
+          steps: workingSteps
+        };
+        txtRawJson.value = JSON.stringify(payload, null, 2);
+      }
+
       function loadProtocol(proto) {
-        activeProto = proto;
-        document.getElementById('protoFamTag').textContent = proto.family;
+        activeProto = Object.assign({}, proto);
         reagentId = proto.default_reagent_id || 'aqueous_pbs';
         plateMatId = proto.default_labware_material || 'pp_standard';
         tipMatId = proto.default_tip_material || 'virgin_pp_tip';
         selReagent.value = reagentId;
         selPlateMat.value = plateMatId;
         selTipMat.value = tipMatId;
+        selPlateFmt.value = String(activeProto.plate_format || 96);
 
-        workingSteps = extractInitialSteps(proto, chkTwinRepair.checked);
+        workingSteps = extractInitialSteps(proto, chkTwinRepair.checked).map(s => Object.assign({ conc_scale: 1.0 }, s));
         isUserModified = false;
         selectedEditIdx = 0;
         stepCursor = 0.0;
+        baselineMetrics = null;
         simulateLiveProtocol();
+        baselineMetrics = {
+          zPrime: simState.zPrime,
+          cvPct: simState.cvPct,
+          evapPct: simState.evapPct,
+          wmMeanGap: simState.wmMeanGap
+        };
+        updateStaticKPIsAndStepList();
         syncEditorFromStep(0);
+        syncRawJsonFromState();
       }
 
       function syncEditorFromStep(idx) {
@@ -1218,62 +1413,129 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         selectedEditIdx = Math.max(0, Math.min(workingSteps.length - 1, idx));
         const st = workingSteps[selectedEditIdx];
         document.getElementById('editHeaderLbl').textContent =
-          `3 · Edit Step #${String(selectedEditIdx + 1).padStart(2, '0')}/${workingSteps.length} (${st.op} ${st.source} → ${st.dest})`;
-        inpStepDur.value = st.duration_s;
-        document.getElementById('lblStepDurHuman').textContent = formatDuration(st.duration_s);
-        if ([...selStepInst.options].some(o => o.value === st.instrument)) {
-          selStepInst.value = st.instrument;
-        } else {
-          selStepInst.value = 'liquid_handler';
-        }
-        inpStepTemp.value = st.target_temp_c;
-        inpStepVol.value = st.volume_ul;
-        inpStepMix.value = st.mix_cycles;
-        inpStepDest.value = st.dest;
+          'Step #' + String(selectedEditIdx + 1).padStart(2, '0') + '/' + workingSteps.length + ' · ' + st.op + ' (' + st.source + ' -> ' + st.dest + ')';
+        selStepOp.value = [...selStepOp.options].some(o => o.value === st.op) ? st.op : 'transfer';
+        selStepInst.value = [...selStepInst.options].some(o => o.value === st.instrument) ? st.instrument : 'liquid_handler';
+        inpStepSource.value = st.source || 'res:1';
+        inpStepDest.value = st.dest || 'A01';
+        inpStepVol.value = st.volume_ul != null ? st.volume_ul : 0;
+        inpStepConc.value = st.conc_scale != null ? st.conc_scale : 1.0;
+        inpStepTemp.value = st.target_temp_c != null ? st.target_temp_c : 25.0;
+        inpStepDur.value = st.duration_s != null ? st.duration_s : 4.0;
+        document.getElementById('lblStepDurHuman').textContent = formatDuration(st.duration_s || 4.0);
+        inpStepMix.value = st.mix_cycles != null ? st.mix_cycles : 0;
+        inpStepRpm.value = st.rpm_or_rcf != null ? st.rpm_or_rcf : 0;
+        inpStepWl.value = st.wavelength_nm != null ? st.wavelength_nm : (activeProto.wavelength_nm || 450);
+        selStepPipette.value = [...selStepPipette.options].some(o => o.value === st.pipette_model) ? st.pipette_model : 'p300_single_gen2';
+        chkStepNewTip.checked = st.new_tip !== false;
         chkStepSealed.checked = Boolean(st.sealed);
+        inpStepNote.value = st.note || '';
+      }
+
+      function fmtDelta(val, base, digits, suffix, higherIsBetter) {
+        if (!base || !isUserModified) return { text: 'baseline', cls: 'text-slate-400' };
+        const d = val - base;
+        if (Math.abs(d) < Math.pow(10, -digits)) return { text: 'unchanged', cls: 'text-slate-400' };
+        const sign = d > 0 ? '+' : '';
+        const good = higherIsBetter ? d > 0 : d < 0;
+        return { text: sign + d.toFixed(digits) + suffix + ' vs base', cls: good ? 'text-emerald-600' : 'text-amber-700' };
       }
 
       function updateStaticKPIsAndStepList() {
         const p = activeProto;
-        document.getElementById('vpTitle').textContent = p.title;
         document.getElementById('plateFmtLbl').textContent = p.plate_format + '-Well';
         document.getElementById('readoutUnitLbl').textContent = p.readout_unit;
         document.getElementById('regimeBadge').textContent = p.kinetic_regime;
-        document.getElementById('ganttMeta').textContent = `${workingSteps.length} ops · ${formatDuration(simState.makespan)}`;
+        document.getElementById('ganttMeta').textContent = workingSteps.length + ' ops · ' + formatDuration(simState.makespan);
         document.getElementById('modifiedBadge').classList.toggle('hidden', !isUserModified);
 
         document.getElementById('kpiZ').textContent = simState.zPrime.toFixed(3);
         document.getElementById('kpiCv').textContent = simState.cvPct.toFixed(2) + '%';
         document.getElementById('kpiEvap').textContent = simState.evapPct.toFixed(2) + '%';
-        document.getElementById('kpiBias').textContent = (simState.meanBias >= 0 ? '+' : '') + simState.meanBias.toFixed(2) + '%';
+        document.getElementById('kpiBias').textContent = (simState.wmMeanGap * 100).toFixed(2) + '%';
+
+        document.getElementById('wmGapStat').textContent = simState.wmMeanGap.toFixed(4);
+        document.getElementById('wmUncStat').textContent = '±' + simState.wmMeanUnc.toFixed(3);
+        document.getElementById('wmTipBiasStat').textContent = (simState.meanBias >= 0 ? '+' : '') + simState.meanBias.toFixed(2) + '%';
+
+        if (baselineMetrics) {
+          const dz = fmtDelta(simState.zPrime, baselineMetrics.zPrime, 3, '', true);
+          const dc = fmtDelta(simState.cvPct, baselineMetrics.cvPct, 2, '%', false);
+          const de = fmtDelta(simState.evapPct, baselineMetrics.evapPct, 2, '%', false);
+          const dg = fmtDelta(simState.wmMeanGap * 100, baselineMetrics.wmMeanGap * 100, 2, '%', false);
+          const elZ = document.getElementById('kpiZDelta'); elZ.textContent = dz.text; elZ.className = 'text-[10.5px] mono mt-0.5 ' + dz.cls;
+          const elC = document.getElementById('kpiCvDelta'); elC.textContent = dc.text; elC.className = 'text-[10.5px] mono mt-0.5 ' + dc.cls;
+          const elE = document.getElementById('kpiEvapDelta'); elE.textContent = de.text; elE.className = 'text-[10.5px] mono mt-0.5 ' + de.cls;
+          const elG = document.getElementById('kpiBiasDelta'); elG.textContent = isUserModified ? dg.text : '90% conformal'; elG.className = 'text-[10.5px] mono mt-0.5 ' + dg.cls;
+          const pill = document.getElementById('rolloutDeltaPill');
+          pill.textContent = isUserModified ? ('Updated rollout · Z\' ' + dz.text) : 'Baseline rollout';
+          pill.className = 'text-[11px] mono ' + (isUserModified ? 'text-sky-700 font-medium' : 'text-slate-500');
+        }
 
         const vpBadge = document.getElementById('vpBadge');
         const leanV = document.getElementById('leanVerdictTxt');
         const leanS = document.getElementById('leanSummaryTxt');
 
         if (simState.violations.length > 0) {
-          vpBadge.textContent = `FAULT (${simState.violations.length})`;
-          vpBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/25 text-rose-300 border border-rose-500/50 mono shrink-0 whitespace-nowrap';
-          leanV.textContent = `INVARIANT BREACH (${simState.violations.length} violation)`;
-          leanV.className = 'text-rose-400';
+          vpBadge.textContent = 'FAULT (' + simState.violations.length + ')';
+          vpBadge.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+          leanV.textContent = 'INVARIANT BREACH (' + simState.violations.length + ')';
+          leanV.className = 'text-rose-700';
           leanS.textContent = simState.violations[0];
         } else if (p.lean_audit.repaired_by_twinjepa || isUserModified) {
-          vpBadge.textContent = isUserModified ? 'LIVE VERIFIED' : 'JEPA REPAIRED';
-          vpBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 mono shrink-0 whitespace-nowrap';
-          leanV.textContent = isUserModified ? 'LIVE COUNTERFACTUAL GO (0 sorry)' : 'TWIN-JEPA REPAIRED GO';
-          leanV.className = 'text-amber-300';
+          vpBadge.textContent = isUserModified ? 'VERIFIED' : 'REPAIRED';
+          vpBadge.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-sky-50 text-sky-700 border border-sky-200';
+          leanV.textContent = isUserModified ? 'LIVE COUNTERFACTUAL GO (0 sorry)' : 'REPAIRED GO';
+          leanV.className = 'text-sky-700';
           leanS.textContent = isUserModified
-            ? `Verified ${workingSteps.length} edited steps (${REAGENTS[reagentId].label}, ${PLATE_MATS[plateMatId].label}).`
+            ? ('Verified ' + workingSteps.length + ' edited steps (' + REAGENTS[reagentId].label + ', ' + PLATE_MATS[plateMatId].label + ').')
             : p.lean_audit.repair_summary;
         } else {
-          vpBadge.textContent = 'LEAN 4 GO';
-          vpBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 mono shrink-0 whitespace-nowrap';
-          leanV.textContent = `VERIFIED GO (N=${p.lean_audit.necessity_degree}, Π=${p.lean_audit.possibility_degree})`;
-          leanV.className = 'text-emerald-400';
-          leanS.textContent = 'All mass, tip-hygiene, material-thermal, and volume invariants satisfied (0 sorry).';
+          vpBadge.textContent = 'GO';
+          vpBadge.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          leanV.textContent = 'VERIFIED GO (N=' + p.lean_audit.necessity_degree + ', P=' + p.lean_audit.possibility_degree + ')';
+          leanV.className = 'text-emerald-700';
+          leanS.textContent = 'All mass, tip-hygiene, thermal-material, and volume invariants satisfied (0 sorry).';
         }
 
         renderStepListDOM();
+      }
+
+      function duplicateStep(idx) {
+        const clone = Object.assign({}, workingSteps[idx], { note: 'duplicated' });
+        workingSteps.splice(idx + 1, 0, clone);
+        workingSteps.forEach((s, i) => { s.step_index = i; });
+        isUserModified = true;
+        selectedEditIdx = idx + 1;
+        simulateLiveProtocol();
+        syncEditorFromStep(selectedEditIdx);
+        syncRawJsonFromState();
+      }
+
+      function moveStep(idx, delta) {
+        const target = idx + delta;
+        if (target < 0 || target >= workingSteps.length) return;
+        const tmp = workingSteps[idx];
+        workingSteps[idx] = workingSteps[target];
+        workingSteps[target] = tmp;
+        workingSteps.forEach((s, i) => { s.step_index = i; });
+        isUserModified = true;
+        selectedEditIdx = target;
+        simulateLiveProtocol();
+        syncEditorFromStep(selectedEditIdx);
+        syncRawJsonFromState();
+      }
+
+      function deleteStep(idx) {
+        if (workingSteps.length <= 1) return;
+        workingSteps.splice(idx, 1);
+        workingSteps.forEach((s, i) => { s.step_index = i; });
+        isUserModified = true;
+        selectedEditIdx = Math.min(idx, workingSteps.length - 1);
+        stepCursor = Math.min(stepCursor, workingSteps.length - 0.01);
+        simulateLiveProtocol();
+        syncEditorFromStep(selectedEditIdx);
+        syncRawJsonFromState();
       }
 
       function renderStepListDOM() {
@@ -1281,31 +1543,42 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         simState.stepSnaps.forEach((sn, idx) => {
           const st = sn.step;
           const row = document.createElement('div');
-          row.id = `step-row-${idx}`;
-          row.className = 'step-row px-2.5 py-2 cursor-pointer ' + (idx === selectedEditIdx ? 'selected-edit' : '');
-          const instShort = st.instrument.replace('liquid_handler_p20', 'OT-P20').replace('liquid_handler', 'OT-P300').replace('positive_displacement', 'Pos-Piston').replace('ur5e_bimanual', 'Dual-UR5e');
-          const volStr = st.volume_ul > 0 ? `${st.volume_ul.toFixed(1)}µL` : '';
-          const tempStr = (['incubate', 'spin'].includes(st.op) || st.instrument === 'heater_shaker') ? `${st.target_temp_c}°C` : '';
-          row.innerHTML = `
-            <div class="flex items-center justify-between gap-1">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[10.5px] font-bold mono text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
-                <span class="px-1.5 py-0.2 rounded text-[9.5px] font-semibold uppercase bg-slate-800 text-sky-300 mono">${st.op}</span>
-                <span class="text-xs text-slate-100 font-medium truncate">${st.source} → ${st.dest}</span>
-              </div>
-              <span id="step-status-${idx}" class="text-[9.5px] mono px-1.5 py-0.2 rounded bg-slate-900 text-slate-400 shrink-0">QUEUED</span>
-            </div>
-            <div class="flex items-center justify-between text-[10.5px] text-slate-400 mono mt-1">
-              <span>${instShort} ${volStr ? '· ' + volStr : ''} ${tempStr ? '· ' + tempStr : ''} ${st.sealed ? '· Sealed' : ''}</span>
-              <span>${formatDuration(st.duration_s)}</span>
-            </div>
-            <div id="step-livebar-wrap-${idx}" class="hidden mt-1.5 space-y-1">
-              <div class="w-full h-1 bg-slate-800 rounded overflow-hidden">
-                <div id="step-livebar-${idx}" class="h-full bg-sky-400" style="width:0%"></div>
-              </div>
-              <div id="step-subtxt-${idx}" class="text-[10px] text-amber-300 mono truncate"></div>
-            </div>
-          `;
+          row.id = 'step-row-' + idx;
+          row.className = 'step-row px-3.5 py-2 cursor-pointer ' + (idx === selectedEditIdx ? 'selected-edit' : '');
+          const instShort = st.instrument.replace('liquid_handler_p20', 'P20').replace('liquid_handler', 'P300').replace('positive_displacement', 'PosDisp').replace('heater_shaker', 'Shaker');
+          const detail = st.volume_ul > 0
+            ? (st.source + ' → ' + st.dest + ' · ' + st.volume_ul + 'µL')
+            : (st.source + ' → ' + st.dest + (st.target_temp_c > 26 ? ' · ' + st.target_temp_c + '°C' : ''));
+          row.innerHTML =
+            '<div class="flex items-center justify-between gap-2">' +
+            '  <div class="flex items-center gap-2 min-w-0">' +
+            '    <span class="text-[11px] mono text-slate-400 w-5 shrink-0">' + String(idx + 1).padStart(2, '0') + '</span>' +
+            '    <span class="px-1.5 py-0.2 rounded text-[10.5px] font-medium bg-slate-100 text-slate-700 mono shrink-0">' + st.op + '</span>' +
+            '    <span class="text-xs text-slate-700 truncate">' + detail + '</span>' +
+            '  </div>' +
+            '  <div class="flex items-center gap-1 shrink-0">' +
+            '    <span class="text-[10.5px] mono text-slate-400 mr-1">' + instShort + ' · ' + formatDuration(st.duration_s) + '</span>' +
+            '    <button data-act="dup" title="Duplicate step" class="step-act-btn px-1 py-0.2 rounded hover:bg-slate-200 text-[10.5px] text-slate-500">Dup</button>' +
+            '    <button data-act="up" title="Move up" class="step-act-btn px-1 py-0.2 rounded hover:bg-slate-200 text-[10.5px] text-slate-500">↑</button>' +
+            '    <button data-act="dn" title="Move down" class="step-act-btn px-1 py-0.2 rounded hover:bg-slate-200 text-[10.5px] text-slate-500">↓</button>' +
+            '    <button data-act="del" title="Delete step" class="step-act-btn px-1 py-0.2 rounded hover:bg-rose-100 text-[10.5px] text-slate-400 hover:text-rose-700">×</button>' +
+            '  </div>' +
+            '</div>' +
+            '<div id="step-livebar-wrap-' + idx + '" class="hidden mt-1.5">' +
+            '  <div class="w-full h-1 bg-slate-200 rounded-full overflow-hidden">' +
+            '    <div id="step-livebar-' + idx + '" class="h-full bg-sky-600" style="width:0%"></div>' +
+            '  </div>' +
+            '</div>';
+          row.querySelectorAll('.step-act-btn').forEach(btn => {
+            btn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              const act = btn.dataset.act;
+              if (act === 'dup') duplicateStep(idx);
+              else if (act === 'up') moveStep(idx, -1);
+              else if (act === 'dn') moveStep(idx, 1);
+              else if (act === 'del') deleteStep(idx);
+            });
+          });
           row.addEventListener('click', () => {
             stepCursor = idx;
             selectedEditIdx = idx;
@@ -1321,97 +1594,172 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       function highlightActiveStepDOM(activeIdx, subFrac, subText) {
         const N = simState.stepSnaps.length;
         document.getElementById('stepQueueMeta').textContent =
-          `Executing Step ${activeIdx + 1}/${N} · ${formatDuration(simState.makespan)} total`;
+          'Step ' + (activeIdx + 1) + '/' + N + ' · ' + formatDuration(simState.makespan) + ' total';
         for (let i = 0; i < N; i++) {
-          const row = document.getElementById(`step-row-${i}`);
-          const badge = document.getElementById(`step-status-${i}`);
-          const wrap = document.getElementById(`step-livebar-wrap-${i}`);
+          const row = document.getElementById('step-row-' + i);
+          const wrap = document.getElementById('step-livebar-wrap-' + i);
           if (!row) continue;
           const isRunning = i === activeIdx;
           row.classList.toggle('running', isRunning);
           row.classList.toggle('selected-edit', i === selectedEditIdx);
-          if (i < activeIdx) {
-            badge.textContent = '✓ DONE';
-            badge.className = 'text-[9.5px] mono px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-300 shrink-0';
-            wrap.classList.add('hidden');
-          } else if (isRunning) {
-            badge.textContent = `● ${Math.round(subFrac * 100)}%`;
-            badge.className = 'text-[9.5px] mono px-1.5 py-0.2 rounded bg-sky-500/25 text-sky-200 border border-sky-400/40 shrink-0';
-            wrap.classList.remove('hidden');
-            document.getElementById(`step-livebar-${i}`).style.width = `${Math.round(subFrac * 100)}%`;
-            document.getElementById(`step-subtxt-${i}`).textContent = subText;
-          } else {
-            badge.textContent = 'QUEUED';
-            badge.className = 'text-[9.5px] mono px-1.5 py-0.2 rounded bg-slate-900 text-slate-500 shrink-0';
-            wrap.classList.add('hidden');
+          if (wrap) {
+            wrap.classList.toggle('hidden', !isRunning);
+            if (isRunning) {
+              const bar = document.getElementById('step-livebar-' + i);
+              if (bar) bar.style.width = Math.round(subFrac * 100) + '%';
+            }
           }
         }
         if (activeIdx !== lastHighlightedIdx) {
           lastHighlightedIdx = activeIdx;
-          const activeRow = document.getElementById(`step-row-${activeIdx}`);
-          if (activeRow) {
-            const parent = elStepList;
-            const top = activeRow.offsetTop - parent.offsetTop - parent.clientHeight * 0.32;
-            parent.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-          }
           if (chkFollowActive.checked) {
             syncEditorFromStep(activeIdx);
           }
         }
       }
 
-      // Wire interactive controls -> live re-simulation!
       function applyStepEditFromInputs() {
         if (!workingSteps[selectedEditIdx]) return;
         const st = workingSteps[selectedEditIdx];
-        st.duration_s = Math.max(0.5, parseFloat(inpStepDur.value) || 4.0);
+        st.op = selStepOp.value;
         st.instrument = selStepInst.value;
+        st.source = inpStepSource.value.trim() || 'res:1';
+        st.dest = inpStepDest.value.trim() || 'A01';
+        st.volume_ul = Math.max(0.0, Math.min(2000.0, parseFloat(inpStepVol.value) || 0.0));
+        st.conc_scale = Math.max(0.05, Math.min(20.0, parseFloat(inpStepConc.value) || 1.0));
         st.target_temp_c = Math.max(2.0, Math.min(105.0, parseFloat(inpStepTemp.value) || 25.0));
-        st.volume_ul = Math.max(0.0, Math.min(500.0, parseFloat(inpStepVol.value) || 0.0));
-        st.mix_cycles = Math.max(0, Math.min(25, parseInt(inpStepMix.value, 10) || 0));
-        st.dest = inpStepDest.value.trim() || st.dest;
+        st.duration_s = Math.max(0.5, parseFloat(inpStepDur.value) || 4.0);
+        st.mix_cycles = Math.max(0, Math.min(30, parseInt(inpStepMix.value, 10) || 0));
+        st.rpm_or_rcf = Math.max(0, Math.min(15000, parseInt(inpStepRpm.value, 10) || 0));
+        st.wavelength_nm = Math.max(200, Math.min(900, parseInt(inpStepWl.value, 10) || 450));
+        st.pipette_model = selStepPipette.value;
+        st.new_tip = chkStepNewTip.checked;
         st.sealed = chkStepSealed.checked;
+        st.note = inpStepNote.value.trim();
         document.getElementById('lblStepDurHuman').textContent = formatDuration(st.duration_s);
         isUserModified = true;
         simulateLiveProtocol();
+        syncRawJsonFromState();
       }
 
-      [inpStepDur, selStepInst, inpStepTemp, inpStepVol, inpStepMix, inpStepDest, chkStepSealed].forEach(el => {
-        el.addEventListener('focus', () => { chkFollowActive.checked = false; });
-        el.addEventListener('change', () => { chkFollowActive.checked = false; applyStepEditFromInputs(); });
-        if (el.tagName === 'INPUT' && el.type === 'number') el.addEventListener('input', () => { chkFollowActive.checked = false; applyStepEditFromInputs(); });
+      [selStepOp, selStepInst, inpStepSource, inpStepDest, inpStepVol, inpStepConc, inpStepTemp, inpStepDur, inpStepMix, inpStepRpm, inpStepWl, selStepPipette, chkStepNewTip, chkStepSealed, inpStepNote].forEach(el => {
+        el.addEventListener('change', applyStepEditFromInputs);
       });
 
-      document.querySelectorAll('.dur-btn').forEach(b => {
-        b.addEventListener('click', () => {
-          chkFollowActive.checked = false;
-          const st = workingSteps[selectedEditIdx];
-          if (!st) return;
-          if (b.dataset.durmult) st.duration_s = Math.max(0.5, Math.round(st.duration_s * parseFloat(b.dataset.durmult) * 10) / 10);
-          if (b.dataset.duradd) st.duration_s = Math.round((st.duration_s + parseFloat(b.dataset.duradd)) * 10) / 10;
-          inpStepDur.value = st.duration_s;
+      document.querySelectorAll('.dur-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cur = Math.max(0.5, parseFloat(inpStepDur.value) || 4.0);
+          if (btn.dataset.durmult) inpStepDur.value = (cur * parseFloat(btn.dataset.durmult)).toFixed(1);
+          if (btn.dataset.duradd) inpStepDur.value = (cur + parseFloat(btn.dataset.duradd)).toFixed(1);
           applyStepEditFromInputs();
         });
       });
 
-      selReagent.addEventListener('change', () => { reagentId = selReagent.value; isUserModified = true; simulateLiveProtocol(); });
-      selPlateMat.addEventListener('change', () => { plateMatId = selPlateMat.value; isUserModified = true; simulateLiveProtocol(); });
-      selTipMat.addEventListener('change', () => { tipMatId = selTipMat.value; isUserModified = true; simulateLiveProtocol(); });
+      document.getElementById('btnRunRollout').addEventListener('click', () => {
+        if (jsonMode) {
+          document.getElementById('btnApplyJson').click();
+        } else {
+          applyStepEditFromInputs();
+        }
+        stepCursor = 0.0;
+        playing = true;
+        document.getElementById('btnPlay').textContent = 'Pause';
+      });
 
-      [sldMu, sldRh, chkZvdShield].forEach(el => {
-        el.addEventListener('input', () => {
-          document.getElementById('lblMu').textContent = parseFloat(sldMu.value).toFixed(2);
-          document.getElementById('lblRh').textContent = sldRh.value + '%';
+      document.getElementById('btnToggleJson').addEventListener('click', (e) => {
+        jsonMode = !jsonMode;
+        document.getElementById('visualEditorPane').classList.toggle('hidden', jsonMode);
+        document.getElementById('rawJsonPane').classList.toggle('hidden', !jsonMode);
+        e.target.classList.toggle('active', jsonMode);
+        if (jsonMode) syncRawJsonFromState();
+      });
+
+      document.getElementById('btnApplyJson').addEventListener('click', () => {
+        jsonErrBanner.classList.add('hidden');
+        try {
+          const parsed = JSON.parse(txtRawJson.value);
+          if (!Array.isArray(parsed.steps) || parsed.steps.length === 0) {
+            throw new Error('JSON must contain a non-empty steps array.');
+          }
+          if (parsed.plate_format === 96 || parsed.plate_format === 384) {
+            activeProto.plate_format = parsed.plate_format;
+            selPlateFmt.value = String(parsed.plate_format);
+          }
+          if (parsed.reagent_id && REAGENTS[parsed.reagent_id]) {
+            reagentId = parsed.reagent_id; selReagent.value = reagentId;
+          }
+          if (parsed.labware_material && PLATE_MATS[parsed.labware_material]) {
+            plateMatId = parsed.labware_material; selPlateMat.value = plateMatId;
+          }
+          if (parsed.tip_material && TIP_MATS[parsed.tip_material]) {
+            tipMatId = parsed.tip_material; selTipMat.value = tipMatId;
+          }
+          if (typeof parsed.ambient_rh === 'number') {
+            const pct = Math.max(20, Math.min(90, Math.round(parsed.ambient_rh * 100)));
+            sldRh.value = String(pct); document.getElementById('lblRh').textContent = pct + '%';
+          }
+          if (typeof parsed.wet_floor_mu === 'number') {
+            sldMu.value = String(Math.max(0.12, Math.min(0.85, parsed.wet_floor_mu)));
+            document.getElementById('lblMu').textContent = parseFloat(sldMu.value).toFixed(2);
+          }
+          if (typeof parsed.domain_gap_scale === 'number') {
+            domainGapScale = Math.max(0.2, Math.min(2.5, parsed.domain_gap_scale));
+            sldGapScale.value = String(domainGapScale);
+            document.getElementById('lblGapScale').textContent = domainGapScale.toFixed(1) + '×';
+          }
+          workingSteps = parsed.steps.map((s, i) => Object.assign({
+            step_index: i, op: 'transfer', instrument: 'liquid_handler', source: 'res:1', dest: 'A01',
+            volume_ul: 0, conc_scale: 1.0, mix_cycles: 0, target_temp_c: 25.0, duration_s: 4.0,
+            rpm_or_rcf: 0, wavelength_nm: 450, pipette_model: 'p300_single_gen2', new_tip: true, sealed: false, note: ''
+          }, s, { step_index: i }));
+          isUserModified = true;
+          selectedEditIdx = Math.min(selectedEditIdx, workingSteps.length - 1);
+          stepCursor = 0.0;
           simulateLiveProtocol();
+          syncEditorFromStep(selectedEditIdx);
+        } catch (err) {
+          jsonErrBanner.textContent = 'Invalid JSON: ' + err.message;
+          jsonErrBanner.classList.remove('hidden');
+        }
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          ['summary', 'trajectories', 'timeline', 'history'].forEach(t => {
+            document.getElementById('tab-' + t).classList.toggle('hidden', t !== activeTab);
+          });
+          if (activeTab === 'history') renderHistoryPanel();
         });
       });
 
+      selReagent.addEventListener('change', () => { reagentId = selReagent.value; isUserModified = true; simulateLiveProtocol(); syncRawJsonFromState(); });
+      selPlateMat.addEventListener('change', () => { plateMatId = selPlateMat.value; isUserModified = true; simulateLiveProtocol(); syncRawJsonFromState(); });
+      selTipMat.addEventListener('change', () => { tipMatId = selTipMat.value; isUserModified = true; simulateLiveProtocol(); syncRawJsonFromState(); });
+      selPlateFmt.addEventListener('change', () => { activeProto.plate_format = parseInt(selPlateFmt.value, 10); isUserModified = true; simulateLiveProtocol(); syncRawJsonFromState(); });
+
+      sldMu.addEventListener('input', () => {
+        document.getElementById('lblMu').textContent = parseFloat(sldMu.value).toFixed(2);
+        isUserModified = true; simulateLiveProtocol();
+      });
+      sldRh.addEventListener('input', () => {
+        document.getElementById('lblRh').textContent = sldRh.value + '%';
+        isUserModified = true; simulateLiveProtocol();
+      });
+      sldGapScale.addEventListener('input', () => {
+        domainGapScale = parseFloat(sldGapScale.value);
+        document.getElementById('lblGapScale').textContent = domainGapScale.toFixed(1) + '×';
+        isUserModified = true; simulateLiveProtocol();
+      });
+      chkZvdShield.addEventListener('change', () => { isUserModified = true; simulateLiveProtocol(); });
       chkTwinRepair.addEventListener('change', () => {
-        workingSteps = extractInitialSteps(activeProto, chkTwinRepair.checked);
+        workingSteps = extractInitialSteps(activeProto, chkTwinRepair.checked).map(s => Object.assign({ conc_scale: 1.0 }, s));
         stepCursor = 0.0;
         selectedEditIdx = 0;
         simulateLiveProtocol();
         syncEditorFromStep(0);
+        syncRawJsonFromState();
       });
       document.getElementById('btnAutoFix').addEventListener('click', runOneClickTwinJepaRepair);
 
@@ -1426,6 +1774,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           source: 'res:2',
           dest: newWell,
           volume_ul: 45.0,
+          conc_scale: 1.0,
           mix_cycles: 3,
           target_temp_c: 25.0,
           duration_s: 5.0,
@@ -1441,18 +1790,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         stepCursor = selectedEditIdx;
         simulateLiveProtocol();
         syncEditorFromStep(selectedEditIdx);
+        syncRawJsonFromState();
       });
 
-      document.getElementById('btnResetProto').addEventListener('click', () => loadProtocol(activeProto));
+      document.getElementById('btnResetProto').addEventListener('click', () => {
+        const orig = protocols.find(p => p.protocol_id === activeProto.protocol_id) || activeProto;
+        loadProtocol(orig);
+      });
 
-      // Family filter, search, dropdown, transport buttons
-      document.querySelectorAll('#familyPills button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('#familyPills button').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          activeFam = btn.dataset.fam;
-          populateProtocolDropdown();
-        });
+      elFamSel.addEventListener('change', () => {
+        activeFam = elFamSel.value;
+        populateProtocolDropdown();
       });
       elSearch.addEventListener('input', populateProtocolDropdown);
       elProtoSel.addEventListener('change', () => {
@@ -1478,11 +1826,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         stepCursor = 0.0; playing = true;
         document.getElementById('btnPlay').textContent = 'Pause';
       });
-      document.getElementById('btnTimeMode').addEventListener('click', (e) => {
-        stepSyncMode = !stepSyncMode;
-        e.target.textContent = stepSyncMode ? 'Step-Sync' : '1:1 Clock';
-        e.target.classList.toggle('active', stepSyncMode);
-      });
       document.querySelectorAll('.spd-btn').forEach(b => {
         b.addEventListener('click', () => {
           document.querySelectorAll('.spd-btn').forEach(x => x.classList.remove('active'));
@@ -1497,20 +1840,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           plateMode = b.dataset.pmode;
         });
       });
-      document.getElementById('btnPipMode').addEventListener('click', (e) => {
-        pipMode = (pipMode + 1) % 3;
-        e.target.textContent = ['RGB+COCO', 'Metric Depth', 'Semantic Seg'][pipMode];
-      });
       document.getElementById('btnEstop').addEventListener('click', (e) => {
         estop = !estop;
-        e.target.textContent = estop ? 'CLEAR E-STOP' : 'E-STOP (0xFE)';
+        e.target.textContent = estop ? 'Clear E-STOP' : 'E-STOP';
       });
 
       timeScrubber.addEventListener('input', () => {
         const frac = parseFloat(timeScrubber.value) / 1000.0;
         stepCursor = frac * Math.max(0.999, workingSteps.length - 0.001);
       });
-
       // Camera state & presets
       let camYaw = -0.68, camPitch = 0.56, camDist = 2.25;
       let camTarget = [0.05, 0.0, 0.25];
@@ -2603,7 +2941,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       // =========================================================================
       // 7. REPLICATOR PIP, TIME-SYNCED 96/384 MICROPLATE MAP, GANTT & ODE CHARTS
       // =========================================================================
-      const pipCtx = document.getElementById('pipCanvas').getContext('2d');
+      // Clean 2D telemetry contexts (PiP removed for uncluttered viewport)
       const ganttCanvas = document.getElementById('ganttCanvas');
       const ganttCtx = ganttCanvas.getContext('2d');
       const plateCanvas = document.getElementById('plateCanvas');
@@ -2658,58 +2996,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           }
         }
       });
-
-      function drawReplicatorPip(choreo, snap, subFrac) {
-        const w = 176, h = 96;
-        pipCtx.clearRect(0, 0, w, h);
-        const shortEye = choreo.activeEye.includes('Microduck') ? 'Duck RGB-D' : (choreo.activeEye.includes('Station-B') ? 'UR5e Cam' : 'OT-Flex Cam');
-        document.getElementById('pipCamLbl').textContent = shortEye;
-        if (pipMode === 1) {
-          const g = pipCtx.createLinearGradient(0, 0, 0, h);
-          g.addColorStop(0, '#1e1b4b'); g.addColorStop(0.55, '#0284c7'); g.addColorStop(1, '#fde047');
-          pipCtx.fillStyle = g; pipCtx.fillRect(0, 0, w, h);
-        } else if (pipMode === 2) {
-          pipCtx.fillStyle = '#0f172a'; pipCtx.fillRect(0, 0, w, h);
-          pipCtx.fillStyle = '#1e293b'; pipCtx.fillRect(0, 52, w, 44);
-        } else {
-          const g = pipCtx.createLinearGradient(0, 0, 0, h);
-          g.addColorStop(0, '#090f1d'); g.addColorStop(0.55, '#162235'); g.addColorStop(1, '#0b1220');
-          pipCtx.fillStyle = g; pipCtx.fillRect(0, 0, w, h);
-        }
-
-        let boxes = [];
-        const s = Math.sin(subFrac * Math.PI * 2) * 8;
-        const srcShort = String(snap.step.source || 'stock').replace('reservoir:', 'res:').slice(0, 9);
-        if (choreo.activeEye.includes('OT-Flex')) {
-          boxes = [
-            { x: 10 + s * 0.5, y: 24, bw: 46, bh: 52, cls: `well_${choreo.highlightWell || 'A01'}`, col: '#38bdf8', seg: '#06b6d4' },
-            { x: 66, y: 16 + (choreo.tipAttached ? 6 : 0), bw: 32, bh: 58, cls: choreo.tipAttached ? 'tip_on' : 'nozzle', col: '#34d399', seg: '#10b981' },
-            { x: 108 - s * 0.3, y: 32, bw: 56, bh: 42, cls: srcShort, col: '#f59e0b', seg: '#eab308' }
-          ];
-        } else if (choreo.activeEye.includes('Microduck')) {
-          boxes = [
-            { x: 10 - subFrac * 14, y: 26, bw: 44, bh: 44, cls: 'cart', col: '#f59e0b', seg: '#eab308' },
-            { x: 62, y: 54, bw: 46, bh: 28, cls: `mu_${sldMu.value}`, col: '#38bdf8', seg: '#0284c7' },
-            { x: 116 + subFrac * 8, y: 22, bw: 46, bh: 50, cls: 'ur5e_dock', col: '#34d399', seg: '#10b981' }
-          ];
-        } else {
-          boxes = [
-            { x: 12 + s * 0.6, y: 20, bw: 48, bh: 54, cls: 'ur5e_tcp', col: '#34d399', seg: '#10b981' },
-            { x: 68, y: 34, bw: 42, bh: 38, cls: `${activeProto.plate_format}w_plt`, col: '#38bdf8', seg: '#06b6d4' },
-            { x: 116, y: 22, bw: 48, bh: 52, cls: snap.step.instrument.slice(0, 8), col: '#c084fc', seg: '#a855f7' }
-          ];
-        }
-        boxes.forEach(b => {
-          if (pipMode === 2) {
-            pipCtx.fillStyle = b.seg; pipCtx.fillRect(b.x, b.y, b.bw, b.bh);
-          } else {
-            pipCtx.fillStyle = pipMode === 1 ? 'rgba(253,224,71,0.32)' : 'rgba(148,163,184,0.18)';
-            pipCtx.fillRect(b.x + 3, b.y + 3, b.bw - 6, b.bh - 6);
-            pipCtx.strokeStyle = b.col; pipCtx.lineWidth = 1.2; pipCtx.strokeRect(b.x, b.y, b.bw, b.bh);
-            pipCtx.fillStyle = b.col; pipCtx.font = '8.5px monospace'; pipCtx.fillText(b.cls, b.x, b.y - 2);
-          }
-        });
-      }
 
       function drawGantt(activeIdx, subFrac, tCurReal) {
         const w = ganttCanvas.width, h = ganttCanvas.height;
@@ -2820,7 +3106,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               plateCtx.lineWidth = wn === choreo.highlightWell ? 2.0 : 0.8;
               plateCtx.stroke();
             } else {
-              plateCtx.fillStyle = '#0f172a';
+              plateCtx.fillStyle = '#e2e8f0';
               plateCtx.fill();
               plateCtx.strokeStyle = wn === choreo.highlightWell ? '#38bdf8' : '#1e293b';
               plateCtx.lineWidth = wn === choreo.highlightWell ? 1.8 : 0.7;
@@ -2840,13 +3126,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
         function panel(idx, title, mn, mx, fn) {
           const y0 = 4 + idx * subH, ph = subH - 16, pw = w - padL - padR;
-          odeCtx.fillStyle = '#94a3b8'; odeCtx.font = '9.5px monospace'; odeCtx.fillText(title, padL, y0 + 8);
-          odeCtx.strokeStyle = '#1e293b'; odeCtx.strokeRect(padL, y0 + 11, pw, ph);
+          odeCtx.fillStyle = '#475569'; odeCtx.font = '9.5px monospace'; odeCtx.fillText(title, padL, y0 + 8);
+          odeCtx.strokeStyle = '#e2e8f0'; odeCtx.strokeRect(padL, y0 + 11, pw, ph);
           odeCtx.fillStyle = '#64748b'; odeCtx.font = '8.5px monospace';
           odeCtx.fillText(mx.toFixed(1), 2, y0 + 19); odeCtx.fillText(mn.toFixed(1), 2, y0 + 11 + ph);
           fn(padL, y0 + 11, pw, ph, mn, mx);
           const cx = padL + progressFrac * pw;
-          odeCtx.strokeStyle = 'rgba(248,250,252,0.6)';
+          odeCtx.strokeStyle = 'rgba(15,23,42,0.35)';
           odeCtx.beginPath(); odeCtx.moveTo(cx, y0 + 11); odeCtx.lineTo(cx, y0 + 11 + ph); odeCtx.stroke();
         }
 
@@ -2859,14 +3145,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           });
         });
 
-        panel(1, '2 · Reaction Conversion X(t) & 90% Conformal Band', 0.0, 1.05, (x0, y0, pw, ph, mn, mx) => {
+        panel(1, '2 · Sim ODE (emerald) vs Real World Model (dashed blue) & 90% Conformal Band', 0.0, 1.05, (x0, y0, pw, ph, mn, mx) => {
           odeCtx.fillStyle = 'rgba(52,211,153,0.18)'; odeCtx.beginPath();
           simState.traceQ95.forEach((v, i) => { const x = x0 + (i / (N - 1)) * pw, y = mapY(v, y0, ph, mn, mx); if (i === 0) odeCtx.moveTo(x, y); else odeCtx.lineTo(x, y); });
           for (let i = N - 1; i >= 0; i--) odeCtx.lineTo(x0 + (i / (N - 1)) * pw, mapY(simState.traceQ05[i], y0, ph, mn, mx));
           odeCtx.closePath(); odeCtx.fill();
-          odeCtx.strokeStyle = '#34d399'; odeCtx.lineWidth = 1.5; odeCtx.beginPath();
+          odeCtx.strokeStyle = '#059669'; odeCtx.lineWidth = 1.8; odeCtx.beginPath();
           simState.traceX.forEach((v, i) => { const x = x0 + (i / (N - 1)) * pw, y = mapY(v, y0, ph, mn, mx); if (i === 0) odeCtx.moveTo(x, y); else odeCtx.lineTo(x, y); });
           odeCtx.stroke();
+          if (simState.traceRealX) {
+            odeCtx.strokeStyle = '#0284c7'; odeCtx.lineWidth = 1.8; odeCtx.setLineDash([4, 2]); odeCtx.beginPath();
+            simState.traceRealX.forEach((v, i) => { const x = x0 + (i / (N - 1)) * pw, y = mapY(v, y0, ph, mn, mx); if (i === 0) odeCtx.moveTo(x, y); else odeCtx.lineTo(x, y); });
+            odeCtx.stroke(); odeCtx.setLineDash([]);
+          }
         });
 
         panel(2, '3 · Bessel (1,1) Slosh η/h_head vs Spill Limit 1.0', 0.0, 1.15, (x0, y0, pw, ph, mn, mx) => {
@@ -2920,19 +3211,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const tLiqNow = simState.traceTl[traceIdx] || 24.5;
         const sloshNow = simState.traceSl[traceIdx] || 0.04;
 
-        // Update HUD & synchronized side-by-side protocol step queue!
+        // Update clean 1-line status bar & active protocol step row
         const st = curSnap.step;
-        document.getElementById('vpStepNum').textContent = `STEP ${String(activeIdx + 1).padStart(2, '0')}/${String(N).padStart(2, '0')}`;
-        document.getElementById('vpStepDesc').textContent =
-          `${st.op.toUpperCase()} · ${st.instrument} · ${st.source} → ${st.dest}${st.volume_ul > 0 ? ' (' + st.volume_ul.toFixed(1) + ' µL)' : ''}`;
-        document.getElementById('vpSubPhaseDesc').textContent = estop ? '⛔ E-STOP BROADCAST 0xFE ACTIVE — ALL SERVOS TORQUE=0' : choreo.subText;
-        document.getElementById('hudCarrier').textContent = choreo.carrierLabel;
-        document.getElementById('hudTemp').textContent = `${tBlockNow.toFixed(1)} / ${tLiqNow.toFixed(1)} °C`;
-        document.getElementById('hudKinematics').textContent = choreo.kinText;
-        const elSl = document.getElementById('hudSlosh');
-        elSl.textContent = sloshNow.toFixed(3);
-        elSl.className = sloshNow > 1.0 ? 'text-rose-400' : 'text-emerald-300';
-        document.getElementById('hudZmp').textContent = `+${simState.minZmp.toFixed(1)} mm`;
+        document.getElementById('vpStepNum').textContent = 'Step ' + (activeIdx + 1) + '/' + N;
+        document.getElementById('vpStepDesc').textContent = estop
+          ? 'E-STOP ACTIVE — ALL SERVOS TORQUE=0'
+          : (st.op + ' · ' + st.source + ' → ' + st.dest + (st.volume_ul > 0 ? ' (' + st.volume_ul.toFixed(1) + ' µL)' : '') + ' · ' + choreo.subText);
+        document.getElementById('hudTemp').textContent = tLiqNow.toFixed(1) + ' °C';
 
         highlightActiveStepDOM(activeIdx, subFrac, choreo.subText);
 
@@ -2943,21 +3228,441 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           const lo = (tk & 0xff).toString(16).padStart(2, '0');
           const hi = ((tk >> 8) & 0xff).toString(16).padStart(2, '0');
           document.getElementById('busFrameTxt').textContent =
-            `STS3215 ff ff fe 74 83 29 07 ${lo} ${hi} [120B CRC · 0.075ms]`;
+            'STS3215 ff ff fe 74 83 29 07 ' + lo + ' ' + hi + ' [120B CRC · 0.075ms]';
         }
 
-        drawLiveMicroplate(curSnap, choreo);
         renderWebGLScene(curSnap, choreo, currentLiveWells, tBlockNow);
-        drawReplicatorPip(choreo, curSnap, subFrac);
-        drawGantt(activeIdx, subFrac, tCurReal);
-        drawOdePlots((activeIdx + subFrac) / N);
+        if (activeTab === 'summary') drawLiveMicroplate(curSnap, choreo);
+        if (activeTab === 'trajectories') drawOdePlots((activeIdx + subFrac) / N);
+        if (activeTab === 'timeline') drawGantt(activeIdx, subFrac, tCurReal);
 
         requestAnimationFrame(tick);
       }
 
+      // =========================================================================
+      // 7. ROLLOUT HISTORY LEDGER (localStorage + Optional Local Server Sync)
+      // =========================================================================
+      const LEDGER_STORAGE_KEY = 'autolab_sim_rollout_ledger_v1';
+      let rolloutHistory = [];
+      let serverOnline = false;
+      let logDebounceTimer = null;
+
+      function loadHistoryFromStorage() {
+        try {
+          const raw = localStorage.getItem(LEDGER_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) rolloutHistory = parsed;
+          }
+        } catch (_e) {
+          rolloutHistory = [];
+        }
+      }
+
+      function saveHistoryToStorage() {
+        try {
+          if (rolloutHistory.length > 100) rolloutHistory = rolloutHistory.slice(0, 100);
+          localStorage.setItem(LEDGER_STORAGE_KEY, JSON.stringify(rolloutHistory));
+        } catch (_e) {}
+      }
+
+      function buildCurrentProtocolSnapshot() {
+        return {
+          protocol_id: activeProto.protocol_id,
+          title: activeProto.title,
+          plate_format: activeProto.plate_format,
+          kinetic_regime: activeProto.kinetic_regime,
+          reagent_id: reagentId,
+          labware_material: plateMatId,
+          tip_material: tipMatId,
+          ambient_rh: parseFloat(sldRh.value) / 100.0,
+          wet_floor_mu: parseFloat(sldMu.value),
+          domain_gap_scale: domainGapScale,
+          initial_reservoirs_ul: activeProto.initial_reservoirs_ul || { 'res:1': 5000.0 },
+          steps: workingSteps.map((s, i) => Object.assign({}, s, { step_index: i }))
+        };
+      }
+
+      function computeClientStepDiff(prevProto, curProto) {
+        if (!prevProto) return { summary: 'Initial baseline rollout', changes: [] };
+        const changes = [];
+        ['plate_format', 'reagent_id', 'labware_material', 'tip_material', 'ambient_rh', 'wet_floor_mu', 'domain_gap_scale'].forEach(k => {
+          if (prevProto[k] !== curProto[k]) changes.push(k + ': ' + prevProto[k] + ' -> ' + curProto[k]);
+        });
+        const pSteps = prevProto.steps || [];
+        const cSteps = curProto.steps || [];
+        const nCommon = Math.min(pSteps.length, cSteps.length);
+        const stepFields = ['op', 'instrument', 'source', 'dest', 'volume_ul', 'conc_scale', 'mix_cycles', 'target_temp_c', 'duration_s', 'rpm_or_rcf', 'wavelength_nm', 'pipette_model', 'new_tip', 'sealed', 'note'];
+        for (let i = 0; i < nCommon; i++) {
+          const ps = pSteps[i] || {}, cs = cSteps[i] || {};
+          const flds = [];
+          stepFields.forEach(fk => {
+            if (ps[fk] !== cs[fk]) flds.push(fk + ' ' + ps[fk] + '->' + cs[fk]);
+          });
+          if (flds.length > 0) changes.push('step ' + i + ' (' + flds.join(', ') + ')');
+        }
+        if (cSteps.length > pSteps.length) changes.push('+' + (cSteps.length - pSteps.length) + ' step(s)');
+        if (cSteps.length < pSteps.length) changes.push('-' + (pSteps.length - cSteps.length) + ' step(s)');
+        return {
+          summary: changes.length ? changes.slice(0, 4).join('; ') + (changes.length > 4 ? '; +' + (changes.length - 4) + ' more' : '') : 'No parameter changes',
+          changes
+        };
+      }
+
+      function computeMeanMixIndex() {
+        if (!simState || !simState.stepSnaps || !simState.stepSnaps.length) return 0.0;
+        const last = simState.stepSnaps[simState.stepSnaps.length - 1];
+        const vals = Object.values(last.wells || {}).map(w => w.mix || 0);
+        if (!vals.length) return 0.0;
+        return vals.reduce((a, b) => a + b, 0) / vals.length;
+      }
+
+      async function checkLocalServerHealth() {
+        if (window.location.protocol === 'file:') return;
+        try {
+          const resp = await fetch('/api/health', { method: 'GET' });
+          if (resp.ok) {
+            serverOnline = true;
+            const pill = document.getElementById('ledgerSyncPill');
+            if (pill) {
+              pill.textContent = 'Server synced';
+              pill.className = 'text-[10.5px] mono px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+            }
+            const statusTxt = document.getElementById('historyStatusTxt');
+            if (statusTxt) statusTxt.textContent = 'Rollouts saved to localStorage and synced to SQLite + JSONL server.';
+            const btnCritic = document.getElementById('btnRunCritic');
+            if (btnCritic) btnCritic.classList.remove('hidden');
+          }
+        } catch (_e) {
+          serverOnline = false;
+        }
+      }
+
+      function syncRecordToServer(rec) {
+        if (!serverOnline) return;
+        fetch('/api/rollouts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            run_id: rec.run_id,
+            protocol_id: rec.protocol_id,
+            protocol_name: rec.protocol_name,
+            parent_run_id: rec.parent_run_id,
+            source: 'studio_ui',
+            protocol_json: rec.protocol_json,
+            diff_from_parent: rec.diff_from_parent,
+            sim_metrics: rec.sim_metrics,
+            world_model_metrics: rec.world_model_metrics,
+            critic_verdict: rec.critic_verdict
+          })
+        }).catch(() => {});
+      }
+
+      function recordRolloutToLedger(forceLog) {
+        if (!simState || !activeProto) return;
+        const protoSnap = buildCurrentProtocolSnapshot();
+        const prevSame = rolloutHistory.find(r => r.protocol_id === activeProto.protocol_id) || null;
+        const diffObj = computeClientStepDiff(prevSame ? prevSame.protocol_json : null, protoSnap);
+        if (!forceLog && prevSame && diffObj.changes.length === 0) return;
+
+        const runId = 'run_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+        const violCount = (simState.violations || []).length;
+        const rec = {
+          run_id: runId,
+          timestamp: new Date().toISOString(),
+          protocol_id: activeProto.protocol_id,
+          protocol_name: activeProto.title,
+          parent_run_id: prevSame ? prevSame.run_id : null,
+          source: 'studio_ui',
+          protocol_json: protoSnap,
+          diff_from_parent: diffObj,
+          sim_metrics: {
+            assay_z_prime: Number(simState.zPrime.toFixed(4)),
+            total_evap_loss_pct: Number(simState.evapPct.toFixed(3)),
+            replicate_cv_pct: Number(simState.cvPct.toFixed(3)),
+            mean_mixing_index: Number(computeMeanMixIndex().toFixed(4)),
+            makespan_s: Number(simState.makespan.toFixed(2)),
+            violation_count: violCount
+          },
+          world_model_metrics: {
+            sim_vs_real_conversion_gap: Number(simState.wmMeanGap.toFixed(5)),
+            mean_conformal_radius: Number(simState.wmMeanUnc.toFixed(5)),
+            max_latent_drift: Number(simState.maxDrift.toFixed(5))
+          },
+          critic_verdict: {
+            verdict: violCount === 0 ? 'GO' : 'BLOCKED',
+            violations: (simState.violations || []).slice(0, 8)
+          },
+          real_outcome: null
+        };
+        rolloutHistory.unshift(rec);
+        saveHistoryToStorage();
+        syncRecordToServer(rec);
+        updateHistoryBadge();
+        if (activeTab === 'history') renderHistoryPanel();
+      }
+
+      function scheduleRolloutLog() {
+        if (logDebounceTimer) clearTimeout(logDebounceTimer);
+        logDebounceTimer = setTimeout(() => recordRolloutToLedger(false), 450);
+      }
+
+      function updateHistoryBadge() {
+        const badge = document.getElementById('historyCountBadge');
+        if (badge) badge.textContent = String(rolloutHistory.length);
+      }
+
+      function renderRunComparison() {
+        const selA = document.getElementById('cmpRunA');
+        const selB = document.getElementById('cmpRunB');
+        const box = document.getElementById('cmpDiffBox');
+        if (!selA || !selB || !box) return;
+        const rA = rolloutHistory.find(r => r.run_id === selA.value);
+        const rB = rolloutHistory.find(r => r.run_id === selB.value);
+        if (!rA || !rB) {
+          box.textContent = 'Run at least 2 rollouts to compare KPI deltas and parameter diffs.';
+          return;
+        }
+        const dZ = (rB.sim_metrics.assay_z_prime - rA.sim_metrics.assay_z_prime);
+        const dEv = (rB.sim_metrics.total_evap_loss_pct - rA.sim_metrics.total_evap_loss_pct);
+        const dCv = (rB.sim_metrics.replicate_cv_pct - rA.sim_metrics.replicate_cv_pct);
+        const dV = (rB.sim_metrics.violation_count - rA.sim_metrics.violation_count);
+        const diff = computeClientStepDiff(rA.protocol_json, rB.protocol_json);
+        box.innerHTML =
+          '<div class="flex flex-wrap gap-x-4 gap-y-1 text-slate-700">' +
+          '<span>&Delta;Z&prime;: <strong>' + (dZ >= 0 ? '+' : '') + dZ.toFixed(3) + '</strong></span>' +
+          '<span>&Delta;Evap: <strong>' + (dEv >= 0 ? '+' : '') + dEv.toFixed(2) + '%</strong></span>' +
+          '<span>&Delta;CV: <strong>' + (dCv >= 0 ? '+' : '') + dCv.toFixed(2) + '%</strong></span>' +
+          '<span>&Delta;Violations: <strong>' + (dV >= 0 ? '+' : '') + dV + '</strong></span>' +
+          '</div>' +
+          '<div class="mt-1 text-slate-500">Diff (A &rarr; B): ' + diff.summary + '</div>';
+      }
+
+      function renderHistoryPanel() {
+        updateHistoryBadge();
+        const selA = document.getElementById('cmpRunA');
+        const selB = document.getElementById('cmpRunB');
+        const listEl = document.getElementById('historyList');
+        if (!listEl) return;
+
+        if (selA && selB) {
+          const prevA = selA.value, prevB = selB.value;
+          const opts = rolloutHistory.map((r, i) =>
+            '<option value="' + r.run_id + '">#' + (rolloutHistory.length - i) + ' ' + r.protocol_name.slice(0, 22) + ' (Z&prime;=' + r.sim_metrics.assay_z_prime.toFixed(2) + ')</option>'
+          ).join('');
+          selA.innerHTML = opts;
+          selB.innerHTML = opts;
+          if (rolloutHistory.length >= 2) {
+            selA.value = rolloutHistory.some(r => r.run_id === prevA) ? prevA : rolloutHistory[1].run_id;
+            selB.value = rolloutHistory.some(r => r.run_id === prevB) ? prevB : rolloutHistory[0].run_id;
+          }
+          renderRunComparison();
+        }
+
+        if (!rolloutHistory.length) {
+          listEl.innerHTML = '<div class="text-slate-400 text-[11px] py-3 text-center">No rollouts logged yet. Edit any parameter or click Run Rollout.</div>';
+          return;
+        }
+
+        listEl.innerHTML = rolloutHistory.map((r, idx) => {
+          const safe = (r.sim_metrics.violation_count || 0) === 0;
+          const safetyPill = safe
+            ? '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 mono text-[10px]">GO</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 mono text-[10px]">' + r.sim_metrics.violation_count + ' err</span>';
+          const realPill = r.real_outcome
+            ? '<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 mono text-[10px]">Real Z&prime;=' + (r.real_outcome.measured_z_prime ?? 'n/a') + '</span>'
+            : '';
+          const tsShort = (r.timestamp || '').replace('T', ' ').slice(5, 19);
+          return (
+            '<div class="p-2.5 rounded-lg border border-slate-200 bg-white space-y-1.5" data-run-card="' + r.run_id + '">' +
+              '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
+                '<div class="flex items-center gap-1.5 min-w-0">' +
+                  '<span class="mono text-[10.5px] text-slate-400">#' + (rolloutHistory.length - idx) + '</span>' +
+                  '<span class="font-medium text-slate-800 truncate">' + r.protocol_name + '</span>' +
+                  safetyPill + realPill +
+                '</div>' +
+                '<div class="flex items-center gap-1">' +
+                  '<span class="mono text-[10px] text-slate-400">' + tsShort + '</span>' +
+                  '<button data-load-run="' + r.run_id + '" class="pill-btn !py-0.5 !px-2 !text-[10.5px]">Load</button>' +
+                  '<button data-outcome-run="' + r.run_id + '" class="pill-btn !py-0.5 !px-2 !text-[10.5px]">Log Real</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex flex-wrap gap-x-3 gap-y-0.5 mono text-[10.5px] text-slate-600">' +
+                '<span>Z&prime;=' + r.sim_metrics.assay_z_prime.toFixed(3) + '</span>' +
+                '<span>Evap=' + r.sim_metrics.total_evap_loss_pct.toFixed(2) + '%</span>' +
+                '<span>Mix=' + (r.sim_metrics.mean_mixing_index || 0).toFixed(2) + '</span>' +
+                '<span>Unc=&plusmn;' + (r.world_model_metrics.mean_conformal_radius || 0).toFixed(3) + '</span>' +
+              '</div>' +
+              '<div class="text-[10.5px] text-slate-500 truncate">' + (r.diff_from_parent ? r.diff_from_parent.summary : '') + '</div>' +
+              '<div class="hidden pt-2 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-5 gap-1.5 items-end" data-outcome-form="' + r.run_id + '">' +
+                '<label class="text-[10px] text-slate-500">Real Z&prime;<input type="number" step="0.01" data-f-z class="field-input !py-0.5 text-[11px] mono mt-0.5" placeholder="0.88" value="' + (r.real_outcome && r.real_outcome.measured_z_prime != null ? r.real_outcome.measured_z_prime : '') + '"></label>' +
+                '<label class="text-[10px] text-slate-500">Evap %<input type="number" step="0.1" data-f-ev class="field-input !py-0.5 text-[11px] mono mt-0.5" placeholder="2.1" value="' + (r.real_outcome && r.real_outcome.measured_evap_pct != null ? r.real_outcome.measured_evap_pct : '') + '"></label>' +
+                '<label class="text-[10px] text-slate-500">Wet-lab<select data-f-pass class="field-input !py-0.5 text-[11px] mt-0.5"><option value="true">Passed</option><option value="false">Failed</option></select></label>' +
+                '<label class="text-[10px] text-slate-500">Notes<input type="text" data-f-note class="field-input !py-0.5 text-[11px] mt-0.5" placeholder="assay note" value="' + (r.real_outcome && r.real_outcome.notes ? String(r.real_outcome.notes).replace(/"/g, '&quot;') : '') + '"></label>' +
+                '<button data-save-outcome="' + r.run_id + '" class="px-2.5 py-1 rounded-md bg-sky-600 text-white text-[11px] font-medium cursor-pointer">Save</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        listEl.querySelectorAll('[data-load-run]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rec = rolloutHistory.find(r => r.run_id === btn.dataset.loadRun);
+            if (!rec) return;
+            const snap = rec.protocol_json;
+            const base = protocols.find(p => p.protocol_id === rec.protocol_id);
+            if (base && activeProto.protocol_id !== base.protocol_id) {
+              activeProto = base;
+              elProtoSel.value = base.protocol_id;
+            }
+            if (snap.reagent_id && REAGENTS[snap.reagent_id]) { reagentId = snap.reagent_id; selReagent.value = reagentId; }
+            if (snap.labware_material && PLATE_MATS[snap.labware_material]) { plateMatId = snap.labware_material; selPlateMat.value = plateMatId; }
+            if (snap.tip_material && TIP_MATS[snap.tip_material]) { tipMatId = snap.tip_material; selTipMat.value = tipMatId; }
+            workingSteps = (snap.steps || []).map((s, i) => Object.assign({}, s, { step_index: i }));
+            selectedEditIdx = 0;
+            stepCursor = 0.0;
+            simulateLiveProtocol();
+            syncEditorFromStep(0);
+            syncRawJsonFromState();
+          });
+        });
+
+        listEl.querySelectorAll('[data-outcome-run]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const form = listEl.querySelector('[data-outcome-form="' + btn.dataset.outcomeRun + '"]');
+            if (form) form.classList.toggle('hidden');
+          });
+        });
+
+        listEl.querySelectorAll('[data-save-outcome]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const rid = btn.dataset.saveOutcome;
+            const form = listEl.querySelector('[data-outcome-form="' + rid + '"]');
+            const rec = rolloutHistory.find(r => r.run_id === rid);
+            if (!form || !rec) return;
+            const zVal = form.querySelector('[data-f-z]').value;
+            const evVal = form.querySelector('[data-f-ev]').value;
+            const passVal = form.querySelector('[data-f-pass]').value === 'true';
+            const noteVal = form.querySelector('[data-f-note]').value;
+            const outcome = {
+              measured_z_prime: zVal !== '' ? parseFloat(zVal) : null,
+              measured_evap_pct: evVal !== '' ? parseFloat(evVal) : null,
+              passed_wetlab: passVal,
+              notes: noteVal,
+              recorded_at: new Date().toISOString()
+            };
+            rec.real_outcome = outcome;
+            saveHistoryToStorage();
+            if (serverOnline) {
+              try {
+                await fetch('/api/rollouts/' + encodeURIComponent(rid) + '/real-outcome', {
+                  method: 'PATCH',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ real_outcome: outcome })
+                });
+              } catch (_e) {}
+            }
+            renderHistoryPanel();
+          });
+        });
+      }
+
+      function downloadTextFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType || 'application/x-ndjson;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      }
+
+      function buildPosttrainPairsJsonl() {
+        const byId = {};
+        rolloutHistory.forEach(r => { byId[r.run_id] = r; });
+        const lines = [];
+        rolloutHistory.forEach(rec => {
+          if (rec.parent_run_id && byId[rec.parent_run_id]) {
+            const par = byId[rec.parent_run_id];
+            const score = r => -3 * (r.sim_metrics.violation_count || 0) + 1.5 * (r.sim_metrics.assay_z_prime || 0) - 0.05 * (r.sim_metrics.total_evap_loss_pct || 0);
+            const sP = score(par), sC = score(rec);
+            if (Math.abs(sC - sP) >= 1e-3) {
+              const chosen = sC > sP ? rec : par;
+              const rejected = sC > sP ? par : rec;
+              lines.push(JSON.stringify({
+                record_type: 'preference_pair',
+                protocol_id: rec.protocol_id,
+                protocol_name: rec.protocol_name,
+                prompt: 'Optimize or repair lab protocol ' + rec.protocol_name + ' to satisfy physical safety invariants and maximize assay Z-prime.',
+                chosen_protocol: chosen.protocol_json,
+                rejected_protocol: rejected.protocol_json,
+                diff: computeClientStepDiff(rejected.protocol_json, chosen.protocol_json),
+                sim_metrics_delta: {
+                  delta_assay_z_prime: Number((chosen.sim_metrics.assay_z_prime - rejected.sim_metrics.assay_z_prime).toFixed(4)),
+                  delta_total_evap_loss_pct: Number((chosen.sim_metrics.total_evap_loss_pct - rejected.sim_metrics.total_evap_loss_pct).toFixed(3))
+                },
+                critic_verdict: chosen.critic_verdict
+              }));
+            }
+          }
+        });
+        return lines.join('\n') + (lines.length ? '\n' : '');
+      }
+
+      document.getElementById('cmpRunA').addEventListener('change', renderRunComparison);
+      document.getElementById('cmpRunB').addEventListener('change', renderRunComparison);
+      document.getElementById('btnExportJsonl').addEventListener('click', () => {
+        const txt = rolloutHistory.map(r => JSON.stringify(r)).join('\n') + (rolloutHistory.length ? '\n' : '');
+        downloadTextFile('rollouts.jsonl', txt, 'application/x-ndjson;charset=utf-8');
+      });
+      document.getElementById('btnExportPosttrain').addEventListener('click', () => {
+        downloadTextFile('posttrain_pairs.jsonl', buildPosttrainPairsJsonl(), 'application/x-ndjson;charset=utf-8');
+      });
+      document.getElementById('btnClearHistory').addEventListener('click', () => {
+        rolloutHistory = [];
+        saveHistoryToStorage();
+        renderHistoryPanel();
+      });
+      document.getElementById('btnRunCritic').addEventListener('click', async () => {
+        const banner = document.getElementById('criticBanner');
+        const decLbl = document.getElementById('criticDecisionLbl');
+        const formLbl = document.getElementById('criticFormalLbl');
+        const fbTxt = document.getElementById('criticFeedbackTxt');
+        if (!serverOnline) return;
+        try {
+          const resp = await fetch('/api/critic/evaluate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ protocol: buildCurrentProtocolSnapshot(), run_loop: false, log_to_ledger: true })
+          });
+          const data = await resp.json();
+          const rep = data.report || {};
+          banner.classList.remove('hidden');
+          decLbl.textContent = rep.gate_decision || 'unknown';
+          decLbl.className = 'mono ' + (rep.gate_decision === 'approve_for_wetlab' ? 'text-emerald-700' : (rep.gate_decision === 'human_review_required' ? 'text-amber-700' : 'text-rose-700'));
+          formLbl.textContent = rep.formal_verification ? rep.formal_verification.formal_backend : '';
+          fbTxt.textContent = rep.feedback_for_brain || '';
+        } catch (err) {
+          banner.classList.remove('hidden');
+          decLbl.textContent = 'error';
+          fbTxt.textContent = String(err);
+        }
+      });
+
+      // Hook Run Rollout button & protocol edits to automatically persist history
+      document.getElementById('btnRunRollout').addEventListener('click', () => {
+        recordRolloutToLedger(true);
+      });
+      [selStepOp, selStepInst, inpStepSource, inpStepDest, inpStepVol, inpStepConc, inpStepTemp, inpStepDur, inpStepMix, inpStepRpm, inpStepWl, selStepPipette, chkStepNewTip, chkStepSealed, inpStepNote, selReagent, selPlateMat, selTipMat, selPlateFmt].forEach(el => {
+        el.addEventListener('change', scheduleRolloutLog);
+      });
+
       // Initialize studio
+      loadHistoryFromStorage();
       populateProtocolDropdown();
       loadProtocol(activeProto);
+      recordRolloutToLedger(false);
+      updateHistoryBadge();
+      checkLocalServerHealth();
       requestAnimationFrame(tick);
     })();
   </script>
@@ -2976,6 +3681,7 @@ def main() -> None:
     else:
         ledger = simulate_all_protocols_catalog(mc_trials=32, seed=2026)
 
+    ledger["world_model_calibration"] = build_studio_world_model_calibration()
     compact_json = json.dumps(ledger, separators=(",", ":"))
     html_out = HTML_TEMPLATE.replace("__EMBEDDED_LEDGER_JSON__", compact_json)
 

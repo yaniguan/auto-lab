@@ -407,3 +407,33 @@ def test_pytorch_backend_end_to_end_loao_parity(loao_bundle: WorldModelTrajector
     plan_eval = planner.evaluate_on_bundle(loao_bundle)
     assert plan_eval["shielded_nominal_safety_violation_rate"] == 0.0
     assert plan_eval["shielded_stress_safety_violation_rate"] == 0.0
+
+
+def test_sim2real_bridge_protocol_rollout() -> None:
+    from autolab.virtual_world import load_all_autolab_protocols
+    from autolab.world_model import (
+        build_studio_world_model_calibration,
+        encode_protocol_steps_to_wm_arrays,
+        evaluate_protocol_sim2real_rollout,
+    )
+
+    proto = load_all_autolab_protocols()[0]
+    states, actions, action_types = encode_protocol_steps_to_wm_arrays(proto.steps, plate_format=proto.plate_format)
+    assert states.shape == (len(proto.steps), 24)
+    assert actions.shape == (len(proto.steps), 12)
+    assert action_types.shape == (len(proto.steps),)
+
+    summary = evaluate_protocol_sim2real_rollout(proto, domain_gap_scale=1.2)
+    assert summary.n_steps == len(proto.steps)
+    assert summary.mean_conformal_radius > 0.0
+    for lo, real_v, hi in zip(
+        summary.real_conformal_lo_trace,
+        summary.real_conversion_trace,
+        summary.real_conformal_hi_trace,
+        strict=True,
+    ):
+        assert 0.0 <= lo <= real_v <= hi <= 1.0
+
+    cal = build_studio_world_model_calibration()
+    assert cal["conformal_alpha"] == 0.10
+    assert cal["conformal_z_multiplier"] > 1.0
