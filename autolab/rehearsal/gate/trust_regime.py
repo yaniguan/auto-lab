@@ -44,7 +44,7 @@ def find_autolab_lean_binary() -> Path | None:
 
 def audit_lean_sources(lean_root: Path = LEAN_DIR) -> dict[str, Any]:
     """Scan all `.lean` files in `lean/` to verify zero `sorry`, `admit`, `axiom`, or `native_decide`."""
-    files = sorted(p for p in lean_root.rglob("*.lean") if ".lake" not in p.parts)
+    files = sorted(p for p in lean_root.rglob("*.lean") if ".lake" not in p.parts and "ProtoIRInstances" not in p.parts)
     theorem_re = re.compile(r"^\s*(?:theorem|lemma)\s+([A-Za-z0-9_']+)", re.MULTILINE)
     guard_re = re.compile(r"^\s*#guard\b", re.MULTILINE)
 

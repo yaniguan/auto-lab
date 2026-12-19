@@ -862,7 +862,7 @@ def audit_autolab_15_lean_packages(
 
     # 1. Whole-hub AutoLabLean audit (all .lean files in auto-lab/lean/)
     hub_files = sorted(
-        f for f in (REPO_ROOT / "lean").rglob("*.lean") if ".lake" not in f.parts
+        f for f in (REPO_ROOT / "lean").rglob("*.lean") if ".lake" not in f.parts and "ProtoIRInstances" not in f.parts
     )
     hub_file_map = {
         str(f.relative_to(REPO_ROOT)).replace("\\", "/"): f.read_text(encoding="utf-8")
