@@ -2,6 +2,32 @@
 
 from __future__ import annotations
 
+from autolab.world_model.critic import (
+    CriticLoopResult,
+    CriticReport,
+    CriticThresholds,
+    default_rule_based_reviser,
+    evaluate_protocol_critic,
+    protocol_to_dict,
+    run_critic_loop,
+)
+from autolab.world_model.flywheel import (
+    MetricCalibrationParams,
+    WetLabResidualCalibrator,
+    build_brain_context,
+    export_posttrain_preferences,
+    fit_wetlab_residual_calibrator,
+    records_to_jsonl,
+)
+from autolab.world_model.ledger import (
+    RolloutLedger,
+    RolloutRecord,
+    compute_protocol_diff,
+)
+from autolab.world_model.studio_server import (
+    StudioHTTPServer,
+    create_studio_server,
+)
 from autolab.world_model.counterfactual import (
     CounterfactualDOEResult,
     CounterfactualPerturbationEngine,
@@ -53,6 +79,24 @@ from autolab.world_model.spec import (
 )
 
 __all__ = [
+    "CriticLoopResult",
+    "CriticReport",
+    "CriticThresholds",
+    "MetricCalibrationParams",
+    "RolloutLedger",
+    "RolloutRecord",
+    "StudioHTTPServer",
+    "WetLabResidualCalibrator",
+    "build_brain_context",
+    "compute_protocol_diff",
+    "create_studio_server",
+    "default_rule_based_reviser",
+    "evaluate_protocol_critic",
+    "export_posttrain_preferences",
+    "fit_wetlab_residual_calibrator",
+    "protocol_to_dict",
+    "records_to_jsonl",
+    "run_critic_loop",
     "ACTION_TYPE_NAMES",
     "ActionConditionedJEPAWorldModel",
     "ClassicalRidgeBCBaseline",
