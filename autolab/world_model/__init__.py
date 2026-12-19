@@ -30,6 +30,12 @@ from autolab.world_model.jepa import (
     sigreg_loss_numpy,
     vicreg_loss_numpy,
 )
+from autolab.world_model.sim2real_bridge import (
+    Sim2RealRolloutSummary,
+    build_studio_world_model_calibration,
+    encode_protocol_steps_to_wm_arrays,
+    evaluate_protocol_sim2real_rollout,
+)
 from autolab.world_model.spec import (
     ACTION_TYPE_NAMES,
     D_ACTION_DEFAULT,
@@ -69,7 +75,11 @@ __all__ = [
     "SplitConformalLatentGate",
     "StaticMaskedJEPA",
     "TrainOnlyRobustScaler",
+    "Sim2RealRolloutSummary",
     "WorldModelSpec",
+    "build_studio_world_model_calibration",
+    "encode_protocol_steps_to_wm_arrays",
+    "evaluate_protocol_sim2real_rollout",
     "WorldModelTrajectoryBundle",
     "assign_loao_split",
     "build_four_part_world_model_report",
