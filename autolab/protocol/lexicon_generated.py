@@ -6,7 +6,7 @@ Regenerate with: `python scripts/generate_fuzzy_lexicon.py`
 from __future__ import annotations
 
 LEXICON_VERSION: str = "fuzzy-lexicon/v1"
-LEXICON_SHA256: str = "6a59611f547fd3f7a7111a8833de805de48b5d067d4907fb8b85083f6029ac1f"
+LEXICON_SHA256: str = "81e140bbb1de4043f8e7e0c3e400feccd7c82d399922f5ae2144cf25cf83ce95"
 
 # Tuple format: (supp_lo, core_lo, core_hi, supp_hi, unit, label, context)
 CORE_LEXICON_SPECS: dict[str, tuple[int, int, int, int, str, str, str]] = {

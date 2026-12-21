@@ -4,7 +4,7 @@ import AutoLabLean.FuzzyIR
 
 Auto-generated from `catalog/fuzzy_lexicon_v1.json` -- DO NOT EDIT MANUALLY.
 Schema: `fuzzy-lexicon/v1`
-SHA-256: `6a59611f547fd3f7a7111a8833de805de48b5d067d4907fb8b85083f6029ac1f`
+SHA-256: `81e140bbb1de4043f8e7e0c3e400feccd7c82d399922f5ae2144cf25cf83ce95`
 -/
 
 namespace AutoLabLean.LexiconGenerated
@@ -12,7 +12,7 @@ namespace AutoLabLean.LexiconGenerated
 open AutoLabLean.FuzzyIR
 
 def lexiconVersion : String := "fuzzy-lexicon/v1"
-def lexiconSha256 : String := "6a59611f547fd3f7a7111a8833de805de48b5d067d4907fb8b85083f6029ac1f"
+def lexiconSha256 : String := "81e140bbb1de4043f8e7e0c3e400feccd7c82d399922f5ae2144cf25cf83ce95"
 
 def roomTemp : FuzzyVal :=
   { suppLo := 180, coreLo := 210, coreHi := 240, suppHi := 270, label := "~roomTemp" }

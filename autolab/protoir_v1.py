@@ -1282,7 +1282,7 @@ def compile_nl_to_protoir_v1(
             op = OpSeal(main_wid)
         elif re.search(r"\bthaw\b|\u89e3\u51bb|\u878d\u5316", raw_clause, re.I):
             op = OpThaw(main_wid)
-        # 3. Quick spin / centrifuge (may also carry trailing "until clear" / "至上清澄清")
+        # 3. Quick spin / centrifuge (may also carry trailing "until clear" / "\u81f3\u4e0a\u6e05\u6f84\u6e05")
         elif re.search(r"quick\s+spin|pulse\s+spin|short\s+spin|centrifug|\u77ac\u79bb|\u77ed\u79bb|\u79bb\u5fc3", raw_clause, re.I):
             rcf = _lex_val("quickSpinRcf")
             dur = _lex_val("brieflySpin")
@@ -1321,7 +1321,7 @@ def compile_nl_to_protoir_v1(
                 dur = _extract_hint_s(raw_clause) or FuzzyVal(1800, 3600, 3600, 7200, label="reflux_dur")
                 op = OpReflux(main_wid, matched_solv, FuzzyVal.with_tol(bp, 10, label=f"bp_{matched_solv}"), dur)
                 prov = ProvenanceKindV1.LEXICON_ENTRY
-        # 5. Make-up volume ("q.s. to 200 uL", "bring up to 1 mL", "定容至 200 uL")
+        # 5. Make-up volume ("q.s. to 200 uL", "bring up to 1 mL", "\u5b9a\u5bb9\u81f3 200 uL")
         elif re.search(r"q\.?s\.?\s+(?:to|ad)|bring\s+up\s+to|make\s+up\s+to|top\s+up\s+to|\u5b9a\u5bb9\u81f3|\u8865\u8db3\u81f3", raw_clause, re.I):
             mv = re.search(r"(\d+(?:\.\d+)?)\s*(nl|ul|\u00b5l|\u03bcl|ml|l|\u5fae\u5347|\u6beb\u5347)", raw_clause, re.I)
             if mv:
