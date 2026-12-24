@@ -13,8 +13,6 @@ import time
 from typing import Any
 import warnings
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
@@ -313,8 +311,7 @@ def test_Mock_and_opentrons_log_reducer_unit() -> None:
     assert reduce_mock_log_actions(mock_lines) == reduce_opentrons_runlog_actions(fake_ot_runlog)
 
 
-def test_issue_36_bundled_examples_primitive_actions_and_tips_agree_100pct() -> None:
-    ot_simulate = pytest.importorskip("opentrons.simulate")
+def test_issue_36_bundled_examples_primitive_actions_and_tips_agree_100pct(ot_simulate) -> None:
 
     expected = [
         ("dilution_series.yaml", 83, 3),
@@ -336,8 +333,7 @@ def test_issue_36_bundled_examples_primitive_actions_and_tips_agree_100pct() -> 
         assert sum(mock_res.tips_used_per_mount.values()) == exp_tips
 
 
-def test_issue_36_differential_300_plus_seeded_protocols_against_opentrons_simulate() -> None:
-    pytest.importorskip("opentrons.simulate")
+def test_issue_36_differential_300_plus_seeded_protocols_against_opentrons_simulate(ot_simulate) -> None:
     import opentrons
 
     t_start = time.perf_counter()

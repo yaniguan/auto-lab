@@ -379,8 +379,8 @@ def test_canonical_lerobot_and_opentrons_tensor_shapes_and_guards() -> None:
 
 
 
-def test_live_opentrons_simulate_8_8_runlog_shapes() -> None:
-    sim = pytest.importorskip("opentrons.simulate")
+def test_live_opentrons_simulate_8_8_runlog_shapes(ot_simulate) -> None:
+    sim = ot_simulate
     proto = """
 metadata = {'apiLevel': '2.19'}
 def run(protocol):

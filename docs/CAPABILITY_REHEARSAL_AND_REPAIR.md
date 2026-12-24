@@ -10,7 +10,7 @@ Every number below comes from the two committed result files:
 - `benchmarks/results/protocol_repair_mutation_benchmark.json` (`python benchmarks/protocol_repair_benchmark.py`)
 
 Both scripts simulate the same pinned protocol SHAs on CPU with `opentrons.simulate` (the
-`real-data` extra) and need the compiled `autolab-lean` binary (`lake build` in `lean/`).
+`opentrons` extra, pinned `opentrons>=8.8,<8.9`) and need the compiled `autolab-lean` binary (`lake build` in `lean/`).
 
 ## `REHEARSAL_CAP`: capability-typed step language
 

@@ -4,9 +4,11 @@ Integrates the 3-stage neuro-symbolic safety pipeline directly in front of
 ``autolab.hal.RobotHalController`` and ``autolab.lean_reflection_audit.EpistemicProtocolPartitioner``:
 
   Stage 1: ``MatSciBertConformalObstructionRouter``
-    Group-exchangeable split-conformal 4-stratum router (``alpha = 0.10``, nominal 90%
-    coverage) with temperature scaling, nonconformity quantile ``q_hat``, and pluggable
-    ``encoder_predict_proba_fn`` hook for live ``m3rg-iitd/matscibert`` checkpoints.
+    Group-exchangeable split-conformal 4-stratum router (``alpha = 0.10`` target
+    miscoverage) with temperature scaling, nonconformity quantile ``q_hat``, and pluggable
+    ``encoder_predict_proba_fn`` hook for live ``m3rg-iitd/matscibert`` checkpoints. The
+    shipped scorer uses fixed hand-set logits over regex signals and a hand-set ``q_hat``;
+    ``alpha`` and ``q_hat`` are parameters, not measured coverage.
     Escalates fail-closed across ``C_alpha(x)``:
       - ``STRATUM_2_QUARANTINED_MEGATHEOREM`` -> immediate ``SAFE_HOLD`` (0 motor actuation)
       - ``STRATUM_3_EMPIRICAL_WETLAB_ORACLE`` -> attach ``EmpiricalReadoutOracle`` requirement
@@ -433,11 +435,15 @@ EncoderPredictFn = Callable[
 class MatSciBertConformalObstructionRouter:
     """Group-exchangeable split-conformal 4-stratum obstruction router.
 
-    Aligned with the 3-seed Hoffman2 ``m3rg-iitd/matscibert`` 4-stratum calibration
-    (``alpha = 0.10``, nominal 90% group coverage, ``temperature = 0.82``, ``q_hat = 0.815``).
-    Accepts an optional ``encoder_predict_proba_fn`` hook for live GPU/CPU
-    ``m3rg-iitd/matscibert`` checkpoints while providing a calibrated zero-dependency
-    feature/logit scorer for offline robot control stations.
+    Defaults follow the ``m3rg-iitd/matscibert`` 4-stratum taxonomy (``alpha = 0.10``,
+    ``temperature = 0.82``, ``q_hat = 0.815``). **These defaults are hand-set, not fitted**: the
+    zero-dependency offline scorer assigns fixed logits to regex signals, and ``q_hat`` is a
+    constructor default rather than a quantile computed from calibration data.
+    ``compute_group_split_conformal_qhat`` fits ``q_hat`` from calibration scores when such data
+    is available; `benchmarks/prehardware_safety_decoder_benchmark.py` reports the empirical
+    coverage both the fitted and the shipped ``q_hat`` attain on a held-out group split. Accepts
+    an optional ``encoder_predict_proba_fn`` hook for live GPU/CPU ``m3rg-iitd/matscibert``
+    checkpoints.
     """
 
     _MEGATHEOREM_RE = re.compile(
@@ -660,7 +666,7 @@ class MatSciBertConformalObstructionRouter:
                 return _softmax_with_temperature(log_p, self.temperature)
             return _softmax_with_temperature(logits_or_probs, self.temperature)
 
-        # Calibrated zero-dependency 4-stratum logit model aligned with Hoffman2 MatSciBERT taxonomy
+        # Hand-set (not fitted) zero-dependency 4-stratum logit model over the regex signals above
         z0 = 2.40
         z1 = -0.35
         z2 = -1.65
@@ -1477,6 +1483,161 @@ def apply_precondition_patches(
 LlmTryAgainFn = Callable[[str, int, frozenset[str], str], str]
 
 
+# Receipt (counterexample-witness) text -> precondition class. Each pattern matches the
+# verifier-emitted witness of exactly one of the 12 guards; no guard list is consulted.
+_RECEIPT_CLASS_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (
+        re.compile(r"floor\(|truncates to moved=0|delivered solute units", re.IGNORECASE),
+        "PRESCALE_DILUTE_FEMTOMOLE_AND_MIX",
+    ),
+    (
+        re.compile(r"\bedta=|chelates/reduces immobilized|his6-protein breakthrough", re.IGNORECASE),
+        "STRIP_CHELATOR_NI_NTA_IMAC",
+    ),
+    (
+        re.compile(r"triton x-100=|dye-micelle|blank a595", re.IGNORECASE),
+        "DILUTE_SURFACTANT_FOR_BRADFORD",
+    ),
+    (
+        re.compile(r"sonication at|acoustic hotspot", re.IGNORECASE),
+        "ENFORCE_ICE_BATH_SONIC_LYSIS",
+    ),
+    (
+        re.compile(r"amicon mwco=|filtrate waste", re.IGNORECASE),
+        "SELECT_RETENTIVE_AMICON_MWCO",
+    ),
+    (
+        re.compile(r"unsealed incubation|evaporates \d+-\d+ uL", re.IGNORECASE),
+        "SEAL_BEFORE_HIGH_TEMP_INCUBATION",
+    ),
+    (
+        re.compile(r"glycerol at|cavitates air voids", re.IGNORECASE),
+        "VISCOUS_GLYCEROL_FLOW_AND_NO_BLOWOUT",
+    ),
+    (
+        re.compile(r"wall\s+shear threshold|rupturing plasma membranes", re.IGNORECASE),
+        "GENTLE_SHEAR_FRAGILE_CELLS",
+    ),
+    (
+        re.compile(r"frozen stock|ice plug", re.IGNORECASE),
+        "THAW_AND_HOMOGENIZE_FROZEN_STOCK",
+    ),
+    (
+        re.compile(r"mix stroke\(s\)|vertical solute gradient", re.IGNORECASE),
+        "UPGRADE_UNDERMIXED_HOMOGENEITY",
+    ),
+    (
+        re.compile(r"capillary corner|\(bo=|-well microplate", re.IGNORECASE),
+        "LOW_BOND_CAPILLARY_MENISCUS_GUARD",
+    ),
+    (
+        re.compile(
+            r"wet tip|drop_tip|without mounted tip|tip is already mounted", re.IGNORECASE
+        ),
+        "ISOLATE_WET_TIP_AND_DEAD_VOLUME",
+    ),
+)
+
+# Protocol-description text -> first-round guess. Only reagent, assay and method words that
+# the protocol itself states; it carries no information about which guards actually fail.
+_DESCRIPTION_CLASS_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"ni-nta|imac|his-tag|his6", re.IGNORECASE), "STRIP_CHELATOR_NI_NTA_IMAC"),
+    (re.compile(r"bradford|coomassie|triton", re.IGNORECASE), "DILUTE_SURFACTANT_FOR_BRADFORD"),
+    (re.compile(r"sonicat|sonic lysis", re.IGNORECASE), "ENFORCE_ICE_BATH_SONIC_LYSIS"),
+    (re.compile(r"amicon|mwco|ultrafiltrat", re.IGNORECASE), "SELECT_RETENTIVE_AMICON_MWCO"),
+    (re.compile(r"glycerol", re.IGNORECASE), "VISCOUS_GLYCEROL_FLOW_AND_NO_BLOWOUT"),
+    (
+        re.compile(r"hek293|\bcho\b|ipsc|primary t[- ]cell", re.IGNORECASE),
+        "GENTLE_SHEAR_FRAGILE_CELLS",
+    ),
+    (re.compile(r"frozen|thaw|-80 c|aliquot from freezer", re.IGNORECASE), "THAW_AND_HOMOGENIZE_FROZEN_STOCK"),
+    (re.compile(r"384-well|1536-well|microwell", re.IGNORECASE), "LOW_BOND_CAPILLARY_MENISCUS_GUARD"),
+    (re.compile(r"\bpmol\b|dilute (?:enzyme|stock)", re.IGNORECASE), "PRESCALE_DILUTE_FEMTOMOLE_AND_MIX"),
+)
+
+
+class ReceiptOnlyPreconditionPlanner:
+    """Non-oracle ``Try-Again`` planner: proposes guards from verifier receipts alone.
+
+    Unlike the deterministic fallback planner inside ``Qwen3PreconditionTryAgainDecoder``
+    (which reads the ground-truth defect list produced by
+    ``inspect_bioprocess_and_rational_defects`` and therefore cannot fail once the attempt
+    index reaches the defect count), this planner only ever sees what a repair policy
+    deployed on real hardware would see:
+
+    - the protocol id and description in the prompt, and
+    - ``last_feedback``: the counterexample witness of the single residual defect reported by
+      the previous rejected attempt (or the anti-cheat / tabu reason for that rejection).
+
+    It accumulates the precondition classes it has inferred so far and re-proposes their union
+    each round, because every round restarts from the unpatched ``DeckPrefixSnapshot``.
+    One instance tracks one protocol; construct a fresh planner per scenario.
+    """
+
+    def __init__(self) -> None:
+        self.inferred_classes: list[str] = []
+        self.receipts_seen: list[str] = []
+
+    @staticmethod
+    def classes_from_receipt(receipt_text: str) -> tuple[str, ...]:
+        """Map one verifier receipt to the precondition classes its witness text names."""
+        if not receipt_text:
+            return ()
+        return tuple(
+            cname for pat, cname in _RECEIPT_CLASS_PATTERNS if pat.search(receipt_text)
+        )
+
+    @staticmethod
+    def classes_from_description(description: str) -> tuple[str, ...]:
+        """Map the protocol description to a first-round guess (no verifier feedback yet)."""
+        if not description:
+            return ()
+        return tuple(
+            cname for pat, cname in _DESCRIPTION_CLASS_PATTERNS if pat.search(description)
+        )
+
+    def _record(self, classes: Sequence[str]) -> None:
+        for cname in classes:
+            if cname in PRECONDITION_CLASS_TAGS and cname not in self.inferred_classes:
+                self.inferred_classes.append(cname)
+
+    def __call__(
+        self,
+        prompt: str,
+        attempt_idx: int,
+        tabu_signatures: frozenset[str],
+        last_feedback: str,
+    ) -> str:
+        if last_feedback:
+            self.receipts_seen.append(last_feedback)
+            self._record(self.classes_from_receipt(last_feedback))
+        if attempt_idx == 1:
+            description = ""
+            for line in prompt.splitlines():
+                if line.startswith("Description:"):
+                    description = line.split(":", 1)[1].strip()
+            self._record(self.classes_from_description(description))
+
+        if not self.inferred_classes:
+            # No usable receipt yet: ask the verifier for a concrete residual witness by
+            # proposing the cheapest universally-safe guard (terminal tip isolation).
+            self._record(("ISOLATE_WET_TIP_AND_DEAD_VOLUME",))
+
+        precond = " ; ".join(
+            f"[{cname}] inferred from verifier receipt" for cname in self.inferred_classes
+        )
+        witness = (
+            " | ".join(self.receipts_seen[-3:])
+            if self.receipts_seen
+            else f"No verifier receipt yet for attempt {attempt_idx}; guard proposed from protocol text"
+        )
+        return (
+            f"<verdict>NEEDS_PRECONDITION</verdict>"
+            f"<precondition>{precond}</precondition>"
+            f"<counterexample>{witness}</counterexample>"
+        )
+
+
 class Qwen3PreconditionTryAgainDecoder:
     """Bounded ``K = 5`` ``Try-Again@5`` precondition-discovery rollback engine.
 
@@ -1484,6 +1645,14 @@ class Qwen3PreconditionTryAgainDecoder:
     suppression, Anti-Cheat vacuity/boolean-wrapper interception, and 12-class executable
     deck/bioprocess patching. Supports pluggable ``llm_generate_fn`` for live ``Qwen/Qwen3-8B``
     Bio-Formal LoRA checkpoints on Hoffman2/vLLM, with a deterministic offline planner fallback.
+
+    The offline fallback planner is an **oracle planner**: it reads the ground-truth defect
+    list from ``inspect_bioprocess_and_rational_defects`` -- the same checker that decides
+    whether a repair succeeded -- and reveals one more true defect per round
+    (``defects[:attempt_idx]``). Its attempt index therefore equals the injected defect count
+    by construction, so its ``Pass@1`` / ``Try-Again@K`` numbers measure the scenario defect
+    histogram, not a repair policy. Use ``ReceiptOnlyPreconditionPlanner`` as
+    ``llm_generate_fn`` for a non-oracle offline baseline.
     """
 
     def __init__(
@@ -3045,6 +3214,7 @@ __all__ = [
     "PreconditionAttemptRecord",
     "PreconditionVerdict",
     "Qwen3PreconditionTryAgainDecoder",
+    "ReceiptOnlyPreconditionPlanner",
     "REQUIRED_SAFETY_DECODER_THEOREMS",
     "STANDARD_LEAN4_AXIOMS",
     "SafeExecutionReport",

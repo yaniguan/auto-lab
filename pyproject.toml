@@ -25,11 +25,12 @@ schedule = ["ortools>=9.8"]
 # Signed safety envelopes in the gate.
 gate = ["cryptography>=41"]
 # Differential checks against the official Opentrons simulator.
-opentrons = ["opentrons>=8.0"]
+opentrons = ["opentrons>=8.8,<8.9"]
 all = ["autolab[chem,decision,schedule,gate]"]
 dev = [
   "autolab[all]",
-  "jsonschema>=4.19",
+  # 4.17 lower bound keeps `.[dev,opentrons]` resolvable (opentrons pins jsonschema<4.18).
+  "jsonschema>=4.17",
   "pytest>=7.4",
   "pytest-xdist>=3.5",
   "pytest-timeout>=2.2",

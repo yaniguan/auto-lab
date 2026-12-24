@@ -40,6 +40,32 @@ jobs:
           MKL_NUM_THREADS: "1"
         run: python -m pytest -n auto --dist loadscope --timeout 600
 
+  opentrons-simulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            .github/workflows/tests.yml
+      - name: Install autolab with the dev and opentrons extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,opentrons]"
+      - name: Run the Opentrons simulator differential and importer tests (no skips allowed)
+        env:
+          AUTOLAB_REQUIRE_OPENTRONS: "1"
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: |
+          python -m pytest tests/opentrons tests/hub/test_opentrons_runlog.py \
+            tests/motion/test_frontier_upgrades.py --timeout 900
+
   lean-trust-regime:
     runs-on: ubuntu-latest
     timeout-minutes: 30
