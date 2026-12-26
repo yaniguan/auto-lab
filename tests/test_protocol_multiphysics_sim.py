@@ -17,7 +17,9 @@ from autolab.virtual_world import (
     compute_evaporation_rate_ul_s,
     compute_mixing_homogeneity,
     compute_pipette_air_cushion_shift_ul,
+    evaluate_scientific_outcome,
     load_all_autolab_protocols,
+    load_full_protocol_corpus_v2,
     simulate_all_protocols_catalog,
     simulate_protocol_multiphysics,
     step_bessel_slosh_symplectic,
@@ -178,6 +180,35 @@ def test_reagent_material_duration_and_instrument_counterfactual_physics() -> No
     ev_dmso = compute_evaporation_rate_ul_s(37.0, 100.0, 96, rh=0.65, sealed=False, reagent_id="dmso_100_stock")
     assert ev_etoh > ev_pbs * 2.5
     assert ev_dmso < ev_pbs * 0.15
+
+
+def test_full_339_protocol_corpus_quantum_molecules_md_and_outcomes() -> None:
+    corpus = load_full_protocol_corpus_v2()
+    assert corpus["schema"] == "autolab-full-corpus-sim2real/v2"
+    assert corpus["total_protocols"] >= 330
+    assert len(corpus["molecules"]) == 28
+    assert "openmm_hoffman2" in corpus["md_benchmarks"]
+    assert "wignerflow_electrolyte" in corpus["md_benchmarks"]
+    assert "lammps_reactive" in corpus["md_benchmarks"]
+
+    # Cell culture feasibility vs cytotoxic solvent vs hypoxic sealed container
+    cho = next(p for p in corpus["protocols"] if p["id"] == "cell/cho_k1_trastuzumab_fedbatch")
+    ok_rep = evaluate_scientific_outcome(cho)
+    assert ok_rep.feasible is True and ok_rep.status == "FEASIBLE"
+    assert "Trastuzumab" in ok_rep.headline
+
+    toxic_rep = evaluate_scientific_outcome(cho, solvent="dmso_neat")
+    assert toxic_rep.feasible is False and toxic_rep.status == "INFEASIBLE"
+
+    hypox_rep = evaluate_scientific_outcome(cho, vessel="ptfe_vial")
+    assert hypox_rep.feasible is False and hypox_rep.status == "SUB_OPTIMAL"
+
+    # ORD cross-coupling feasibility in anhydrous dioxane vs deactivation in neat water
+    ord_rxn = next(p for p in corpus["protocols"] if p["domain"] == "organic_ord")
+    ord_ok = evaluate_scientific_outcome(ord_rxn, solvent="dioxane_14", temp_c=100.0)
+    ord_water = evaluate_scientific_outcome(ord_rxn, solvent="aqueous_media", temp_c=100.0)
+    assert ord_ok.feasible is True
+    assert ord_water.feasible is False
 
 
 def test_built_webgl2_studio_contains_pbr_shaders_and_55_protocols(tmp_path: Path) -> None:

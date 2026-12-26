@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from autolab.virtual_world.full_corpus_outcome import (
+    ScientificOutcomeReport,
+    evaluate_scientific_outcome,
+    load_full_protocol_corpus_v2,
+)
 from autolab.virtual_world.protocol_multiphysics_sim import (
     LABWARE_MATERIAL_CATALOG,
     REAGENT_CATALOG,
@@ -106,6 +111,7 @@ __all__ = [
     "SILFrameObservation",
     "SIMREADY_ASSET_CATALOG",
     "SafetyShieldVerdict",
+    "ScientificOutcomeReport",
     "SimReadyAssetSpec",
     "SyntheticReplicatorWriter",
     "TIP_MATERIAL_CATALOG",
@@ -133,11 +139,13 @@ __all__ = [
     "compute_vial_bond_number_and_slosh_mode",
     "compute_whole_body_com",
     "default_microduck_urdf_path",
+    "evaluate_scientific_outcome",
     "export_scene_to_usda",
     "export_urdf_to_usda",
     "inspect_simready_usda",
     "inspect_usda_stage_text",
     "load_all_autolab_protocols",
+    "load_full_protocol_corpus_v2",
     "parse_urdf_file",
     "parse_urdf_xml",
     "simulate_all_protocols_catalog",
