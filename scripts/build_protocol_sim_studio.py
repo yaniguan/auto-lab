@@ -28,6 +28,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from autolab.virtual_world.protocol_multiphysics_sim import simulate_all_protocols_catalog  # noqa: E402
 from autolab.world_model.sim2real_bridge import build_studio_world_model_calibration  # noqa: E402
+from autolab.world_model.molecule_structures import build_molecule_registry  # noqa: E402
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
@@ -132,6 +133,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     canvas#glCanvas { display: block; width: 100%; height: 100%; cursor: grab; }
     canvas#glCanvas:active { cursor: grabbing; }
     details summary::-webkit-details-marker { display: none; }
+    .mol-3d-canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+    .mol-3d-canvas:active { cursor: grabbing; }
+    .mol-card-highlight { box-shadow: 0 0 0 2px #0284c7, 0 4px 12px rgba(2, 132, 199, 0.14); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -333,6 +337,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
       </div>
 
+      <!-- Active Protocol Molecules Quick-Access 2D Strip -->
+      <div class="card p-3 bg-white space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-800 uppercase tracking-wider">Protocol Molecules</span>
+            <span id="leftMolCount" class="px-1.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200/80 text-[10px] mono font-medium">0</span>
+          </div>
+          <button id="btnOpenMoleculesTab" class="text-[11px] font-medium text-sky-700 hover:text-sky-900 cursor-pointer bg-transparent border-0">
+            2D &amp; 3D Gallery &rarr;
+          </button>
+        </div>
+        <div id="leftMolChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
       <!-- Collapsible Environment, Materials & Safety Disclosure -->
       <details class="card overflow-hidden">
         <summary class="px-4 py-3 flex items-center justify-between cursor-pointer select-none bg-white hover:bg-slate-50 transition-colors">
@@ -468,6 +486,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1 flex-wrap" role="tablist">
             <button data-tab="summary" class="tab-btn active">Summary &amp; Plate</button>
+            <button data-tab="molecules" class="tab-btn">Molecules (2D &amp; 3D) <span id="molCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] mono">0</span></button>
             <button data-tab="trajectories" class="tab-btn">Trajectories (ODEs &amp; World Model)</button>
             <button data-tab="timeline" class="tab-btn">Timeline &amp; Verification</button>
             <button data-tab="history" class="tab-btn">History &amp; Log <span id="historyCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600 text-[10px] mono">0</span></button>
@@ -519,6 +538,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <span id="readoutUnitLbl" class="text-sky-700 shrink-0 whitespace-nowrap">RFU (530 nm)</span>
             </div>
           </div>
+        </div>
+
+        <!-- TAB 1B: Protocol Molecules (2D Images & Interactive 3D Structures) -->
+        <div id="tab-molecules" class="hidden p-4 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold text-slate-900">Chemical &amp; Biological Species</span>
+              <span id="molGallerySummary" class="text-[11px] text-slate-500 mono">0 species</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="hidden sm:flex items-center gap-1.5 text-[10px] mono text-slate-500 mr-1">
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-700 inline-block"></span>C</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span>N</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>O</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-500 inline-block"></span>P</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>S</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600 inline-block"></span>Cl</span>
+              </div>
+              <button id="btnToggleMolSpin" class="pill-btn active !py-1 !text-[11px]">Auto-Spin: On</button>
+              <button id="btnResetAllMol3D" class="pill-btn !py-1 !text-[11px]">Reset Views</button>
+            </div>
+          </div>
+          <div id="molCardsGrid" class="grid grid-cols-1 xl:grid-cols-2 gap-3.5"></div>
         </div>
 
         <!-- TAB 2: Coupled ODEs & World-Model Sim-to-Real Trajectories -->
@@ -630,6 +672,46 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           </thead>
           <tbody id="ledgerTableBody" class="divide-y divide-slate-100"></tbody>
         </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expanded 2D & 3D Molecule Inspector Modal -->
+  <div id="molModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm p-4 md:p-8 overflow-y-auto">
+    <div class="max-w-4xl mx-auto card bg-white overflow-hidden shadow-xl">
+      <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="molModalTitle" class="text-sm font-semibold text-slate-900 truncate">Molecule</h3>
+            <span id="molModalBadge" class="px-2 py-0.5 rounded-full text-[10px] font-medium mono bg-sky-50 text-sky-700 border border-sky-200">RDKit 2D+3D</span>
+          </div>
+          <div id="molModalMeta" class="text-[11px] text-slate-500 mono mt-0.5"></div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnMolModalLabels" class="pill-btn !py-1">Labels: On</button>
+          <button id="btnMolModalSpin" class="pill-btn active !py-1">Spin</button>
+          <button id="btnMolModalReset" class="pill-btn !py-1">Reset</button>
+          <button id="btnCloseMolModal" class="pill-btn !py-1">Close</button>
+        </div>
+      </div>
+      <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4 bg-white">
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">2D Structure</div>
+          <div id="molModal2D" class="h-[300px] rounded-xl border border-slate-200 bg-white p-3 flex items-center justify-center"></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Interactive 3D Conformer</span>
+            <span class="text-[10.5px] text-slate-400">Drag to rotate · Scroll to zoom</span>
+          </div>
+          <div class="h-[300px] rounded-xl border border-slate-200 bg-slate-50 overflow-hidden relative">
+            <canvas id="molModal3DCanvas" class="mol-3d-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/60 space-y-1 text-xs">
+        <div id="molModalNote" class="text-slate-600"></div>
+        <div id="molModalSmiles" class="mono text-[11px] text-slate-500 break-all"></div>
       </div>
     </div>
   </div>
@@ -1406,6 +1488,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         updateStaticKPIsAndStepList();
         syncEditorFromStep(0);
         syncRawJsonFromState();
+        refreshProtocolMolecules();
       }
 
       function syncEditorFromStep(idx) {
@@ -1640,6 +1723,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         isUserModified = true;
         simulateLiveProtocol();
         syncRawJsonFromState();
+        refreshProtocolMolecules();
       }
 
       [selStepOp, selStepInst, inpStepSource, inpStepDest, inpStepVol, inpStepConc, inpStepTemp, inpStepDur, inpStepMix, inpStepRpm, inpStepWl, selStepPipette, chkStepNewTip, chkStepSealed, inpStepNote].forEach(el => {
@@ -1717,6 +1801,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           stepCursor = 0.0;
           simulateLiveProtocol();
           syncEditorFromStep(selectedEditIdx);
+          refreshProtocolMolecules();
         } catch (err) {
           jsonErrBanner.textContent = 'Invalid JSON: ' + err.message;
           jsonErrBanner.classList.remove('hidden');
@@ -1727,14 +1812,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         btn.addEventListener('click', () => {
           activeTab = btn.dataset.tab;
           document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-          ['summary', 'trajectories', 'timeline', 'history'].forEach(t => {
+          ['summary', 'molecules', 'trajectories', 'timeline', 'history'].forEach(t => {
             document.getElementById('tab-' + t).classList.toggle('hidden', t !== activeTab);
           });
           if (activeTab === 'history') renderHistoryPanel();
+          if (activeTab === 'molecules') { resizeAllMolCanvases(); renderAllMol3D(0); }
         });
       });
 
-      selReagent.addEventListener('change', () => { reagentId = selReagent.value; isUserModified = true; simulateLiveProtocol(); syncRawJsonFromState(); });
+      selReagent.addEventListener('change', () => { reagentId = selReagent.value; isUserModified = true; simulateLiveProtocol(); syncRawJsonFromState(); refreshProtocolMolecules(); });
       selPlateMat.addEventListener('change', () => { plateMatId = selPlateMat.value; isUserModified = true; simulateLiveProtocol(); syncRawJsonFromState(); });
       selTipMat.addEventListener('change', () => { tipMatId = selTipMat.value; isUserModified = true; simulateLiveProtocol(); syncRawJsonFromState(); });
       selPlateFmt.addEventListener('change', () => { activeProto.plate_format = parseInt(selPlateFmt.value, 10); isUserModified = true; simulateLiveProtocol(); syncRawJsonFromState(); });
@@ -3656,6 +3742,563 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         el.addEventListener('change', scheduleRolloutLog);
       });
 
+      // =========================================================================
+      // 10. PROTOCOL MOLECULE 2D + INTERACTIVE 3D STRUCTURE VIEWER
+      // =========================================================================
+      const MOL_REG = LEDGER.molecule_registry || { molecules: {}, reservoir_map: {}, liquid_class_map: {}, generic_protocol_map: {} };
+      const CPK_STYLE = {
+        H:  { fill: '#e2e8f0', hi: '#ffffff', rim: '#94a3b8', r: 0.30 },
+        C:  { fill: '#334155', hi: '#94a3b8', rim: '#0f172a', r: 0.44 },
+        N:  { fill: '#2563eb', hi: '#93c5fd', rim: '#1e3a8a', r: 0.43 },
+        O:  { fill: '#dc2626', hi: '#fca5a5', rim: '#7f1d1d', r: 0.41 },
+        P:  { fill: '#ea580c', hi: '#fdba74', rim: '#9a3412', r: 0.50 },
+        S:  { fill: '#eab308', hi: '#fef08a', rim: '#854d0e', r: 0.50 },
+        F:  { fill: '#10b981', hi: '#a7f3d0', rim: '#065f46', r: 0.39 },
+        Cl: { fill: '#16a34a', hi: '#86efac', rim: '#14532d', r: 0.48 },
+        Br: { fill: '#991b1b', hi: '#f87171', rim: '#450a0a', r: 0.52 },
+        I:  { fill: '#7e22ce', hi: '#d8b4fe', rim: '#4c1d95', r: 0.54 },
+        B:  { fill: '#ec4899', hi: '#fbcfe8', rim: '#9d174d', r: 0.46 },
+        K:  { fill: '#8b5cf6', hi: '#ddd6fe', rim: '#4c1d95', r: 0.56 },
+        Na: { fill: '#7c3aed', hi: '#c4b5fd', rim: '#4c1d95', r: 0.54 },
+        Fe: { fill: '#c2410c', hi: '#fed7aa', rim: '#7c2d12', r: 0.56 },
+        Au: { fill: '#d97706', hi: '#fde68a', rim: '#78350f', r: 0.58 },
+        Pd: { fill: '#0d9488', hi: '#99f6e4', rim: '#134e4a', r: 0.58 }
+      };
+      const DEFAULT_CPK = { fill: '#64748b', hi: '#cbd5e1', rim: '#1e293b', r: 0.44 };
+
+      let molAutoSpin = true;
+      let activeMolViewers = [];
+      let activeModalViewer = null;
+      let modalShowLabels = true;
+      let modalSpin = true;
+      let lastMolAnimMs = performance.now();
+
+      function fuzzyMatchCustomSource(srcText) {
+        const s = String(srcText || '').toLowerCase();
+        if (!s || s === 'plate' || s === 'plate1' || s === 'pipette' || s === 'tiprack') return [];
+        const kw = [
+          ['tmb', 'tmb', 'TMB Substrate'],
+          ['bca', 'bca', 'BCA Reagent'],
+          ['bradford', 'coomassie_g250', 'Bradford Dye'],
+          ['coomassie', 'coomassie_g250', 'Coomassie Dye'],
+          ['mtt', 'mtt', 'MTT Reagent'],
+          ['dmso', 'dmso', 'DMSO Solvent'],
+          ['ethanol', 'ethanol', 'Ethanol Wash'],
+          ['etoh', 'ethanol', 'Ethanol Wash'],
+          ['glycerol', 'glycerol', 'Glycerol Matrix'],
+          ['sybr', 'sybr_green_i', 'SYBR Green I'],
+          ['picogreen', 'picogreen', 'PicoGreen Dye'],
+          ['fluorescein', 'fluorescein', 'Fluorescein'],
+          ['dapi', 'dapi', 'DAPI Stain'],
+          ['luminol', 'luminol', 'Luminol ECL'],
+          ['luciferin', 'luciferin', 'D-Luciferin'],
+          ['cas9', 'cas9_rnp', 'Cas9 RNP'],
+          ['bsa', 'bsa', 'BSA Protein'],
+          ['igg', 'igg_antibody', 'IgG Antibody'],
+          ['antibody', 'igg_antibody', 'Antibody'],
+          ['hrp', 'hrp_enzyme', 'HRP Conjugate'],
+          ['taq', 'taq_polymerase', 'Taq Polymerase'],
+          ['dna', 'dsdna', 'dsDNA'],
+          ['plasmid', 'plasmid_dna', 'Plasmid DNA'],
+          ['rna', 'mrna', 'RNA Template'],
+          ['tris', 'tris', 'Tris Buffer'],
+          ['pbs', 'pbs_h2po4', 'PBS Buffer'],
+          ['citrate', 'citrate', 'Citrate Buffer'],
+          ['imid', 'imidazole', 'Imidazole'],
+          ['edta', 'edta', 'EDTA'],
+          ['h2so4', 'h2so4', 'H2SO4 Stop'],
+          ['hcl', 'hcl', 'HCl Acid'],
+          ['aucl', 'haucl4', 'HAuCl4 Precursor'],
+          ['ascorb', 'ascorbic_acid', 'L-Ascorbic Acid'],
+          ['pd', 'pd_dppf_cl2', 'Pd Catalyst'],
+          ['boron', 'phenylboronic_acid', 'Boronic Acid'],
+          ['dioxane', 'dioxane', '1,4-Dioxane'],
+          ['water', 'water', 'Water'],
+          ['spri', 'spri_bead', 'SPRI Beads']
+        ];
+        const hits = [];
+        for (const [needle, id, role] of kw) {
+          if (s.includes(needle) && MOL_REG.molecules[id]) hits.push({ id, role });
+        }
+        return hits;
+      }
+
+      function resolveActiveProtocolMolecules() {
+        const seen = new Set();
+        const out = [];
+        const resMap = MOL_REG.reservoir_map || {};
+        const genMap = MOL_REG.generic_protocol_map || {};
+        const liqMap = MOL_REG.liquid_class_map || {};
+
+        function pushMol(id, role, source) {
+          if (!MOL_REG.molecules || !MOL_REG.molecules[id] || seen.has(id)) return;
+          seen.add(id);
+          out.push({ id, role, source, mol: MOL_REG.molecules[id] });
+        }
+
+        for (const st of workingSteps) {
+          const src = String(st.source || '').trim();
+          if (!src) continue;
+          if (resMap[src]) {
+            for (const item of resMap[src]) pushMol(item.id, item.role, src);
+          } else if (src.startsWith('reservoir:') && !genMap[activeProto.protocol_id]) {
+            for (const item of fuzzyMatchCustomSource(src)) pushMol(item.id, item.role, src);
+          } else if (!src.match(/^[A-P]\d{1,2}$/i) && !src.startsWith('plate') && !src.startsWith('res:')) {
+            for (const item of fuzzyMatchCustomSource(src)) pushMol(item.id, item.role, src);
+          }
+        }
+
+        if (genMap[activeProto.protocol_id]) {
+          for (const item of genMap[activeProto.protocol_id]) {
+            pushMol(item.id, item.role, 'protocol_stock');
+          }
+        }
+
+        // If user switched liquid class or nothing resolved yet, include active liquid class species
+        if ((reagentId && reagentId !== activeProto.default_reagent_id) || out.length === 0) {
+          if (liqMap[reagentId]) {
+            for (const item of liqMap[reagentId]) {
+              pushMol(item.id, item.role, 'liquid_class:' + reagentId);
+            }
+          }
+        }
+        return out;
+      }
+
+      function computeBoundsRadius(struct3d) {
+        let maxR = 1.6;
+        for (const a of (struct3d.atoms || [])) {
+          const d = Math.hypot(a[1], a[2], a[3]);
+          if (d > maxR) maxR = d;
+        }
+        return maxR;
+      }
+
+      function drawMolecule3D(viewer) {
+        const canvas = viewer.canvas;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const rect = canvas.getBoundingClientRect();
+        const cssW = Math.max(120, Math.round(rect.width || canvas.clientWidth || 180));
+        const cssH = Math.max(110, Math.round(rect.height || canvas.clientHeight || 150));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+          canvas.width = Math.round(cssW * dpr);
+          canvas.height = Math.round(cssH * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Clean subtle light background
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, cssH);
+        bgGrad.addColorStop(0, '#f8fafc');
+        bgGrad.addColorStop(1, '#f1f5f9');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, cssW, cssH);
+
+        const atoms = viewer.struct3d.atoms || [];
+        const bonds = viewer.struct3d.bonds || [];
+        if (!atoms.length) return;
+
+        const cy = Math.cos(viewer.rotY), sy = Math.sin(viewer.rotY);
+        const cx = Math.cos(viewer.rotX), sx = Math.sin(viewer.rotX);
+        const camDist = viewer.boundR * 3.4 + 4.5;
+        const scale = (Math.min(cssW, cssH) * 0.42 * viewer.zoom) / (viewer.boundR + 0.85);
+        const ox = cssW * 0.5;
+        const oy = cssH * 0.5;
+
+        const proj = new Array(atoms.length);
+        for (let i = 0; i < atoms.length; i++) {
+          const a = atoms[i];
+          const x1 = a[1] * cy + a[3] * sy;
+          const z1 = -a[1] * sy + a[3] * cy;
+          const y2 = a[2] * cx - z1 * sx;
+          const z2 = a[2] * sx + z1 * cx;
+          const persp = camDist / Math.max(1.2, camDist - z2);
+          const style = CPK_STYLE[a[0]] || DEFAULT_CPK;
+          const radius = Math.max(2.6, Math.min(22, style.r * scale * persp * 0.78));
+          const fog = Math.max(0, Math.min(0.45, (viewer.boundR - z2) / (viewer.boundR * 4.2 + 1.0)));
+          proj[i] = {
+            idx: i,
+            el: a[0],
+            x: ox + x1 * scale * persp,
+            y: oy - y2 * scale * persp,
+            z: z2,
+            r: radius,
+            style,
+            fog
+          };
+        }
+
+        // Build depth-sorted draw primitives (bonds + atoms)
+        const items = [];
+        for (let b = 0; b < bonds.length; b++) {
+          const [i, j, order] = bonds[b];
+          if (!proj[i] || !proj[j]) continue;
+          items.push({ kind: 'bond', i, j, order: order || 1, z: (proj[i].z + proj[j].z) * 0.5 - 0.05 });
+        }
+        for (let i = 0; i < proj.length; i++) {
+          items.push({ kind: 'atom', i, z: proj[i].z });
+        }
+        items.sort((a, b) => a.z - b.z);
+
+        function drawCylLine(x1, y1, x2, y2, w, color, dashed) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          if (dashed) ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = w;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (const it of items) {
+          if (it.kind === 'bond') {
+            const p1 = proj[it.i];
+            const p2 = proj[it.j];
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len;
+            const ny = dx / len;
+            const mx = (p1.x + p2.x) * 0.5;
+            const my = (p1.y + p2.y) * 0.5;
+            const baseW = Math.max(1.5, Math.min(5.0, (p1.r + p2.r) * 0.24));
+            const alpha = 1.0 - ((p1.fog + p2.fog) * 0.45);
+            ctx.globalAlpha = Math.max(0.45, alpha);
+
+            if (it.order === 2) {
+              const off = baseW * 0.78;
+              drawCylLine(p1.x + nx * off, p1.y + ny * off, p2.x + nx * off, p2.y + ny * off, baseW * 0.72, '#475569', false);
+              drawCylLine(p1.x - nx * off, p1.y - ny * off, p2.x - nx * off, p2.y - ny * off, baseW * 0.72, '#475569', false);
+            } else if (it.order === 3) {
+              const off = baseW * 0.95;
+              drawCylLine(p1.x, p1.y, p2.x, p2.y, baseW * 0.62, '#334155', false);
+              drawCylLine(p1.x + nx * off, p1.y + ny * off, p2.x + nx * off, p2.y + ny * off, baseW * 0.55, '#64748b', false);
+              drawCylLine(p1.x - nx * off, p1.y - ny * off, p2.x - nx * off, p2.y - ny * off, baseW * 0.55, '#64748b', false);
+            } else if (it.order === 4) {
+              const off = baseW * 0.72;
+              drawCylLine(p1.x + nx * off * 0.5, p1.y + ny * off * 0.5, p2.x + nx * off * 0.5, p2.y + ny * off * 0.5, baseW * 0.85, '#475569', false);
+              drawCylLine(p1.x - nx * off * 0.9, p1.y - ny * off * 0.9, p2.x - nx * off * 0.9, p2.y - ny * off * 0.9, baseW * 0.60, '#64748b', true);
+            } else {
+              // Two-tone split single bond matching atom CPK colors
+              drawCylLine(p1.x, p1.y, mx, my, baseW, p1.style.fill, false);
+              drawCylLine(mx, my, p2.x, p2.y, baseW, p2.style.fill, false);
+              // Subtle specular highlight ridge
+              drawCylLine(p1.x + nx * baseW * 0.18, p1.y + ny * baseW * 0.18, p2.x + nx * baseW * 0.18, p2.y + ny * baseW * 0.18, Math.max(0.7, baseW * 0.25), 'rgba(255,255,255,0.45)', false);
+            }
+            ctx.globalAlpha = 1.0;
+          } else {
+            const p = proj[it.i];
+            const grad = ctx.createRadialGradient(
+              p.x - p.r * 0.34, p.y - p.r * 0.36, p.r * 0.08,
+              p.x, p.y, p.r
+            );
+            grad.addColorStop(0.0, p.style.hi);
+            grad.addColorStop(0.45, p.style.fill);
+            grad.addColorStop(1.0, p.style.rim);
+
+            ctx.globalAlpha = Math.max(0.55, 1.0 - p.fog * 0.55);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.lineWidth = 0.85;
+            ctx.strokeStyle = 'rgba(15,23,42,0.28)';
+            ctx.stroke();
+
+            if (viewer.showLabels && p.r >= 7.5 && p.el !== 'H') {
+              ctx.fillStyle = (p.el === 'S' || p.el === 'H') ? '#0f172a' : '#ffffff';
+              ctx.font = '600 ' + Math.round(Math.max(8, Math.min(11, p.r * 0.85))) + 'px Inter,sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(p.el, p.x, p.y + 0.5);
+            }
+            ctx.globalAlpha = 1.0;
+          }
+        }
+      }
+
+      function attachMolCanvasEvents(viewer) {
+        const c = viewer.canvas;
+        let dragging = false;
+        let lx = 0, ly = 0;
+        c.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          lx = e.clientX;
+          ly = e.clientY;
+          viewer.userDragging = true;
+          c.setPointerCapture(e.pointerId);
+        });
+        c.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - lx;
+          const dy = e.clientY - ly;
+          lx = e.clientX;
+          ly = e.clientY;
+          viewer.rotY += dx * 0.012;
+          viewer.rotX = Math.max(-1.45, Math.min(1.45, viewer.rotX + dy * 0.012));
+          drawMolecule3D(viewer);
+        });
+        function endDrag() { dragging = false; viewer.userDragging = false; }
+        c.addEventListener('pointerup', endDrag);
+        c.addEventListener('pointercancel', endDrag);
+        c.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          viewer.zoom = Math.max(0.55, Math.min(2.4, viewer.zoom * (e.deltaY < 0 ? 1.09 : 0.92)));
+          drawMolecule3D(viewer);
+        }, { passive: false });
+        c.addEventListener('dblclick', () => {
+          viewer.rotX = 0.32;
+          viewer.rotY = 0.55;
+          viewer.zoom = 1.0;
+          drawMolecule3D(viewer);
+        });
+      }
+
+      function formatMolWeight(mw) {
+        if (!mw || mw <= 0) return 'Macro-scale';
+        if (mw >= 10000) return (mw / 1000).toFixed(1) + ' kDa';
+        return mw.toFixed(2) + ' g/mol';
+      }
+
+      function openMoleculeModal(entry) {
+        const modal = document.getElementById('molModal');
+        const m = entry.mol;
+        document.getElementById('molModalTitle').textContent = m.name;
+        const badge = document.getElementById('molModalBadge');
+        badge.textContent = m.schematic_3d ? 'schematic_3d · macromolecule' : 'RDKit 2D + 3D Conformer';
+        badge.className = m.schematic_3d
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-medium mono bg-violet-50 text-violet-700 border border-violet-200'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-medium mono bg-sky-50 text-sky-700 border border-sky-200';
+        document.getElementById('molModalMeta').textContent =
+          entry.role + ' · ' + m.formula + ' · ' + formatMolWeight(m.mw) + ' · ' + (m.struct_3d.atoms || []).length + ' nodes';
+        document.getElementById('molModal2D').innerHTML = m.svg_2d;
+        document.getElementById('molModalNote').textContent = m.note || '';
+        document.getElementById('molModalSmiles').textContent = m.smiles ? ('Canonical SMILES: ' + m.smiles) : 'Macromolecule coarse-grained 3D fold representation (no small-molecule SMILES)';
+
+        modal.classList.remove('hidden');
+        const canvas = document.getElementById('molModal3DCanvas');
+        const freshCanvas = canvas.cloneNode(true);
+        canvas.parentNode.replaceChild(freshCanvas, canvas);
+        activeModalViewer = {
+          canvas: freshCanvas,
+          struct3d: m.struct_3d,
+          boundR: computeBoundsRadius(m.struct_3d),
+          rotX: 0.30,
+          rotY: 0.55,
+          zoom: 1.05,
+          spin: modalSpin,
+          showLabels: modalShowLabels,
+          userDragging: false
+        };
+        attachMolCanvasEvents(activeModalViewer);
+        drawMolecule3D(activeModalViewer);
+      }
+
+      function resizeAllMolCanvases() {
+        for (const v of activeMolViewers) drawMolecule3D(v);
+        if (activeModalViewer) drawMolecule3D(activeModalViewer);
+      }
+
+      function renderAllMol3D(dtSec) {
+        if (activeTab === 'molecules') {
+          for (const v of activeMolViewers) {
+            if (molAutoSpin && v.spin && !v.userDragging && dtSec > 0) {
+              v.rotY += dtSec * 0.55;
+            }
+            drawMolecule3D(v);
+          }
+        }
+        if (activeModalViewer && !document.getElementById('molModal').classList.contains('hidden')) {
+          if (modalSpin && !activeModalViewer.userDragging && dtSec > 0) {
+            activeModalViewer.rotY += dtSec * 0.55;
+          }
+          drawMolecule3D(activeModalViewer);
+        }
+      }
+
+      function focusMoleculeInGallery(molId) {
+        const molTabBtn = document.querySelector('.tab-btn[data-tab="molecules"]');
+        if (molTabBtn) molTabBtn.click();
+        const card = document.querySelector('[data-mol-card="' + molId + '"]');
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          card.classList.add('mol-card-highlight');
+          setTimeout(() => card.classList.remove('mol-card-highlight'), 1400);
+        }
+      }
+
+      function refreshProtocolMolecules() {
+        const entries = resolveActiveProtocolMolecules();
+        const countStr = String(entries.length);
+        const badge = document.getElementById('molCountBadge');
+        const leftCount = document.getElementById('leftMolCount');
+        const summary = document.getElementById('molGallerySummary');
+        if (badge) badge.textContent = countStr;
+        if (leftCount) leftCount.textContent = countStr;
+        if (summary) {
+          const nRdkit = entries.filter(e => !e.mol.schematic_3d).length;
+          const nMacro = entries.length - nRdkit;
+          summary.textContent = entries.length + ' species (' + nRdkit + ' RDKit 2D+3D · ' + nMacro + ' schematic 3D)';
+        }
+
+        // 1. Left column compact clickable 2D thumbnail chips
+        const chipsEl = document.getElementById('leftMolChips');
+        if (chipsEl) {
+          chipsEl.innerHTML = '';
+          for (const entry of entries) {
+            const m = entry.mol;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-sky-50 hover:border-sky-300 transition-colors cursor-pointer max-w-full';
+            btn.title = m.name + ' (' + entry.role + ') — Click for 2D & 3D view';
+            btn.innerHTML =
+              '<span class="w-7 h-5 rounded bg-white border border-slate-200/80 overflow-hidden flex items-center justify-center shrink-0">' + m.svg_2d + '</span>' +
+              '<span class="text-[11px] font-medium text-slate-700 truncate max-w-[130px]">' + m.name.split(' (')[0] + '</span>';
+            btn.addEventListener('click', () => focusMoleculeInGallery(entry.id));
+            chipsEl.appendChild(btn);
+          }
+        }
+
+        // 2. Right column Molecules (2D & 3D) gallery cards
+        const grid = document.getElementById('molCardsGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        activeMolViewers = [];
+
+        for (const entry of entries) {
+          const m = entry.mol;
+          const card = document.createElement('div');
+          card.dataset.molCard = entry.id;
+          card.className = 'rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs flex flex-col transition-shadow';
+
+          const badgeHtml = m.schematic_3d
+            ? '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-medium mono bg-violet-50 text-violet-700 border border-violet-200/80 shrink-0">schematic_3d</span>'
+            : '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-medium mono bg-emerald-50 text-emerald-700 border border-emerald-200/80 shrink-0">RDKit 2D+3D</span>';
+
+          card.innerHTML =
+            '<div class="px-3 py-2 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="text-xs font-semibold text-slate-900 truncate" title="' + m.name + '">' + m.name + '</div>' +
+                '<div class="text-[10.5px] text-slate-500 truncate">' + entry.role + ' · <span class="mono text-slate-400">' + entry.source + '</span></div>' +
+              '</div>' +
+              badgeHtml +
+            '</div>' +
+            '<div class="p-2.5 grid grid-cols-2 gap-2.5">' +
+              '<div class="flex flex-col gap-1">' +
+                '<div class="flex items-center justify-between text-[10px] font-medium text-slate-400 uppercase tracking-wider px-0.5"><span>2D Structure</span><span class="mono">' + (m.schematic_3d ? 'Schematic' : 'Skeletal') + '</span></div>' +
+                '<div class="mol-2d-tile h-[148px] rounded-lg border border-slate-200/90 bg-white p-1.5 flex items-center justify-center overflow-hidden">' + m.svg_2d + '</div>' +
+              '</div>' +
+              '<div class="flex flex-col gap-1">' +
+                '<div class="flex items-center justify-between text-[10px] font-medium text-slate-400 uppercase tracking-wider px-0.5">' +
+                  '<span class="whitespace-nowrap">3D View</span>' +
+                  '<div class="flex items-center gap-1">' +
+                    '<button type="button" class="mol-btn-spin px-1 py-0 rounded border border-slate-200 bg-white text-slate-600 hover:text-slate-900 text-[9.5px] cursor-pointer" title="Toggle spin">Spin</button>' +
+                    '<button type="button" class="mol-btn-reset px-1 py-0 rounded border border-slate-200 bg-white text-slate-600 hover:text-slate-900 text-[9.5px] cursor-pointer" title="Reset view">Reset</button>' +
+                    '<button type="button" class="mol-btn-expand px-1 py-0 rounded border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 text-[9.5px] cursor-pointer" title="Expand 2D & 3D">Zoom</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="h-[148px] rounded-lg border border-slate-200/90 bg-slate-50 overflow-hidden relative">' +
+                  '<canvas class="mol-3d-canvas"></canvas>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="px-3 py-2 border-t border-slate-100 bg-slate-50/40 flex items-center justify-between gap-2 text-[10.5px]">' +
+              '<div class="mono text-slate-600 truncate"><span class="font-semibold text-slate-800">' + m.formula + '</span> · ' + formatMolWeight(m.mw) + '</div>' +
+              (m.smiles
+                ? '<div class="mono text-[10px] text-slate-400 truncate max-w-[165px]" title="SMILES: ' + m.smiles + '">' + m.smiles + '</div>'
+                : '<div class="text-[10px] text-slate-400 shrink-0" title="' + m.note + '">3D fold</div>') +
+            '</div>';
+
+          grid.appendChild(card);
+
+          const canvas = card.querySelector('.mol-3d-canvas');
+          const viewer = {
+            id: entry.id,
+            canvas,
+            struct3d: m.struct_3d,
+            boundR: computeBoundsRadius(m.struct_3d),
+            rotX: 0.32,
+            rotY: 0.55 + (activeMolViewers.length * 0.45),
+            zoom: 1.0,
+            spin: true,
+            showLabels: false,
+            userDragging: false
+          };
+          attachMolCanvasEvents(viewer);
+          card.querySelector('.mol-btn-spin').addEventListener('click', (e) => {
+            viewer.spin = !viewer.spin;
+            e.currentTarget.classList.toggle('bg-slate-900', viewer.spin);
+            e.currentTarget.classList.toggle('text-white', viewer.spin);
+          });
+          card.querySelector('.mol-btn-reset').addEventListener('click', () => {
+            viewer.rotX = 0.32; viewer.rotY = 0.55; viewer.zoom = 1.0;
+            drawMolecule3D(viewer);
+          });
+          card.querySelector('.mol-btn-expand').addEventListener('click', () => openMoleculeModal(entry));
+          activeMolViewers.push(viewer);
+          drawMolecule3D(viewer);
+        }
+      }
+
+      // Wire molecule panel & modal controls
+      document.getElementById('btnOpenMoleculesTab').addEventListener('click', () => {
+        const molTabBtn = document.querySelector('.tab-btn[data-tab="molecules"]');
+        if (molTabBtn) molTabBtn.click();
+      });
+      document.getElementById('btnToggleMolSpin').addEventListener('click', (e) => {
+        molAutoSpin = !molAutoSpin;
+        e.currentTarget.textContent = molAutoSpin ? 'Auto-Spin: On' : 'Auto-Spin: Off';
+        e.currentTarget.classList.toggle('active', molAutoSpin);
+      });
+      document.getElementById('btnResetAllMol3D').addEventListener('click', () => {
+        for (const v of activeMolViewers) {
+          v.rotX = 0.32; v.rotY = 0.55; v.zoom = 1.0;
+          drawMolecule3D(v);
+        }
+      });
+      document.getElementById('btnCloseMolModal').addEventListener('click', () => {
+        document.getElementById('molModal').classList.add('hidden');
+        activeModalViewer = null;
+      });
+      document.getElementById('molModal').addEventListener('click', (e) => {
+        if (e.target.id === 'molModal') {
+          document.getElementById('molModal').classList.add('hidden');
+          activeModalViewer = null;
+        }
+      });
+      document.getElementById('btnMolModalLabels').addEventListener('click', (e) => {
+        modalShowLabels = !modalShowLabels;
+        e.currentTarget.textContent = modalShowLabels ? 'Labels: On' : 'Labels: Off';
+        if (activeModalViewer) {
+          activeModalViewer.showLabels = modalShowLabels;
+          drawMolecule3D(activeModalViewer);
+        }
+      });
+      document.getElementById('btnMolModalSpin').addEventListener('click', (e) => {
+        modalSpin = !modalSpin;
+        e.currentTarget.classList.toggle('active', modalSpin);
+      });
+      document.getElementById('btnMolModalReset').addEventListener('click', () => {
+        if (activeModalViewer) {
+          activeModalViewer.rotX = 0.30; activeModalViewer.rotY = 0.55; activeModalViewer.zoom = 1.05;
+          drawMolecule3D(activeModalViewer);
+        }
+      });
+
+      function tickMolecules(nowMs) {
+        const dtSec = Math.min(0.05, Math.max(0.0, (nowMs - lastMolAnimMs) / 1000.0));
+        lastMolAnimMs = nowMs;
+        if (activeTab === 'molecules' || (activeModalViewer && !document.getElementById('molModal').classList.contains('hidden'))) {
+          renderAllMol3D(dtSec);
+        }
+        requestAnimationFrame(tickMolecules);
+      }
+      requestAnimationFrame(tickMolecules);
+
       // Initialize studio
       loadHistoryFromStorage();
       populateProtocolDropdown();
@@ -3682,6 +4325,7 @@ def main() -> None:
         ledger = simulate_all_protocols_catalog(mc_trials=32, seed=2026)
 
     ledger["world_model_calibration"] = build_studio_world_model_calibration()
+    ledger["molecule_registry"] = build_molecule_registry()
     compact_json = json.dumps(ledger, separators=(",", ":"))
     html_out = HTML_TEMPLATE.replace("__EMBEDDED_LEDGER_JSON__", compact_json)
 
