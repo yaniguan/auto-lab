@@ -12,3 +12,5 @@ import AutoLabLean.FuzzyIR
 import AutoLabLean.ProtocolDSL
 import AutoLabLean.Protocols
 import AutoLabLean.ProtoIR
+import AutoLabLean.LexiconGenerated
+import AutoLabLean.ProtoIRv1

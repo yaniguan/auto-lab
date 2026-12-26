@@ -83,8 +83,8 @@ def test_cli_commands_smoke(capsys) -> None:
 def test_lean_trust_regime_audit_and_parity() -> None:
     audit = audit_lean_sources()
     assert audit["zero_sorry_verified"] is True, f"Violations: {audit['violations']}"
-    assert audit["file_count"] == 16
-    assert audit["theorem_count"] >= 70
+    assert audit["file_count"] == 18
+    assert audit["theorem_count"] >= 80
     assert audit["guard_count"] >= 40
 
     # When `autolab-lean` is compiled locally or in CI, verify exact kernel parity!

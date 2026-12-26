@@ -38,7 +38,9 @@ jobs:
           OMP_NUM_THREADS: "1"
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
-        run: python -m pytest -n auto --dist loadscope --timeout 600
+        run: |
+          python scripts/generate_fuzzy_lexicon.py --check
+          python -m pytest -n auto --dist loadscope --timeout 600
 
   lean-trust-regime:
     runs-on: ubuntu-latest

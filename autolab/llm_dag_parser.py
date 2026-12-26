@@ -534,6 +534,9 @@ class HybridDiscourseDAGBackend:
 
         reagent = self._reagent_in_clause(clause)
         op = self._op_in_clause(low)
+        is_prepare_macro = bool(re.search(r"\bprepar(?:e|ing)\b", low)) and not bool(
+            re.search(r"\b(?:add\w*|transfer\w*|aliquot\w*|quench\w*|dispens\w*|aspirat\w*|wash\w*)\b", low)
+        )
 
         out: list[dict[str, Any]] = []
         for r_i in range(reps):
@@ -558,17 +561,38 @@ class HybridDiscourseDAGBackend:
                     st["well"] = w
                     st["reagent"] = reagent
                     if vague is None:
-                        st["volume_nl"] = vol_nl if vol_nl is not None else 100_000
-                elif op in {"dispense", "mix"}:
+                        if vol_nl is not None:
+                            st["volume_nl"] = vol_nl
+                        elif is_prepare_macro:
+                            # Declarative "prepare X in B1" macro placeholder preserves legacy DAG flow.
+                            st["volume_nl"] = 0
+                        else:
+                            # Fail closed: never fabricate a default 100 uL transfer volume.
+                            st["vague_quantity"] = "missing_volume"
+                            st["volume_nl"] = 0
+                elif op == "dispense":
                     st["dest"] = w
                     st["well"] = w
                     if vague is None:
-                        st["volume_nl"] = vol_nl if vol_nl is not None else 50_000
+                        if vol_nl is not None:
+                            st["volume_nl"] = vol_nl
+                        else:
+                            st["vague_quantity"] = "missing_volume"
+                            st["volume_nl"] = 0
+                elif op == "mix":
+                    st["dest"] = w
+                    st["well"] = w
+                    if vague is None:
+                        st["volume_nl"] = vol_nl if vol_nl is not None else 0
                 elif op == "aspirate":
                     st["source"] = w
                     st["well"] = w
                     if vague is None:
-                        st["volume_nl"] = vol_nl if vol_nl is not None else 50_000
+                        if vol_nl is not None:
+                            st["volume_nl"] = vol_nl
+                        else:
+                            st["vague_quantity"] = "missing_volume"
+                            st["volume_nl"] = 0
                 else:
                     st["well"] = w
                     st["dest"] = w

@@ -33,6 +33,14 @@ from typing import Any, Literal, Union
 import yaml
 
 from autolab.catalog import REPO_ROOT
+from autolab.protocol.lexicon_generated import (
+    CARGO_FRAGILITY_MAX_SHEAR_S_INV,
+    CORE_LEXICON_SPECS,
+    EXTENDED_LEXICON_SPECS,
+    LEXICON_SHA256,
+    LEXICON_VERSION,
+    SOLVENT_BOILING_POINTS_DECI_C,
+)
 from autolab.rehearsal.gate.trust_regime import LEAN_DIR, LeanBatchKernel, TrustVerdict
 
 VerdictTag = Literal[
@@ -200,18 +208,13 @@ class FuzzyVal:
 
 
 LEXICON: dict[str, FuzzyVal] = {
-    "roomTemp": FuzzyVal(180, 210, 240, 270, label="~roomTemp", dsl_expr="~roomTemp"),
-    "coldRoom": FuzzyVal(20, 35, 50, 80, label="~coldRoom", dsl_expr="~coldRoom"),
-    "onIce": FuzzyVal(0, 0, 20, 40, label="~onIce", dsl_expr="~onIce"),
-    "body37C": FuzzyVal(365, 368, 372, 375, label="~body37C", dsl_expr="~body37C"),
-    "overnight": FuzzyVal(28800, 43200, 50400, 64800, label="~overnight", dsl_expr="~overnight"),
-    "brieflyWash": FuzzyVal(10, 20, 45, 90, label="~brieflyWash", dsl_expr="~brieflyWash"),
-    "brieflyDry": FuzzyVal(180, 600, 900, 1200, label="~brieflyDry", dsl_expr="~brieflyDry"),
-    "immediately": FuzzyVal(0, 0, 5, 15, label="~immediately", dsl_expr="~immediately"),
-    "dropwise": FuzzyVal(15, 30, 90, 120, label="~dropwise", dsl_expr="~dropwise"),
-    "gently": FuzzyVal(40, 80, 160, 240, label="~gently", dsl_expr="~gently"),
-    "mixWell": FuzzyVal(180, 300, 500, 750, label="~mixWell", dsl_expr="~mixWell"),
-    "vigorously": FuzzyVal(800, 1200, 1800, 2500, label="~vigorously", dsl_expr="~vigorously"),
+    key: FuzzyVal(a, b, c, d, label=lbl, dsl_expr=f"~{key}")
+    for key, (a, b, c, d, _unit, lbl, _ctx) in CORE_LEXICON_SPECS.items()
+}
+
+EXTENDED_LEXICON: dict[str, FuzzyVal] = {
+    key: FuzzyVal(a, b, c, d, label=lbl, dsl_expr=f"~{key}")
+    for key, (a, b, c, d, _unit, lbl, _ctx) in EXTENDED_LEXICON_SPECS.items()
 }
 
 
@@ -1236,8 +1239,9 @@ def _parse_volume_nl(val: Any, default_unit: str = "ul") -> int:
     return int(round(num * _VOL_UNIT_TO_NL[unit]))
 
 
-def _parse_fuzzy_temperature(raw: Any) -> FuzzyVal:
-    if isinstance(raw, (int, float)):
+def parse_fuzzy_temperature_strict(raw: Any) -> FuzzyVal | None:
+    """Parse temperature into a fixed-point `FuzzyVal` (`0.1 C`), returning `None` if unrecognized."""
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
         c = float(raw)
         if 36.5 <= c <= 37.5:
             return LEXICON["body37C"]
@@ -1249,20 +1253,51 @@ def _parse_fuzzy_temperature(raw: Any) -> FuzzyVal:
             return LEXICON["onIce"]
         return FuzzyVal.with_tol(int(round(c * 10)), 5, label=f"~{c:g}C")
 
-    s = str(raw).strip().lower()
-    if any(k in s for k in ("room temp", "ambient", "rt")):
+    raw_s = str(raw).strip()
+    if not raw_s:
+        return None
+    s = raw_s.lower()
+    if "dry ice" in s or "dry-ice" in s:
+        return EXTENDED_LEXICON["dryIce"]
+    if any(k in s for k in ("-80 freezer", "ultra-low", "deep freeze", "-80 c", "-80°c", "-80c")):
+        return EXTENDED_LEXICON["ultraLow80"]
+    if any(k in s for k in ("-20 freezer", "standard freezer", "freezer", "-20 c", "-20°c", "-20c")):
+        return EXTENDED_LEXICON["freezer20"]
+    if any(k in s for k in ("room temp", "ambient", "benchtop")) or re.search(
+        r"(?<![-\w])(?:RT|r\.t\.)(?![-\w])"
+        r"(?!\s*(?:[-/]\s*(?i:PCR|qPCR|LAMP)|(?i:reaction|buffer|enzyme|mix|primer|step|kit|product|polymerase|transcriptase)\b))",
+        raw_s,
+    ):
         return LEXICON["roomTemp"]
-    if "cold room" in s or "4 c" in s or "4°c" in s or "4c" in s:
+    if any(k in s for k in ("cold room", "refrigerat", "fridge", "4 c", "4°c", "4c")):
         return LEXICON["coldRoom"]
-    if "on ice" in s or "ice bath" in s or "0 c" in s or "0°c" in s:
+    if any(k in s for k in ("on ice", "ice bath", "ice-bath", "ice-cold", "ice cold", "0 c", "0°c", "0c")):
         return LEXICON["onIce"]
-    if "37" in s:
+    if "body temp" in s or "physiological temp" in s or re.search(r"\b37(?:\.0)?\s*°?\s*c\b", s):
         return LEXICON["body37C"]
+    if any(k in s for k in ("lukewarm", "tepid", "hand-warm", "slightly warm", "gently heat")) or re.search(
+        r"\bwarm(?:ed)?\b", s
+    ):
+        return EXTENDED_LEXICON["warm"]
+    if "reflux" in s:
+        for solv, bp_deci in SOLVENT_BOILING_POINTS_DECI_C.items():
+            if re.search(rf"\b{re.escape(solv)}\b", s):
+                return FuzzyVal.with_tol(bp_deci, 10, label=f"~reflux_{solv}")
+        return None
     m = re.search(r"(-?[0-9]+(?:\.[0-9]+)?)\s*°?\s*c\b", s)
     if m:
         deci = int(round(float(m.group(1)) * 10))
         return FuzzyVal.with_tol(deci, 5, label=f"~{m.group(1)}C")
-    return LEXICON["roomTemp"]
+    return None
+
+
+def _parse_fuzzy_temperature(raw: Any, *, allow_ambient_default: bool = False) -> FuzzyVal:
+    parsed = parse_fuzzy_temperature_strict(raw)
+    if parsed is not None:
+        return parsed
+    if allow_ambient_default:
+        return LEXICON["roomTemp"]
+    raise ValueError(f"Unrecognized temperature expression (fail-closed, no silent roomTemp fallback): {raw!r}")
 
 
 def _parse_hint_interval_s(text: str) -> FuzzyVal | None:
@@ -1291,39 +1326,68 @@ def _parse_hint_interval_s(text: str) -> FuzzyVal | None:
     return None
 
 
-def _parse_fuzzy_duration(raw: Any, default_unit: str = "s", *, is_dry: bool = False) -> FuzzyVal:
-    if isinstance(raw, (int, float)):
+def parse_fuzzy_duration_strict(
+    raw: Any,
+    default_unit: str = "s",
+    *,
+    is_dry: bool = False,
+    context: str | None = None,
+) -> FuzzyVal | None:
+    """Parse duration into a fixed-point `FuzzyVal` (`s`), returning `None` if unrecognized or ambiguous."""
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
         sec = int(round(float(raw) * _TIME_UNIT_TO_S[default_unit.lower()]))
         return FuzzyVal.crisp(sec)
 
     s = str(raw).strip()
+    if not s:
+        return None
     low = s.lower()
 
-    # Wide asymmetric invariance pattern: "30 min (as short as 5 min or as long as overnight)"
+    # Wide asymmetric invariance pattern: "30 min (as short as 5 min or as long as overnight / 4 h)"
     m_asym = re.search(
-        r"([0-9]+(?:\.[0-9]+)?)\s*(min|mins|minutes|s|sec|h|hr|hours)"
-        r".*as\s+short\s+as\s+([0-9]+(?:\.[0-9]+)?)\s*(min|mins|minutes|s|sec|h|hr|hours)"
-        r".*as\s+long\s+as\s+(overnight|[0-9]+(?:\.[0-9]+)?\s*(?:min|mins|minutes|h|hr|hours))",
+        r"([0-9]+(?:\.[0-9]+)?)\s*(min|mins|minutes|s|sec|secs|seconds|h|hr|hrs|hour|hours)"
+        r".*as\s+short\s+as\s+([0-9]+(?:\.[0-9]+)?)\s*(min|mins|minutes|s|sec|secs|seconds|h|hr|hrs|hour|hours)"
+        r".*as\s+long\s+as\s+(overnight|([0-9]+(?:\.[0-9]+)?)\s*(min|mins|minutes|s|sec|secs|seconds|h|hr|hrs|hour|hours))",
         low,
     )
     if m_asym:
         core = int(round(float(m_asym.group(1)) * _TIME_UNIT_TO_S[m_asym.group(2)]))
         supp_lo = int(round(float(m_asym.group(3)) * _TIME_UNIT_TO_S[m_asym.group(4)]))
         tail_tok = m_asym.group(5)
-        supp_hi = 57600 if "overnight" in tail_tok else core * 2
-        return FuzzyVal.trap(supp_lo, core, core, supp_hi, "asym_invariance_window")
+        if "overnight" in tail_tok:
+            supp_hi = LEXICON["overnight"].supp_hi
+        else:
+            supp_hi = int(round(float(m_asym.group(6)) * _TIME_UNIT_TO_S[m_asym.group(7)]))
+        if supp_lo <= core <= supp_hi:
+            return FuzzyVal.trap(supp_lo, core, core, supp_hi, "asym_invariance_window")
+        return None
 
     if "briefly" in low:
-        base = LEXICON["brieflyDry"] if (is_dry or "dry" in low) else LEXICON["brieflyWash"]
+        ctx = (context or "").lower()
+        if is_dry or "dry" in low or ctx == "dry":
+            base: FuzzyVal | None = LEXICON["brieflyDry"]
+        elif any(k in low for k in ("spin", "centrifug")) or ctx == "spin":
+            base = EXTENDED_LEXICON["brieflySpin"]
+        elif "vortex" in low or ctx == "vortex":
+            base = EXTENDED_LEXICON["brieflyVortex"]
+        elif any(k in low for k in ("wash", "rinse")) or ctx == "wash":
+            base = LEXICON["brieflyWash"]
+        else:
+            base = None
+        if base is None:
+            return None
         hint = _parse_hint_interval_s(s)
         return FuzzyVal.meet_or_contradict(base, hint) if hint is not None else base
 
-    if "overnight" in low:
+    if "overnight" in low or re.search(r"\bo/n\b|\bo\.n\.\b", low):
         hint = _parse_hint_interval_s(s)
         return FuzzyVal.meet_or_contradict(LEXICON["overnight"], hint) if hint is not None else LEXICON["overnight"]
 
     if "immediately" in low:
         return LEXICON["immediately"]
+
+    if "quickly" in low:
+        return EXTENDED_LEXICON["quickly"]
 
     if "dropwise" in low:
         return LEXICON["dropwise"]
@@ -1350,34 +1414,64 @@ def _parse_fuzzy_duration(raw: Any, default_unit: str = "s", *, is_dry: bool = F
         return FuzzyVal.trap(max(1, lo - pad), lo, hi, hi + pad, f"{m_rng.group(1)}-{m_rng.group(2)}{m_rng.group(3)}")
 
     m_num = re.search(
-        r"([0-9]+(?:\.[0-9]+)?)\s*(s|sec|secs|seconds|m|min|mins|minutes|h|hr|hrs|hour|hours)?",
+        r"([0-9]+(?:\.[0-9]+)?)\s*(s|sec|secs|seconds|m|min|mins|minutes|h|hr|hrs|hour|hours)\b",
         low,
     )
     if m_num and m_num.group(1):
-        unit = (m_num.group(2) or default_unit).lower()
+        unit = m_num.group(2).lower()
         sec = int(round(float(m_num.group(1)) * _TIME_UNIT_TO_S[unit]))
         tol = max(1, sec // 20) if sec >= 60 else 0
         return FuzzyVal.with_tol(sec, tol, label=f"{sec}s") if tol > 0 else FuzzyVal.crisp(sec)
 
-    return LEXICON["brieflyWash"]
+    m_bare = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)", low)
+    if m_bare:
+        sec = int(round(float(m_bare.group(1)) * _TIME_UNIT_TO_S[default_unit.lower()]))
+        tol = max(1, sec // 20) if sec >= 60 else 0
+        return FuzzyVal.with_tol(sec, tol, label=f"{sec}s") if tol > 0 else FuzzyVal.crisp(sec)
+
+    return None
 
 
-def _parse_fuzzy_shear(raw: Any) -> FuzzyVal:
+def _parse_fuzzy_duration(
+    raw: Any,
+    default_unit: str = "s",
+    *,
+    is_dry: bool = False,
+    context: str | None = None,
+) -> FuzzyVal:
+    parsed = parse_fuzzy_duration_strict(raw, default_unit=default_unit, is_dry=is_dry, context=context)
+    if parsed is not None:
+        return parsed
+    raise ValueError(f"Unrecognized or unqualified duration expression (fail-closed): {raw!r}")
+
+
+def parse_fuzzy_shear_strict(raw: Any) -> FuzzyVal | None:
+    """Parse mixing shear adverb/rpm into `FuzzyVal` (`s^-1`), returning `None` if unrecognized."""
     s = str(raw).strip().lower()
-    if any(k in s for k in ("vigorous", "vortex", "high speed", "harsh")):
+    if not s:
+        return None
+    if any(k in s for k in ("vigorous", "vortex", "high speed", "harsh", "shake hard")):
         return LEXICON["vigorously"]
-    if any(k in s for k in ("gentle", "gently", "invert", "slow", "wide-bore")):
+    if any(k in s for k in ("gentle", "gently", "invert", "slow", "wide-bore", "rock")):
         return LEXICON["gently"]
-    if any(k in s for k in ("mix well", "thorough", "moderate")):
+    if any(k in s for k in ("mix well", "thorough", "moderate", "homogeniz")):
         return LEXICON["mixWell"]
-    m = re.search(r"([0-9]+)", s)
-    if m:
+    m = re.search(r"\b([0-9]+)\s*(?:rpm|s\^-1|s⁻¹)?\b", s)
+    if m and ("rpm" in s or "speed" in s or re.fullmatch(r"[0-9]+", s)):
         rpm = int(m.group(1))
         if rpm >= 1000:
             return LEXICON["vigorously"]
         if rpm >= 300:
             return LEXICON["mixWell"]
-    return LEXICON["gently"]
+        return LEXICON["gently"]
+    return None
+
+
+def _parse_fuzzy_shear(raw: Any) -> FuzzyVal:
+    parsed = parse_fuzzy_shear_strict(raw)
+    if parsed is not None:
+        return parsed
+    raise ValueError(f"Unrecognized shear/mixing expression (fail-closed, no silent gently fallback): {raw!r}")
 
 
 def _infer_fragility(text: str) -> CargoFragility:
@@ -1978,8 +2072,10 @@ def transpile_natural_language_sop(
 
         # 5. Incubation / washing / drying
         is_dry = "dry" in low
-        temp = _parse_fuzzy_temperature(line)
-        dur = _parse_fuzzy_duration(line, default_unit="min", is_dry=is_dry)
+        is_wash = any(k in low for k in ("wash", "rinse"))
+        ctx = "dry" if is_dry else ("wash" if is_wash else None)
+        temp = _parse_fuzzy_temperature(line, allow_ambient_default=True)
+        dur = _parse_fuzzy_duration(line, default_unit="min", is_dry=is_dry, context=ctx)
         evap = 1200 if is_dry else (1500 if "unsealed" in low or "overnight" in low else 500)
         steps_out.append(FuzzyIncubate(well_id=main_wid, temp_deci_c=temp, dur_s=dur, evap_nl_per_hour=evap))
 
@@ -2078,6 +2174,11 @@ def transpile_protocol_to_lean(
 __all__ = [
     "REPO_ROOT",
     "LEXICON",
+    "EXTENDED_LEXICON",
+    "LEXICON_VERSION",
+    "LEXICON_SHA256",
+    "CARGO_FRAGILITY_MAX_SHEAR_S_INV",
+    "SOLVENT_BOILING_POINTS_DECI_C",
     "Interval",
     "FuzzyVal",
     "CargoFragility",
@@ -2109,6 +2210,9 @@ __all__ = [
     "narrow_program_to_core",
     "find_min_safe_alpha_permille",
     "lower_program_to_hal",
+    "parse_fuzzy_temperature_strict",
+    "parse_fuzzy_duration_strict",
+    "parse_fuzzy_shear_strict",
     "py_compile_and_verify_fuzzy_ir",
     "find_fuzzy_lean_binary",
     "format_fuzzy_ir_tsv",

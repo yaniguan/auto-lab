@@ -1,0 +1,655 @@
+{
+  "schema_version": "fuzzy-lexicon/v1",
+  "description": "Single source of truth for Auto-Lab fixed-point trapezoidal fuzzy wet-lab terms, contextual disambiguation keys, cargo shear caps, solvent boiling points, and fail-closed unquantified terms.",
+  "policy": {
+    "unqualified_briefly_disallowed": true,
+    "unknown_term_action": "typed_hole_or_abstain",
+    "defuzzify_only_at_hal_lowering": true
+  },
+  "core_entries": {
+    "roomTemp": {
+      "supp_lo": 180,
+      "core_lo": 210,
+      "core_hi": 240,
+      "supp_hi": 270,
+      "unit": "deciC",
+      "label": "~roomTemp",
+      "context": "temperature",
+      "en_aliases": [
+        "room temperature",
+        "room temp",
+        "ambient",
+        "benchtop",
+        "RT",
+        "r.t."
+      ],
+      "zh_aliases": [
+        "\u5ba4\u6e29",
+        "\u5e38\u6e29",
+        "\u5b9e\u9a8c\u53f0\u6e29\u5ea6"
+      ],
+      "disambiguation_note": "Uppercase RT only; exclude RT-PCR, RT reaction, reverse transcriptase."
+    },
+    "coldRoom": {
+      "supp_lo": 20,
+      "core_lo": 35,
+      "core_hi": 50,
+      "supp_hi": 80,
+      "unit": "deciC",
+      "label": "~coldRoom",
+      "context": "temperature",
+      "en_aliases": [
+        "cold room",
+        "refrigerated",
+        "fridge",
+        "in the refrigerator",
+        "4 C",
+        "4C"
+      ],
+      "zh_aliases": [
+        "\u51b7\u5e93",
+        "\u51b7\u85cf\u5ba4",
+        "\u51b7\u85cf",
+        "\u51b0\u7bb1\u51b7\u85cf"
+      ],
+      "disambiguation_note": "Standard 4 C refrigerated cabinet envelope (2.0-8.0 C)."
+    },
+    "onIce": {
+      "supp_lo": 0,
+      "core_lo": 0,
+      "core_hi": 20,
+      "supp_hi": 40,
+      "unit": "deciC",
+      "label": "~onIce",
+      "context": "temperature",
+      "en_aliases": [
+        "on ice",
+        "ice bath",
+        "ice-bath",
+        "ice-cooled",
+        "ice cooled",
+        "ice-cold",
+        "ice cold",
+        "chilled on ice",
+        "0 C",
+        "0C"
+      ],
+      "zh_aliases": [
+        "\u51b0\u4e0a",
+        "\u51b0\u6d74",
+        "\u51b0\u51b7",
+        "\u788e\u51b0\u4e0a"
+      ],
+      "disambiguation_note": "Distinguishes 0 C ice bath from 2-4 C samples resting on wet ice."
+    },
+    "body37C": {
+      "supp_lo": 365,
+      "core_lo": 368,
+      "core_hi": 372,
+      "supp_hi": 375,
+      "unit": "deciC",
+      "label": "~body37C",
+      "context": "temperature",
+      "en_aliases": [
+        "body temperature",
+        "physiological temperature",
+        "37 C",
+        "37C"
+      ],
+      "zh_aliases": [
+        "\u4f53\u6e29",
+        "\u751f\u7406\u6e29\u5ea6",
+        "37\u5ea6",
+        "37\u2103"
+      ],
+      "disambiguation_note": "Mammalian/bacterial incubator envelope (36.5-37.5 C)."
+    },
+    "overnight": {
+      "supp_lo": 28800,
+      "core_lo": 43200,
+      "core_hi": 50400,
+      "supp_hi": 64800,
+      "unit": "s",
+      "label": "~overnight",
+      "context": "duration",
+      "en_aliases": [
+        "overnight",
+        "O/N",
+        "o/n",
+        "o.n."
+      ],
+      "zh_aliases": [
+        "\u8fc7\u591c"
+      ],
+      "disambiguation_note": "8-18 h support, 12-14 h core; check unsealed evaporation upper tail."
+    },
+    "brieflyWash": {
+      "supp_lo": 10,
+      "core_lo": 20,
+      "core_hi": 45,
+      "supp_hi": 90,
+      "unit": "s",
+      "label": "~brieflyWash",
+      "context": "wash",
+      "en_aliases": [
+        "briefly wash",
+        "brief wash",
+        "briefly rinse",
+        "brief rinse"
+      ],
+      "zh_aliases": [
+        "\u77ed\u6682\u6e05\u6d17",
+        "\u7b80\u8981\u6e05\u6d17",
+        "\u8f7b\u6d17",
+        "\u7b80\u8981\u6f02\u6d17"
+      ],
+      "disambiguation_note": "Contextual key briefly@wash (10-90 s); never substitute for briefly@dry."
+    },
+    "brieflyDry": {
+      "supp_lo": 180,
+      "core_lo": 600,
+      "core_hi": 900,
+      "supp_hi": 1200,
+      "unit": "s",
+      "label": "~brieflyDry",
+      "context": "dry",
+      "en_aliases": [
+        "briefly dry",
+        "dry briefly",
+        "air-dry briefly",
+        "briefly air-dry"
+      ],
+      "zh_aliases": [
+        "\u7b80\u8981\u667e\u5e72",
+        "\u5fae\u5e72",
+        "\u77ed\u6682\u667e\u5e72",
+        "\u667e\u5e72\u7247\u523b"
+      ],
+      "disambiguation_note": "Contextual key briefly@dry (3-20 min, core 10-15 min); supports contextual meet."
+    },
+    "immediately": {
+      "supp_lo": 0,
+      "core_lo": 0,
+      "core_hi": 5,
+      "supp_hi": 15,
+      "unit": "s",
+      "label": "~immediately",
+      "context": "lag",
+      "en_aliases": [
+        "immediately",
+        "at once",
+        "straight away",
+        "without delay",
+        "promptly"
+      ],
+      "zh_aliases": [
+        "\u7acb\u5373",
+        "\u9a6c\u4e0a",
+        "\u7acb\u523b",
+        "\u6beb\u4e0d\u5ef6\u8fdf",
+        "\u968f\u5373"
+      ],
+      "disambiguation_note": "Causal handoff / quench lag (0-15 s, core 0-5 s)."
+    },
+    "dropwise": {
+      "supp_lo": 15,
+      "core_lo": 30,
+      "core_hi": 90,
+      "supp_hi": 120,
+      "unit": "s",
+      "label": "~dropwise",
+      "context": "liquid_transfer",
+      "en_aliases": [
+        "dropwise",
+        "drop-wise",
+        "drop by drop",
+        "slowly add",
+        "add gradually"
+      ],
+      "zh_aliases": [
+        "\u9010\u6ef4\u52a0\u5165",
+        "\u9010\u6ef4",
+        "\u6ef4\u52a0",
+        "\u7f13\u6162\u6ef4\u52a0",
+        "\u6162\u6162\u52a0\u5165"
+      ],
+      "disambiguation_note": "Slow addition window (15-120 s); pair with exotherm guard for reactive reagents."
+    },
+    "gently": {
+      "supp_lo": 40,
+      "core_lo": 80,
+      "core_hi": 160,
+      "supp_hi": 240,
+      "unit": "s^-1",
+      "label": "~gently",
+      "context": "mix",
+      "en_aliases": [
+        "gently",
+        "gentle",
+        "mix gently",
+        "gentle agitation",
+        "rock gently",
+        "invert gently",
+        "wide-bore"
+      ],
+      "zh_aliases": [
+        "\u8f7b\u8f7b\u6df7\u5300",
+        "\u8f7b\u67d4\u6df7\u5300",
+        "\u8f7b\u67d4\u6447\u5300",
+        "\u6e29\u548c\u6df7\u5300",
+        "\u8f7b\u67d4\u98a0\u5012",
+        "\u8f7b\u8f7b",
+        "\u8f7b\u67d4"
+      ],
+      "disambiguation_note": "Low-shear envelope safe for fragileGenomicOrCell (<= 350 s^-1)."
+    },
+    "mixWell": {
+      "supp_lo": 180,
+      "core_lo": 300,
+      "core_hi": 500,
+      "supp_hi": 750,
+      "unit": "s^-1",
+      "label": "~mixWell",
+      "context": "mix",
+      "en_aliases": [
+        "mix well",
+        "thoroughly",
+        "thorough mixing",
+        "moderate mixing",
+        "homogenize"
+      ],
+      "zh_aliases": [
+        "\u5145\u5206\u6df7\u5300",
+        "\u5f7b\u5e95\u6df7\u5300",
+        "\u6df7\u5300",
+        "\u5300\u6d46"
+      ],
+      "disambiguation_note": "Moderate shear; exceeds proteinComplex (600) and fragileGenomicOrCell (350) upper tails."
+    },
+    "vigorously": {
+      "supp_lo": 800,
+      "core_lo": 1200,
+      "core_hi": 1800,
+      "supp_hi": 2500,
+      "unit": "s^-1",
+      "label": "~vigorously",
+      "context": "mix",
+      "en_aliases": [
+        "vigorously",
+        "vigorous",
+        "vortex",
+        "vortex vigorously",
+        "shake hard",
+        "harsh",
+        "high speed"
+      ],
+      "zh_aliases": [
+        "\u5267\u70c8\u6da1\u65cb",
+        "\u5267\u70c8\u6df7\u5300",
+        "\u7528\u529b\u9707\u8361",
+        "\u5267\u70c8",
+        "\u9ad8\u901f\u6df7\u5300",
+        "\u6da1\u65cb"
+      ],
+      "disambiguation_note": "High-shear envelope; unsafe for proteinComplex and fragileGenomicOrCell."
+    }
+  },
+  "extended_entries": {
+    "quickly": {
+      "supp_lo": 0,
+      "core_lo": 5,
+      "core_hi": 15,
+      "supp_hi": 30,
+      "unit": "s",
+      "label": "~quickly",
+      "context": "lag",
+      "en_aliases": [
+        "quickly",
+        "rapidly",
+        "swiftly",
+        "briskly"
+      ],
+      "zh_aliases": [
+        "\u5feb\u901f",
+        "\u8fc5\u901f",
+        "\u5c3d\u5feb"
+      ],
+      "disambiguation_note": "Aligned with labshift FuzzyLexicon.QUICKLY_LAG."
+    },
+    "brieflySpin": {
+      "supp_lo": 2,
+      "core_lo": 5,
+      "core_hi": 10,
+      "supp_hi": 15,
+      "unit": "s",
+      "label": "~brieflySpin",
+      "context": "spin",
+      "en_aliases": [
+        "quick spin",
+        "pulse spin",
+        "short spin",
+        "brief spin",
+        "spin down briefly",
+        "mini-fuge"
+      ],
+      "zh_aliases": [
+        "\u77ac\u79bb",
+        "\u77ed\u79bb",
+        "\u77ed\u6682\u79bb\u5fc3",
+        "\u7529\u4e00\u4e0b"
+      ],
+      "disambiguation_note": "Contextual key briefly@spin (2-15 s); requires rotor balance."
+    },
+    "brieflyVortex": {
+      "supp_lo": 2,
+      "core_lo": 5,
+      "core_hi": 10,
+      "supp_hi": 20,
+      "unit": "s",
+      "label": "~brieflyVortex",
+      "context": "vortex",
+      "en_aliases": [
+        "briefly vortex",
+        "pulse vortex",
+        "quick vortex"
+      ],
+      "zh_aliases": [
+        "\u77ed\u6682\u6da1\u65cb",
+        "\u70b9\u52a8\u6da1\u65cb"
+      ],
+      "disambiguation_note": "Contextual key briefly@vortex (2-20 s); still subject to shear check."
+    },
+    "momentRest": {
+      "supp_lo": 5,
+      "core_lo": 15,
+      "core_hi": 60,
+      "supp_hi": 180,
+      "unit": "s",
+      "label": "~momentRest",
+      "context": "rest",
+      "en_aliases": [
+        "for a moment",
+        "momentarily",
+        "a second or two"
+      ],
+      "zh_aliases": [
+        "\u9759\u7f6e\u7247\u523b",
+        "\u7247\u523b",
+        "\u7a0d\u5019\u7247\u523b",
+        "\u4e00\u4e24\u79d2"
+      ],
+      "disambiguation_note": "Lexicon assumption only; must carry provenance and trigger hole warning in strict mode."
+    },
+    "dryIce": {
+      "supp_lo": -800,
+      "core_lo": -790,
+      "core_hi": -780,
+      "supp_hi": -760,
+      "unit": "deciC",
+      "label": "~dryIce",
+      "context": "temperature",
+      "en_aliases": [
+        "dry ice",
+        "on dry ice",
+        "dry ice/acetone",
+        "dry ice/etoh"
+      ],
+      "zh_aliases": [
+        "\u5e72\u51b0",
+        "\u5e72\u51b0\u4e19\u916e\u6d74",
+        "\u5e72\u51b0\u4e59\u9187\u6d74"
+      ],
+      "disambiguation_note": "Sublimation envelope centered around -78.5 C."
+    },
+    "freezer20": {
+      "supp_lo": -250,
+      "core_lo": -220,
+      "core_hi": -180,
+      "supp_hi": -150,
+      "unit": "deciC",
+      "label": "~freezer20",
+      "context": "temperature",
+      "en_aliases": [
+        "-20 freezer",
+        "freezer",
+        "standard freezer"
+      ],
+      "zh_aliases": [
+        "\u666e\u901a\u51b7\u51bb",
+        "\u8d1f20\u5ea6\u51b0\u7bb1",
+        "-20\u51b0\u7bb1"
+      ],
+      "disambiguation_note": "-20 C storage envelope (-25 to -15 C)."
+    },
+    "ultraLow80": {
+      "supp_lo": -860,
+      "core_lo": -820,
+      "core_hi": -780,
+      "supp_hi": -700,
+      "unit": "deciC",
+      "label": "~ultraLow80",
+      "context": "temperature",
+      "en_aliases": [
+        "-80 freezer",
+        "ultra-low freezer",
+        "deep freeze"
+      ],
+      "zh_aliases": [
+        "\u8d85\u4f4e\u6e29\u51b0\u7bb1",
+        "\u8d1f80\u5ea6\u51b0\u7bb1",
+        "-80\u51b0\u7bb1"
+      ],
+      "disambiguation_note": "-80 C storage envelope (-86 to -70 C)."
+    },
+    "warm": {
+      "supp_lo": 300,
+      "core_lo": 350,
+      "core_hi": 420,
+      "supp_hi": 500,
+      "unit": "deciC",
+      "label": "~warm",
+      "context": "temperature",
+      "en_aliases": [
+        "warm",
+        "lukewarm",
+        "tepid",
+        "hand-warm",
+        "slightly warmed",
+        "gently heat"
+      ],
+      "zh_aliases": [
+        "\u6e29\u70ed",
+        "\u5fae\u70ed",
+        "\u7565\u5fae\u52a0\u70ed",
+        "\u6e29\u548c\u52a0\u70ed"
+      ],
+      "disambiguation_note": "Never collapse warm to roomTemp; triggers protein denaturation audit when > 42 C."
+    },
+    "standardStrokes": {
+      "supp_lo": 3,
+      "core_lo": 5,
+      "core_hi": 5,
+      "supp_hi": 8,
+      "unit": "count",
+      "label": "~standardStrokes",
+      "context": "mix",
+      "en_aliases": [
+        "standard mix strokes"
+      ],
+      "zh_aliases": [
+        "\u6807\u51c6\u5439\u6253\u6b21\u6570"
+      ],
+      "disambiguation_note": "Aligned with stepbot FUZZY_LIQUID_LEXICON."
+    },
+    "thoroughStrokes": {
+      "supp_lo": 5,
+      "core_lo": 8,
+      "core_hi": 10,
+      "supp_hi": 12,
+      "unit": "count",
+      "label": "~thoroughStrokes",
+      "context": "mix",
+      "en_aliases": [
+        "thorough mix strokes"
+      ],
+      "zh_aliases": [
+        "\u5145\u5206\u5439\u6253\u6b21\u6570"
+      ],
+      "disambiguation_note": "Aligned with stepbot FUZZY_LIQUID_LEXICON."
+    },
+    "quickSpinRcf": {
+      "supp_lo": 500,
+      "core_lo": 1000,
+      "core_hi": 2000,
+      "supp_hi": 4000,
+      "unit": "xg",
+      "label": "~quickSpinRcf",
+      "context": "spin",
+      "en_aliases": [
+        "quick spin rcf"
+      ],
+      "zh_aliases": [
+        "\u77ac\u79bb\u79bb\u5fc3\u529b"
+      ],
+      "disambiguation_note": "Default mini-centrifuge envelope in x g (never compared with rpm)."
+    }
+  },
+  "cargo_fragility_max_shear_s_inv": {
+    "robustBuffer": 3000,
+    "viscousGlycerol": 900,
+    "proteinComplex": 600,
+    "fragileGenomicOrCell": 350
+  },
+  "solvent_boiling_points_deci_c": {
+    "water": 1000,
+    "h2o": 1000,
+    "pbs": 1000,
+    "ethanol": 784,
+    "etoh": 784,
+    "methanol": 647,
+    "meoh": 647,
+    "isopropanol": 826,
+    "ipa": 826,
+    "thf": 660,
+    "dcm": 396,
+    "ch2cl2": 396,
+    "acetone": 561,
+    "acetonitrile": 816,
+    "mecn": 816,
+    "hexane": 687,
+    "toluene": 1106,
+    "dioxane": 1011,
+    "dmf": 1530,
+    "dmso": 1890,
+    "ethyl_acetate": 771,
+    "etoac": 771,
+    "chloroform": 612,
+    "chcl3": 612
+  },
+  "vague_fail_closed_terms": {
+    "volume_en": [
+      "a splash",
+      "splashes of",
+      "a pinch",
+      "a dash",
+      "a dab",
+      "a scoop",
+      "a spatula tip",
+      "a drop",
+      "a drop or two",
+      "a few drops",
+      "several drops",
+      "1-2 drops",
+      "generous amount",
+      "liberal amount",
+      "small amount",
+      "tiny amount",
+      "minimal amount",
+      "trace amount",
+      "unmeasured",
+      "a bit of",
+      "a little bit",
+      "enough to cover",
+      "sufficient to submerge",
+      "just enough",
+      "barely cover",
+      "plenty of",
+      "to taste",
+      "as needed",
+      "as required",
+      "q.s.",
+      "q.s"
+    ],
+    "volume_zh": [
+      "\u5c11\u8bb8",
+      "\u9002\u91cf",
+      "\u4e00\u70b9\u70b9",
+      "\u5c11\u91cf",
+      "\u5fae\u91cf",
+      "\u6781\u5c11\u91cf",
+      "\u8db3\u91cf",
+      "\u5927\u91cf",
+      "\u4e00\u6ef4",
+      "\u4e00\u4e24\u6ef4",
+      "\u51e0\u6ef4",
+      "\u6570\u6ef4",
+      "\u4e00\u64ae",
+      "\u4e00\u4e01\u70b9",
+      "\u4e00\u522e\u5319\u5c16",
+      "\u914c\u60c5",
+      "\u6309\u9700",
+      "\u770b\u7740\u52a0"
+    ],
+    "duration_en": [
+      "for a while",
+      "some time",
+      "a short while",
+      "awhile",
+      "until it looks right",
+      "until it looks ready",
+      "as deemed complete",
+      "wait some time"
+    ],
+    "duration_zh": [
+      "\u4e00\u6bb5\u65f6\u95f4",
+      "\u4e00\u4f1a\u513f",
+      "\u7a0d\u7b49\u4e00\u4f1a\u513f",
+      "\u770b\u7740\u5408\u9002\u4e3a\u6b62",
+      "\u9002\u5f53\u65f6\u95f4",
+      "\u9759\u7f6e\u7247\u523b",
+      "\u7247\u523b"
+    ],
+    "count_en": [
+      "a few",
+      "several",
+      "numerous",
+      "multiple"
+    ],
+    "count_zh": [
+      "\u82e5\u5e72",
+      "\u51e0\u6b21",
+      "\u591a\u6b21"
+    ],
+    "judgment_en": [
+      "eyeball",
+      "judging by eye",
+      "in your judgment",
+      "at operator's discretion",
+      "depending on sample",
+      "scale accordingly",
+      "per manufacturer's instructions",
+      "see appendix",
+      "as described previously"
+    ],
+    "judgment_zh": [
+      "\u76ee\u6d4b",
+      "\u51ed\u7ecf\u9a8c",
+      "\u914c\u60c5\u5904\u7406",
+      "\u89c6\u60c5\u51b5",
+      "\u6309\u6bd4\u4f8b\u8c03\u6574",
+      "\u53c2\u7167\u8bf4\u660e\u4e66",
+      "\u89c1\u9644\u5f55",
+      "\u540c\u524d\u6cd5"
+    ]
+  }
+}
