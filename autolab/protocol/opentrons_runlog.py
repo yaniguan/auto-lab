@@ -1,7 +1,7 @@
 """Fail-closed Opentrons runlog -> AutoLabLean `REHEARSAL` importer.
 
 Simulates real Opentrons Python API v2 (`.py`) and JSON (`.json`) protocols on CPU
-via `opentrons.simulate.simulate()` (optional `[real-data]` extra `opentrons>=8.0`),
+via `opentrons.simulate.simulate()` (optional `[opentrons]` extra, pinned `opentrons>=8.8,<8.9`),
 or accepts an already-captured runlog list in offline unit tests (`import_runlog`),
 and lowers the executed command tree into an initial `DeckState` (`wells`,
 `pip_min`, `pip_max`, `proto_hash`, `failed_hashes`) plus `REHEARSAL` steps
@@ -1240,8 +1240,8 @@ def _require_opentrons_simulate():
                     _obj.__str__ = str.__str__  # type: ignore[method-assign]
     except ImportError as exc:
         raise ImportError(
-            "Optional dependency `opentrons>=8.0` is required to simulate Opentrons protocol files on CPU. "
-            "Install via `pip install -e '.[real-data]'`."
+            "Optional dependency `opentrons>=8.8,<8.9` is required to simulate Opentrons protocol files on CPU. "
+            "Install via `pip install -e '.[dev,opentrons]'`."
         ) from exc
     return ot_simulate
 

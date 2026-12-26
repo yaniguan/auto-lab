@@ -1,6 +1,26 @@
 """Shared pytest fixtures."""
 
+import os
+
 import pytest
+
+
+@pytest.fixture
+def ot_simulate():
+    """Return the `opentrons.simulate` module for differential tests against the real simulator.
+
+    Mirrors the `AUTOLAB_REQUIRE_LEAN` switch: with `AUTOLAB_REQUIRE_OPENTRONS=1` (set in the
+    Opentrons CI job) a missing simulator fails instead of silently skipping, so these tests
+    cannot rot unnoticed.
+    """
+    try:
+        import opentrons.simulate as ot_sim
+    except Exception as exc:  # pragma: no cover - exercised only without the extra installed
+        reason = f"opentrons>=8.8,<8.9 extra not installed (pip install -e '.[dev,opentrons]'): {exc}"
+        if os.environ.get("AUTOLAB_REQUIRE_OPENTRONS") == "1":
+            pytest.fail(f"{reason} (AUTOLAB_REQUIRE_OPENTRONS=1)", pytrace=False)
+        pytest.skip(reason)
+    return ot_sim
 
 
 @pytest.fixture(autouse=True)

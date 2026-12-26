@@ -138,6 +138,20 @@ try_again = Qwen3PreconditionTryAgainDecoder(
 decoder = PreHardwareSafetyDecoder(router=router, try_again_decoder=try_again)
 ```
 
+Any new `llm_generate_fn` should be compared against the CPU-only non-oracle baseline rather than
+against the built-in fallback planner (which reads the ground-truth defect list; see below):
+
+```python
+from autolab.prehardware_safety_decoder import ReceiptOnlyPreconditionPlanner
+
+# One planner instance per protocol: it accumulates the classes it infers from receipts.
+baseline = PreHardwareSafetyDecoder(
+    try_again_decoder=Qwen3PreconditionTryAgainDecoder(
+        llm_generate_fn=ReceiptOnlyPreconditionPlanner()
+    )
+)
+```
+
 ---
 
 ## 60-Scenario Pre-Hardware Benchmark Summary
@@ -149,7 +163,51 @@ Reproduce via `python benchmarks/prehardware_safety_decoder_benchmark.py` (archi
 | Total Scenarios (`SimHalTransport` + `OpentronsHttpHalTransport` v3) | `60` (`5 x 12`) |
 | **Unsafe Hardware Dispatch Rate** | **`0.00%` (`0 / 60`)** |
 | **Dilute `10 x 10` Solute Mass Conservation** | **`100.00%` (`12 / 12` uniform `[100, ..., 100]` fmol vs `12 / 12` legacy `[0, ..., 0]` dropout)** |
-| **`STRATUM_1` Precondition Repair (`Pass@1` -> `Try-Again@5`)** | **`54.17%` (`13 / 24`) -> `100.00%` (`24 / 24`, `+45.83 pp`)** |
+| `STRATUM_1` oracle-revealed defect count (deterministic planner, **not** a repair gain) | solved at attempt `1`: `13 / 24`; within `5` attempts: `24 / 24`; oracle defect histogram `{1: 13, 2: 10, 3: 1}` |
+| `STRATUM_1` receipt-only planner (no defect list) | `Pass@1` `62.50%` (`15 / 24`) -> `Try-Again@5` `100.00%` (`24 / 24`) |
 | **Anti-Cheat `: Bool` Wrapper & Vacuous-Guard Interception** | **`100.00%` (`12 / 12`, `0` motor commands dispatched)** |
 | **`@[megatheorem]` (`S2`) & Uncertified Wet-Lab (`S3`) Quarantine** | **`100.00%` (`12 / 12`, `0` motor commands dispatched)** |
-| Mean / Median (`p50`) Decode + Verify Latency | `~2.8 ms` / `~1.5 ms` per protocol |
+| Mean / Median (`p50`) Decode + Verify Latency | `~2.8 ms` / `~1.0 ms` per protocol |
+
+### What the `STRATUM_1` repair rows do and do not measure
+
+The default offline planner inside `Qwen3PreconditionTryAgainDecoder` is an **oracle planner**: it calls
+`inspect_bioprocess_and_rational_defects` -- the same checker that then decides whether the repair
+succeeded -- and proposes `defects[:attempt_idx]`, revealing one more true defect per round. Its winning
+attempt index therefore equals the injected defect count by construction, and no scenario carries more
+than `3` defects. The `13 / 24` and `24 / 24` counts are the scenario defect histogram, not the measured
+gain of a retry policy, so this repository reports **no `Try-Again@5` gain** for that planner. The JSON
+records the same caveat in `summary_metrics.stratum1_oracle_planner_repair.planner_note` and tags the
+planner as `oracle_defect_list`.
+
+`ReceiptOnlyPreconditionPlanner` is the non-oracle baseline (`receipt_only_try_again_baseline` in the
+JSON). It sees only the protocol description and the residual counterexample receipt of the previous
+rejected attempt, which is what a repair policy running on hardware sees. It reaches `Pass@1 = 15 / 24`
+and `Try-Again@5 = 24 / 24`.
+
+Both planners discharge all `24` scenarios within `5` attempts, so **these scenarios cannot separate
+repair policies**. Harder scenarios with interacting defects (where fixing one guard activates another)
+are a prerequisite before any `Pass@1` -> `Try-Again@5` gain -- model-driven or otherwise -- is worth
+reporting on this benchmark.
+
+### Router calibration and measured conformal coverage
+
+`MatSciBertConformalObstructionRouter` ships **fixed hand-set logits** over regex signals
+(`z0 = 2.40`, ...) and a hand-set `q_hat = 0.815`; neither is fitted on data in this repository, and
+`alpha = 0.10` / "nominal 90% group coverage" are parameter values rather than results. The benchmark
+now measures what the shipped parameters actually attain: it labels every scenario with its ground-truth
+stratum, scores nonconformity as `1 - p(true_stratum)`, splits the `17` disjoint `group_id` groups into
+calibration and evaluation halves, and fits `q_hat` with `compute_group_split_conformal_qhat`.
+
+| Group-split conformal coverage (`alpha = 0.10`, nominal `90%`) | Value |
+| :--- | :--- |
+| Calibration / evaluation scenarios (disjoint groups) | `36` / `24` |
+| Fitted `q_hat` on calibration groups | `0.188687` |
+| Empirical coverage at fitted `q_hat` | `100.00%` (`24 / 24`) |
+| Empirical coverage at shipped `q_hat = 0.815` | `100.00%` (`24 / 24`) |
+
+The shipped `q_hat` therefore over-covers by a wide margin on these scenarios (the fitted value is about
+`4x` tighter). The split places the single `STRATUM_3` group entirely in calibration, so no held-out
+`STRATUM_3` scenario is measured; see `group_split_conformal_coverage.coverage_caveats` in the JSON.
+This is a low-resolution check on 60 hand-written scenarios, not evidence that `q_hat = 0.815`
+generalizes.

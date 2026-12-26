@@ -202,9 +202,7 @@ def test_issue_35_compile_and_mock_reject_tip_exhaustion_sub_min_strokes_and_ear
     assert sum("Mixing 2 times with 200.0 uL" in line for line in mock_450.lines) == 2
 
 
-def test_issue_35_all_five_cases_match_opentrons_simulate_8_8_2() -> None:
-    ot_simulate = pytest.importorskip("opentrons.simulate")
-
+def test_issue_35_all_five_cases_match_opentrons_simulate_8_8_2(ot_simulate) -> None:
     # 1. 700 uL into 40 deep wells with one 96-tip rack -> OutOfTipsError in opentrons.simulate
     raw_40_one_rack = (
         'metadata = {"apiLevel": "2.16"}\n'

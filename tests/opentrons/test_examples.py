@@ -41,8 +41,7 @@ def test_example_simulates_with_mock(tmp_path: Path, yaml_name: str, py_name: st
 
 
 @pytest.mark.parametrize("yaml_name,py_name", EXAMPLES)
-def test_example_simulates_with_opentrons(tmp_path: Path, yaml_name: str, py_name: str) -> None:
-    pytest.importorskip("opentrons.simulate")
+def test_example_simulates_with_opentrons(ot_simulate, tmp_path: Path, yaml_name: str, py_name: str) -> None:
     yaml_path = ROOT / "examples" / "opentrons" / yaml_name
     out_path = tmp_path / py_name
     compile_file(yaml_path, out_path)

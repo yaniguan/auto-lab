@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib.util
 import pytest
 
 from autolab.protocol.opentrons_runlog import (
@@ -12,8 +11,6 @@ from autolab.protocol.opentrons_runlog import (
     simulate_and_import_protocol,
 )
 from autolab.rehearsal.gate.trust_regime import LeanBatchKernel, py_check_rehearsal
-
-HAS_OPENTRONS = importlib.util.find_spec("opentrons") is not None
 
 
 def _pip(mount: str = "left", model: str = "p300_single_gen2", min_v: float = 20.0, max_v: float = 300.0, ch: int = 1) -> dict:
@@ -256,10 +253,9 @@ def test_prepare_protobuild_injects_default_get_values() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Live CPU `opentrons.simulate` Tests (run whenever `opentrons>=8.0` is installed)
+# Live CPU `opentrons.simulate` Tests (run whenever the `opentrons` extra is installed)
 # ---------------------------------------------------------------------------
-@pytest.mark.skipif(not HAS_OPENTRONS, reason="opentrons>=8.0 extra not installed")
-def test_live_opentrons_simulate_five_python_and_json_protocols() -> None:
+def test_live_opentrons_simulate_five_python_and_json_protocols(ot_simulate) -> None:
     # 1. Clean buffer + sample transfer + mix (Python API v2.16)
     py_clean = """
 metadata = {'apiLevel': '2.16'}
