@@ -233,6 +233,50 @@ On the machine used for this integration (no Docker, no NVIDIA GPU, no Harbor ve
 missing. **No LabAtlas trial, Oracle or model, was executed.** `score --evidence` scores an existing
 `scoring_evidence.json` on CPU.
 
+## Policy adapter for OpenAI-compatible endpoints
+
+LabAtlas documents a custom-agent path in its `docs/setup.md`: implement Harbor's `BaseAgent`
+and control the simulator through `simbench.client.RobotClient` inside the agent container.
+Harbor agents other than Codex are started with the native form
+`labatlas run -p tasks/<task_dir> -e docker -a <agent> -m <model>`, and Harbor 0.23.0 loads
+`-a module:Class` as an import path. This was checked on CPU by installing Harbor 0.23.0 and
+loading `autolab.integrations.labatlas.policy_agent:LabAtlasOpenAIPolicyAgent` through
+`harbor.utils.import_path.import_class`; the class is a `BaseAgent` subclass.
+
+- [`policy.py`](../autolab/integrations/labatlas/policy.py) holds the observe-then-act loop.
+  Each turn the model receives the task instruction, the robot spec, robot state without images,
+  and status, plus camera images when `LABATLAS_POLICY_VISION=1` and the served model accepts
+  images. It replies with one JSON object naming one `RobotClient` call (`observe`, `submit`,
+  `ik`, `fk`, `inspect_camera`, `status`, `spec`, `reset`, `finish`). Replies that do not parse,
+  or calls with malformed arguments, are counted and returned to the model as an error message.
+  The model is called through `POST {base_url}/chat/completions`, which vLLM serves.
+- [`policy_agent.py`](../autolab/integrations/labatlas/policy_agent.py) is the Harbor agent. It
+  runs on the Harbor host and executes one `RobotClient` call at a time inside the agent
+  container with `environment.exec`, so the container needs no network route to the model
+  endpoint. It writes `policy_loop.jsonl` and `policy_stats.json` (model requests, robot calls,
+  parse failures, invalid calls, robot errors, token counts) to the trial's agent log directory.
+
+This is a fixed observe-then-act loop, not a coding agent that writes and runs its own control
+scripts, so its scores are not comparable with the coding agents in the LabAtlas paper.
+
+```bash
+# print the command for one task or all 45 (three-digit task ids 001..045)
+python -m autolab.integrations.labatlas policy-command 003 --model Qwen/Qwen3-VL-8B-Instruct --base-url http://127.0.0.1:8000/v1
+python -m autolab.integrations.labatlas policy-command all --model <served-model> --base-url http://127.0.0.1:8000/v1 [--vision]
+
+# on the prepared LabAtlas host, from the LabAtlas checkout, with the model served by vLLM
+PYTHONPATH=/path/to/auto-lab LABATLAS_POLICY_BASE_URL=http://127.0.0.1:8000/v1 \
+LABATLAS_POLICY_MODEL=<served-model> \
+labatlas run -p tasks/003_lever_balance -e docker \
+  -a autolab.integrations.labatlas.policy_agent:LabAtlasOpenAIPolicyAgent -m <served-model>
+```
+
+`tests/integrations/test_labatlas_policy.py` runs on CPU with a fake robot and a local HTTP
+server standing in for the endpoint: parsing, call validation, the loop, vision and text
+message formats, the HTTP client, the container command against a stub `simbench.client`, the
+Harbor agent wrapper through a fake `environment.exec`, and the `policy-command` output.
+No LabAtlas trial with this adapter has been run.
+
 ## Auto-Lab's own evaluation
 
 [`autolab_eval.py`](../autolab/integrations/labatlas/autolab_eval.py) provides

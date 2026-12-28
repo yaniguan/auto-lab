@@ -398,6 +398,45 @@ def _cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_policy_command(args: argparse.Namespace) -> int:
+    from autolab.integrations.labatlas.checkout import LabAtlasCheckoutError
+    from autolab.integrations.labatlas.policy import build_policy_command
+
+    root, pin = _checkout(args, required=False)
+    if root is not None:
+        from autolab.integrations.labatlas.checkout import load_tasks, resolve_task
+
+        keys = [t.key for t in load_tasks(root)]
+        if args.task != "all":
+            keys = [resolve_task(load_tasks(root), args.task).key]
+    else:
+        from autolab.integrations.labatlas.classification import criterion_labels
+
+        keys = sorted(criterion_labels())
+        if args.task != "all":
+            matches = [k for k in keys if k.split("_", 1)[0] == args.task.zfill(3) or k == args.task]
+            if not matches:
+                raise LabAtlasCheckoutError(f"No LabAtlas task matches {args.task!r}.")
+            keys = matches
+    plans = []
+    for key in keys:
+        plan = build_policy_command(key, model=args.model, base_url=args.base_url, vision=args.vision,
+                                    max_calls=args.max_calls)
+        plan["task"] = key
+        plan["task_id"] = key.split("_", 1)[0]
+        plans.append(plan)
+    repo = Path(__file__).resolve().parents[3]
+    out = {"agent": plans[0]["command"][plans[0]["command"].index("-a") + 1], "pin": pin, "plans": plans,
+           "shell": ["PYTHONPATH=" + str(repo) + " " + " ".join(f"{k}={v}" for k, v in p["env"].items()) + " "
+                     + " ".join(p["command"]) for p in plans]}
+    if args.json:
+        _print(out)
+    else:
+        for line in out["shell"]:
+            print(line)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m autolab.integrations.labatlas", description=__doc__.split("\n\n")[0])
     parser.add_argument("--labatlas-root", help="LabAtlas checkout (default: $LABATLAS_ROOT)")
@@ -432,6 +471,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--dry-run", action="store_true", help="Print the command and check prerequisites only")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=_cmd_run)
+
+    p = sub.add_parser("policy-command", help="Print the Harbor command that runs the OpenAI-compatible policy agent")
+    p.add_argument("task", help="Task id (003), directory name, or all")
+    p.add_argument("--model", required=True, help="Model name served by the endpoint")
+    p.add_argument("--base-url", default="http://127.0.0.1:8000/v1", help="OpenAI-compatible base URL")
+    p.add_argument("--vision", action="store_true", help="Attach camera images (vision-language model)")
+    p.add_argument("--max-calls", type=int, default=None)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=_cmd_policy_command)
 
     p = sub.add_parser("autolab-eval", help="Execution-vs-evidence split of Auto-Lab's own committed examples")
     p.set_defaults(func=_cmd_autolab_eval)
