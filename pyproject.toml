@@ -48,6 +48,7 @@ include = ["autolab*"]
 "autolab.hardware.motion" = ["data/*.json"]
 "autolab.decision.design" = ["resources/*.csv"]
 "autolab.decision.atlas" = ["resources/*.json"]
+"autolab.integrations.labatlas" = ["data/*.json", "data/*.txt", "data/NOTICE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

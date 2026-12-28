@@ -1,0 +1,2366 @@
+{
+ "schema": "autolab-labatlas-execution-evidence/v1",
+ "labatlas": {
+  "tag": "v0.1.0",
+  "commit": "18bf059d4edd5a1cf1ab28050ed727d0aee459bd",
+  "dataset": "CSU-JPG/LabAtlas",
+  "dataset_revision": "6b4503aded38d77d74878a496420d48ccc308f78"
+ },
+ "command": "python -m autolab.integrations.labatlas report --runs <labatlas_runs>",
+ "classification": {
+  "status": "Classification made in the auto-lab repository from the public LabAtlas criterion descriptions and the evidence-type definitions in the LabAtlas paper. These are NOT the official LabAtlas labels, which are not published.",
+  "comparison_with_paper": {
+   "by_type": {
+    "object_handling": {
+     "autolab": 101,
+     "paper": 123,
+     "difference": -22
+    },
+    "apparatus_control": {
+     "autolab": 89,
+     "paper": 68,
+     "difference": 21
+    },
+    "sample_processing": {
+     "autolab": 82,
+     "paper": 67,
+     "difference": 15
+    },
+    "process_response": {
+     "autolab": 33,
+     "paper": 41,
+     "difference": -8
+    },
+    "quantitative_readout": {
+     "autolab": 48,
+     "paper": 54,
+     "difference": -6
+    }
+   },
+   "observation_total": {
+    "autolab": 81,
+    "paper": 95,
+    "difference": -14
+   },
+   "execution_total": {
+    "autolab": 272,
+    "paper": 258
+   },
+   "exact_match": false,
+   "max_possible_agreement": 317
+  },
+  "checkout_match": {
+   "problems": [],
+   "complete": true
+  }
+ },
+ "published_runs": {
+  "overall": {
+   "trials": 405,
+   "complete_success": {
+    "count": 91,
+    "rate": 0.2247
+   },
+   "handling_control_success": {
+    "count": 174,
+    "rate": 0.4296
+   },
+   "execution_success": {
+    "count": 122,
+    "rate": 0.3012
+   },
+   "observation_success": {
+    "count": 97,
+    "trials_with_observation_criteria": 351,
+    "rate": 0.2764
+   },
+   "criteria_fraction": {
+    "by_type": {
+     "object_handling": {
+      "met": 368,
+      "total": 909,
+      "fraction": 0.4048
+     },
+     "apparatus_control": {
+      "met": 369,
+      "total": 801,
+      "fraction": 0.4607
+     },
+     "sample_processing": {
+      "met": 170,
+      "total": 738,
+      "fraction": 0.2304
+     },
+     "process_response": {
+      "met": 129,
+      "total": 297,
+      "fraction": 0.4343
+     },
+     "quantitative_readout": {
+      "met": 150,
+      "total": 432,
+      "fraction": 0.3472
+     }
+    },
+    "execution": {
+     "met": 907,
+     "total": 2448,
+     "fraction": 0.3705
+    },
+    "observation": {
+     "met": 279,
+     "total": 729,
+     "fraction": 0.3827
+    },
+    "all": {
+     "met": 1186,
+     "total": 3177,
+     "fraction": 0.3733
+    }
+   },
+   "gap": {
+    "scope_trials": 333,
+    "scope_protocols": 37,
+    "handling_control": {
+     "met": 142,
+     "missing_observation": 59,
+     "rate": 0.4155
+    },
+    "handling_control_sample_processing": {
+     "met": 98,
+     "missing_observation": 17,
+     "rate": 0.1735
+    },
+    "handling_control_nonvacuous": {
+     "met": 97,
+     "missing_observation": 22,
+     "rate": 0.2268
+    }
+   }
+  },
+  "by_model": {
+   "Claude Opus 5.5": {
+    "trials": 45,
+    "complete_success": {
+     "count": 7,
+     "rate": 0.1556
+    },
+    "handling_control_success": {
+     "count": 17,
+     "rate": 0.3778
+    },
+    "execution_success": {
+     "count": 10,
+     "rate": 0.2222
+    },
+    "observation_success": {
+     "count": 7,
+     "trials_with_observation_criteria": 39,
+     "rate": 0.1795
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 34,
+       "total": 101,
+       "fraction": 0.3366
+      },
+      "apparatus_control": {
+       "met": 38,
+       "total": 89,
+       "fraction": 0.427
+      },
+      "sample_processing": {
+       "met": 8,
+       "total": 82,
+       "fraction": 0.0976
+      },
+      "process_response": {
+       "met": 11,
+       "total": 33,
+       "fraction": 0.3333
+      },
+      "quantitative_readout": {
+       "met": 17,
+       "total": 48,
+       "fraction": 0.3542
+      }
+     },
+     "execution": {
+      "met": 80,
+      "total": 272,
+      "fraction": 0.2941
+     },
+     "observation": {
+      "met": 28,
+      "total": 81,
+      "fraction": 0.3457
+     },
+     "all": {
+      "met": 108,
+      "total": 353,
+      "fraction": 0.3059
+     }
+    },
+    "gap": {
+     "scope_trials": 37,
+     "scope_protocols": 37,
+     "handling_control": {
+      "met": 14,
+      "missing_observation": 8,
+      "rate": 0.5714
+     },
+     "handling_control_sample_processing": {
+      "met": 8,
+      "missing_observation": 2,
+      "rate": 0.25
+     },
+     "handling_control_nonvacuous": {
+      "met": 9,
+      "missing_observation": 3,
+      "rate": 0.3333
+     }
+    }
+   },
+   "Claude Opus 5.6": {
+    "trials": 45,
+    "complete_success": {
+     "count": 22,
+     "rate": 0.4889
+    },
+    "handling_control_success": {
+     "count": 29,
+     "rate": 0.6444
+    },
+    "execution_success": {
+     "count": 25,
+     "rate": 0.5556
+    },
+    "observation_success": {
+     "count": 25,
+     "trials_with_observation_criteria": 39,
+     "rate": 0.641
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 68,
+       "total": 101,
+       "fraction": 0.6733
+      },
+      "apparatus_control": {
+       "met": 72,
+       "total": 89,
+       "fraction": 0.809
+      },
+      "sample_processing": {
+       "met": 44,
+       "total": 82,
+       "fraction": 0.5366
+      },
+      "process_response": {
+       "met": 23,
+       "total": 33,
+       "fraction": 0.697
+      },
+      "quantitative_readout": {
+       "met": 36,
+       "total": 48,
+       "fraction": 0.75
+      }
+     },
+     "execution": {
+      "met": 184,
+      "total": 272,
+      "fraction": 0.6765
+     },
+     "observation": {
+      "met": 59,
+      "total": 81,
+      "fraction": 0.7284
+     },
+     "all": {
+      "met": 243,
+      "total": 353,
+      "fraction": 0.6884
+     }
+    },
+    "gap": {
+     "scope_trials": 37,
+     "scope_protocols": 37,
+     "handling_control": {
+      "met": 25,
+      "missing_observation": 5,
+      "rate": 0.2
+     },
+     "handling_control_sample_processing": {
+      "met": 22,
+      "missing_observation": 2,
+      "rate": 0.0909
+     },
+     "handling_control_nonvacuous": {
+      "met": 20,
+      "missing_observation": 2,
+      "rate": 0.1
+     }
+    }
+   },
+   "DeepSeek V4.1 Flash": {
+    "trials": 45,
+    "complete_success": {
+     "count": 1,
+     "rate": 0.0222
+    },
+    "handling_control_success": {
+     "count": 8,
+     "rate": 0.1778
+    },
+    "execution_success": {
+     "count": 3,
+     "rate": 0.0667
+    },
+    "observation_success": {
+     "count": 2,
+     "trials_with_observation_criteria": 39,
+     "rate": 0.0513
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 14,
+       "total": 101,
+       "fraction": 0.1386
+      },
+      "apparatus_control": {
+       "met": 13,
+       "total": 89,
+       "fraction": 0.1461
+      },
+      "sample_processing": {
+       "met": 5,
+       "total": 82,
+       "fraction": 0.061
+      },
+      "process_response": {
+       "met": 6,
+       "total": 33,
+       "fraction": 0.1818
+      },
+      "quantitative_readout": {
+       "met": 4,
+       "total": 48,
+       "fraction": 0.0833
+      }
+     },
+     "execution": {
+      "met": 32,
+      "total": 272,
+      "fraction": 0.1176
+     },
+     "observation": {
+      "met": 10,
+      "total": 81,
+      "fraction": 0.1235
+     },
+     "all": {
+      "met": 42,
+      "total": 353,
+      "fraction": 0.119
+     }
+    },
+    "gap": {
+     "scope_trials": 37,
+     "scope_protocols": 37,
+     "handling_control": {
+      "met": 6,
+      "missing_observation": 5,
+      "rate": 0.8333
+     },
+     "handling_control_sample_processing": {
+      "met": 1,
+      "missing_observation": 0,
+      "rate": 0.0
+     },
+     "handling_control_nonvacuous": {
+      "met": 1,
+      "missing_observation": 0,
+      "rate": 0.0
+     }
+    }
+   },
+   "GPT-6.2 Astra": {
+    "trials": 45,
+    "complete_success": {
+     "count": 15,
+     "rate": 0.3333
+    },
+    "handling_control_success": {
+     "count": 23,
+     "rate": 0.5111
+    },
+    "execution_success": {
+     "count": 17,
+     "rate": 0.3778
+    },
+    "observation_success": {
+     "count": 16,
+     "trials_with_observation_criteria": 39,
+     "rate": 0.4103
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 53,
+       "total": 101,
+       "fraction": 0.5248
+      },
+      "apparatus_control": {
+       "met": 45,
+       "total": 89,
+       "fraction": 0.5056
+      },
+      "sample_processing": {
+       "met": 23,
+       "total": 82,
+       "fraction": 0.2805
+      },
+      "process_response": {
+       "met": 20,
+       "total": 33,
+       "fraction": 0.6061
+      },
+      "quantitative_readout": {
+       "met": 24,
+       "total": 48,
+       "fraction": 0.5
+      }
+     },
+     "execution": {
+      "met": 121,
+      "total": 272,
+      "fraction": 0.4449
+     },
+     "observation": {
+      "met": 44,
+      "total": 81,
+      "fraction": 0.5432
+     },
+     "all": {
+      "met": 165,
+      "total": 353,
+      "fraction": 0.4674
+     }
+    },
+    "gap": {
+     "scope_trials": 37,
+     "scope_protocols": 37,
+     "handling_control": {
+      "met": 19,
+      "missing_observation": 5,
+      "rate": 0.2632
+     },
+     "handling_control_sample_processing": {
+      "met": 14,
+      "missing_observation": 1,
+      "rate": 0.0714
+     },
+     "handling_control_nonvacuous": {
+      "met": 14,
+      "missing_observation": 2,
+      "rate": 0.1429
+     }
+    }
+   },
+   "GPT-6.2 Sol": {
+    "trials": 45,
+    "complete_success": {
+     "count": 7,
+     "rate": 0.1556
+    },
+    "handling_control_success": {
+     "count": 20,
+     "rate": 0.4444
+    },
+    "execution_success": {
+     "count": 12,
+     "rate": 0.2667
+    },
+    "observation_success": {
+     "count": 9,
+     "trials_with_observation_criteria": 39,
+     "rate": 0.2308
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 59,
+       "total": 101,
+       "fraction": 0.5842
+      },
+      "apparatus_control": {
+       "met": 50,
+       "total": 89,
+       "fraction": 0.5618
+      },
+      "sample_processing": {
+       "met": 19,
+       "total": 82,
+       "fraction": 0.2317
+      },
+      "process_response": {
+       "met": 18,
+       "total": 33,
+       "fraction": 0.5455
+      },
+      "quantitative_readout": {
+       "met": 13,
+       "total": 48,
+       "fraction": 0.2708
+      }
+     },
+     "execution": {
+      "met": 128,
+      "total": 272,
+      "fraction": 0.4706
+     },
+     "observation": {
+      "met": 31,
+      "total": 81,
+      "fraction": 0.3827
+     },
+     "all": {
+      "met": 159,
+      "total": 353,
+      "fraction": 0.4504
+     }
+    },
+    "gap": {
+     "scope_trials": 37,
+     "scope_protocols": 37,
+     "handling_control": {
+      "met": 15,
+      "missing_observation": 8,
+      "rate": 0.5333
+     },
+     "handling_control_sample_processing": {
+      "met": 9,
+      "missing_observation": 3,
+      "rate": 0.3333
+     },
+     "handling_control_nonvacuous": {
+      "met": 10,
+      "missing_observation": 4,
+      "rate": 0.4
+     }
+    }
+   },
+   "GPT-6.3 Astra": {
+    "trials": 45,
+    "complete_success": {
+     "count": 26,
+     "rate": 0.5778
+    },
+    "handling_control_success": {
+     "count": 35,
+     "rate": 0.7778
+    },
+    "execution_success": {
+     "count": 31,
+     "rate": 0.6889
+    },
+    "observation_success": {
+     "count": 25,
+     "trials_with_observation_criteria": 39,
+     "rate": 0.641
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 75,
+       "total": 101,
+       "fraction": 0.7426
+      },
+      "apparatus_control": {
+       "met": 74,
+       "total": 89,
+       "fraction": 0.8315
+      },
+      "sample_processing": {
+       "met": 54,
+       "total": 82,
+       "fraction": 0.6585
+      },
+      "process_response": {
+       "met": 26,
+       "total": 33,
+       "fraction": 0.7879
+      },
+      "quantitative_readout": {
+       "met": 31,
+       "total": 48,
+       "fraction": 0.6458
+      }
+     },
+     "execution": {
+      "met": 203,
+      "total": 272,
+      "fraction": 0.7463
+     },
+     "observation": {
+      "met": 57,
+      "total": 81,
+      "fraction": 0.7037
+     },
+     "all": {
+      "met": 260,
+      "total": 353,
+      "fraction": 0.7365
+     }
+    },
+    "gap": {
+     "scope_trials": 37,
+     "scope_protocols": 37,
+     "handling_control": {
+      "met": 30,
+      "missing_observation": 7,
+      "rate": 0.2333
+     },
+     "handling_control_sample_processing": {
+      "met": 27,
+      "missing_observation": 4,
+      "rate": 0.1481
+     },
+     "handling_control_nonvacuous": {
+      "met": 25,
+      "missing_observation": 5,
+      "rate": 0.2
+     }
+    }
+   },
+   "Gemini 4 Carbon": {
+    "trials": 45,
+    "complete_success": {
+     "count": 6,
+     "rate": 0.1333
+    },
+    "handling_control_success": {
+     "count": 16,
+     "rate": 0.3556
+    },
+    "execution_success": {
+     "count": 9,
+     "rate": 0.2
+    },
+    "observation_success": {
+     "count": 6,
+     "trials_with_observation_criteria": 39,
+     "rate": 0.1538
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 26,
+       "total": 101,
+       "fraction": 0.2574
+      },
+      "apparatus_control": {
+       "met": 28,
+       "total": 89,
+       "fraction": 0.3146
+      },
+      "sample_processing": {
+       "met": 6,
+       "total": 82,
+       "fraction": 0.0732
+      },
+      "process_response": {
+       "met": 12,
+       "total": 33,
+       "fraction": 0.3636
+      },
+      "quantitative_readout": {
+       "met": 10,
+       "total": 48,
+       "fraction": 0.2083
+      }
+     },
+     "execution": {
+      "met": 60,
+      "total": 272,
+      "fraction": 0.2206
+     },
+     "observation": {
+      "met": 22,
+      "total": 81,
+      "fraction": 0.2716
+     },
+     "all": {
+      "met": 82,
+      "total": 353,
+      "fraction": 0.2323
+     }
+    },
+    "gap": {
+     "scope_trials": 37,
+     "scope_protocols": 37,
+     "handling_control": {
+      "met": 13,
+      "missing_observation": 7,
+      "rate": 0.5385
+     },
+     "handling_control_sample_processing": {
+      "met": 7,
+      "missing_observation": 1,
+      "rate": 0.1429
+     },
+     "handling_control_nonvacuous": {
+      "met": 8,
+      "missing_observation": 2,
+      "rate": 0.25
+     }
+    }
+   },
+   "Gemini 4 Neon": {
+    "trials": 45,
+    "complete_success": {
+     "count": 7,
+     "rate": 0.1556
+    },
+    "handling_control_success": {
+     "count": 18,
+     "rate": 0.4
+    },
+    "execution_success": {
+     "count": 12,
+     "rate": 0.2667
+    },
+    "observation_success": {
+     "count": 7,
+     "trials_with_observation_criteria": 39,
+     "rate": 0.1795
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 30,
+       "total": 101,
+       "fraction": 0.297
+      },
+      "apparatus_control": {
+       "met": 36,
+       "total": 89,
+       "fraction": 0.4045
+      },
+      "sample_processing": {
+       "met": 11,
+       "total": 82,
+       "fraction": 0.1341
+      },
+      "process_response": {
+       "met": 11,
+       "total": 33,
+       "fraction": 0.3333
+      },
+      "quantitative_readout": {
+       "met": 12,
+       "total": 48,
+       "fraction": 0.25
+      }
+     },
+     "execution": {
+      "met": 77,
+      "total": 272,
+      "fraction": 0.2831
+     },
+     "observation": {
+      "met": 23,
+      "total": 81,
+      "fraction": 0.284
+     },
+     "all": {
+      "met": 100,
+      "total": 353,
+      "fraction": 0.2833
+     }
+    },
+    "gap": {
+     "scope_trials": 37,
+     "scope_protocols": 37,
+     "handling_control": {
+      "met": 14,
+      "missing_observation": 8,
+      "rate": 0.5714
+     },
+     "handling_control_sample_processing": {
+      "met": 9,
+      "missing_observation": 3,
+      "rate": 0.3333
+     },
+     "handling_control_nonvacuous": {
+      "met": 9,
+      "missing_observation": 3,
+      "rate": 0.3333
+     }
+    }
+   },
+   "Kimi 3.1 Pro": {
+    "trials": 45,
+    "complete_success": {
+     "count": 0,
+     "rate": 0.0
+    },
+    "handling_control_success": {
+     "count": 8,
+     "rate": 0.1778
+    },
+    "execution_success": {
+     "count": 3,
+     "rate": 0.0667
+    },
+    "observation_success": {
+     "count": 0,
+     "trials_with_observation_criteria": 39,
+     "rate": 0.0
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 9,
+       "total": 101,
+       "fraction": 0.0891
+      },
+      "apparatus_control": {
+       "met": 13,
+       "total": 89,
+       "fraction": 0.1461
+      },
+      "sample_processing": {
+       "met": 0,
+       "total": 82,
+       "fraction": 0.0
+      },
+      "process_response": {
+       "met": 2,
+       "total": 33,
+       "fraction": 0.0606
+      },
+      "quantitative_readout": {
+       "met": 3,
+       "total": 48,
+       "fraction": 0.0625
+      }
+     },
+     "execution": {
+      "met": 22,
+      "total": 272,
+      "fraction": 0.0809
+     },
+     "observation": {
+      "met": 5,
+      "total": 81,
+      "fraction": 0.0617
+     },
+     "all": {
+      "met": 27,
+      "total": 353,
+      "fraction": 0.0765
+     }
+    },
+    "gap": {
+     "scope_trials": 37,
+     "scope_protocols": 37,
+     "handling_control": {
+      "met": 6,
+      "missing_observation": 6,
+      "rate": 1.0
+     },
+     "handling_control_sample_processing": {
+      "met": 1,
+      "missing_observation": 1,
+      "rate": 1.0
+     },
+     "handling_control_nonvacuous": {
+      "met": 1,
+      "missing_observation": 1,
+      "rate": 1.0
+     }
+    }
+   }
+  },
+  "by_discipline": {
+   "Analytical chemistry and separation": {
+    "trials": 54,
+    "complete_success": {
+     "count": 8,
+     "rate": 0.1481
+    },
+    "handling_control_success": {
+     "count": 20,
+     "rate": 0.3704
+    },
+    "execution_success": {
+     "count": 9,
+     "rate": 0.1667
+    },
+    "observation_success": {
+     "count": 11,
+     "trials_with_observation_criteria": 54,
+     "rate": 0.2037
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 40,
+       "total": 144,
+       "fraction": 0.2778
+      },
+      "apparatus_control": {
+       "met": 44,
+       "total": 144,
+       "fraction": 0.3056
+      },
+      "sample_processing": {
+       "met": 33,
+       "total": 144,
+       "fraction": 0.2292
+      },
+      "process_response": {
+       "met": 13,
+       "total": 45,
+       "fraction": 0.2889
+      },
+      "quantitative_readout": {
+       "met": 12,
+       "total": 36,
+       "fraction": 0.3333
+      }
+     },
+     "execution": {
+      "met": 117,
+      "total": 432,
+      "fraction": 0.2708
+     },
+     "observation": {
+      "met": 25,
+      "total": 81,
+      "fraction": 0.3086
+     },
+     "all": {
+      "met": 142,
+      "total": 513,
+      "fraction": 0.2768
+     }
+    },
+    "gap": {
+     "scope_trials": 54,
+     "scope_protocols": 6,
+     "handling_control": {
+      "met": 20,
+      "missing_observation": 11,
+      "rate": 0.55
+     },
+     "handling_control_sample_processing": {
+      "met": 9,
+      "missing_observation": 1,
+      "rate": 0.1111
+     },
+     "handling_control_nonvacuous": {
+      "met": 11,
+      "missing_observation": 3,
+      "rate": 0.2727
+     }
+    }
+   },
+   "Electricity and magnetism": {
+    "trials": 36,
+    "complete_success": {
+     "count": 7,
+     "rate": 0.1944
+    },
+    "handling_control_success": {
+     "count": 13,
+     "rate": 0.3611
+    },
+    "execution_success": {
+     "count": 13,
+     "rate": 0.3611
+    },
+    "observation_success": {
+     "count": 7,
+     "trials_with_observation_criteria": 36,
+     "rate": 0.1944
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 15,
+       "total": 81,
+       "fraction": 0.1852
+      },
+      "apparatus_control": {
+       "met": 26,
+       "total": 81,
+       "fraction": 0.321
+      },
+      "sample_processing": {
+       "met": 0,
+       "total": 0,
+       "fraction": null
+      },
+      "process_response": {
+       "met": 0,
+       "total": 0,
+       "fraction": null
+      },
+      "quantitative_readout": {
+       "met": 33,
+       "total": 99,
+       "fraction": 0.3333
+      }
+     },
+     "execution": {
+      "met": 41,
+      "total": 162,
+      "fraction": 0.2531
+     },
+     "observation": {
+      "met": 33,
+      "total": 99,
+      "fraction": 0.3333
+     },
+     "all": {
+      "met": 74,
+      "total": 261,
+      "fraction": 0.2835
+     }
+    },
+    "gap": {
+     "scope_trials": 27,
+     "scope_protocols": 3,
+     "handling_control": {
+      "met": 4,
+      "missing_observation": 0,
+      "rate": 0.0
+     },
+     "handling_control_sample_processing": {
+      "met": 4,
+      "missing_observation": 0,
+      "rate": 0.0
+     },
+     "handling_control_nonvacuous": {
+      "met": 4,
+      "missing_observation": 0,
+      "rate": 0.0
+     }
+    }
+   },
+   "Experimental biology": {
+    "trials": 54,
+    "complete_success": {
+     "count": 9,
+     "rate": 0.1667
+    },
+    "handling_control_success": {
+     "count": 13,
+     "rate": 0.2407
+    },
+    "execution_success": {
+     "count": 12,
+     "rate": 0.2222
+    },
+    "observation_success": {
+     "count": 11,
+     "trials_with_observation_criteria": 36,
+     "rate": 0.3056
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 46,
+       "total": 144,
+       "fraction": 0.3194
+      },
+      "apparatus_control": {
+       "met": 60,
+       "total": 153,
+       "fraction": 0.3922
+      },
+      "sample_processing": {
+       "met": 16,
+       "total": 63,
+       "fraction": 0.254
+      },
+      "process_response": {
+       "met": 19,
+       "total": 45,
+       "fraction": 0.4222
+      },
+      "quantitative_readout": {
+       "met": 6,
+       "total": 18,
+       "fraction": 0.3333
+      }
+     },
+     "execution": {
+      "met": 122,
+      "total": 360,
+      "fraction": 0.3389
+     },
+     "observation": {
+      "met": 25,
+      "total": 63,
+      "fraction": 0.3968
+     },
+     "all": {
+      "met": 147,
+      "total": 423,
+      "fraction": 0.3475
+     }
+    },
+    "gap": {
+     "scope_trials": 36,
+     "scope_protocols": 4,
+     "handling_control": {
+      "met": 12,
+      "missing_observation": 4,
+      "rate": 0.3333
+     },
+     "handling_control_sample_processing": {
+      "met": 11,
+      "missing_observation": 3,
+      "rate": 0.2727
+     },
+     "handling_control_nonvacuous": {
+      "met": 12,
+      "missing_observation": 4,
+      "rate": 0.3333
+     }
+    }
+   },
+   "Fluid mechanics": {
+    "trials": 54,
+    "complete_success": {
+     "count": 6,
+     "rate": 0.1111
+    },
+    "handling_control_success": {
+     "count": 9,
+     "rate": 0.1667
+    },
+    "execution_success": {
+     "count": 9,
+     "rate": 0.1667
+    },
+    "observation_success": {
+     "count": 6,
+     "trials_with_observation_criteria": 54,
+     "rate": 0.1111
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 48,
+       "total": 117,
+       "fraction": 0.4103
+      },
+      "apparatus_control": {
+       "met": 54,
+       "total": 117,
+       "fraction": 0.4615
+      },
+      "sample_processing": {
+       "met": 12,
+       "total": 36,
+       "fraction": 0.3333
+      },
+      "process_response": {
+       "met": 8,
+       "total": 27,
+       "fraction": 0.2963
+      },
+      "quantitative_readout": {
+       "met": 24,
+       "total": 117,
+       "fraction": 0.2051
+      }
+     },
+     "execution": {
+      "met": 114,
+      "total": 270,
+      "fraction": 0.4222
+     },
+     "observation": {
+      "met": 32,
+      "total": 144,
+      "fraction": 0.2222
+     },
+     "all": {
+      "met": 146,
+      "total": 414,
+      "fraction": 0.3527
+     }
+    },
+    "gap": {
+     "scope_trials": 54,
+     "scope_protocols": 6,
+     "handling_control": {
+      "met": 9,
+      "missing_observation": 3,
+      "rate": 0.3333
+     },
+     "handling_control_sample_processing": {
+      "met": 9,
+      "missing_observation": 3,
+      "rate": 0.3333
+     },
+     "handling_control_nonvacuous": {
+      "met": 9,
+      "missing_observation": 3,
+      "rate": 0.3333
+     }
+    }
+   },
+   "Mechanics and waves": {
+    "trials": 63,
+    "complete_success": {
+     "count": 29,
+     "rate": 0.4603
+    },
+    "handling_control_success": {
+     "count": 33,
+     "rate": 0.5238
+    },
+    "execution_success": {
+     "count": 33,
+     "rate": 0.5238
+    },
+    "observation_success": {
+     "count": 30,
+     "trials_with_observation_criteria": 63,
+     "rate": 0.4762
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 119,
+       "total": 189,
+       "fraction": 0.6296
+      },
+      "apparatus_control": {
+       "met": 84,
+       "total": 135,
+       "fraction": 0.6222
+      },
+      "sample_processing": {
+       "met": 0,
+       "total": 0,
+       "fraction": null
+      },
+      "process_response": {
+       "met": 49,
+       "total": 81,
+       "fraction": 0.6049
+      },
+      "quantitative_readout": {
+       "met": 41,
+       "total": 72,
+       "fraction": 0.5694
+      }
+     },
+     "execution": {
+      "met": 203,
+      "total": 324,
+      "fraction": 0.6265
+     },
+     "observation": {
+      "met": 90,
+      "total": 153,
+      "fraction": 0.5882
+     },
+     "all": {
+      "met": 293,
+      "total": 477,
+      "fraction": 0.6143
+     }
+    },
+    "gap": {
+     "scope_trials": 63,
+     "scope_protocols": 7,
+     "handling_control": {
+      "met": 33,
+      "missing_observation": 4,
+      "rate": 0.1212
+     },
+     "handling_control_sample_processing": {
+      "met": 33,
+      "missing_observation": 4,
+      "rate": 0.1212
+     },
+     "handling_control_nonvacuous": {
+      "met": 33,
+      "missing_observation": 4,
+      "rate": 0.1212
+     }
+    }
+   },
+   "Optics and photometry": {
+    "trials": 36,
+    "complete_success": {
+     "count": 17,
+     "rate": 0.4722
+    },
+    "handling_control_success": {
+     "count": 18,
+     "rate": 0.5
+    },
+    "execution_success": {
+     "count": 18,
+     "rate": 0.5
+    },
+    "observation_success": {
+     "count": 20,
+     "trials_with_observation_criteria": 36,
+     "rate": 0.5556
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 55,
+       "total": 108,
+       "fraction": 0.5093
+      },
+      "apparatus_control": {
+       "met": 64,
+       "total": 108,
+       "fraction": 0.5926
+      },
+      "sample_processing": {
+       "met": 0,
+       "total": 0,
+       "fraction": null
+      },
+      "process_response": {
+       "met": 21,
+       "total": 27,
+       "fraction": 0.7778
+      },
+      "quantitative_readout": {
+       "met": 12,
+       "total": 36,
+       "fraction": 0.3333
+      }
+     },
+     "execution": {
+      "met": 119,
+      "total": 216,
+      "fraction": 0.5509
+     },
+     "observation": {
+      "met": 33,
+      "total": 63,
+      "fraction": 0.5238
+     },
+     "all": {
+      "met": 152,
+      "total": 279,
+      "fraction": 0.5448
+     }
+    },
+    "gap": {
+     "scope_trials": 36,
+     "scope_protocols": 4,
+     "handling_control": {
+      "met": 18,
+      "missing_observation": 1,
+      "rate": 0.0556
+     },
+     "handling_control_sample_processing": {
+      "met": 18,
+      "missing_observation": 1,
+      "rate": 0.0556
+     },
+     "handling_control_nonvacuous": {
+      "met": 18,
+      "missing_observation": 1,
+      "rate": 0.0556
+     }
+    }
+   },
+   "Preparative and reaction chemistry": {
+    "trials": 63,
+    "complete_success": {
+     "count": 6,
+     "rate": 0.0952
+    },
+    "handling_control_success": {
+     "count": 44,
+     "rate": 0.6984
+    },
+    "execution_success": {
+     "count": 6,
+     "rate": 0.0952
+    },
+    "observation_success": {
+     "count": 7,
+     "trials_with_observation_criteria": 36,
+     "rate": 0.1944
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 21,
+       "total": 72,
+       "fraction": 0.2917
+      },
+      "apparatus_control": {
+       "met": 12,
+       "total": 18,
+       "fraction": 0.6667
+      },
+      "sample_processing": {
+       "met": 77,
+       "total": 414,
+       "fraction": 0.186
+      },
+      "process_response": {
+       "met": 7,
+       "total": 36,
+       "fraction": 0.1944
+      },
+      "quantitative_readout": {
+       "met": 0,
+       "total": 0,
+       "fraction": null
+      }
+     },
+     "execution": {
+      "met": 110,
+      "total": 504,
+      "fraction": 0.2183
+     },
+     "observation": {
+      "met": 7,
+      "total": 36,
+      "fraction": 0.1944
+     },
+     "all": {
+      "met": 117,
+      "total": 540,
+      "fraction": 0.2167
+     }
+    },
+    "gap": {
+     "scope_trials": 36,
+     "scope_protocols": 4,
+     "handling_control": {
+      "met": 36,
+      "missing_observation": 29,
+      "rate": 0.8056
+     },
+     "handling_control_sample_processing": {
+      "met": 6,
+      "missing_observation": 0,
+      "rate": 0.0
+     },
+     "handling_control_nonvacuous": {
+      "met": 0,
+      "missing_observation": 0,
+      "rate": null
+     }
+    }
+   },
+   "Thermophysics and physical chemistry": {
+    "trials": 45,
+    "complete_success": {
+     "count": 9,
+     "rate": 0.2
+    },
+    "handling_control_success": {
+     "count": 24,
+     "rate": 0.5333
+    },
+    "execution_success": {
+     "count": 22,
+     "rate": 0.4889
+    },
+    "observation_success": {
+     "count": 5,
+     "trials_with_observation_criteria": 36,
+     "rate": 0.1389
+    },
+    "criteria_fraction": {
+     "by_type": {
+      "object_handling": {
+       "met": 24,
+       "total": 54,
+       "fraction": 0.4444
+      },
+      "apparatus_control": {
+       "met": 25,
+       "total": 45,
+       "fraction": 0.5556
+      },
+      "sample_processing": {
+       "met": 32,
+       "total": 81,
+       "fraction": 0.3951
+      },
+      "process_response": {
+       "met": 12,
+       "total": 36,
+       "fraction": 0.3333
+      },
+      "quantitative_readout": {
+       "met": 22,
+       "total": 54,
+       "fraction": 0.4074
+      }
+     },
+     "execution": {
+      "met": 81,
+      "total": 180,
+      "fraction": 0.45
+     },
+     "observation": {
+      "met": 34,
+      "total": 90,
+      "fraction": 0.3778
+     },
+     "all": {
+      "met": 115,
+      "total": 270,
+      "fraction": 0.4259
+     }
+    },
+    "gap": {
+     "scope_trials": 27,
+     "scope_protocols": 3,
+     "handling_control": {
+      "met": 10,
+      "missing_observation": 7,
+      "rate": 0.7
+     },
+     "handling_control_sample_processing": {
+      "met": 8,
+      "missing_observation": 5,
+      "rate": 0.625
+     },
+     "handling_control_nonvacuous": {
+      "met": 10,
+      "missing_observation": 7,
+      "rate": 0.7
+     }
+    }
+   }
+  },
+  "reported_success_consistency": {
+   "checked": 405,
+   "consistent": 405
+  },
+  "paper_gap": {
+   "protocols_with_operation_and_observation": 34,
+   "handling_control": {
+    "met": 81,
+    "missing_observation": 24,
+    "rate": 0.296
+   },
+   "handling_control_sample_processing": {
+    "met": 70,
+    "missing_observation": 14,
+    "rate": 0.2
+   }
+  }
+ },
+ "planner_coverage": {
+  "summary": {
+   "instructions": 45,
+   "instruction_steps": 353,
+   "steps_recognized": 27,
+   "steps_partial": 63,
+   "steps_unparsed": 263,
+   "clauses": 643,
+   "clauses_recognized": 97,
+   "clauses_unparsed": 546,
+   "protoir_op_counts": {
+    "inc": 50,
+    "manualTacit": 546,
+    "mix": 3,
+    "observeUntil": 39,
+    "xfer": 5
+   },
+   "instruction_steps_with_observation_cue": 119,
+   "tasks_requiring_observation": 39,
+   "tasks_requiring_observation_with_plan_observation_step": 25,
+   "tasks_with_plan_observation_step": 27,
+   "dag": {
+    "passed": 30,
+    "abstained_vague": 15,
+    "nodes": 680,
+    "recognized_nodes": 84,
+    "defaulted_nodes": 596,
+    "observation_nodes": 20,
+    "op_counts": {
+     "close_cap": 3,
+     "incubate": 596,
+     "measure": 20,
+     "mix": 14,
+     "transfer": 42,
+     "wash": 5
+    }
+   }
+  },
+  "per_task": {
+   "001_bartons_pendulum_and_resonance": {
+    "instruction_steps": 8,
+    "steps_recognized": 0,
+    "steps_partial": 1,
+    "steps_unparsed": 7,
+    "clauses": 24,
+    "clauses_recognized": 2,
+    "clauses_unparsed": 22,
+    "instruction_steps_with_observation_cue": 1,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 1,
+    "dag_observation_nodes": 1,
+    "requires_observation": true
+   },
+   "002_hookes_law": {
+    "instruction_steps": 4,
+    "steps_recognized": 0,
+    "steps_partial": 0,
+    "steps_unparsed": 4,
+    "clauses": 11,
+    "clauses_recognized": 0,
+    "clauses_unparsed": 11,
+    "instruction_steps_with_observation_cue": 4,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "003_lever_balance": {
+    "instruction_steps": 7,
+    "steps_recognized": 0,
+    "steps_partial": 2,
+    "steps_unparsed": 5,
+    "clauses": 12,
+    "clauses_recognized": 2,
+    "clauses_unparsed": 10,
+    "instruction_steps_with_observation_cue": 2,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 2,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "004_maxwells_wheel": {
+    "instruction_steps": 8,
+    "steps_recognized": 1,
+    "steps_partial": 2,
+    "steps_unparsed": 5,
+    "clauses": 14,
+    "clauses_recognized": 3,
+    "clauses_unparsed": 11,
+    "instruction_steps_with_observation_cue": 2,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 3,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "005_pendulum_length_and_period": {
+    "instruction_steps": 9,
+    "steps_recognized": 1,
+    "steps_partial": 2,
+    "steps_unparsed": 6,
+    "clauses": 15,
+    "clauses_recognized": 3,
+    "clauses_unparsed": 12,
+    "instruction_steps_with_observation_cue": 2,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "006_cart_travel_distance_from_a_ramp": {
+    "instruction_steps": 8,
+    "steps_recognized": 0,
+    "steps_partial": 0,
+    "steps_unparsed": 8,
+    "clauses": 11,
+    "clauses_recognized": 0,
+    "clauses_unparsed": 11,
+    "instruction_steps_with_observation_cue": 3,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "007_standing_waves_on_a_string": {
+    "instruction_steps": 9,
+    "steps_recognized": 2,
+    "steps_partial": 0,
+    "steps_unparsed": 7,
+    "clauses": 12,
+    "clauses_recognized": 2,
+    "clauses_unparsed": 10,
+    "instruction_steps_with_observation_cue": 3,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "008_liquid_levels_in_communicating_vessels": {
+    "instruction_steps": 7,
+    "steps_recognized": 1,
+    "steps_partial": 2,
+    "steps_unparsed": 4,
+    "clauses": 12,
+    "clauses_recognized": 3,
+    "clauses_unparsed": 9,
+    "instruction_steps_with_observation_cue": 2,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 2,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "009_floating_body_stability": {
+    "instruction_steps": 7,
+    "steps_recognized": 0,
+    "steps_partial": 1,
+    "steps_unparsed": 6,
+    "clauses": 14,
+    "clauses_recognized": 1,
+    "clauses_unparsed": 13,
+    "instruction_steps_with_observation_cue": 4,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "010_pump_speed_and_delivered_volume": {
+    "instruction_steps": 9,
+    "steps_recognized": 0,
+    "steps_partial": 0,
+    "steps_unparsed": 9,
+    "clauses": 14,
+    "clauses_recognized": 0,
+    "clauses_unparsed": 14,
+    "instruction_steps_with_observation_cue": 3,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "011_solid_density_by_water_displacement": {
+    "instruction_steps": 10,
+    "steps_recognized": 1,
+    "steps_partial": 0,
+    "steps_unparsed": 9,
+    "clauses": 14,
+    "clauses_recognized": 1,
+    "clauses_unparsed": 13,
+    "instruction_steps_with_observation_cue": 4,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "012_hydraulic_piston_displacement": {
+    "instruction_steps": 6,
+    "steps_recognized": 1,
+    "steps_partial": 1,
+    "steps_unparsed": 4,
+    "clauses": 11,
+    "clauses_recognized": 2,
+    "clauses_unparsed": 9,
+    "instruction_steps_with_observation_cue": 3,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 2,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "013_rotational_viscometry_of_glycerol_samples": {
+    "instruction_steps": 7,
+    "steps_recognized": 0,
+    "steps_partial": 1,
+    "steps_unparsed": 6,
+    "clauses": 16,
+    "clauses_recognized": 1,
+    "clauses_unparsed": 15,
+    "instruction_steps_with_observation_cue": 3,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 1,
+    "dag_observation_nodes": 2,
+    "requires_observation": true
+   },
+   "014_illuminance_versus_distance": {
+    "instruction_steps": 6,
+    "steps_recognized": 0,
+    "steps_partial": 0,
+    "steps_unparsed": 6,
+    "clauses": 10,
+    "clauses_recognized": 0,
+    "clauses_unparsed": 10,
+    "instruction_steps_with_observation_cue": 2,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "015_convex_lens_imaging_on_an_optical_bench": {
+    "instruction_steps": 6,
+    "steps_recognized": 2,
+    "steps_partial": 3,
+    "steps_unparsed": 1,
+    "clauses": 11,
+    "clauses_recognized": 5,
+    "clauses_unparsed": 6,
+    "instruction_steps_with_observation_cue": 3,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 2,
+    "dag_observation_nodes": 1,
+    "requires_observation": true
+   },
+   "016_optical_rotation_of_water_and_sucrose": {
+    "instruction_steps": 13,
+    "steps_recognized": 0,
+    "steps_partial": 0,
+    "steps_unparsed": 13,
+    "clauses": 19,
+    "clauses_recognized": 0,
+    "clauses_unparsed": 19,
+    "instruction_steps_with_observation_cue": 2,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 1,
+    "requires_observation": true
+   },
+   "017_filter_transmission_with_a_projection_spectroscope": {
+    "instruction_steps": 6,
+    "steps_recognized": 0,
+    "steps_partial": 3,
+    "steps_unparsed": 3,
+    "clauses": 13,
+    "clauses_recognized": 3,
+    "clauses_unparsed": 10,
+    "instruction_steps_with_observation_cue": 2,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 2,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "018_helmholtz_coils_and_compass_deflection": {
+    "instruction_steps": 5,
+    "steps_recognized": 0,
+    "steps_partial": 1,
+    "steps_unparsed": 4,
+    "clauses": 12,
+    "clauses_recognized": 1,
+    "clauses_unparsed": 11,
+    "instruction_steps_with_observation_cue": 5,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 1,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "019_zinc_copper_galvanic_cell": {
+    "instruction_steps": 6,
+    "steps_recognized": 0,
+    "steps_partial": 0,
+    "steps_unparsed": 6,
+    "clauses": 9,
+    "clauses_recognized": 0,
+    "clauses_unparsed": 9,
+    "instruction_steps_with_observation_cue": 3,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "020_solar_panel_output_versus_incidence_angle": {
+    "instruction_steps": 6,
+    "steps_recognized": 0,
+    "steps_partial": 0,
+    "steps_unparsed": 6,
+    "clauses": 12,
+    "clauses_recognized": 0,
+    "clauses_unparsed": 12,
+    "instruction_steps_with_observation_cue": 2,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "021_unknown_resistance_with_a_wheatstone_bridge": {
+    "instruction_steps": 12,
+    "steps_recognized": 1,
+    "steps_partial": 2,
+    "steps_unparsed": 9,
+    "clauses": 18,
+    "clauses_recognized": 4,
+    "clauses_unparsed": 14,
+    "instruction_steps_with_observation_cue": 3,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 1,
+    "requires_observation": true
+   },
+   "022_salt_dissolution_with_and_without_stirring": {
+    "instruction_steps": 5,
+    "steps_recognized": 0,
+    "steps_partial": 0,
+    "steps_unparsed": 5,
+    "clauses": 7,
+    "clauses_recognized": 0,
+    "clauses_unparsed": 7,
+    "instruction_steps_with_observation_cue": 0,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": false
+   },
+   "023_temperature_and_sugar_dissolution": {
+    "instruction_steps": 7,
+    "steps_recognized": 1,
+    "steps_partial": 1,
+    "steps_unparsed": 5,
+    "clauses": 11,
+    "clauses_recognized": 3,
+    "clauses_unparsed": 8,
+    "instruction_steps_with_observation_cue": 2,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 1,
+    "dag_observation_nodes": 1,
+    "requires_observation": true
+   },
+   "024_gas_volume_measurement_with_a_syringe": {
+    "instruction_steps": 6,
+    "steps_recognized": 1,
+    "steps_partial": 0,
+    "steps_unparsed": 5,
+    "clauses": 8,
+    "clauses_recognized": 1,
+    "clauses_unparsed": 7,
+    "instruction_steps_with_observation_cue": 5,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 1,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "025_boyles_law_at_constant_temperature": {
+    "instruction_steps": 4,
+    "steps_recognized": 2,
+    "steps_partial": 1,
+    "steps_unparsed": 1,
+    "clauses": 7,
+    "clauses_recognized": 3,
+    "clauses_unparsed": 4,
+    "instruction_steps_with_observation_cue": 3,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "026_ammonia_fountain": {
+    "instruction_steps": 8,
+    "steps_recognized": 1,
+    "steps_partial": 2,
+    "steps_unparsed": 5,
+    "clauses": 18,
+    "clauses_recognized": 3,
+    "clauses_unparsed": 15,
+    "instruction_steps_with_observation_cue": 1,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 2,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "027_acid_base_titration": {
+    "instruction_steps": 6,
+    "steps_recognized": 0,
+    "steps_partial": 2,
+    "steps_unparsed": 4,
+    "clauses": 23,
+    "clauses_recognized": 2,
+    "clauses_unparsed": 21,
+    "instruction_steps_with_observation_cue": 2,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 1,
+    "requires_observation": true
+   },
+   "028_centrifugal_separation_and_recovery": {
+    "instruction_steps": 17,
+    "steps_recognized": 3,
+    "steps_partial": 1,
+    "steps_unparsed": 13,
+    "clauses": 21,
+    "clauses_recognized": 4,
+    "clauses_unparsed": 17,
+    "instruction_steps_with_observation_cue": 3,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 2,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "029_sodium_and_potassium_flame_colors": {
+    "instruction_steps": 6,
+    "steps_recognized": 0,
+    "steps_partial": 4,
+    "steps_unparsed": 2,
+    "clauses": 15,
+    "clauses_recognized": 6,
+    "clauses_unparsed": 9,
+    "instruction_steps_with_observation_cue": 3,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 4,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "030_iron_ion_color_test": {
+    "instruction_steps": 6,
+    "steps_recognized": 2,
+    "steps_partial": 0,
+    "steps_unparsed": 4,
+    "clauses": 10,
+    "clauses_recognized": 2,
+    "clauses_unparsed": 8,
+    "instruction_steps_with_observation_cue": 1,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "031_jar_test_and_floc_settling": {
+    "instruction_steps": 13,
+    "steps_recognized": 1,
+    "steps_partial": 2,
+    "steps_unparsed": 10,
+    "clauses": 24,
+    "clauses_recognized": 3,
+    "clauses_unparsed": 21,
+    "instruction_steps_with_observation_cue": 3,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 1,
+    "dag_observation_nodes": 1,
+    "requires_observation": true
+   },
+   "032_uv_vis_standard_point_and_unknown_sample": {
+    "instruction_steps": 9,
+    "steps_recognized": 0,
+    "steps_partial": 2,
+    "steps_unparsed": 7,
+    "clauses": 16,
+    "clauses_recognized": 2,
+    "clauses_unparsed": 14,
+    "instruction_steps_with_observation_cue": 5,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 2,
+    "dag_observation_nodes": 3,
+    "requires_observation": true
+   },
+   "033_buffer_ph_adjustment_and_dilution": {
+    "instruction_steps": 9,
+    "steps_recognized": 0,
+    "steps_partial": 3,
+    "steps_unparsed": 6,
+    "clauses": 18,
+    "clauses_recognized": 3,
+    "clauses_unparsed": 15,
+    "instruction_steps_with_observation_cue": 3,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": false
+   },
+   "034_copper_ion_hydration_and_dissolution": {
+    "instruction_steps": 5,
+    "steps_recognized": 0,
+    "steps_partial": 2,
+    "steps_unparsed": 3,
+    "clauses": 14,
+    "clauses_recognized": 3,
+    "clauses_unparsed": 11,
+    "instruction_steps_with_observation_cue": 4,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 3,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "035_volumetric_preparation_of_saline": {
+    "instruction_steps": 16,
+    "steps_recognized": 4,
+    "steps_partial": 2,
+    "steps_unparsed": 10,
+    "clauses": 24,
+    "clauses_recognized": 6,
+    "clauses_unparsed": 18,
+    "instruction_steps_with_observation_cue": 2,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 1,
+    "dag_observation_nodes": 0,
+    "requires_observation": false
+   },
+   "036_metered_silicic_acid_preparation": {
+    "instruction_steps": 8,
+    "steps_recognized": 1,
+    "steps_partial": 4,
+    "steps_unparsed": 3,
+    "clauses": 16,
+    "clauses_recognized": 5,
+    "clauses_unparsed": 11,
+    "instruction_steps_with_observation_cue": 6,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 1,
+    "dag_observation_nodes": 3,
+    "requires_observation": true
+   },
+   "037_sodium_chloride_solution_by_mass_fraction": {
+    "instruction_steps": 10,
+    "steps_recognized": 0,
+    "steps_partial": 4,
+    "steps_unparsed": 6,
+    "clauses": 18,
+    "clauses_recognized": 4,
+    "clauses_unparsed": 14,
+    "instruction_steps_with_observation_cue": 7,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 1,
+    "dag_observation_nodes": 5,
+    "requires_observation": false
+   },
+   "038_molybdenum_blue_self_assembly": {
+    "instruction_steps": 5,
+    "steps_recognized": 0,
+    "steps_partial": 2,
+    "steps_unparsed": 3,
+    "clauses": 11,
+    "clauses_recognized": 2,
+    "clauses_unparsed": 9,
+    "instruction_steps_with_observation_cue": 1,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 1,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "039_two_color_luminol_chemiluminescence": {
+    "instruction_steps": 7,
+    "steps_recognized": 0,
+    "steps_partial": 3,
+    "steps_unparsed": 4,
+    "clauses": 18,
+    "clauses_recognized": 3,
+    "clauses_unparsed": 15,
+    "instruction_steps_with_observation_cue": 1,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "040_bell_jar_lung_ventilation": {
+    "instruction_steps": 6,
+    "steps_recognized": 1,
+    "steps_partial": 1,
+    "steps_unparsed": 4,
+    "clauses": 10,
+    "clauses_recognized": 2,
+    "clauses_unparsed": 8,
+    "instruction_steps_with_observation_cue": 2,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 1,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "041_culture_plate_placement_and_retrieval": {
+    "instruction_steps": 10,
+    "steps_recognized": 0,
+    "steps_partial": 3,
+    "steps_unparsed": 7,
+    "clauses": 18,
+    "clauses_recognized": 3,
+    "clauses_unparsed": 15,
+    "instruction_steps_with_observation_cue": 0,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": false
+   },
+   "042_thermal_cycler_loading_and_retrieval": {
+    "instruction_steps": 8,
+    "steps_recognized": 0,
+    "steps_partial": 0,
+    "steps_unparsed": 8,
+    "clauses": 12,
+    "clauses_recognized": 0,
+    "clauses_unparsed": 12,
+    "instruction_steps_with_observation_cue": 1,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": false
+   },
+   "043_iodine_test_for_starch": {
+    "instruction_steps": 10,
+    "steps_recognized": 0,
+    "steps_partial": 0,
+    "steps_unparsed": 10,
+    "clauses": 15,
+    "clauses_recognized": 0,
+    "clauses_unparsed": 15,
+    "instruction_steps_with_observation_cue": 1,
+    "plan_has_observation_step": false,
+    "protoir_observation_ops": 0,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "044_airflow_and_water_uptake_with_a_bubble_potometer": {
+    "instruction_steps": 7,
+    "steps_recognized": 0,
+    "steps_partial": 1,
+    "steps_unparsed": 6,
+    "clauses": 12,
+    "clauses_recognized": 1,
+    "clauses_unparsed": 11,
+    "instruction_steps_with_observation_cue": 3,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 1,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   },
+   "045_anther_and_stigma_under_a_stereo_microscope": {
+    "instruction_steps": 6,
+    "steps_recognized": 0,
+    "steps_partial": 2,
+    "steps_unparsed": 4,
+    "clauses": 13,
+    "clauses_recognized": 3,
+    "clauses_unparsed": 10,
+    "instruction_steps_with_observation_cue": 2,
+    "plan_has_observation_step": true,
+    "protoir_observation_ops": 1,
+    "dag_observation_nodes": 0,
+    "requires_observation": true
+   }
+  }
+ },
+ "autolab_own_evaluation": {
+  "twins": {
+   "source": "examples/twins/*.json",
+   "evaluator": "autolab.rehearsal.twins.baseline.predict_multi_errors",
+   "clean": {
+    "protocols": 24,
+    "execution_success": 24,
+    "observation_success": 24,
+    "verifier_flagged": 0
+   },
+   "single_step_deletions": {
+    "observation_step": {
+     "variants": 25,
+     "gap": 25,
+     "verifier_flagged": 24,
+     "verifier_detection_rate": 0.96
+    },
+    "operation_step": {
+     "variants": 259,
+     "gap": 0,
+     "verifier_flagged": 69,
+     "verifier_detection_rate": 0.2664
+    }
+   },
+   "observation_deletions_not_flagged": [
+    {
+     "protocol": "kinetic_wash_reprobe",
+     "deleted_step": 7,
+     "type": "read"
+    }
+   ]
+  },
+  "rehearsal": {
+   "source": "examples/rehearsal/*.json",
+   "evaluator": "autolab.rehearsal.core.rehearse + verify",
+   "protocols": 6,
+   "approved": 1,
+   "execution_success": 1,
+   "protocols_with_observation_steps": 0,
+   "rows": [
+    {
+     "protocol": "broken_aspirate_empty",
+     "approved": false,
+     "violations": 2,
+     "execution_steps": 4,
+     "execution_met": 2,
+     "observation_steps": 0,
+     "observation_met": 0,
+     "observation_not_evaluated": 0,
+     "execution_success": false,
+     "observation_success": null,
+     "complete_success": false
+    },
+    {
+     "protocol": "broken_mix_contamination",
+     "approved": false,
+     "violations": 1,
+     "execution_steps": 5,
+     "execution_met": 4,
+     "observation_steps": 0,
+     "observation_met": 0,
+     "observation_not_evaluated": 0,
+     "execution_success": false,
+     "observation_success": null,
+     "complete_success": false
+    },
+    {
+     "protocol": "broken_out_of_range",
+     "approved": false,
+     "violations": 2,
+     "execution_steps": 4,
+     "execution_met": 2,
+     "observation_steps": 0,
+     "observation_met": 0,
+     "observation_not_evaluated": 0,
+     "execution_success": false,
+     "observation_success": null,
+     "complete_success": false
+    },
+    {
+     "protocol": "broken_overfill",
+     "approved": false,
+     "violations": 1,
+     "execution_steps": 6,
+     "execution_met": 5,
+     "observation_steps": 0,
+     "observation_met": 0,
+     "observation_not_evaluated": 0,
+     "execution_success": false,
+     "observation_success": null,
+     "complete_success": false
+    },
+    {
+     "protocol": "broken_tip_reuse",
+     "approved": false,
+     "violations": 1,
+     "execution_steps": 6,
+     "execution_met": 5,
+     "observation_steps": 0,
+     "observation_met": 0,
+     "observation_not_evaluated": 0,
+     "execution_success": false,
+     "observation_success": null,
+     "complete_success": false
+    },
+    {
+     "protocol": "good_serial_dilution",
+     "approved": true,
+     "violations": 0,
+     "execution_steps": 43,
+     "execution_met": 43,
+     "observation_steps": 0,
+     "observation_met": 0,
+     "observation_not_evaluated": 0,
+     "execution_success": true,
+     "observation_success": null,
+     "complete_success": true
+    }
+   ]
+  }
+ }
+}

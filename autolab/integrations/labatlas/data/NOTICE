@@ -1,0 +1,28 @@
+LabAtlas-derived data in this directory
+=======================================
+
+criterion_classification.json lists, for each of the 45 LabAtlas tasks, the
+ordered scoring criterion identifiers (the "id" fields of
+tasks/<task>/environment/sim/benchmark.json) and the task directory names from
+LabAtlas. These identifiers come from:
+
+  LabAtlas
+  https://github.com/CSU-JPG/LabAtlas
+  tag v0.1.0, commit 18bf059d4edd5a1cf1ab28050ed727d0aee459bd
+  Copyright 2026 LabAtlas Authors
+  Licensed under the Apache License, Version 2.0
+
+A copy of that license is in LICENSE-LabAtlas-Apache-2.0.txt. LabAtlas ships no
+NOTICE file at that commit.
+
+Modifications: only the criterion identifiers and task directory names are
+reproduced. The evidence-type labels and rationales in
+criterion_classification.json were written in the auto-lab repository; they are
+not official LabAtlas labels. No LabAtlas source code, scenes, assets,
+instructions, criterion descriptions or trial files are included.
+
+The aggregate numbers in results/labatlas_execution_evidence.json and
+results/labatlas_execution_evidence.md were computed from the published LabAtlas
+trial results in the Hugging Face dataset CSU-JPG/LabAtlas, revision
+6b4503aded38d77d74878a496420d48ccc308f78 (Apache-2.0). The per-trial files are
+not redistributed here.
