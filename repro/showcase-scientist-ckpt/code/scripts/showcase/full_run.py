@@ -96,6 +96,14 @@ class Full:
                "--kl-coef", str(g["kl_coef"]), "--temperature", str(g["temperature"]), "--micro-batch-size", str(g["micro_batch_size"]),
                "--resample-rounds", str(g["resample_rounds"]), "--seed", str(seed), "--engine", self.engine,
                "--lr", str(g["lr_lora"] if self.mode == "lora" else g["lr_full"])]
+        if "vllm_gpu_mem" in g:
+            cmd += ["--vllm-gpu-mem", str(g["vllm_gpu_mem"])]
+        if "rollout_max_context" in g:
+            cmd += ["--rollout-max-context", str(g["rollout_max_context"])]
+        if "rollout_batch_tokens" in g:
+            cmd += ["--rollout-batch-tokens", str(g["rollout_batch_tokens"])]
+        if g.get("gradient_checkpointing"):
+            cmd.append("--gradient-checkpointing")
         if self.mode == "lora":
             cmd += ["--lora", "--init-adapter", str(self.out / "sft" / "adapter")]
         return cmd + (extra or [])
@@ -111,7 +119,10 @@ class Full:
         cmd = [self.py, f"{S}/train_sft.py", "--model", self.cfg["model"], "--data", self.cfg["data"], "--skills", *self.skills,
                "--out", str(self.out / "sft"), "--steps", str(c["steps"]), "--batch-size", str(c["batch_size"]),
                "--micro-batch-size", str(c["micro_batch_size"]), "--max-length", str(c["max_length"]),
-               "--seed", str(self.cfg.get("seed", 0)), "--nvtx", "--lr", str(c["lr_lora"] if self.mode == "lora" else c["lr_full"])]
+               "--seed", str(self.cfg.get("seed", 0)), "--nvtx", "--lr", str(c["lr_lora"] if self.mode == "lora" else c["lr_full"]),
+               "--warmup-ratio", str(c.get("warmup_ratio", 0.05)),
+               "--lr-schedule", str(c.get("lr_schedule", "cosine")),
+               "--max-grad-norm", str(c.get("max_grad_norm", 1.0))]
         if c.get("n_per_skill"):
             cmd += ["--n-per-skill", str(c["n_per_skill"])]
         if c.get("gradient_checkpointing"):

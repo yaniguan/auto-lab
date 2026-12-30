@@ -2,7 +2,7 @@
 # Sized so that a no-go, including the base and larger-model baselines, costs well under $15 on an
 # H100 SXM 80GB ($4.89/h); see docs/showcase/COST_PLAN.md for the estimate (labeled as such).
 # Every stage writes results/showcase/stages/<stage>.done or .failed (run_lambda.sh).
-model: Qwen/Qwen3-1.7B
+model: Qwen/Qwen3-4B
 skills: [protocol, recovery, design]
 data: data/showcase
 out: runs/showcase/pilot
@@ -28,12 +28,16 @@ larger_baselines:                           # stage large_baselines (greedy, sub
 
 sft:                                        # stage pilot_sft (LoRA first; pilot_sft_full only if LoRA misses the gate)
   mode: lora
+  full_fallback: false                    # Qwen3-4B full fine-tuning exceeds H100 memory; keep the LoRA result
   lora_r: 64
   lora_alpha: 128
   lr_lora: 2.0e-4
-  lr_full: 1.0e-5
-  n_per_skill: 800
-  steps: 120                                # 1,920 examples, about 6M tokens
+  lr_full: 2.0e-5
+  warmup_ratio: 0.05
+  lr_schedule: cosine
+  max_grad_norm: 1.0
+  n_per_skill: 4000
+  steps: 450                                # 7,200 examples (2,400/skill) with cosine LR and length-sorted micro-batches
   batch_size: 16
   micro_batch_size: 2
   max_length: 8192                          # recovery: prompt p99 5.1k + reference p99 1.6k Qwen tokens
@@ -55,7 +59,11 @@ grpo:                                       # stage pilot_grpo: throughput and s
   lr_full: 1.0e-6
   kl_coef: 0.01
   temperature: 1.0
-  micro_batch_size: 2
+  micro_batch_size: 1
+  gradient_checkpointing: true
+  vllm_gpu_mem: 0.28                      # 80 GB H100: 4B weights plus KV cache, shared with policy and reference
+  rollout_max_context: 8192               # longest train_grpo prompt 5,396 + completion budget 2,208
+  rollout_batch_tokens: 16384
   resample_rounds: 2
 
 gates:                                      # per skill; only passing skills go to the full run

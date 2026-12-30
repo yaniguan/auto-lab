@@ -1,5 +1,19 @@
 {
-  "Qwen/Qwen3-1.7B": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
-  "Qwen/Qwen3-8B": "b968826d9c46dd6066d109eabc6255188de91218",
-  "Qwen/Qwen2.5-7B-Instruct": "a09a35458c702b33eeacc393d103063234e8bc28"
+  "models": [
+    {
+      "repo": "Qwen/Qwen3-4B",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "role": "Primary trainable scientist base model (4B retry, commit 4c614ef)"
+    },
+    {
+      "repo": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "role": "Larger-model baseline (pilot.yaml larger_baselines.models)"
+    },
+    {
+      "repo": "Qwen/Qwen2.5-7B-Instruct",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "role": "Optional larger-model baseline (pilot.yaml larger_baselines.optional_models)"
+    }
+  ]
 }

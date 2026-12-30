@@ -1,11 +1,12 @@
-# Final H100 Results: Pending
+# Pending Final Reference Results
 
-As of 2026-12-30, the H100 SXM5 showcase run (commit 85e6693c8a9ef441a23cbf258941c41e90f1117c, branch feat/autolab-scientist-checkpoints) is actively executing in the pilot_sft stage on 1x NVIDIA H100 80GB HBM3.
+The live H100 SXM 80GB 4B retry (`labbench-posttrain@4c614ef`, `Qwen/Qwen3-4B`, `pilot_cap_usd=35`, `total_cap_usd=100`) is currently running `pilot_sft` (`$13.86` cumulative spend as of 2026-12-30 14:48 PST).
 
-Everything needed to reproduce the run identically is already captured here:
-- Exact MIT code snapshot (code/)
-- Exact YAML configs (configs/pilot.yaml, configs/full.yaml)
-- Exact Python package lockfile and hardware spec (env/requirements-lock.txt, env/pip_freeze_and_hardware.txt)
-- Exact dataset sha256 checksums (reference/dataset_sha256.txt), dataset manifest (reference/dataset_manifest.json), deterministic generator (code/scripts/showcase/build_datasets.py), and prebuilt archive showcase_data_v1.tgz on GitHub Release repro-gpu-v1.
+Snapshot contents included now:
+- Vendored MIT code from `labbench-posttrain@4c614ef38f5030664ea0c41510e34342711db7fc` (`feat/autolab-scientist-checkpoints`)
+- `configs/pilot.yaml` and `configs/full.yaml` (Qwen3-4B LoRA SFT + GRPO)
+- `configs/hf_revisions.json` pinning `Qwen/Qwen3-4B@1cfa9a7`, `Qwen/Qwen3-8B@b968826`, and `Qwen/Qwen2.5-7B-Instruct@a09a354`
+- `env/requirements-lock.txt` and `reference/pip_freeze_and_hardware.txt`
+- `reference/dataset_sha256.txt` matching `showcase_data_v1.tgz` on Release `repro-gpu-v1`
 
-Once the H100 run completes, place final summary JSONs and evaluation tables in this reference/ directory and extend verify.py with the final metric tolerances.
+Final pilot/full SFT and GRPO metrics will be added once the live H100 run completes.

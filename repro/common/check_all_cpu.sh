@@ -6,9 +6,8 @@
 #
 # Runs, in order:
 #   1. bash -n on every .sh file and a byte-compile of every .py file in repro/
-#   2. <job>/check_cpu.py for all six jobs (checksums, vendored-code syntax, headline numbers
-#      recomputed from reference/, verify.py self-test, run.sh --dry-run; the showcase check also
-#      rebuilds one dataset split and compares it with the recorded sha256)
+#   2. <job>/check_cpu.py for all 10 packaged jobs (checksums, vendored-code syntax, headline numbers
+#      recomputed from reference/, verify.py self-test, run.sh --dry-run)
 #   3. common/scan_secrets.py (secrets, IPs, instance IDs, private paths, e-mails, AI-tool mentions,
 #      non-English text, files over 5 MB, forbidden binary types)
 # Exits 0 only if every step passes.
@@ -19,7 +18,18 @@ PY="${PYTHON:-python3}"
 export REPRO_OFFLINE=1
 export PYTHONDONTWRITEBYTECODE=1
 
-JOBS=(a1-labatlas-setup a2-labatlas-oracle-replay a3-labdojo-qwen3-lora b1-wignerflow-rescoring b11-gdpo-trajectory showcase-scientist-ckpt ouroboros-ocsr-steerable ylm-equivariant-v0)
+JOBS=(
+  a1-labatlas-setup
+  a2-labatlas-oracle-replay
+  a3-labdojo-qwen3-lora
+  b1-wignerflow-rescoring
+  b11-gdpo-trajectory
+  showcase-scientist-ckpt
+  ouroboros-ocsr-steerable
+  ylm-equivariant-v0
+  twinstep-protocol-packing
+  lab-ears-wlp-scibert
+)
 declare -A RESULT
 FAIL=0
 

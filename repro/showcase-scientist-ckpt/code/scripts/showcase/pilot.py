@@ -107,7 +107,10 @@ class Pilot:
                "--out", str(self.sft_dir(mode)), "--n-per-skill", str(c["n_per_skill"]), "--steps", str(c["steps"]),
                "--batch-size", str(c["batch_size"]), "--micro-batch-size", str(c["micro_batch_size"]),
                "--max-length", str(c["max_length"]), "--seed", str(self.cfg.get("seed", 0)), "--nvtx",
-               "--lr", str(c["lr_lora"] if mode == "lora" else c["lr_full"])]
+               "--lr", str(c["lr_lora"] if mode == "lora" else c["lr_full"]),
+               "--warmup-ratio", str(c.get("warmup_ratio", 0.05)),
+               "--lr-schedule", str(c.get("lr_schedule", "cosine")),
+               "--max-grad-norm", str(c.get("max_grad_norm", 1.0))]
         if c.get("gradient_checkpointing"):
             cmd.append("--gradient-checkpointing")
         if mode == "lora":
@@ -163,6 +166,13 @@ class Pilot:
     def pilot_sft_full(self) -> int:
         """Full fine-tuning fallback, only when the LoRA pilot misses the SFT gate on some skill."""
         first = _read(self.res / "sft_gate.json")
+        if self.cfg["sft"]["mode"] == "lora" and not self.cfg["sft"].get("full_fallback", True):
+            gate = first.get("skills", {})
+            if not self.dry:
+                _write(self.res / "sft_choice.json", {"mode": "lora", "gate": gate,
+                       "lora_passing": sum(v["pass"] for v in gate.values()), "full_fallback": "disabled"})
+            print("pilot_sft_full: disabled in config; keeping the LoRA checkpoint", flush=True)
+            return 0
         if self.cfg["sft"]["mode"] != "lora" or (first and all(v["pass"] for v in first["skills"].values())):
             print("pilot_sft_full: not needed", flush=True)
             return 0
@@ -214,6 +224,14 @@ class Pilot:
                "--kl-coef", str(g["kl_coef"]), "--temperature", str(g["temperature"]), "--micro-batch-size", str(g["micro_batch_size"]),
                "--resample-rounds", str(g["resample_rounds"]), "--seed", str(self.cfg.get("seed", 0)), "--engine", self.engine,
                "--lr", str(g["lr_lora"] if ch["mode"] == "lora" else g["lr_full"])]
+        if "vllm_gpu_mem" in g:
+            cmd += ["--vllm-gpu-mem", str(g["vllm_gpu_mem"])]
+        if "rollout_max_context" in g:
+            cmd += ["--rollout-max-context", str(g["rollout_max_context"])]
+        if "rollout_batch_tokens" in g:
+            cmd += ["--rollout-batch-tokens", str(g["rollout_batch_tokens"])]
+        if g.get("gradient_checkpointing"):
+            cmd.append("--gradient-checkpointing")
         if ch["mode"] == "lora":
             cmd += ["--lora", "--init-adapter", f"{ch['dir']}/adapter"]
         rc = self.run(cmd)
