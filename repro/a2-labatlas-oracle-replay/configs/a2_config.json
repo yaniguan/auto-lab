@@ -1,0 +1,8 @@
+{
+  "labatlas_repo": "https://github.com/CSU-JPG/LabAtlas.git",
+  "labatlas_commit": "18bf059d4edd5a1cf1ab28050ed727d0aee459bd",
+  "tasks_planned": 44,
+  "mode": "oracle",
+  "docker_image": "labatlas-isaac:6.2.0",
+  "harbor_version": "0.23.0"
+}

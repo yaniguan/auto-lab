@@ -1,0 +1,7 @@
+torch>=2.4
+e3nn>=0.5
+numpy
+scipy
+h5py
+pyyaml
+matplotlib

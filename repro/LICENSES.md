@@ -1,0 +1,18 @@
+# Licenses and Redistribution Policy
+
+`yaniguan/auto-lab` is published under the **MIT License**. To keep this repository cleanly distributable under MIT, **no non-commercial (NC), share-alike (SA), or proprietary third-party code or data is vendored in `repro/`**.
+
+| Component | Used By | License | Distribution Method | Notes / Restrictions |
+|---|---|---|---|---|
+| `yaniguan/auto-lab` scripts & helpers | All jobs | MIT | Vendored in `repro/` | Author's own code |
+| `yaniguan/labbench-posttrain` code | A3, B11, Showcase | MIT | Vendored in `<job>/code/` | Exact commit snapshots preserved with original `LICENSE` |
+| `yaniguan/WignerFlow` code | B1 | Apache-2.0 | Vendored in `b1-wignerflow-rescoring/code/` | Exact commit `7ef3d9a` preserved with original `LICENSE` |
+| `CSU-JPG/LabAtlas` | A1, A2 | Apache-2.0 | Pinned & auto-cloned by `run.sh` | Commit `18bf059`; not vendored due to size (228 MB) |
+| `labatlas-isaac:6.2.0` | A1, A2 | NVIDIA Isaac Sim License | External Docker image | Cannot redistribute; user builds/pulls via LabAtlas setup |
+| `LabDojo/LabDojo` | A3 | PolyForm Noncommercial 1.0.0 (code); CC BY-NC 4.0 (docs/3D assets) | Pinned & auto-cloned by `run.sh` | **Never vendored**; non-commercial use only; commit `840ac36` |
+| `BioProBench` JSON splits | B11 | CC BY-NC 4.0 | Pinned & auto-fetched via `data_manifest.json` | **Never vendored**; non-commercial use only |
+| `labbench-posttrain/data/v0/tasks/sft_*.jsonl` | B11 | Mixed open-science (includes CC-BY-SA-4.0 ORD, CC-BY-SA-3.0 ChEMBL) | Pinned & auto-fetched via `data_manifest.json` | **Never vendored**; preserves `DATA_LICENSES.md` attribution |
+| `Qwen/Qwen3-1.7B` | A3, B11 | Apache-2.0 | Downloaded from Hugging Face on demand | Base model weights |
+| `showcase_data_v1.tgz` | Showcase | MIT | GitHub Release `repro-gpu-v1` + deterministic generator | Procedurally generated; zero third-party records |
+| `b11_checkpoints.tar.gz` | B11 | Research artifact (trained on CC BY-NC / CC-BY-SA data) | GitHub Release `repro-gpu-v1` | Treat as non-commercial research weights |
+| `wignerflow_b1_ckpts_local.tar.gz` | B1 | Apache-2.0 | GitHub Release `repro-gpu-v1` | Trained only on simulated Lennard-Jones argon MD |

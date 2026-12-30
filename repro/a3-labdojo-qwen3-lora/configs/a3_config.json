@@ -1,0 +1,23 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "train_episode_seeds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "eval_episode_seeds": [
+    2000,
+    2001
+  ],
+  "sft_steps": 200,
+  "grpo_steps": 50,
+  "labdojo_commit": "840ac363757a082421c2ea2e1c584ecc3aaf1286"
+}

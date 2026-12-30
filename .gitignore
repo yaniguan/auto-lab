@@ -14,3 +14,10 @@ lean/.lake/
 Thumbs.db
 .ruff_cache/
 lean/ProtoIRInstances/
+
+# Reproducibility bundle runtime scratch directories
+repro/**/.venv/
+repro/**/runs/
+repro/**/work/
+repro/**/downloads/
+repro/**/.cache/

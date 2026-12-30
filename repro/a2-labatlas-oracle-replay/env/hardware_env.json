@@ -1,0 +1,9 @@
+{
+  "gpu": "1x NVIDIA RTX A6000 (48 GB VRAM)",
+  "os": "Ubuntu 22.04 LTS x86_64",
+  "nvidia_driver": "580.105.08",
+  "docker_image": "labatlas-isaac:6.2.0",
+  "harbor_version": "0.23.0",
+  "wall_hours": 7.48,
+  "estimated_cost_usd": 8.2
+}
