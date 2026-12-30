@@ -31,12 +31,14 @@ def main() -> int:
         return f"44/44 scored, 36 at 1.0, mean={s['mean_reward_scored']}"
     rep.check("reference_metrics", check_ref)
     def check_sitecustomize():
-        sys.path.insert(0, str(JOB_DIR / "code"))
-        import sitecustomize_a2 as sc
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("a2_sitecustomize", JOB_DIR / "code" / "sitecustomize.py")
+        sc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sc)
         if not callable(getattr(sc, "_annotate", None)):
-            raise rl.CheckFailure("_annotate is not defined/callable in sitecustomize_a2.py")
+            raise rl.CheckFailure("_annotate is not defined/callable in sitecustomize.py")
         sc._annotate(None)
-        return "sitecustomize_a2._annotate defined and safe"
+        return "sitecustomize._annotate defined and safe"
     rep.check("sitecustomize_fix", check_sitecustomize)
     def perturb(d: Path) -> None:
         p = d / "a2_summary.json"

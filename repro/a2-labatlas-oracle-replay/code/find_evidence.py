@@ -1,28 +1,38 @@
 #!/usr/bin/env python3
-"""Locate Harbor reward/evidence files across both flat and nested trial layouts."""
+"""Locate LabAtlas/Harbor scoring_evidence.json or reward.txt across nested trial layouts."""
 from __future__ import annotations
 import argparse, json
 from pathlib import Path
 
 
+def _extract_task_id(path: Path) -> str | None:
+    for part in reversed(path.parts):
+        for tok in part.replace("-", "_").split("_"):
+            if tok.isdigit() and len(tok) == 3:
+                return tok
+    return None
+
+
 def find_task_rewards(output_dir: Path) -> dict[str, dict]:
     results: dict[str, dict] = {}
-    for reward_file in sorted(output_dir.rglob("reward.txt")):
-        raw = reward_file.read_text(encoding="utf-8", errors="replace").strip()
+    for ev_file in sorted(output_dir.rglob("scoring_evidence.json")):
         try:
-            val = float(raw)
+            d = json.loads(ev_file.read_text(encoding="utf-8", errors="replace"))
+            val = float(d.get("reward", d.get("score", 0.0)))
+        except Exception:
+            continue
+        tid = _extract_task_id(ev_file)
+        if tid:
+            results[tid] = {"reward": val, "path": str(ev_file.relative_to(output_dir))}
+    for reward_file in sorted(output_dir.rglob("reward.txt")):
+        tid = _extract_task_id(reward_file)
+        if not tid or tid in results:
+            continue
+        try:
+            val = float(reward_file.read_text(encoding="utf-8", errors="replace").strip())
         except ValueError:
             continue
-        task_id = None
-        for part in reversed(reward_file.parts):
-            for tok in part.replace("-", "_").split("_"):
-                if tok.isdigit() and len(tok) == 3:
-                    task_id = tok
-                    break
-            if task_id:
-                break
-        if task_id:
-            results[task_id] = {"reward": val, "path": str(reward_file.relative_to(output_dir))}
+        results[tid] = {"reward": val, "path": str(reward_file.relative_to(output_dir))}
     return results
 
 

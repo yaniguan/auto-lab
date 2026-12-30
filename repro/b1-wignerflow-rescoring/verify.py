@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Compare a fresh B1 WignerFlow rescoring run against reference/b1_summary.json."""
+"""Compare a fresh B1 WignerFlow rescoring run against reference/b1_summary.json.
+
+Supports --mode full (default, checks >=17/24 rows + 3 headline priority rows, requires --inputs-tar)
+and --mode public (checks the 2 publicly reproducible cpu_reduced rows without private inputs).
+"""
 from __future__ import annotations
 import argparse, sys
 from pathlib import Path
@@ -12,10 +16,22 @@ import repro_lib as rl
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-dir", required=True, type=Path)
+    ap.add_argument("--mode", choices=["full", "public"], default="full")
     args = ap.parse_args()
     ref = rl.load_json(JOB_DIR / "reference" / "b1_summary.json")
     got = rl.load_json(args.run_dir / "b1_summary.json")
-    rep = rl.Report("b1-wignerflow-rescoring:verify")
+    rep = rl.Report(f"b1-wignerflow-rescoring:verify({args.mode})")
+
+    if args.mode == "public":
+        def check_public():
+            comp = set(got.get("completed", []))
+            need = ["cpu_reduced/v0", "cpu_reduced/v1"]
+            missing = [r for r in need if r not in comp]
+            if missing:
+                raise rl.CheckFailure(f"missing public rows: {missing}")
+            return "public rows cpu_reduced/v0 and cpu_reduced/v1 completed"
+        rep.check("public_rows", check_public)
+        return rep.finish()
 
     def check_completed():
         c = int(got.get("completed_count", 0))

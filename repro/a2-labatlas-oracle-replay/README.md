@@ -20,5 +20,5 @@ Runs the complete 44-task LabAtlas oracle replay suite inside NVIDIA Isaac Sim 6
     python3 repro/a2-labatlas-oracle-replay/verify.py --run-dir repro/a2-labatlas-oracle-replay/runs/repro
 
 ## Known Gaps and Differences from Original Run
-1. **Nsight Systems capture crash fixed**: In the original A2 run, optional Nsight capture failed with NameError (name '_annotate' is not defined) in sitecustomize_a2.py. code/sitecustomize_a2.py defines _annotate() cleanly with safe ctypes NVTX loading and try/except guards, and is verified by check_cpu.py.
+1. **Nsight Systems capture crash fixed**: In the original A2 run, optional Nsight capture failed with NameError (name '_annotate' is not defined) in sitecustomize.py. code/sitecustomize.py defines _annotate() cleanly with safe ctypes NVTX loading and try/except guards, and is verified by check_cpu.py.
 2. **Evidence lookup**: Uses code/find_evidence.py (same fix as Job A1).

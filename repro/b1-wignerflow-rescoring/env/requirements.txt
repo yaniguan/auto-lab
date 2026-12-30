@@ -1,7 +1,7 @@
-torch>=2.4
-e3nn>=0.5
-numpy
-scipy
-h5py
-pyyaml
-matplotlib
+torch==2.11.0
+e3nn==0.6.0
+numpy==2.6.0
+scipy==1.18.1
+h5py==3.13.0
+pyyaml==6.0.5
+matplotlib==3.10.1

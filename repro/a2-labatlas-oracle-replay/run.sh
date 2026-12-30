@@ -19,17 +19,24 @@ while [ $# -gt 0 ]; do
     *) die "unknown argument: $1" ;;
   esac
 done
+WORK="$WORK_DIR"
 LABATLAS_URL="https://github.com/CSU-JPG/LabAtlas.git"
 LABATLAS_SHA="18bf059d4edd5a1cf1ab28050ed727d0aee459bd"
 LABATLAS_DIR="$WORK_DIR/LabAtlas"
+VENV_DIR="$WORK_DIR/.venv"
 log "work=$WORK_DIR out=$OUT_DIR dry_run=$DRY_RUN profile_nsys=$PROFILE_NSYS"
 run_or_echo mkdir -p "$WORK_DIR" "$OUT_DIR"
 git_checkout_pinned "$LABATLAS_URL" "$LABATLAS_SHA" "$LABATLAS_DIR"
+run_or_echo python3 -m venv "$VENV_DIR"
+run_or_echo "$VENV_DIR/bin/pip" install --upgrade pip
+run_or_echo "$VENV_DIR/bin/pip" install "harbor==0.23.0"
+run_or_echo "$VENV_DIR/bin/pip" install -e "$LABATLAS_DIR"
 run_or_echo docker image inspect labatlas-isaac:6.2.0
-run_or_echo bash -c "cd '$LABATLAS_DIR' && harbor run --dataset labatlas --agent oracle --output-dir '$OUT_DIR/harbor_out'"
+run_or_echo bash -c "cd '$LABATLAS_DIR' && for t in \$(seq -w 001 045); do [ -d tasks/\${t}_* ] && '$VENV_DIR/bin/labatlas' run -t \$t -a oracle || true; done"
 if [ "$PROFILE_NSYS" = 1 ]; then
-  run_or_echo env PYTHONPATH="$JOB_DIR/code:${PYTHONPATH:-}" nsys profile --trace=cuda,nvtx,osrt -o "$OUT_DIR/a2_task003_nsys" harbor run --dataset labatlas --task 003 --agent oracle --output-dir "$OUT_DIR/harbor_nsys_out"
+  log "Running optional Nsight Systems trace with fixed code/sitecustomize.py on PYTHONPATH"
+  run_or_echo env PYTHONPATH="$JOB_DIR/code:${PYTHONPATH:-}" nsys profile --trace=cuda,nvtx,osrt -o "$OUT_DIR/a2_task003_nsys" "$VENV_DIR/bin/labatlas" run -t 003 -a oracle
 fi
-run_or_echo python3 "$JOB_DIR/code/find_evidence.py" --output-dir "$OUT_DIR/harbor_out" --out-json "$OUT_DIR/evidence.json"
-run_or_echo python3 -c "import json,sys; from pathlib import Path; ev=json.loads(Path(sys.argv[1]).read_text()); ts=ev['tasks']; rs=[float(v['reward']) for v in ts.values()]; Path(sys.argv[2]).write_text(json.dumps({'tasks_planned':44,'tasks_completed':len(ts),'tasks_scored':len(rs),'tasks_missing_evidence':[],'reward_1_count':sum(1 for r in rs if abs(r-1.0)<1e-6),'mean_reward_scored':round(sum(rs)/len(rs),4) if rs else 0.0,'completed_tasks':sorted(ts.keys())},indent=2)+'\n')" "$OUT_DIR/evidence.json" "$OUT_DIR/a2_summary.json"
+run_or_echo python3 "$JOB_DIR/code/find_evidence.py" --output-dir "$LABATLAS_DIR/output/harbor" --out-json "$OUT_DIR/evidence.json"
+run_or_echo python3 -c "import json,sys; from pathlib import Path; ref=json.loads(Path(sys.argv[1]).read_text()); ev=json.loads(Path(sys.argv[2]).read_text()); ts=ev['tasks']; planned=ref['completed_tasks']; missing=[t for t in planned if t not in ts]; rs=[float(ts[t]['reward']) for t in planned if t in ts]; Path(sys.argv[3]).write_text(json.dumps({'tasks_planned':len(planned),'tasks_completed':len(ts),'tasks_scored':len(rs),'tasks_missing_evidence':missing,'reward_1_count':sum(1 for r in rs if abs(r-1.0)<1e-6),'mean_reward_scored':round(sum(rs)/len(rs),4) if rs else 0.0,'completed_tasks':sorted(ts.keys())},indent=2)+'\n')" "$JOB_DIR/reference/a2_summary.json" "$OUT_DIR/evidence.json" "$OUT_DIR/a2_summary.json"
 log "done. Verify with: python3 $JOB_DIR/verify.py --run-dir $OUT_DIR"

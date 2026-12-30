@@ -19,24 +19,30 @@ while [ $# -gt 0 ]; do
     *) die "unknown argument: $1" ;;
   esac
 done
-SRC_WORK="$WORK_DIR/src"
-VENV_DIR="$WORK_DIR/.venv"
 WORK="$WORK_DIR"
+SRC_WORK="$WORK_DIR/src"
+MODEL_DIR="$WORK_DIR/hf_models/Qwen3-1.7B"
+QWEN_REV="70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+VENV_DIR="$WORK_DIR/.venv"
 log "work=$WORK_DIR out=$OUT_DIR dry_run=$DRY_RUN build_data=$BUILD_DATA"
 run_or_echo mkdir -p "$WORK_DIR" "$OUT_DIR"
 run_or_echo rm -rf "$SRC_WORK"
 run_or_echo cp -a "$JOB_DIR/code" "$SRC_WORK"
 run_or_echo mkdir -p "$SRC_WORK/configs/showcase"
-run_or_echo cp -a "$JOB_DIR/configs/"* "$SRC_WORK/configs/showcase/"
+run_or_echo cp -a "$JOB_DIR/configs/"*.yaml "$SRC_WORK/configs/showcase/"
 run_or_echo python3 -m venv "$VENV_DIR"
 run_or_echo "$VENV_DIR/bin/pip" install --upgrade pip
 run_or_echo "$VENV_DIR/bin/pip" install -r "$JOB_DIR/env/requirements-lock.txt"
+run_or_echo "$VENV_DIR/bin/python" "$REPRO_DIR/common/fetch_hf_snapshot.py" --repo Qwen/Qwen3-1.7B --revision "$QWEN_REV" --dest "$MODEL_DIR"
+run_or_echo sed -i "s|model: Qwen/Qwen3-1.7B|model: $MODEL_DIR|g" "$SRC_WORK/configs/showcase/pilot.yaml" "$SRC_WORK/configs/showcase/full.yaml"
 if [ "$BUILD_DATA" = 1 ]; then
   log "Regenerating MIT synthetic showcase datasets deterministically via build_datasets.py"
   run_or_echo env PYTHONPATH="$SRC_WORK/src:$SRC_WORK:${PYTHONPATH:-}" "$VENV_DIR/bin/python" "$SRC_WORK/scripts/showcase/build_datasets.py" --out "$SRC_WORK/data/showcase"
 else
   fetch_release showcase_data_v1.tgz "$SRC_WORK"
 fi
-run_or_echo bash -c "cd '$SRC_WORK' && (sha256sum -c '$JOB_DIR/reference/dataset_sha256.txt')"
-run_or_echo bash -c "cd '$SRC_WORK' && VENV='$VENV_DIR' OUT_ROOT='$OUT_DIR' bash scripts/showcase/run_lambda.sh"
+run_or_echo bash -c "cd '$SRC_WORK' && sha256sum -c '$JOB_DIR/reference/dataset_sha256.txt'"
+run_or_echo bash -c "cd '$SRC_WORK' && BUDGET_USD=94 VENV='$VENV_DIR' bash scripts/showcase/run_lambda.sh"
+run_or_echo cp "$SRC_WORK/data/showcase/manifest.json" "$OUT_DIR/dataset_manifest.json"
+run_or_echo bash -c "[ -d '$SRC_WORK/results/showcase' ] && cp -a '$SRC_WORK/results/showcase/.' '$OUT_DIR/' || true"
 log "done. Verify with: python3 $JOB_DIR/verify.py --run-dir $OUT_DIR"

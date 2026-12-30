@@ -20,21 +20,20 @@ def main() -> int:
         pm = w.get("presets", {}).get("param-matched", {})
         if pm.get("version") != "v0.2.0-mit" or pm.get("license") != "MIT":
             raise rl.CheckFailure("param-matched preset missing MIT v0.2.0-mit metadata")
-        eq = rl.load_json(JOB_DIR / "reference" / "equivariance.json")
-        if "results" not in eq:
-            raise rl.CheckFailure("equivariance.json missing results")
-        return f"MIT v0.2.0-mit preset ({len(pm.get('files', []))} files) + equivariance report verified"
+        s = rl.load_json(JOB_DIR / "reference" / "param_matched_summary.json")
+        arms = s.get("arms", {})
+        for arm in ("A", "B", "C", "Cplus"):
+            if arm not in arms:
+                raise rl.CheckFailure(f"missing arm {arm} in param_matched_summary.json")
+        return f"MIT v0.2.0-mit preset ({len(pm.get('files', []))} files) + param_matched_summary.json verified"
     rep.check("reference_metrics", check_ref)
 
     def perturb(d: Path) -> None:
-        p = d / "C-selected-report.json"
+        p = d / "param_matched_summary.json"
         obj = json.loads(p.read_text())
-        for k, v in list(obj.items()):
-            if isinstance(v, (int, float)):
-                obj[k] = float(v) + 99.0
-                break
-        else:
-            obj["_perturbed"] = True
+        sw = obj["arms"]["C"]["sweep_24_angles"]
+        key = "all_24_mean_exact" if "all_24_mean_exact" in sw else "upright_0_exact"
+        sw[key]["mean"] = 0.01
         p.write_text(json.dumps(obj, indent=2) + "\n")
     rep.check("verify_selftest", lambda: rl.run_verify_selftest(JOB_DIR, JOB_DIR / "reference", perturb))
     rep.check("dry_run", lambda: rl.run_dry_run(JOB_DIR))

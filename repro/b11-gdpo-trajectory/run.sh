@@ -21,6 +21,8 @@ while [ $# -gt 0 ]; do
 done
 WORK="$WORK_DIR"
 SRC_WORK="$WORK_DIR/src"
+MODEL_DIR="$WORK_DIR/hf_models/Qwen3-1.7B"
+QWEN_REV="70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
 VENV_DIR="$WORK_DIR/.venv"
 log "work=$WORK_DIR out=$OUT_DIR dry_run=$DRY_RUN apply_pr107=$APPLY_PR107"
 run_or_echo mkdir -p "$WORK_DIR" "$OUT_DIR"
@@ -35,6 +37,6 @@ run_or_echo python3 "$REPRO_DIR/common/fetch_pinned_files.py" --manifest "$JOB_D
 run_or_echo python3 -m venv "$VENV_DIR"
 run_or_echo "$VENV_DIR/bin/pip" install --upgrade pip
 run_or_echo "$VENV_DIR/bin/pip" install -r "$JOB_DIR/env/requirements.txt"
-run_or_echo env PYTHONPATH="$SRC_WORK:${PYTHONPATH:-}" "$VENV_DIR/bin/python" "$SRC_WORK/scripts/posttrain/run_interleaved_varlen_operator_gpu.py" --model Qwen/Qwen3-1.7B --seeds 0 1 2 --eval-max-new-tokens 1792 --out-dir "$OUT_DIR"
-log "Optional: fetch the 9 original checkpoints for re-scoring verification with: python3 $REPRO_DIR/common/fetch_release_asset.py b11_checkpoints.tar.gz --dest $WORK_DIR --extract $WORK_DIR/ckpts"
+run_or_echo "$VENV_DIR/bin/python" "$REPRO_DIR/common/fetch_hf_snapshot.py" --repo Qwen/Qwen3-1.7B --revision "$QWEN_REV" --dest "$MODEL_DIR"
+run_or_echo env PYTHONPATH="$SRC_WORK:${PYTHONPATH:-}" "$VENV_DIR/bin/python" "$SRC_WORK/scripts/posttrain/run_interleaved_varlen_operator_gpu.py" --model-name "$MODEL_DIR" --seeds 0 1 2 --eval-max-new-tokens 1792 --checkpoint-root "$OUT_DIR/checkpoints" --out-dir "$OUT_DIR"
 log "done. Verify with: python3 $JOB_DIR/verify.py --run-dir $OUT_DIR"

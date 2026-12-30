@@ -28,14 +28,21 @@ run_or_echo rm -rf "$SRC_WORK"
 run_or_echo cp -a "$JOB_DIR/code" "$SRC_WORK"
 log "Fetching public Apache-2.0 checkpoints (argon_flow_v0.pt, argon_flow_v1_cpu_reduced.pt) from WignerFlow@7ef3d9a"
 run_or_echo python3 "$REPRO_DIR/common/fetch_pinned_files.py" --manifest "$JOB_DIR/configs/public_ckpts_manifest.json" --dest "$SRC_WORK"
+fetch_release wignerflow_b1_ckpts_local.tar.gz "$WORK_DIR/local_ckpts"
 run_or_echo python3 -m venv "$VENV_DIR"
 run_or_echo "$VENV_DIR/bin/pip" install --upgrade pip
 run_or_echo "$VENV_DIR/bin/pip" install -r "$JOB_DIR/env/requirements.txt"
 run_or_echo "$VENV_DIR/bin/pip" install --no-deps -e "$SRC_WORK"
 if [ -n "$INPUTS_TAR" ]; then
+  log "Full 17/24-row rescoring using $INPUTS_TAR via scripts/rescore_r109.py"
   run_or_echo tar xf "$INPUTS_TAR" -C "$SRC_WORK"
+  run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/rescore_r109.py --results_dir results/argon --emit '$OUT_DIR/rescore_manifest.json'"
+  run_or_echo python3 -c "import json,sys; from pathlib import Path; m=json.loads(Path(sys.argv[1]).read_text()); rows=[r['id'] for r in m.get('rows',[])]; Path(sys.argv[2]).write_text(json.dumps({'mode':'full','completed_count':len(rows),'total_count':24,'completed':rows},indent=2)+'\n')" "$OUT_DIR/rescore_manifest.json" "$OUT_DIR/b1_summary.json"
 else
-  log "Note: pass --inputs-tar wf_b1_inputs.tar to rescore all 17/24 historical rows; without it, public checkpoints cover cpu_reduced/v0, cpu_reduced/v1, and B_S3a_seed1/eval_step10000_cpu_3x1000."
+  log "Public-checkpoint mode: generating argon_cpu_reduced data via scripts/gen_data.py and evaluating cpu_reduced/v0 and cpu_reduced/v1"
+  run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/gen_data.py --config configs/argon_cpu_reduced.yaml --out data/argon_cpu_reduced"
+  run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/evaluate.py --ckpt checkpoints/argon_flow_v0.pt --data_dir data/argon_cpu_reduced --device cpu --steps 1000 --starts 1 --seeds 1 --out '$OUT_DIR/cpu_reduced_v0'"
+  run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/evaluate.py --ckpt checkpoints/argon_flow_v1_cpu_reduced.pt --data_dir data/argon_cpu_reduced --device cpu --steps 1000 --starts 1 --seeds 1 --out '$OUT_DIR/cpu_reduced_v1'"
+  run_or_echo python3 -c "import json,sys; from pathlib import Path; Path(sys.argv[1]).write_text(json.dumps({'mode':'public','completed_count':2,'total_count':24,'completed':['cpu_reduced/v0','cpu_reduced/v1']},indent=2)+'\n')" "$OUT_DIR/b1_summary.json"
 fi
-run_or_echo "$VENV_DIR/bin/python" "$SRC_WORK/scripts/evaluate.py" --help
-log "done. Verify with: python3 $JOB_DIR/verify.py --run-dir $OUT_DIR"
+log "done. Verify with: python3 $JOB_DIR/verify.py --run-dir $OUT_DIR [--mode public|full]"

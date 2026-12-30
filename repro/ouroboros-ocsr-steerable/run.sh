@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end reproduction of Ouroboros-OCSR parameter-matched steerable CNN (v0.2.0-mit) evaluation & training.
+# End-to-end reproduction of Ouroboros-OCSR parameter-matched C8 steerable CNN (v0.2.0-mit).
 set -euo pipefail
 JOB_NAME="ouroboros-ocsr-steerable"
 JOB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -28,7 +28,7 @@ run_or_echo python3 -m venv "$VENV_DIR"
 run_or_echo "$VENV_DIR/bin/pip" install --upgrade pip
 run_or_echo "$VENV_DIR/bin/pip" install -r "$JOB_DIR/env/requirements.txt"
 run_or_echo "$VENV_DIR/bin/pip" install --no-deps -e "$SRC_WORK"
-log "Fetch MIT parameter-matched weights (v0.2.0-mit) from GitHub Release via ouroboros.weights (SHA-256 verified)"
-run_or_echo env PYTHONPATH="$SRC_WORK:${PYTHONPATH:-}" "$VENV_DIR/bin/python" -c "from ouroboros.weights import ensure_preset; ensure_preset('param-matched')"
-run_or_echo env PYTHONPATH="$SRC_WORK:${PYTHONPATH:-}" "$VENV_DIR/bin/python" "$SRC_WORK/scripts/evaluate.py" --help
+log "Fetch MIT parameter-matched weights (v0.2.0-mit) via python -m ouroboros.weights fetch --preset param-matched"
+run_or_echo env PYTHONPATH="$SRC_WORK:${PYTHONPATH:-}" "$VENV_DIR/bin/python" -m ouroboros.weights fetch --preset param-matched --cache-dir "$WORK_DIR/weights"
+run_or_echo env PYTHONPATH="$SRC_WORK:${PYTHONPATH:-}" "$VENV_DIR/bin/python" "$SRC_WORK/scripts/evaluate.py" --checkpoint "$WORK_DIR/weights/ouroboros-pm-C-pure.pt" --out "$OUT_DIR/param_matched_summary.json"
 log "done. Verify with: python3 $JOB_DIR/verify.py --run-dir $OUT_DIR"

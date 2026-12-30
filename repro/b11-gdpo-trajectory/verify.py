@@ -29,14 +29,18 @@ def main() -> int:
             raise rl.CheckFailure(f"seeds={got.get('seeds')} expected [0, 1, 2]")
         return "seeds=[0, 1, 2]"
 
-    def check_aggregated():
+    def check_metrics():
+        ref_nll = float(ref["base_eval"]["val_trajectory_nll"])
+        got_nll = float(got.get("base_eval", {}).get("val_trajectory_nll", -1.0))
+        if abs(got_nll - ref_nll) > 0.05:
+            raise rl.CheckFailure(f"base val_trajectory_nll={got_nll:.4f} expected {ref_nll:.4f} +/- 0.05")
         if not got.get("aggregated"):
             raise rl.CheckFailure("missing aggregated metrics in summary.json")
-        return f"aggregated keys={len(got['aggregated'])}"
+        return f"base_nll={got_nll:.4f} (ref {ref_nll:.4f}), aggregated arms={len(got['aggregated'])}"
 
     rep.check("split_guard", check_split_guard)
     rep.check("seeds", check_seeds)
-    rep.check("aggregated", check_aggregated)
+    rep.check("metrics", check_metrics)
     return rep.finish()
 
 
