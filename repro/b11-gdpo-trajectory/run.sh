@@ -19,6 +19,7 @@ while [ $# -gt 0 ]; do
     *) die "unknown argument: $1" ;;
   esac
 done
+WORK="$WORK_DIR"
 SRC_WORK="$WORK_DIR/src"
 VENV_DIR="$WORK_DIR/.venv"
 log "work=$WORK_DIR out=$OUT_DIR dry_run=$DRY_RUN apply_pr107=$APPLY_PR107"
@@ -34,6 +35,6 @@ run_or_echo python3 "$REPRO_DIR/common/fetch_pinned_files.py" --manifest "$JOB_D
 run_or_echo python3 -m venv "$VENV_DIR"
 run_or_echo "$VENV_DIR/bin/pip" install --upgrade pip
 run_or_echo "$VENV_DIR/bin/pip" install -r "$JOB_DIR/env/requirements.txt"
-run_or_echo env PYTHONPATH="$SRC_WORK:${PYTHONPATH:-}" "$VENV_DIR/bin/python" "$SRC_WORK/scripts/train_interleaved_operator_gpu.py" --model Qwen/Qwen3-1.7B --seeds 0 1 2 --eval-max-new-tokens 1792 --out-dir "$OUT_DIR"
+run_or_echo env PYTHONPATH="$SRC_WORK:${PYTHONPATH:-}" "$VENV_DIR/bin/python" "$SRC_WORK/scripts/posttrain/run_interleaved_varlen_operator_gpu.py" --model Qwen/Qwen3-1.7B --seeds 0 1 2 --eval-max-new-tokens 1792 --out-dir "$OUT_DIR"
 log "Optional: fetch the 9 original checkpoints for re-scoring verification with: python3 $REPRO_DIR/common/fetch_release_asset.py b11_checkpoints.tar.gz --dest $WORK_DIR --extract $WORK_DIR/ckpts"
 log "done. Verify with: python3 $JOB_DIR/verify.py --run-dir $OUT_DIR"

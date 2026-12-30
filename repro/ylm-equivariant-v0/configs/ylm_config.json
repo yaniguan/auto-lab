@@ -1,0 +1,9 @@
+{
+  "repo": "yaniguan/YLM",
+  "commit": "8d929ac74b447faa0a25b5a1e9d3400d7e5a5752",
+  "hf_revisions": {
+    "m3rg-iitd/matscibert": "ced9d8f5f208712c4a90f98a246fe32155b29995",
+    "sentence-transformers/all-MiniLM-L6-v2": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "epochs": 60
+}

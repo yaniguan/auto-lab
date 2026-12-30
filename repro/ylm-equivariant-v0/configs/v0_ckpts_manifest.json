@@ -1,0 +1,10 @@
+{
+  "repo_url": "https://github.com/yaniguan/YLM.git",
+  "commit": "8d929ac74b447faa0a25b5a1e9d3400d7e5a5752",
+  "license_notice": "MIT v0 checkpoints tracked in yaniguan/YLM@8d929ac; fetched on demand so git stays free of .pt binaries.",
+  "files": {
+    "checkpoints/v0/ylm_matscibert_s0.pt": "e4d8769fd05fb1fdb44d28efc02392ce5f1cc8660470871265b6355015da6956",
+    "checkpoints/v0/ylm_minilm_s0.pt": "ee67fb662ad0da39b41aeb9373c0deb5b7257317a4b9c1639641938da8dc051b",
+    "checkpoints/v0/baseline_taskid_s0.pt": "b51c24daebfde3caaf663d086992f63073b757393aa41de3e7b52fc02900132f"
+  }
+}

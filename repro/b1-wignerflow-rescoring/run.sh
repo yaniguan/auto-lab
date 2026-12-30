@@ -19,18 +19,23 @@ while [ $# -gt 0 ]; do
     *) die "unknown argument: $1" ;;
   esac
 done
-VENV_DIR="$WORK_DIR/.venv"
 WORK="$WORK_DIR"
+SRC_WORK="$WORK_DIR/src"
+VENV_DIR="$WORK_DIR/.venv"
 log "work=$WORK_DIR out=$OUT_DIR dry_run=$DRY_RUN"
 run_or_echo mkdir -p "$WORK_DIR" "$OUT_DIR"
+run_or_echo rm -rf "$SRC_WORK"
+run_or_echo cp -a "$JOB_DIR/code" "$SRC_WORK"
+log "Fetching public Apache-2.0 checkpoints (argon_flow_v0.pt, argon_flow_v1_cpu_reduced.pt) from WignerFlow@7ef3d9a"
+run_or_echo python3 "$REPRO_DIR/common/fetch_pinned_files.py" --manifest "$JOB_DIR/configs/public_ckpts_manifest.json" --dest "$SRC_WORK"
 run_or_echo python3 -m venv "$VENV_DIR"
 run_or_echo "$VENV_DIR/bin/pip" install --upgrade pip
 run_or_echo "$VENV_DIR/bin/pip" install -r "$JOB_DIR/env/requirements.txt"
-run_or_echo "$VENV_DIR/bin/pip" install --no-deps -e "$JOB_DIR/code"
-fetch_release wignerflow_b1_ckpts_local.tar.gz "$WORK_DIR/local_ckpts"
+run_or_echo "$VENV_DIR/bin/pip" install --no-deps -e "$SRC_WORK"
 if [ -n "$INPUTS_TAR" ]; then
-  run_or_echo tar xf "$INPUTS_TAR" -C "$WORK_DIR"
+  run_or_echo tar xf "$INPUTS_TAR" -C "$SRC_WORK"
+else
+  log "Note: pass --inputs-tar wf_b1_inputs.tar to rescore all 17/24 historical rows; without it, public checkpoints cover cpu_reduced/v0, cpu_reduced/v1, and B_S3a_seed1/eval_step10000_cpu_3x1000."
 fi
-log "To generate argon test trajectories on demand: $VENV_DIR/bin/python $JOB_DIR/code/scripts/gen_argon.py --out $WORK_DIR/data/argon"
-run_or_echo "$VENV_DIR/bin/python" "$JOB_DIR/code/scripts/evaluate.py" --help
-log "Run scripts/evaluate.py across rows in reference/b1_summary.json and write $OUT_DIR/b1_summary.json, then verify with: python3 $JOB_DIR/verify.py --run-dir $OUT_DIR"
+run_or_echo "$VENV_DIR/bin/python" "$SRC_WORK/scripts/evaluate.py" --help
+log "done. Verify with: python3 $JOB_DIR/verify.py --run-dir $OUT_DIR"

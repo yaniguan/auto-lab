@@ -19,7 +19,7 @@ PY="${PYTHON:-python3}"
 export REPRO_OFFLINE=1
 export PYTHONDONTWRITEBYTECODE=1
 
-JOBS=(a1-labatlas-setup a2-labatlas-oracle-replay a3-labdojo-qwen3-lora b1-wignerflow-rescoring b11-gdpo-trajectory showcase-scientist-ckpt)
+JOBS=(a1-labatlas-setup a2-labatlas-oracle-replay a3-labdojo-qwen3-lora b1-wignerflow-rescoring b11-gdpo-trajectory showcase-scientist-ckpt ouroboros-ocsr-steerable ylm-equivariant-v0)
 declare -A RESULT
 FAIL=0
 

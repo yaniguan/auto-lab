@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CPU-only verification for Job B11 (Interleaved varlen Operator SFT -> GDPO)."""
 from __future__ import annotations
-import json, sys
+import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 JOB_DIR = Path(__file__).resolve().parent
@@ -27,6 +27,20 @@ def main() -> int:
             raise rl.CheckFailure("data_manifest.json missing pinned files")
         return f"split_guard=76d3b5342d5b2436, 1792-token reeval complete, {len(dm['files'])} pinned data files"
     rep.check("reference_metrics", check_ref)
+
+    def check_pr107_patch():
+        patch_file = JOB_DIR / "patches" / "pr107_sft_eval_budget.patch"
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = Path(tmp) / "src"
+            shutil.copytree(JOB_DIR / "code", dst)
+            r = subprocess.run(["patch", "-d", str(dst), "-p1", "-i", str(patch_file)], capture_output=True, text=True)
+            if r.returncode != 0:
+                raise rl.CheckFailure(f"PR #107 patch failed: {r.stderr or r.stdout}")
+            target = dst / "scripts" / "posttrain" / "run_interleaved_varlen_operator_gpu.py"
+            if not target.is_file():
+                raise rl.CheckFailure("patched entry script missing")
+        return "PR #107 patch applies cleanly to run_interleaved_varlen_operator_gpu.py"
+    rep.check("pr107_patch_apply", check_pr107_patch)
 
     def perturb(d: Path) -> None:
         p = d / "summary.json"

@@ -1,0 +1,7 @@
+{
+  "repo": "yaniguan/ouroboros-ocsr",
+  "commit": "b857edc0078c97890dabb19c848b8ef2739d3943",
+  "preset": "param-matched",
+  "release_tag": "v0.2.0-mit",
+  "license": "MIT"
+}

@@ -16,3 +16,5 @@
 | `showcase_data_v1.tgz` | Showcase | MIT | GitHub Release `repro-gpu-v1` + deterministic generator | Procedurally generated; zero third-party records |
 | `b11_checkpoints.tar.gz` | B11 | Research artifact (trained on CC BY-NC / CC-BY-SA data) | GitHub Release `repro-gpu-v1` | Treat as non-commercial research weights |
 | `wignerflow_b1_ckpts_local.tar.gz` | B1 | Apache-2.0 | GitHub Release `repro-gpu-v1` | Trained only on simulated Lennard-Jones argon MD |
+| `yaniguan/ouroboros-ocsr` code & `v0.2.0-mit` weights | Ouroboros-OCSR | MIT | Code vendored; MIT weights fetched from GitHub Release | Real-document `v0.2.0` weights are CC BY-NC 4.0 and NOT vendored |
+| `yaniguan/YLM` code & `v0` checkpoints | YLM v0 | MIT | Code vendored; checkpoints fetched from `YLM@8d929ac` | Text encoders (`matscibert`, `all-MiniLM-L6-v2`) fetched from Hugging Face at pinned revisions |

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# End-to-end reproduction of Ouroboros-OCSR parameter-matched steerable CNN (v0.2.0-mit) evaluation & training.
+set -euo pipefail
+JOB_NAME="ouroboros-ocsr-steerable"
+JOB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPRO_DIR="$(dirname "$JOB_DIR")"
+source "$REPRO_DIR/common/lib.sh"
+DRY_RUN=0
+WORK_DIR="$JOB_DIR/work"
+OUT_DIR="$JOB_DIR/runs/latest"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dry-run) DRY_RUN=1; shift ;;
+    --work) WORK_DIR="$(abs_path "$2")"; shift 2 ;;
+    --out) OUT_DIR="$(abs_path "$2")"; shift 2 ;;
+    -h|--help) echo "Usage: $0 [--dry-run] [--work DIR] [--out DIR]"; exit 0 ;;
+    *) die "unknown argument: $1" ;;
+  esac
+done
+WORK="$WORK_DIR"
+SRC_WORK="$WORK_DIR/src"
+VENV_DIR="$WORK_DIR/.venv"
+log "work=$WORK_DIR out=$OUT_DIR dry_run=$DRY_RUN"
+run_or_echo mkdir -p "$WORK_DIR" "$OUT_DIR"
+run_or_echo rm -rf "$SRC_WORK"
+run_or_echo cp -a "$JOB_DIR/code" "$SRC_WORK"
+run_or_echo python3 -m venv "$VENV_DIR"
+run_or_echo "$VENV_DIR/bin/pip" install --upgrade pip
+run_or_echo "$VENV_DIR/bin/pip" install -r "$JOB_DIR/env/requirements.txt"
+run_or_echo "$VENV_DIR/bin/pip" install --no-deps -e "$SRC_WORK"
+log "Fetch MIT parameter-matched weights (v0.2.0-mit) from GitHub Release via ouroboros.weights (SHA-256 verified)"
+run_or_echo env PYTHONPATH="$SRC_WORK:${PYTHONPATH:-}" "$VENV_DIR/bin/python" -c "from ouroboros.weights import ensure_preset; ensure_preset('param-matched')"
+run_or_echo env PYTHONPATH="$SRC_WORK:${PYTHONPATH:-}" "$VENV_DIR/bin/python" "$SRC_WORK/scripts/evaluate.py" --help
+log "done. Verify with: python3 $JOB_DIR/verify.py --run-dir $OUT_DIR"

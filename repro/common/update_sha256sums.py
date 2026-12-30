@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import repro_lib as rl  # noqa: E402
 
 JOBS = ["a1-labatlas-setup", "a2-labatlas-oracle-replay", "a3-labdojo-qwen3-lora",
-        "b1-wignerflow-rescoring", "b11-gdpo-trajectory", "showcase-scientist-ckpt"]
+        "b1-wignerflow-rescoring", "b11-gdpo-trajectory", "showcase-scientist-ckpt", "ouroboros-ocsr-steerable", "ylm-equivariant-v0"]
 
 
 def main(argv: list[str]) -> int:

@@ -1,0 +1,13 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "labbench_posttrain_commit": "da5cda6ff6f52c9047beb2448cd660e300507aa0",
+  "pr107_patch": "patches/pr107_sft_eval_budget.patch",
+  "entry_script": "scripts/posttrain/run_interleaved_varlen_operator_gpu.py",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "eval_max_new_tokens": 1792
+}
