@@ -568,3 +568,67 @@ def test_autolab_own_evaluation_matches_committed_results() -> None:
     assert d["observation_step"]["gap"] == d["observation_step"]["variants"]
     assert d["operation_step"]["gap"] == 0
     assert fresh["rehearsal"]["protocols_with_observation_steps"] == 0
+
+def _labatlas_run(root: Path, stamp: str, *, published: str = "direct", reward: float = 1.0) -> Path:
+    run = root / "output" / "harbor" / "003_lever_balance" / "expert" / stamp
+    (run / "harbor").mkdir(parents=True)
+    ids = list(criterion_labels()["003_lever_balance"])
+    checks = {i: {"passed": True, "evidence": {"status": "passed"}} for i in ids}
+    if published == "direct":
+        (run / "published").mkdir()
+        (run / "published" / "scoring_evidence.json").write_text(
+            json.dumps({"reward": reward, "scoring_checks": checks}), encoding="utf-8")
+    elif published == "subdir":
+        sub = run / "published" / "003_lever_balance__abc"
+        sub.mkdir(parents=True)
+        (sub / "scoring_evidence.json").write_text(
+            json.dumps({"reward": reward, "scoring_checks": checks}), encoding="utf-8")
+    verifier = run / "harbor" / "003_lever_balance__abc" / "verifier"
+    verifier.mkdir(parents=True)
+    (verifier / "scoring_evidence.json").write_text(json.dumps(checks), encoding="utf-8")
+    (verifier / "reward.json").write_text(json.dumps({"reward": reward}), encoding="utf-8")
+    return run
+
+
+def test_locate_evidence_in_published_directory(tmp_path: Path) -> None:
+    from autolab.integrations.labatlas.harness import find_trial_evidence, locate_trial_evidence
+
+    run = _labatlas_run(tmp_path, "2026-01-01_00-00-00")
+    found = locate_trial_evidence(run)
+    assert found is not None
+    assert found.source == "published"
+    assert found.path == run / "published" / "scoring_evidence.json"
+    assert found.reward == 1.0
+    assert find_trial_evidence(tmp_path, "003_lever_balance") == found
+
+
+def test_locate_evidence_in_published_trial_subdirectory(tmp_path: Path) -> None:
+    from autolab.integrations.labatlas.harness import locate_trial_evidence
+
+    run = _labatlas_run(tmp_path, "2026-01-01_00-00-00", published="subdir")
+    found = locate_trial_evidence(run)
+    assert found is not None and found.source == "published_subdir" and found.reward == 1.0
+    assert find_published_evidence(tmp_path, "003_lever_balance") == found.path
+
+
+def test_locate_evidence_falls_back_to_harbor_verifier(tmp_path: Path) -> None:
+    from autolab.integrations.labatlas.harness import find_trial_evidence, locate_trial_evidence
+
+    run = _labatlas_run(tmp_path, "2026-01-01_00-00-00", published="none")
+    found = locate_trial_evidence(run)
+    assert found is not None and found.source == "harbor_verifier" and found.reward == 1.0
+    assert find_published_evidence(tmp_path, "003_lever_balance") is None
+    scored = score_evidence_file(found.path, "003_lever_balance")
+    assert scored["score"]["complete_success"]
+    assert find_trial_evidence(tmp_path, "003_lever_balance", include_verifier=False) is None
+
+
+def test_newer_run_without_evidence_does_not_hide_older_published_run(tmp_path: Path) -> None:
+    import os
+
+    old = _labatlas_run(tmp_path, "2026-01-01_00-00-00")
+    failed = _labatlas_run(tmp_path, "2026-01-02_00-00-00", published="none")
+    os.utime(old, (1_000_000, 1_000_000))
+    os.utime(failed, (2_000_000, 2_000_000))
+    found = find_published_evidence(tmp_path, "003_lever_balance")
+    assert found == old / "published" / "scoring_evidence.json"
