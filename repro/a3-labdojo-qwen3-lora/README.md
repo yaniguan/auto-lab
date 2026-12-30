@@ -8,7 +8,7 @@ Trains Qwen/Qwen3-1.7B with LoRA (r=16, alpha=32) on 20 replay-verified LabDojo 
 
 ## Pinned Sources and Licenses
 - yaniguan/labbench-posttrain (MIT): commit ebef2451c74972ce6aed12d3fe2df6260899c941 (vendored in code/)
-- LabDojo/LabDojo (PolyForm Noncommercial 1.0.0 software; CC BY-NC 4.0 docs/3D assets): commit 840ac363757a082421c2ea2e1c584ecc3aaf1286 -- **NOT vendored**; cloned automatically by run.sh
+- ZIRAN-Intelligence/LabDojo (PolyForm Noncommercial 1.0.0 software; CC BY-NC 4.0 docs/3D assets): commit 840ac363757a082421c2ea2e1c584ecc3aaf1286 -- **NOT vendored**; cloned automatically by run.sh
 - Qwen/Qwen3-1.7B (Apache-2.0): downloaded from Hugging Face on demand
 
 ## Commands

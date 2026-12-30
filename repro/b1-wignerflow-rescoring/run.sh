@@ -39,7 +39,7 @@ if [ -n "$INPUTS_TAR" ]; then
   run_or_echo python3 -c "import json,sys; from pathlib import Path; root=Path(sys.argv[1]); done=sorted([str(p.parent.relative_to(root)).replace('_r109','') for p in root.rglob('*_r109/metrics.json')]); Path(sys.argv[2]).write_text(json.dumps({'mode':'full','completed_count':len(done),'total_count':24,'completed':done},indent=2)+'\n')" "$SRC_WORK/results/argon" "$OUT_DIR/b1_summary.json"
 else
   log "Public-checkpoint smoke mode (regenerated synthetic argon data; does NOT reproduce the 17 historical B1 rows)"
-  run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/gen_data.py --config configs/argon/B_S3a_cpu_reduced.yaml --out data/argon_cpu_reduced"
+  run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/gen_data.py --config configs/data/argon.yaml --out_dir data/argon_cpu_reduced"
   run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/evaluate.py --ckpt checkpoints/argon_flow_v0.pt --data_dir data/argon_cpu_reduced --device cpu --steps 1000 --starts 1 --seeds 1 --out '$OUT_DIR/cpu_reduced_v0'"
   run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/evaluate.py --ckpt checkpoints/argon_flow_v1_cpu_reduced.pt --data_dir data/argon_cpu_reduced --device cpu --steps 1000 --starts 1 --seeds 1 --out '$OUT_DIR/cpu_reduced_v1'"
   run_or_echo python3 -c "import json,sys; from pathlib import Path; out=Path(sys.argv[1]); done=[k for k,d in [('cpu_reduced/v0',out/'cpu_reduced_v0'),('cpu_reduced/v1',out/'cpu_reduced_v1')] if (d/'metrics.json').is_file()]; (out/'b1_summary.json').write_text(json.dumps({'mode':'public-smoke','completed_count':len(done),'total_count':2,'completed':done},indent=2)+'\n')" "$OUT_DIR"

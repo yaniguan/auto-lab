@@ -37,6 +37,19 @@ def main() -> int:
 
     rep.check("verify_selftest", check_verify_selftest)
     rep.check("dry_run", lambda: rl.run_dry_run(JOB_DIR))
+
+    def check_cli_and_import():
+        import os
+        env = dict(os.environ, PYTHONPATH=str(JOB_DIR / "code/src"))
+        r1 = subprocess.run([sys.executable, str(JOB_DIR / "code/scripts/fetch_open_protocols.py"), "--help"], capture_output=True, text=True, env=env)
+        if r1.returncode != 0 or "--data-dir" not in r1.stdout:
+            raise rl.CheckFailure(f"fetch_open_protocols.py --help missing --data-dir: {r1.stderr}")
+        r2 = subprocess.run([sys.executable, str(JOB_DIR / "code/benchmarks/run_protocol_packing_vs_padding.py"), "--help"], capture_output=True, text=True, env=env)
+        if r2.returncode != 0 or "--open-data-dir" not in r2.stdout:
+            raise rl.CheckFailure(f"run_protocol_packing_vs_padding.py --help failed: {r2.stderr}")
+        return "fetch_open_protocols --data-dir & run_protocol_packing_vs_padding --help verified"
+
+    rep.check("cli_and_import", check_cli_and_import)
     return rep.finish()
 
 

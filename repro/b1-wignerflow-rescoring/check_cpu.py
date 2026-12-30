@@ -31,6 +31,25 @@ def main() -> int:
         p.write_text(json.dumps(obj, indent=2) + "\n")
     rep.check("verify_selftest", lambda: rl.run_verify_selftest(JOB_DIR, JOB_DIR / "reference", perturb))
     rep.check("dry_run", lambda: rl.run_dry_run(JOB_DIR))
+
+    def check_readme_and_data_config():
+        import yaml
+        cfg = yaml.safe_load((JOB_DIR / "code/configs/data/argon.yaml").read_text())
+        for k in ("n_traj", "seed0", "out_dir"):
+            if k not in cfg:
+                raise rl.CheckFailure(f"configs/data/argon.yaml missing required key {k!r}")
+        readme_txt = (JOB_DIR / "README.md").read_text()
+        man = rl.load_json(JOB_DIR / "configs/public_ckpts_manifest.json")
+        for p, sha in man["files"].items():
+            if sha not in readme_txt:
+                raise rl.CheckFailure(f"README.md missing exact sha256 for {p}")
+        summary = rl.load_json(JOB_DIR / "reference/b1_summary.json")
+        for row in summary["headline_priority"]:
+            if row not in readme_txt:
+                raise rl.CheckFailure(f"README.md missing headline priority row {row!r}")
+        return "argon.yaml schema & README exact hashes/headline rows verified"
+
+    rep.check("readme_and_data_config", check_readme_and_data_config)
     return rep.finish()
 
 

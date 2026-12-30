@@ -22,7 +22,7 @@ def main() -> int:
             r_arm = ref["arms"][arm]["sweep_24_angles"]
             g_arm = got.get("arms", {}).get(arm, {}).get("sweep_24_angles", {})
             # Compare overall 24-angle mean if present, else upright_0_exact
-            key = "all_24_mean_exact" if "all_24_mean_exact" in r_arm else "upright_0_exact"
+            key = "mean_24_angles_exact" if "mean_24_angles_exact" in r_arm else "upright_0_exact"
             rv = float(r_arm[key]["mean"])
             gv = float(g_arm.get(key, {}).get("mean", -1.0))
             if abs(gv - rv) > 0.03:
