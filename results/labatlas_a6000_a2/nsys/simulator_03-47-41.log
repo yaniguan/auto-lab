@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/opt/labatlas/simbench/__main__.py", line 21, in <module>
+    from .runtime.worker import ProcessSession
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "/nsys-control/sitecustomize.py", line 16, in exec_module
+    _annotate()
+    ^^^^^^^^^
+NameError: name '_annotate' is not defined
+There was an error running python

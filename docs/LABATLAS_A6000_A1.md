@@ -27,8 +27,10 @@ The integration code on this branch did not have that bug: `find_published_evide
 
 ## Profiling
 
-nvidia-smi at about 1 Hz over 2117.5 s (2016 samples): mean utilization 28.5%, 1177 samples (58%) at 0%, maximum 100%. Peak memory used 2673 MiB of 49,140 MiB. The GPU is mostly idle during this replay; the trial is limited by simulation and rendering on the host side rather than by GPU compute.
+nvidia-smi at about 1 Hz over 2117.5 s (2016 samples): mean utilization 28.5%, 1177 samples (58%) at 0%, maximum 100%. Peak memory used 2673 MiB. The GPU is mostly idle during this replay; the trial is limited by simulation and rendering on the host side rather than by GPU compute.
 
 At the measured 2118 s for task 003, replaying all 45 tasks one after another would take about 26.5 h if every task took as long as 003. Task lengths differ, so this is only a scale estimate.
 
-Nsight Systems timelines are not included yet and will be added separately.
+The separate Nsight Systems capture for A1/A2 failed, and no timeline was produced; see `docs/LABATLAS_A6000_A2.md`.
+
+The A2 oracle replay of the other 44 tasks is documented in `docs/LABATLAS_A6000_A2.md`.

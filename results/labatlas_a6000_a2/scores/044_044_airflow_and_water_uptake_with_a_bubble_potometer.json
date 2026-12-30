@@ -1,0 +1,40 @@
+{
+  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/044_airflow_and_water_uptake_with_a_bubble_potometer/expert/2026-12-30_22-32-39/published/scoring_evidence.json",
+  "outcomes": {
+    "stage1_open_valve_and_reset_bubble": "passed",
+    "stage2_close_valve_and_start_still_timer": "passed",
+    "stage3_retract_clear_still_wait": "passed",
+    "stage4_reset_bubble_and_close_valve": "passed",
+    "stabilize_fan": "passed",
+    "stage5_fan_on_stabilize_rezero_and_start_wind_timer": "passed",
+    "stage6_wind_wait_and_turn_off_fan": "passed"
+  },
+  "score": {
+    "task_key": "044_airflow_and_water_uptake_with_a_bubble_potometer",
+    "model": "",
+    "discipline": "",
+    "complete_success": true,
+    "handling_control_success": true,
+    "execution_success": true,
+    "observation_success": true,
+    "has_handling_control": true,
+    "has_execution": true,
+    "has_observation": true,
+    "met_by_type": {
+      "object_handling": 0,
+      "apparatus_control": 5,
+      "sample_processing": 0,
+      "process_response": 0,
+      "quantitative_readout": 2
+    },
+    "total_by_type": {
+      "object_handling": 0,
+      "apparatus_control": 5,
+      "sample_processing": 0,
+      "process_response": 0,
+      "quantitative_readout": 2
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

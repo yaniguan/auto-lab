@@ -1,0 +1,232 @@
+{
+  "reward": 0.625,
+  "scoring_checks": {
+    "load_both_reagents": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 60.95,
+        "stable_s": 0.004166666666666667,
+        "reagent_mass_mg": {
+          "AmmoniumChloride": 491.9174499511719,
+          "SodiumHydroxide": 663.1774291992188
+        },
+        "spilled_grains": 1,
+        "spoon_released": true,
+        "status": "passed"
+      }
+    },
+    "seal_and_mix_generator": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 101.13333333333334,
+        "stable_s": 0.004166666666666667,
+        "generator_sealed": true,
+        "generator_press_depth_m": 0.018132666625433363,
+        "mix_travel_rad": 0.6006794988986355,
+        "mix_peak_deg": 6.4943120455372325,
+        "mix_sweep_m": 0.039544518343700555,
+        "mixed": true,
+        "status": "passed"
+      }
+    },
+    "collect_ammonia": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 115.29166666666667,
+        "stable_s": 0.004166666666666667,
+        "collected_gas_fraction": 0.961111111111108,
+        "air_displacement_s": 2.8833333333333715,
+        "collector_tip_offset_m": [
+          -0.00037196063312388596,
+          0.0025608800925669695,
+          0.010925217797399744
+        ],
+        "status": "passed"
+      }
+    },
+    "confirm_with_damp_litmus": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 149.0625,
+        "stable_s": 0.004166666666666667,
+        "litmus_wetted": true,
+        "litmus_wet_length_m": 0.01200000000000001,
+        "litmus_blue_fraction": 0.9952637870798854,
+        "litmus_exposure_s": 9.879166666666427,
+        "paper_released": true,
+        "generator_outlet_clear": true,
+        "status": "passed"
+      }
+    },
+    "seat_fountain_stopper": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 177.25833333333333,
+        "stable_s": 0.125,
+        "fountain_sealed": true,
+        "fountain_press_depth_m": 0.012268038048510288,
+        "fountain_seal_engagement_m": 0.012266728249442638,
+        "stopper_released": true,
+        "collected_gas_ready": true,
+        "generator_outlet_clear": true,
+        "status": "passed"
+      }
+    },
+    "immerse_water_intake": {
+      "passed": false,
+      "evidence": {
+        "sim_time_s": 244.19166666666666,
+        "stable_s": 0.0,
+        "intake_submerged": false,
+        "intake_released_under_water": false,
+        "status": "failed"
+      }
+    },
+    "open_stopcock_valve": {
+      "passed": false,
+      "evidence": {
+        "sim_time_s": 244.19166666666666,
+        "stable_s": 0.0,
+        "stopcock_angle_deg": 83.4,
+        "max_stopcock_deg": 83.4,
+        "stopcock_open": true,
+        "valve_contact": true,
+        "valve_released": true,
+        "valve_closed_before_opening": true,
+        "fountain_sealed": true,
+        "intake_released_under_water": false,
+        "status": "failed"
+      }
+    },
+    "squeeze_bulb_and_observe_fountain": {
+      "passed": false,
+      "evidence": {
+        "sim_time_s": 244.19166666666666,
+        "stable_s": 0.0,
+        "fountain_time_s": 0.0,
+        "flask_ml": 0.0,
+        "beaker_ml": 255.0,
+        "volume_error_ml": 0.0,
+        "spilled_ml": 0.0,
+        "max_initiator_squeeze": 0.9338,
+        "hand_distances_m": {
+          "left": 0.4075135960726685,
+          "right": 0.40754398365914885
+        },
+        "initiator_squeezed_while_grasped": false,
+        "initiation_out_of_order": false,
+        "initiator_released_after_trigger": false,
+        "fountain_sealed": true,
+        "intake_submerged": false,
+        "valve_open": true,
+        "valve_released": true,
+        "bulb_released": true,
+        "status": "failed"
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "ammonia_fountain",
+    "task_content_id": "5b383a1dd6707377008ad5c93096b3eb",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "load_both_reagents",
+        "seal_and_mix_generator",
+        "collect_ammonia",
+        "confirm_with_damp_litmus",
+        "seat_fountain_stopper",
+        "immerse_water_intake",
+        "open_stopcock_valve",
+        "squeeze_bulb_and_observe_fountain"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": false,
+  "trial": {
+    "job_id": "385f8024-8453-4228-95c8-1878927c50bc",
+    "trial_name": "026_ammonia_fountain__6qc8Uis",
+    "task_id": "ammonia_fountain",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 58606,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 58606,
+      "rejected_submissions": 0,
+      "elapsed_s": 2710.4325941309944,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 2710.4325941309944
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 58607,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

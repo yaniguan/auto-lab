@@ -1,0 +1,181 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "cabinet_pickup": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 5.454166666666667
+      }
+    },
+    "door_dock": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 19.091666666666665
+      }
+    },
+    "first_open": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 32.50833333333333
+      }
+    },
+    "shelf_release": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 62.80416666666667
+      }
+    },
+    "first_closed": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 91.27083333333333
+      }
+    },
+    "ready_at_w": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 136.02083333333334
+      }
+    },
+    "second_open": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 157.79583333333332
+      }
+    },
+    "retrieved_p01": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 181.27083333333334
+      }
+    },
+    "second_closed": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 212.7875
+      }
+    },
+    "observation_release": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 248.95
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "culture_plate_incubation_retrieval",
+    "task_content_id": "1b69baf1c63c602e45cd1d09eb19b801",
+    "seed": 43,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "cabinet_pickup",
+        "door_dock",
+        "first_open",
+        "shelf_release",
+        "first_closed",
+        "ready_at_w",
+        "second_open",
+        "retrieved_p01",
+        "second_closed",
+        "observation_release"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "a12424b2-bc54-4520-8f19-e2a4c52ffe21",
+    "trial_name": "041_culture_plate_placement_and__BhdgQ29",
+    "task_id": "culture_plate_incubation_retrieval",
+    "seed": 43,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 60034,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 29784,
+      "rejected_submissions": 0,
+      "elapsed_s": 1173.0391927419987,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 1173.0391927419987
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 60035,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

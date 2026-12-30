@@ -1,0 +1,315 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "mark_initial": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 3.89375,
+        "stable_s": 0.0020833333333333333,
+        "axle_height_m": 0.8209723472595215,
+        "axle_vertical_speed_m_s": -6.346628651954234e-05,
+        "spin_rad_s": 0.003244450083002448,
+        "marker_heights_m": [
+          0.8180310964584351,
+          0.17093791961669924
+        ],
+        "pin_retraction_m": 0.0,
+        "hand_forces_n": [
+          0.2785850396278786,
+          0.0,
+          0.0
+        ],
+        "wheel_hand_force_n": 0.0,
+        "rim_clearance_m": 0.7559723472595214
+      }
+    },
+    "mark_unwound": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 6.360416666666667,
+        "stable_s": 0.0020833333333333333,
+        "axle_height_m": 0.8209723472595215,
+        "axle_vertical_speed_m_s": -6.123638740973547e-05,
+        "spin_rad_s": 0.003342065727338195,
+        "marker_heights_m": [
+          0.8190133810043335,
+          0.14794721603393557
+        ],
+        "pin_retraction_m": 0.0,
+        "hand_forces_n": [
+          0.0,
+          0.33539317568872345,
+          0.0
+        ],
+        "wheel_hand_force_n": 0.0,
+        "rim_clearance_m": 0.7559723472595214
+      }
+    },
+    "release_wheel": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 9.829166666666667,
+        "stable_s": 0.0020833333333333333,
+        "axle_height_m": 0.8184622764587403,
+        "axle_vertical_speed_m_s": -0.010467614978551865,
+        "spin_rad_s": -4.732922554016113,
+        "marker_heights_m": [
+          0.8190133810043335,
+          0.1450002431869507
+        ],
+        "pin_retraction_m": 0.014084100723266602,
+        "hand_forces_n": [
+          0.0,
+          0.0,
+          16.066333651543747
+        ],
+        "wheel_hand_force_n": 0.0,
+        "rim_clearance_m": 0.7534622764587402
+      }
+    },
+    "observe_bottom": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 16.3375,
+        "stable_s": 0.0020833333333333333,
+        "axle_height_m": 0.14301743507385256,
+        "axle_vertical_speed_m_s": 0.024377040565013885,
+        "spin_rad_s": -78.45252227783203,
+        "marker_heights_m": [
+          0.8190133810043335,
+          0.1450002431869507
+        ],
+        "pin_retraction_m": 0.014080524444580078,
+        "hand_forces_n": [
+          0.0,
+          0.0,
+          15.144542455674197
+        ],
+        "wheel_hand_force_n": 0.0,
+        "rim_clearance_m": 0.07801743507385256,
+        "flight_interrupted": false
+      }
+    },
+    "observe_rebound": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 23.90625,
+        "stable_s": 0.4,
+        "axle_height_m": 0.7939039707183838,
+        "axle_vertical_speed_m_s": -0.023083725944161415,
+        "spin_rad_s": 9.330033302307129,
+        "marker_heights_m": [
+          0.8190133810043335,
+          0.1450002431869507
+        ],
+        "pin_retraction_m": 0.014081954956054688,
+        "hand_forces_n": [
+          0.0,
+          0.0,
+          15.489140152932263
+        ],
+        "wheel_hand_force_n": 0.0,
+        "rim_clearance_m": 0.7289039707183838,
+        "flight_interrupted": false,
+        "first_bottom": [
+          16.3375,
+          0.14301743507385256,
+          -78.45252227783203
+        ],
+        "first_rebound": [
+          23.072916666666668,
+          0.8034483432769776,
+          -0.1741902083158493
+        ],
+        "comparison": {
+          "status": "passed",
+          "start_height_m": 0.8209723472595215,
+          "bottom_height_m": 0.14301743507385256,
+          "rebound_height_m": 0.8034483432769776,
+          "rebound_below_start_m": 0.017524003982543945
+        }
+      }
+    },
+    "restore_upper": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 33.15625,
+        "stable_s": 0.0020833333333333333,
+        "axle_height_m": 0.6162038087844849,
+        "axle_vertical_speed_m_s": 0.10053570568561554,
+        "spin_rad_s": 39.79053497314453,
+        "marker_heights_m": [
+          0.7960002660751343,
+          0.1450002431869507
+        ],
+        "pin_retraction_m": -1.1920928955078125e-06,
+        "hand_forces_n": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wheel_hand_force_n": 0.0,
+        "rim_clearance_m": 0.5512038087844848,
+        "hand_clearance_m": 0.06441590429194452
+      }
+    },
+    "restore_lower": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 35.37708333333333,
+        "stable_s": 0.0020833333333333333,
+        "axle_height_m": 0.7654347658157349,
+        "axle_vertical_speed_m_s": 0.034451574087142944,
+        "spin_rad_s": 14.000909805297852,
+        "marker_heights_m": [
+          0.7960002660751343,
+          0.16992750167846682
+        ],
+        "pin_retraction_m": -1.1920928955078125e-06,
+        "hand_forces_n": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wheel_hand_force_n": 0.0,
+        "rim_clearance_m": 0.7004347658157348,
+        "hand_clearance_m": 0.062107255553137425
+      }
+    },
+    "withdraw_hands": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 35.49583333333333,
+        "stable_s": 0.12083333333333333,
+        "axle_height_m": 0.7694096803665161,
+        "axle_vertical_speed_m_s": 0.03111407905817032,
+        "spin_rad_s": 12.623022079467773,
+        "marker_heights_m": [
+          0.7960002660751343,
+          0.16992750167846682
+        ],
+        "pin_retraction_m": -1.1920928955078125e-06,
+        "hand_forces_n": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wheel_hand_force_n": 0.0,
+        "rim_clearance_m": 0.7044096803665161,
+        "hand_clearance_m": 0.06191422038280822
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "maxwell_wheel",
+    "task_content_id": "11d202778fef7eabb70f65cf60e03477",
+    "seed": 85,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 288000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "mark_initial",
+        "mark_unwound",
+        "release_wheel",
+        "observe_bottom",
+        "observe_rebound",
+        "restore_upper",
+        "restore_lower",
+        "withdraw_hands"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "394d0209-53a0-42f9-b625-6b485cfecd11",
+    "trial_name": "004_maxwells_wheel__ASbLYrj",
+    "task_id": "maxwell_wheel",
+    "seed": 85,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 288000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 17400,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 17400,
+      "rejected_submissions": 0,
+      "elapsed_s": 486.87504800300667,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 486.87504800300667
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 17401,
+      "sample_hz": 480,
+      "physics_hz": 480
+    }
+  }
+}

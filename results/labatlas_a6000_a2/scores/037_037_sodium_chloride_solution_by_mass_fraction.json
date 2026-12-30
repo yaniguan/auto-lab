@@ -1,0 +1,43 @@
+{
+  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/037_sodium_chloride_solution_by_mass_fraction/expert/2026-12-31_02-18-06/published/scoring_evidence.json",
+  "outcomes": {
+    "tare_and_open": "passed",
+    "weigh_salt": "failed",
+    "transfer_salt": "failed",
+    "measure_stock_water": "passed",
+    "dissolve_stock": "passed",
+    "measure_stock_aliquot": "passed",
+    "transfer_stock_aliquot": "passed",
+    "measure_dilution_water": "passed",
+    "dilute_stock": "passed",
+    "bottle_products": "passed"
+  },
+  "score": {
+    "task_key": "037_sodium_chloride_solution_by_mass_fraction",
+    "model": "",
+    "discipline": "",
+    "complete_success": false,
+    "handling_control_success": true,
+    "execution_success": false,
+    "observation_success": null,
+    "has_handling_control": true,
+    "has_execution": true,
+    "has_observation": false,
+    "met_by_type": {
+      "object_handling": 0,
+      "apparatus_control": 1,
+      "sample_processing": 7,
+      "process_response": 0,
+      "quantitative_readout": 0
+    },
+    "total_by_type": {
+      "object_handling": 0,
+      "apparatus_control": 1,
+      "sample_processing": 9,
+      "process_response": 0,
+      "quantitative_readout": 0
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

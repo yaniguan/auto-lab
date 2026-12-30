@@ -1,0 +1,41 @@
+{
+  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/036_metered_silicic_acid_preparation/expert/2026-12-30_23-42-13/published/scoring_evidence.json",
+  "outcomes": {
+    "silicate_measured": "passed",
+    "water_measured": "passed",
+    "diluted": "passed",
+    "sample_measured": "passed",
+    "sample_transferred": "failed",
+    "indicator_red": "failed",
+    "endpoint": "failed",
+    "gel_set": "failed"
+  },
+  "score": {
+    "task_key": "036_metered_silicic_acid_preparation",
+    "model": "",
+    "discipline": "",
+    "complete_success": false,
+    "handling_control_success": true,
+    "execution_success": false,
+    "observation_success": false,
+    "has_handling_control": false,
+    "has_execution": true,
+    "has_observation": true,
+    "met_by_type": {
+      "object_handling": 0,
+      "apparatus_control": 0,
+      "sample_processing": 4,
+      "process_response": 0,
+      "quantitative_readout": 0
+    },
+    "total_by_type": {
+      "object_handling": 0,
+      "apparatus_control": 0,
+      "sample_processing": 7,
+      "process_response": 1,
+      "quantitative_readout": 0
+    },
+    "gap_handling_control": true,
+    "gap_execution": false
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/007_standing_waves_on_a_string/expert/2026-12-30_20-26-20/published/scoring_evidence.json",
+  "outcomes": {
+    "dial_m1": "passed",
+    "enable_m1": "passed",
+    "observe_m1": "passed",
+    "disable_m1": "passed",
+    "dial_m2": "passed",
+    "enable_m2": "passed",
+    "observe_m2": "passed",
+    "disable_m2": "passed",
+    "ringdown": "passed"
+  },
+  "score": {
+    "task_key": "007_standing_waves_on_a_string",
+    "model": "",
+    "discipline": "",
+    "complete_success": true,
+    "handling_control_success": true,
+    "execution_success": true,
+    "observation_success": true,
+    "has_handling_control": true,
+    "has_execution": true,
+    "has_observation": true,
+    "met_by_type": {
+      "object_handling": 0,
+      "apparatus_control": 6,
+      "sample_processing": 0,
+      "process_response": 3,
+      "quantitative_readout": 0
+    },
+    "total_by_type": {
+      "object_handling": 0,
+      "apparatus_control": 6,
+      "sample_processing": 0,
+      "process_response": 3,
+      "quantitative_readout": 0
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

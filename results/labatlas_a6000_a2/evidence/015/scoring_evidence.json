@@ -1,0 +1,212 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "light_source": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 6.525,
+        "stable_s": 0.18333333333333332,
+        "illuminated": true,
+        "object_distance_mm": 170.9999809265137,
+        "image_distance_mm": 303.3000071525574,
+        "focal_plane_mm": 240.845108259257,
+        "blur_mm": 12.447149823991477,
+        "lens_speed_mm_s": 0.0,
+        "screen_speed_mm_s": 0.0,
+        "hand_rail_clearance_mm": 153.69044665561404
+      }
+    },
+    "set_first_distance": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 11.816666666666666,
+        "stable_s": 0.18333333333333332,
+        "illuminated": true,
+        "object_distance_mm": 149.924195766449,
+        "image_distance_mm": 324.3757923126221,
+        "focal_plane_mm": 300.30367733475623,
+        "blur_mm": 3.8476435892909073,
+        "lens_speed_mm_s": -1.2524720843787307e-08,
+        "screen_speed_mm_s": 0.0,
+        "hand_rail_clearance_mm": 120.28667538675224
+      }
+    },
+    "focus_first_image": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 16.075,
+        "stable_s": 0.18333333333333332,
+        "illuminated": true,
+        "object_distance_mm": 149.924195766449,
+        "image_distance_mm": 300.3027279853821,
+        "focal_plane_mm": 300.30367733475623,
+        "blur_mm": 0.00015174229753789348,
+        "lens_speed_mm_s": 0.0,
+        "screen_speed_mm_s": 6.298658122849687e-08,
+        "hand_rail_clearance_mm": 83.70218202930626,
+        "focus_error_mm": 0.0009493493740819758
+      }
+    },
+    "set_second_distance": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 20.825,
+        "stable_s": 0.18333333333333332,
+        "illuminated": true,
+        "object_distance_mm": 200.43776130676272,
+        "image_distance_mm": 249.78916244506834,
+        "focal_plane_mm": 199.56414669038108,
+        "blur_mm": 12.080330040271658,
+        "lens_speed_mm_s": -2.1203598772612242e-09,
+        "screen_speed_mm_s": 0.0,
+        "hand_rail_clearance_mm": 81.39204034155235
+      }
+    },
+    "focus_second_image": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 25.570833333333333,
+        "stable_s": 0.18333333333333332,
+        "illuminated": true,
+        "object_distance_mm": 200.43776130676272,
+        "image_distance_mm": 200.47132568359373,
+        "focal_plane_mm": 199.56414669038108,
+        "blur_mm": 0.21819847099974155,
+        "lens_speed_mm_s": 0.0,
+        "screen_speed_mm_s": -5.428423010579719e-10,
+        "hand_rail_clearance_mm": 84.67048272043705,
+        "focus_error_mm": 0.9071789932126819
+      }
+    },
+    "observe_final_image": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 27.725,
+        "stable_s": 2.0,
+        "illuminated": true,
+        "object_distance_mm": 200.43776130676272,
+        "image_distance_mm": 200.47132568359373,
+        "focal_plane_mm": 199.56414669038108,
+        "blur_mm": 0.21819847099974155,
+        "lens_speed_mm_s": 0.0,
+        "screen_speed_mm_s": 0.0,
+        "hand_rail_clearance_mm": 265.9605168095349,
+        "focus_error_mm": 0.9071789932126819,
+        "comparison": {
+          "status": "passed",
+          "first_image_distance_mm": 300.3027279853821,
+          "second_image_distance_mm": 200.47132568359373,
+          "image_distance_change_mm": -99.83140230178836
+        }
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "long_optical_bench",
+    "task_content_id": "119ee74513c193deaf8cf32a0aaf5be1",
+    "seed": 0,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": 0.1,
+      "criteria": [
+        "light_source",
+        "set_first_distance",
+        "focus_first_image",
+        "set_second_distance",
+        "focus_second_image",
+        "observe_final_image"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "5ed6bbe5-1fe9-4ee9-8ea1-93e57937badd",
+    "trial_name": "015_convex_lens_imaging_on_an_op__WdSCUZu",
+    "task_id": "long_optical_bench",
+    "seed": 0,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 6958,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 6958,
+      "rejected_submissions": 0,
+      "elapsed_s": 75.41774861900194,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 75.41774861900194
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 6959,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

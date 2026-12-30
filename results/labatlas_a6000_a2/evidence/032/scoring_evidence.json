@@ -1,0 +1,305 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "close_standard_lid": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 16.641666666666666,
+        "stable_s": 0.3,
+        "sample": "S2",
+        "lid_deg": -0.37119008515292157,
+        "button_travel_mm": 0.008412483512139184,
+        "device_status": "ready",
+        "reading": null,
+        "radial_error_mm": 3.5484793158385366e-05,
+        "height_error_mm": 0.04004287719716615,
+        "tilt_deg": 0.3714566705185419,
+        "alignment_error_deg": 0.000609947698706037,
+        "speed_mm_s": 0.0,
+        "held": false
+      }
+    },
+    "measure_standard": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 25.5125,
+        "stable_s": 0.004166666666666667,
+        "sample": "S2",
+        "lid_deg": 0.03549892656988565,
+        "button_travel_mm": 0.008412483512139184,
+        "device_status": "result_S2",
+        "reading": {
+          "absorbance": 0.28,
+          "wavelength_nm": 525,
+          "completed_at_s": 25.5125
+        },
+        "radial_error_mm": 3.5484793158385366e-05,
+        "height_error_mm": 0.04004287719716615,
+        "tilt_deg": 0.3714566705185419,
+        "alignment_error_deg": 0.000609947698706037,
+        "speed_mm_s": 0.0,
+        "held": false
+      }
+    },
+    "open_standard_lid": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 37.395833333333336,
+        "stable_s": 0.3,
+        "sample": "S2",
+        "lid_deg": -90.80373183269049,
+        "button_travel_mm": 0.008412483512139184,
+        "device_status": "result_S2",
+        "reading": {
+          "absorbance": 0.28,
+          "wavelength_nm": 525,
+          "completed_at_s": 25.5125
+        },
+        "radial_error_mm": 3.5484793158385366e-05,
+        "height_error_mm": 0.04004287719716615,
+        "tilt_deg": 0.3714566705185419,
+        "alignment_error_deg": 0.000609947698706037,
+        "speed_mm_s": 0.0,
+        "held": false
+      }
+    },
+    "return_standard": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 59.104166666666664,
+        "stable_s": 0.3,
+        "sample": "S2",
+        "lid_deg": -100.00001660895202,
+        "button_travel_mm": 0.008412483512139184,
+        "device_status": "result_S2",
+        "reading": {
+          "absorbance": 0.28,
+          "wavelength_nm": 525,
+          "completed_at_s": 25.5125
+        },
+        "radial_error_mm": 0.20235869544931157,
+        "height_error_mm": 0.039783954620342676,
+        "tilt_deg": 0.37142505621373106,
+        "alignment_error_deg": 0.13567814464255434,
+        "speed_mm_s": 0.02113614209520165,
+        "held": false
+      }
+    },
+    "insert_unknown": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 76.59166666666667,
+        "stable_s": 0.3,
+        "sample": "U",
+        "lid_deg": -100.00001053485495,
+        "button_travel_mm": 0.008412483512139184,
+        "device_status": "result_S2",
+        "reading": null,
+        "radial_error_mm": 0.04579877635896709,
+        "height_error_mm": 0.04004287719716615,
+        "tilt_deg": 0.37146361426205754,
+        "alignment_error_deg": 0.19194694898234843,
+        "speed_mm_s": 0.2079613332170993,
+        "held": false
+      }
+    },
+    "close_unknown_lid": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 92.72083333333333,
+        "stable_s": 0.3,
+        "sample": "U",
+        "lid_deg": -0.36235334774537176,
+        "button_travel_mm": 0.008412483512139184,
+        "device_status": "result_S2",
+        "reading": null,
+        "radial_error_mm": 0.04582425068853859,
+        "height_error_mm": 0.03992366790761537,
+        "tilt_deg": 0.37146289252192144,
+        "alignment_error_deg": 0.19194310439283413,
+        "speed_mm_s": 0.0,
+        "held": false
+      }
+    },
+    "measure_unknown": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 101.84166666666667,
+        "stable_s": 0.004166666666666667,
+        "sample": "U",
+        "lid_deg": 0.028074231359841377,
+        "button_travel_mm": 0.008412483512139184,
+        "device_status": "result_U",
+        "reading": {
+          "absorbance": 0.21,
+          "wavelength_nm": 525,
+          "completed_at_s": 101.84166666666667
+        },
+        "radial_error_mm": 0.04582425068853859,
+        "height_error_mm": 0.03992366790761537,
+        "tilt_deg": 0.37146289252192144,
+        "alignment_error_deg": 0.19194310439283413,
+        "speed_mm_s": 0.0,
+        "held": false
+      }
+    },
+    "open_unknown_lid": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 113.825,
+        "stable_s": 0.3,
+        "sample": "U",
+        "lid_deg": -90.8361444932314,
+        "button_travel_mm": 0.008412483512139184,
+        "device_status": "result_U",
+        "reading": {
+          "absorbance": 0.21,
+          "wavelength_nm": 525,
+          "completed_at_s": 101.84166666666667
+        },
+        "radial_error_mm": 0.04582425068853859,
+        "height_error_mm": 0.03992366790761537,
+        "tilt_deg": 0.37146289252192144,
+        "alignment_error_deg": 0.19194310439283413,
+        "speed_mm_s": 0.0,
+        "held": false
+      }
+    },
+    "return_unknown": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 135.05,
+        "stable_s": 0.3,
+        "sample": "U",
+        "lid_deg": -100.00000614449493,
+        "button_travel_mm": 0.008412483512139184,
+        "device_status": "result_U",
+        "reading": {
+          "absorbance": 0.21,
+          "wavelength_nm": 525,
+          "completed_at_s": 101.84166666666667
+        },
+        "radial_error_mm": 0.14301406764209268,
+        "height_error_mm": 0.03996276855466885,
+        "tilt_deg": 0.37145051324668615,
+        "alignment_error_deg": 0.023214751849323534,
+        "speed_mm_s": 0.1468295231461525,
+        "held": false
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "uvvis_standard_curve",
+    "task_content_id": "62809cfaae009e90a7efcad72dda4bef",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "close_standard_lid",
+        "measure_standard",
+        "open_standard_lid",
+        "return_standard",
+        "insert_unknown",
+        "close_unknown_lid",
+        "measure_unknown",
+        "open_unknown_lid",
+        "return_unknown"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "8dd3bacb-5678-4389-993c-0a75edcc1bb7",
+    "trial_name": "032_uv_vis_standard_point_and_un__kynoqfX",
+    "task_id": "uvvis_standard_curve",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 32791,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 32791,
+      "rejected_submissions": 0,
+      "elapsed_s": 564.178156103997,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 564.178156103997
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 32792,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

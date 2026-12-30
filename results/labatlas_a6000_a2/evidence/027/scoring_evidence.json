@@ -1,0 +1,204 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "position_pipette_over_acid": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "tip_offset_m": 0.014290887961678803,
+        "tip_height_m": 0.06505881814975378,
+        "mouth_radius_m": 0.014400000000000001,
+        "receiver": "AcidBottle",
+        "time_s": 8.491666666666505
+      }
+    },
+    "aspirate_acid_aliquot": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sample_ml": 5.0,
+        "acid_aspirated_ml": 5.0,
+        "first_stop_above_acid": true,
+        "return_completed_in_acid": true,
+        "plunger_at_rest": true,
+        "tip_above_liquid_m": 0.00013687461610865231,
+        "time_s": 34.71250000000066
+      }
+    },
+    "position_pipette_over_flask": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "tip_offset_m": 0.011494395229177631,
+        "tip_height_m": 0.019625346660890663,
+        "mouth_radius_m": 0.0117,
+        "catch_receiver": "Flask1",
+        "sample_ml": 5.0,
+        "time_s": 39.59583333333788
+      }
+    },
+    "dispense_aliquot_into_flask": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sample_delivered_ml": 4.999999999999995,
+        "pipette_residual_ml": 5.967448757360216e-16,
+        "second_stop_blowout_into_flask": true,
+        "plunger_displacement_m": -0.011724840252051227,
+        "time_s": 52.566666666681535
+      }
+    },
+    "position_flask_under_burette": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "outlet_offset_m": 0.011660876801494744,
+        "outlet_height_m": 0.009999196529626997,
+        "mouth_radius_m": 0.0117,
+        "valve_angle_deg": 8.349933546504812e-05,
+        "titrant_into_flask_ml": 0.0,
+        "flask_base_mol": 0.0,
+        "initial_reading_ml": 0.005637983857937632,
+        "time_s": 77.28750000001187
+      }
+    },
+    "mix_and_reach_endpoint": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "valve_angle_deg": 6.566361244744381e-06,
+        "pale_pink": true,
+        "closed_endpoint_s": 6.274999999994293,
+        "flask_mixing_reversal_m": 0.005366198794704458,
+        "titrant_into_flask_ml": 5.113755943225293,
+        "burette_inventory_loss_ml": 5.113755943225129,
+        "initial_reading_ml": 0.005637983857937632,
+        "final_reading_ml": 5.119473116586894,
+        "titrant_ml": 5.113835132728957,
+        "concentration_mol_l": 0.10227670265457914,
+        "time_s": 152.283333333277,
+        "physical_status": "passed",
+        "report": {
+          "passed": true,
+          "arithmetic_passed": true,
+          "measurement_status": "passed",
+          "relative_error_tolerance": 0.1,
+          "base_delivered_ml": 5.06,
+          "acid_concentration_mol_l": 0.101,
+          "calculated_from_report_mol_l": 0.1012,
+          "arithmetic_error_mol_l": 0.0002,
+          "trusted_reference": {
+            "base_delivered_ml": 5.113835132728957,
+            "acid_concentration_mol_l": 0.10227670265457914
+          },
+          "relative_errors": {
+            "base_delivered_ml": 0.010527350086905972,
+            "acid_concentration_mol_l": 0.012482829632188767
+          }
+        }
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "acid_base_titration",
+    "task_content_id": "59e2c67534e0245226e17c16884854dd",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": 0.1,
+      "criteria": [
+        "position_pipette_over_acid",
+        "aspirate_acid_aliquot",
+        "position_pipette_over_flask",
+        "dispense_aliquot_into_flask",
+        "position_flask_under_burette",
+        "mix_and_reach_endpoint"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "5b5e8d14-533a-448a-b888-e9cf75de7389",
+    "trial_name": "027_acid_base_titration__YynvGom",
+    "task_id": "acid_base_titration",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 36548,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 36548,
+      "rejected_submissions": 0,
+      "elapsed_s": 4159.649112060011,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 4159.649112060011
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 36549,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

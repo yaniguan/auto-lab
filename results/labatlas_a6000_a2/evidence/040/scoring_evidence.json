@@ -1,0 +1,251 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "engage_loop": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 10.758333333333333,
+        "bell_height_m": 0.0,
+        "tilt_rad": 0.0,
+        "diaphragm_down_m": 0.0017971992492675781,
+        "lung_expansion": 0.1718414761631428,
+        "right_loop_n": 0.2452118608544049,
+        "horizontal_bell_drift_m": 1.440213985575032e-05,
+        "both_jacks_bearing": true,
+        "jack_support_n": 4.22725997778023,
+        "seated_support_observed": false,
+        "max_joint_error_rad": 0.005485892295837402,
+        "right_index_xyz_m": [
+          0.6029029403746683,
+          -3.1520408544258234,
+          1.08306384247134
+        ],
+        "status": "passed",
+        "percent": 10,
+        "condition_duration_s": 0.06666666666666667
+      }
+    },
+    "draw_diaphragm": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 9.079166666666666,
+        "bell_height_m": 0.0,
+        "tilt_rad": 0.0,
+        "diaphragm_down_m": 0.03340184804983437,
+        "lung_expansion": 0.9620092991959546,
+        "right_loop_n": 2.1135096223371366,
+        "horizontal_bell_drift_m": 2.5740651227952135e-06,
+        "both_jacks_bearing": true,
+        "jack_support_n": 6.000856247556258,
+        "seated_support_observed": false,
+        "max_joint_error_rad": 0.018097350373864174,
+        "right_index_xyz_m": [
+          0.6024938736820328,
+          -3.153220544928706,
+          1.0512886650308504
+        ],
+        "status": "passed",
+        "percent": 30,
+        "condition_duration_s": 2.6125000000000247
+      }
+    },
+    "observe_inflation": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 9.079166666666666,
+        "bell_height_m": 0.0,
+        "tilt_rad": 0.0,
+        "diaphragm_down_m": 0.03340184804983437,
+        "lung_expansion": 0.9620092991959546,
+        "right_loop_n": 2.1135096223371366,
+        "horizontal_bell_drift_m": 2.5740651227952135e-06,
+        "both_jacks_bearing": true,
+        "jack_support_n": 6.000856247556258,
+        "seated_support_observed": false,
+        "max_joint_error_rad": 0.018097350373864174,
+        "right_index_xyz_m": [
+          0.6024938736820328,
+          -3.153220544928706,
+          1.0512886650308504
+        ],
+        "status": "passed",
+        "percent": 40,
+        "condition_duration_s": 2.0958333333333323
+      }
+    },
+    "return_diaphragm": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 16.354166666666668,
+        "bell_height_m": 0.0,
+        "tilt_rad": 0.0,
+        "diaphragm_down_m": 1.1920928955078125e-07,
+        "lung_expansion": 3.221954418812851e-06,
+        "right_loop_n": 0,
+        "horizontal_bell_drift_m": 1.4217925496169047e-05,
+        "both_jacks_bearing": false,
+        "jack_support_n": 0.0,
+        "seated_support_observed": true,
+        "max_joint_error_rad": 0.005410194396972656,
+        "right_index_xyz_m": [
+          0.6382327552675846,
+          -3.344696382388471,
+          1.1047287561753474
+        ],
+        "status": "passed",
+        "percent": 60,
+        "condition_duration_s": 5.562500000000004
+      }
+    },
+    "observe_deflation": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 16.354166666666668,
+        "bell_height_m": 0.0,
+        "tilt_rad": 0.0,
+        "diaphragm_down_m": 1.1920928955078125e-07,
+        "lung_expansion": 3.221954418812851e-06,
+        "right_loop_n": 0,
+        "horizontal_bell_drift_m": 1.4217925496169047e-05,
+        "both_jacks_bearing": false,
+        "jack_support_n": 0.0,
+        "seated_support_observed": true,
+        "max_joint_error_rad": 0.005410194396972656,
+        "right_index_xyz_m": [
+          0.6382327552675846,
+          -3.344696382388471,
+          1.1047287561753474
+        ],
+        "status": "passed",
+        "percent": 90,
+        "condition_duration_s": 5.445833333333344
+      }
+    },
+    "withdraw": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 16.354166666666668,
+        "bell_height_m": 0.0,
+        "tilt_rad": 0.0,
+        "diaphragm_down_m": 1.1920928955078125e-07,
+        "lung_expansion": 3.221954418812851e-06,
+        "right_loop_n": 0,
+        "horizontal_bell_drift_m": 1.4217925496169047e-05,
+        "both_jacks_bearing": false,
+        "jack_support_n": 0.0,
+        "seated_support_observed": true,
+        "max_joint_error_rad": 0.005410194396972656,
+        "right_index_xyz_m": [
+          0.6382327552675846,
+          -3.344696382388471,
+          1.1047287561753474
+        ],
+        "status": "passed",
+        "percent": 100,
+        "condition_duration_s": 2.3625000000000123
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "bell_jar_lung_ventilation",
+    "task_content_id": "49ae5df5d8c088957bd31472db66e6a0",
+    "seed": 78,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "engage_loop",
+        "draw_diaphragm",
+        "observe_inflation",
+        "return_diaphragm",
+        "observe_deflation",
+        "withdraw"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "04ceefdd-d5fa-4975-ba68-02257fe8c897",
+    "trial_name": "040_bell_jar_lung_ventilation__ecUizyh",
+    "task_id": "bell_jar_lung_ventilation",
+    "seed": 78,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 3925,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 3925,
+      "rejected_submissions": 0,
+      "elapsed_s": 201.93426451100095,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 201.93426451100095
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 3926,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

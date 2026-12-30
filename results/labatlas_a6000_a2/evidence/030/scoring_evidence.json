@@ -1,0 +1,690 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "iron_iii_sample": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 39.1125,
+        "stable_s": 0.004166666666666667,
+        "transferred_ml": 4.9999937076659595,
+        "cross_sample_ml": 0.0,
+        "cup_distance_m": 0.006847696117694792,
+        "cup_upright_dot": 0.9999482211717998,
+        "sample_volume_status": "passed"
+      }
+    },
+    "iron_ii_sample": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 81.77083333333333,
+        "stable_s": 0.004166666666666667,
+        "transferred_ml": 4.999992051851302,
+        "cross_sample_ml": 0.0,
+        "cup_distance_m": 0.006985522677301613,
+        "cup_upright_dot": 0.9999509504019751,
+        "sample_volume_status": "passed"
+      }
+    },
+    "aspirate_indicator": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 93.35416666666667,
+        "stable_s": 0.004166666666666667,
+        "pipette_loaded_ml": 0.2445353883698353,
+        "premature_doses": {
+          "FeCl3": 0,
+          "FeCl2": 0
+        }
+      }
+    },
+    "dose_iron_iii": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 101.775,
+        "stable_s": 0.004166666666666667,
+        "drops": 3,
+        "tip_clearance_m": 0.03799227878268191,
+        "premature_dose": false,
+        "delivery_trace": {
+          "landed_by_tube": {
+            "FeCl3": 3,
+            "FeCl2": 3
+          },
+          "delivered_ml_by_tube": {
+            "FeCl3": 0.12,
+            "FeCl2": 0.12
+          },
+          "final_rgb_by_tube": {
+            "FeCl3": [
+              [
+                0.53,
+                0.014,
+                0.024
+              ],
+              [
+                0.53,
+                0.014,
+                0.024
+              ],
+              [
+                0.53,
+                0.014,
+                0.024
+              ],
+              [
+                0.53,
+                0.014,
+                0.024
+              ],
+              [
+                0.53,
+                0.014,
+                0.024
+              ],
+              [
+                0.53,
+                0.014,
+                0.024
+              ],
+              [
+                0.53,
+                0.014,
+                0.024
+              ],
+              [
+                0.53,
+                0.014,
+                0.024
+              ],
+              [
+                0.53,
+                0.014,
+                0.024
+              ]
+            ],
+            "FeCl2": [
+              [
+                0.75,
+                0.85,
+                0.7
+              ],
+              [
+                0.75,
+                0.85,
+                0.7
+              ],
+              [
+                0.75,
+                0.85,
+                0.7
+              ],
+              [
+                0.75,
+                0.85,
+                0.7
+              ],
+              [
+                0.75,
+                0.85,
+                0.7
+              ],
+              [
+                0.75,
+                0.85,
+                0.7
+              ],
+              [
+                0.75,
+                0.85,
+                0.7
+              ],
+              [
+                0.75,
+                0.85,
+                0.7
+              ],
+              [
+                0.75,
+                0.85,
+                0.7
+              ]
+            ]
+          },
+          "event_counts": {
+            "release": 8,
+            "stock_return": 2,
+            "mouth": 6,
+            "liquid_contact": 6
+          },
+          "events_omitted": 0,
+          "events": [
+            {
+              "event": "release",
+              "id": 141,
+              "tick": 22725,
+              "volume_ml": 0.04,
+              "inside_stock_at_release": true,
+              "position_m": [
+                1.7701383216718232,
+                0.4415632019258246,
+                0.947173650567478
+              ]
+            },
+            {
+              "event": "stock_return",
+              "id": 141,
+              "tick": 22740,
+              "volume_ml": 0.04
+            },
+            {
+              "event": "release",
+              "id": 142,
+              "tick": 23922,
+              "volume_ml": 0.04,
+              "inside_stock_at_release": false,
+              "position_m": [
+                2.010854058482572,
+                0.3827505258674756,
+                1.0904531522872947
+              ]
+            },
+            {
+              "event": "mouth",
+              "id": 142,
+              "tick": 23939,
+              "tube": "FeCl3",
+              "volume_ml": 0.04,
+              "local_m": [
+                -0.0002699981236076469,
+                0.0029001123204591846,
+                0.15
+              ],
+              "opening_m": 0.0078,
+              "rim_m": 0.15,
+              "radius_m": 0.002121568835894111
+            },
+            {
+              "event": "liquid_contact",
+              "id": 142,
+              "tick": 23961,
+              "tube": "FeCl3",
+              "volume_ml": 0.04,
+              "local_m": [
+                -0.00042957447672089573,
+                0.003385083953945333,
+                0.032081125509247514
+              ],
+              "inner_radius_m": 0.0078,
+              "radius_m": 0.002121568835894111
+            },
+            {
+              "event": "release",
+              "id": 143,
+              "tick": 24203,
+              "volume_ml": 0.04,
+              "inside_stock_at_release": false,
+              "position_m": [
+                2.0111297476510943,
+                0.37998804542990205,
+                1.090452106891898
+              ]
+            },
+            {
+              "event": "mouth",
+              "id": 143,
+              "tick": 24220,
+              "tube": "FeCl3",
+              "volume_ml": 0.04,
+              "local_m": [
+                -0.0001156077567879773,
+                0.00013652746774651234,
+                0.15
+              ],
+              "opening_m": 0.0078,
+              "rim_m": 0.15,
+              "radius_m": 0.002121568835894111
+            },
+            {
+              "event": "liquid_contact",
+              "id": 143,
+              "tick": 24242,
+              "tube": "FeCl3",
+              "volume_ml": 0.04,
+              "local_m": [
+                -0.000424869512635484,
+                0.0006190625472486416,
+                0.03229040222600215
+              ],
+              "inner_radius_m": 0.0078,
+              "radius_m": 0.002121568835894111
+            },
+            {
+              "event": "release",
+              "id": 144,
+              "tick": 24387,
+              "volume_ml": 0.04,
+              "inside_stock_at_release": false,
+              "position_m": [
+                2.0111394780008887,
+                0.38001837217154266,
+                1.090450613046567
+              ]
+            },
+            {
+              "event": "mouth",
+              "id": 144,
+              "tick": 24404,
+              "tube": "FeCl3",
+              "volume_ml": 0.04,
+              "local_m": [
+                0.00015973547254957148,
+                0.0001662978221158851,
+                0.15
+              ],
+              "opening_m": 0.0078,
+              "rim_m": 0.15,
+              "radius_m": 0.002121568835894111
+            },
+            {
+              "event": "liquid_contact",
+              "id": 144,
+              "tick": 24426,
+              "tube": "FeCl3",
+              "volume_ml": 0.04,
+              "local_m": [
+                0.00016797660049256002,
+                0.0006479455363063586,
+                0.03249967894275677
+              ],
+              "inner_radius_m": 0.0078,
+              "radius_m": 0.002121568835894111
+            },
+            {
+              "event": "release",
+              "id": 145,
+              "tick": 25220,
+              "volume_ml": 0.04,
+              "inside_stock_at_release": false,
+              "position_m": [
+                2.0107132673327013,
+                0.5030081976168168,
+                1.0904595776147499
+              ]
+            },
+            {
+              "event": "mouth",
+              "id": 145,
+              "tick": 25237,
+              "tube": "FeCl2",
+              "volume_ml": 0.04,
+              "local_m": [
+                -0.00011625100576401808,
+                0.0034062821629287214,
+                0.15
+              ],
+              "opening_m": 0.0078,
+              "rim_m": 0.15,
+              "radius_m": 0.002121568835894111
+            },
+            {
+              "event": "liquid_contact",
+              "id": 145,
+              "tick": 25259,
+              "tube": "FeCl2",
+              "volume_ml": 0.04,
+              "local_m": [
+                -0.00022037283629110002,
+                0.0036897622609424704,
+                0.032081116846161134
+              ],
+              "inner_radius_m": 0.0078,
+              "radius_m": 0.002121568835894111
+            },
+            {
+              "event": "release",
+              "id": 146,
+              "tick": 25503,
+              "volume_ml": 0.04,
+              "inside_stock_at_release": false,
+              "position_m": [
+                2.0108856316884394,
+                0.49970318301537153,
+                1.0904540755775072
+              ]
+            },
+            {
+              "event": "mouth",
+              "id": 146,
+              "tick": 25520,
+              "tube": "FeCl2",
+              "volume_ml": 0.04,
+              "local_m": [
+                -0.00014598409006016412,
+                9.118904893726904e-05,
+                0.15
+              ],
+              "opening_m": 0.0078,
+              "rim_m": 0.15,
+              "radius_m": 0.002121568835894111
+            },
+            {
+              "event": "liquid_contact",
+              "id": 146,
+              "tick": 25542,
+              "tube": "FeCl2",
+              "volume_ml": 0.04,
+              "local_m": [
+                -0.0004932646939957805,
+                0.0003616899679159273,
+                0.03229039356291576
+              ],
+              "inner_radius_m": 0.0078,
+              "radius_m": 0.002121568835894111
+            },
+            {
+              "event": "release",
+              "id": 147,
+              "tick": 25687,
+              "volume_ml": 0.04,
+              "inside_stock_at_release": false,
+              "position_m": [
+                2.01089058913947,
+                0.49967859372158824,
+                1.0904542230877057
+              ]
+            },
+            {
+              "event": "mouth",
+              "id": 147,
+              "tick": 25704,
+              "tube": "FeCl2",
+              "volume_ml": 0.04,
+              "local_m": [
+                -5.965757840212393e-05,
+                6.519004600431836e-05,
+                0.15
+              ],
+              "opening_m": 0.0078,
+              "rim_m": 0.15,
+              "radius_m": 0.002121568835894111
+            },
+            {
+              "event": "liquid_contact",
+              "id": 147,
+              "tick": 25726,
+              "tube": "FeCl2",
+              "volume_ml": 0.04,
+              "local_m": [
+                -0.00030937367715419084,
+                0.0003337918157486389,
+                0.0324996702796704
+              ],
+              "inner_radius_m": 0.0078,
+              "radius_m": 0.002121568835894111
+            },
+            {
+              "event": "release",
+              "id": 148,
+              "tick": 27026,
+              "volume_ml": 0.04,
+              "inside_stock_at_release": true,
+              "position_m": [
+                1.7633605136338397,
+                0.4413578353432681,
+                0.9563081662744597
+              ]
+            },
+            {
+              "event": "stock_return",
+              "id": 148,
+              "tick": 27038,
+              "volume_ml": 0.04
+            }
+          ]
+        }
+      }
+    },
+    "dose_iron_ii": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 107.19166666666666,
+        "stable_s": 0.004166666666666667,
+        "drops": 3,
+        "tip_clearance_m": 0.037995599144206055,
+        "premature_dose": false
+      }
+    },
+    "compare_and_return": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 116.06666666666666,
+        "stable_s": 2.0,
+        "dropper_distance_m": 0.0001622181335276666,
+        "dropper_upright_dot": 0.9999999999965676,
+        "dropper_position_m": [
+          1.7671617269515991,
+          0.4399896562099457,
+          0.9798003435134888
+        ],
+        "dropper_home_m": [
+          1.7669998407363892,
+          0.4400000274181366,
+          0.9798004627227783
+        ],
+        "dropper_up": [
+          -2.4561471442189754e-06,
+          -9.119848539888498e-07,
+          0.9999999999965676
+        ],
+        "dropper_gripper_contact": false,
+        "rgb_separation": 1.0973932749930628,
+        "iron_iii_rgb": [
+          [
+            0.53,
+            0.014,
+            0.024
+          ],
+          [
+            0.53,
+            0.014,
+            0.024
+          ],
+          [
+            0.53,
+            0.014,
+            0.024
+          ],
+          [
+            0.53,
+            0.014,
+            0.024
+          ],
+          [
+            0.53,
+            0.014,
+            0.024
+          ],
+          [
+            0.53,
+            0.014,
+            0.024
+          ],
+          [
+            0.53,
+            0.014,
+            0.024
+          ],
+          [
+            0.53,
+            0.014,
+            0.024
+          ],
+          [
+            0.53,
+            0.014,
+            0.024
+          ]
+        ],
+        "iron_ii_rgb": [
+          [
+            0.75,
+            0.85,
+            0.7
+          ],
+          [
+            0.75,
+            0.85,
+            0.7
+          ],
+          [
+            0.75,
+            0.85,
+            0.7
+          ],
+          [
+            0.75,
+            0.85,
+            0.7
+          ],
+          [
+            0.75,
+            0.85,
+            0.7
+          ],
+          [
+            0.75,
+            0.85,
+            0.7
+          ],
+          [
+            0.75,
+            0.85,
+            0.7
+          ],
+          [
+            0.75,
+            0.85,
+            0.7
+          ],
+          [
+            0.75,
+            0.85,
+            0.7
+          ]
+        ],
+        "dropper_return_status": "passed",
+        "comparison": {
+          "status": "passed"
+        }
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "iron_ion_test",
+    "task_content_id": "0afee46737ae2020e543695c9df113bb",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": 0.1,
+      "criteria": [
+        "iron_iii_sample",
+        "iron_ii_sample",
+        "aspirate_indicator",
+        "dose_iron_iii",
+        "dose_iron_ii",
+        "compare_and_return"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "6fb5397a-f78f-4807-b041-be87f107f550",
+    "trial_name": "030_iron_ion_color_test__URM2w7k",
+    "task_id": "iron_ion_test",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 28600,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 28600,
+      "rejected_submissions": 0,
+      "elapsed_s": 479.2925108680065,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 479.2925108680065
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 28601,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

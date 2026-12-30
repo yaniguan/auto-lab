@@ -1,0 +1,178 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "load_centered_and_released": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "event": "load_centered_and_released",
+        "time_s": 9.1292,
+        "center_error_mm": 2.1228966917570236
+      }
+    },
+    "both_zero_markers_aligned": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "event": "both_zero_markers_aligned",
+        "time_s": 17.9333,
+        "alignment_mm": {
+          "LargeMarker": -0.9804964065551758,
+          "SmallMarker": 2.919614315032959
+        }
+      }
+    },
+    "hands_clear_and_both_pistons_within_travel": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "event": "hands_clear_and_both_pistons_within_travel",
+        "time_s": 10.3833,
+        "initial_piston_positions_m": {
+          "small": 0.13398911952972414,
+          "large": 0.14200367927551272
+        }
+      }
+    },
+    "central_press_at_first_line": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "event": "central_press_at_first_line",
+        "time_s": 24.3417,
+        "center_contact_error_mm": 2.3223667588173478,
+        "first_line_error_mm": 1.9776363372802919
+      }
+    },
+    "continuous_hold": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "event": "continuous_hold",
+        "time_s": 26.7542,
+        "hold_s": 1.9999999999999942,
+        "small_down_mm": 36.3086462020874,
+        "large_up_mm": 12.102961540222168,
+        "small_swept_ml": 16.425644568518695,
+        "large_swept_ml": 16.425752426542843,
+        "held_face_heights_m": {
+          "small": 0.09768118858337405,
+          "large": 0.15410640239715578
+        }
+      }
+    },
+    "pressure_released_and_load_settled": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "event": "pressure_released_and_load_settled",
+        "time_s": 32.125,
+        "settle_s": 0.6499999999999989,
+        "lowest_pressed_height_m": 0.09765734672546389,
+        "released_height_m": 0.1339897155761719
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "hydraulic_piston_displacement",
+    "task_content_id": "86077bd31881c85b69b4f0eb7392b2a4",
+    "seed": 35,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "load_centered_and_released",
+        "both_zero_markers_aligned",
+        "hands_clear_and_both_pistons_within_travel",
+        "central_press_at_first_line",
+        "continuous_hold",
+        "pressure_released_and_load_settled"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "1189a8d6-b9b2-4737-8ffd-025763b32827",
+    "trial_name": "012_hydraulic_piston_displacemen__BkwXvqn",
+    "task_id": "hydraulic_piston_displacement",
+    "seed": 35,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 7710,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 7710,
+      "rejected_submissions": 0,
+      "elapsed_s": 158.99514152299525,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 158.99514152299525
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 7711,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

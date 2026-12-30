@@ -1,0 +1,207 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "step1_insert_empty_frame": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 5.925,
+        "hold_duration_s": 0.14999999999999947,
+        "empty_frame_pos_m": [
+          1.6550726858377456,
+          0.29980632185935974,
+          1.0309990661144257
+        ],
+        "slot_stop_z_m": 1.0310000000000001,
+        "tilt_deg": 0.0,
+        "gripper_opening_m": 0.029984960332512856,
+        "frame_released": true
+      }
+    },
+    "step2_slide_marker_red_end": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 9.925,
+        "hold_duration_s": 0.15000000000000036,
+        "marker_y_world_m": 0.18716,
+        "red_end_target_y_m": 0.1855,
+        "marker_error_mm": 1.66,
+        "marker_released": true
+      }
+    },
+    "step3_withdraw_observe_full_spectrum": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 12.529166666666667,
+        "hold_duration_s": 1.200000000000001,
+        "empty_frame_seated": true,
+        "frame_released": true,
+        "view_clear": true,
+        "beam_transmission": 1.0,
+        "red_filter_coverage": 0.0,
+        "blue_green_intensity": 1.0,
+        "red_band_intensity": 1.0
+      }
+    },
+    "step4_return_empty_frame_to_rack": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 19.125,
+        "hold_duration_s": 0.14999999999999858,
+        "empty_frame_rack_pos_m": [
+          1.5312342643711017,
+          0.12035510689485818,
+          0.9329996109008862
+        ],
+        "rack_empty_bay_m": [
+          1.5310000000000001,
+          0.12,
+          0.933
+        ],
+        "tilt_deg": 0.0,
+        "empty_frame_was_seated": true,
+        "frame_released": true
+      }
+    },
+    "step5_insert_red_filter_frame": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 24.525,
+        "hold_duration_s": 0.14999999999999858,
+        "red_frame_pos_m": [
+          1.655134676337242,
+          0.29939934134483337,
+          1.0310012118816376
+        ],
+        "red_filter_coverage": 1.0,
+        "tilt_deg": 0.01,
+        "gripper_opening_m": 0.0299849770963192,
+        "frame_released": true
+      }
+    },
+    "step6_withdraw_observe_red_band": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 27.016666666666666,
+        "hold_duration_s": 1.5,
+        "red_frame_pos_m": [
+          1.655134676337242,
+          0.29939934134483337,
+          1.0309989469051362
+        ],
+        "red_filter_coverage": 1.0,
+        "frame_released": true,
+        "view_clear": true,
+        "blue_green_intensity_darkened": 0.0,
+        "red_band_intensity_bright": 0.9142
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "projection_spectroscope_filter_transmission",
+    "task_content_id": "e310f892570e2ed6a7becb788cb40907",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "step1_insert_empty_frame",
+        "step2_slide_marker_red_end",
+        "step3_withdraw_observe_full_spectrum",
+        "step4_return_empty_frame_to_rack",
+        "step5_insert_red_filter_frame",
+        "step6_withdraw_observe_red_band"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "2035cabd-4d4b-4186-a7e2-b48114761acf",
+    "trial_name": "017_filter_transmission_with_a_p__EWrubfR",
+    "task_id": "projection_spectroscope_filter_transmission",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 6816,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 6816,
+      "rejected_submissions": 0,
+      "elapsed_s": 72.26463781199709,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 72.26463781199709
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 6817,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

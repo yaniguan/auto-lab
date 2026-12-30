@@ -1,0 +1,281 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "copper_added": {
+      "passed": true,
+      "evidence": {
+        "tick": 4212,
+        "time_s": 17.55,
+        "dry_g": {
+          "S1": 0.10958249479106627,
+          "S2": 0.0
+        },
+        "water_ml": {
+          "S1": 0.0,
+          "S2": 0.0
+        },
+        "remaining_solid_g": {
+          "S1": 0.10958249479106627,
+          "S2": 0.0
+        },
+        "cross_water_ml": 0.0,
+        "cross_solid_g": 0.0,
+        "dissolved_fraction": {
+          "S1": 0.0,
+          "S2": 0.0
+        },
+        "cup_shift_m": 0.27195715005151205,
+        "tube_shift_m": 0.0,
+        "dry_comparison_s": 0.0,
+        "final_comparison_s": 0.0,
+        "sand_dry_too_early": false,
+        "sand_water_too_early": false,
+        "tubes_displaced": false,
+        "status": "passed",
+        "condition_duration_s": 0.004166666666666667
+      }
+    },
+    "sand_added": {
+      "passed": true,
+      "evidence": {
+        "tick": 11643,
+        "time_s": 48.5125,
+        "dry_g": {
+          "S1": 0.11999999999999998,
+          "S2": 0.12
+        },
+        "water_ml": {
+          "S1": 0.0,
+          "S2": 0.0
+        },
+        "remaining_solid_g": {
+          "S1": 0.11999999999999998,
+          "S2": 0.12
+        },
+        "cross_water_ml": 0.0,
+        "cross_solid_g": 0.0,
+        "dissolved_fraction": {
+          "S1": 0.0,
+          "S2": 0.0
+        },
+        "cup_shift_m": 0.2774521110073196,
+        "tube_shift_m": 0.0,
+        "dry_comparison_s": 1.5,
+        "final_comparison_s": 0.0,
+        "sand_dry_too_early": false,
+        "sand_water_too_early": false,
+        "tubes_displaced": false,
+        "status": "passed",
+        "condition_duration_s": 0.004166666666666667
+      }
+    },
+    "copper_water": {
+      "passed": true,
+      "evidence": {
+        "tick": 19386,
+        "time_s": 80.775,
+        "dry_g": {
+          "S1": 0.11999999999999998,
+          "S2": 0.12
+        },
+        "water_ml": {
+          "S1": 7.876981609375308,
+          "S2": 0.0
+        },
+        "remaining_solid_g": {
+          "S1": 0.005884333864460961,
+          "S2": 0.12
+        },
+        "cross_water_ml": 0.0,
+        "cross_solid_g": 0.0,
+        "dissolved_fraction": {
+          "S1": 0.9509638844628253,
+          "S2": 0.0
+        },
+        "cup_shift_m": 0.29601474234966246,
+        "tube_shift_m": 0.0,
+        "dry_comparison_s": 0.0,
+        "final_comparison_s": 0.0,
+        "sand_dry_too_early": false,
+        "sand_water_too_early": false,
+        "tubes_displaced": false,
+        "status": "passed",
+        "condition_duration_s": 0.004166666666666667
+      }
+    },
+    "sand_water": {
+      "passed": true,
+      "evidence": {
+        "tick": 26834,
+        "time_s": 111.80833333333334,
+        "dry_g": {
+          "S1": 0.11999999999999998,
+          "S2": 0.12
+        },
+        "water_ml": {
+          "S1": 7.999993723996273,
+          "S2": 7.237295163451772
+        },
+        "remaining_solid_g": {
+          "S1": 0.0,
+          "S2": 0.12
+        },
+        "cross_water_ml": 0.0,
+        "cross_solid_g": 0.0,
+        "dissolved_fraction": {
+          "S1": 1.0,
+          "S2": 0.0
+        },
+        "cup_shift_m": 0.29492170133320644,
+        "tube_shift_m": 0.0,
+        "dry_comparison_s": 0.0,
+        "final_comparison_s": 0.0,
+        "sand_dry_too_early": false,
+        "sand_water_too_early": false,
+        "tubes_displaced": false,
+        "status": "passed",
+        "condition_duration_s": 0.004166666666666667
+      }
+    },
+    "compared": {
+      "passed": true,
+      "evidence": {
+        "tick": 29642,
+        "time_s": 123.50833333333334,
+        "dry_g": {
+          "S1": 0.11999999999999998,
+          "S2": 0.12
+        },
+        "water_ml": {
+          "S1": 7.999993723996273,
+          "S2": 7.994225554026005
+        },
+        "remaining_solid_g": {
+          "S1": 0.0,
+          "S2": 0.12
+        },
+        "cross_water_ml": 0.0,
+        "cross_solid_g": 0.0,
+        "dissolved_fraction": {
+          "S1": 1.0,
+          "S2": 0.0
+        },
+        "cup_shift_m": 0.0038257841480142823,
+        "tube_shift_m": 0.0,
+        "dry_comparison_s": 0.0,
+        "final_comparison_s": 2.5,
+        "sand_dry_too_early": false,
+        "sand_water_too_early": false,
+        "tubes_displaced": false,
+        "status": "passed",
+        "condition_duration_s": 0.004166666666666667,
+        "dry_control": {
+          "status": "passed",
+          "time_s": 48.5125,
+          "duration_s": 1.5
+        }
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "copper_aqua_complex",
+    "task_content_id": "4ec72bdc53be8802c0671edc7826cce7",
+    "seed": 98,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "copper_added",
+        "sand_added",
+        "copper_water",
+        "sand_water",
+        "compared"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "9391b10f-d382-472c-89e9-8a29bb268d20",
+    "trial_name": "034_copper_ion_hydration_and_dis__PZW498g",
+    "task_id": "copper_aqua_complex",
+    "seed": 98,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 31355,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 31355,
+      "rejected_submissions": 0,
+      "elapsed_s": 434.983828507,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 434.983828507
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 31356,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

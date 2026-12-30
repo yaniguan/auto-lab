@@ -1,0 +1,270 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "place_and_wait_at_5cm": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "target_height_m": 0.05,
+        "wait_started_at_s": 18.435416666666665,
+        "source": "native rigid poses, robot articulation DOFs and physical finger contacts",
+        "time_s": 20.435416666666665,
+        "gate_q_m": -2.60770320892334e-08,
+        "gate_position_m": [
+          -0.07500003278255463,
+          -0.7800000905990601,
+          0.042999930679798126
+        ],
+        "pin_q_m": -2.2649765014648438e-06,
+        "release_height_m": 0.04988843529986955,
+        "start_front_error_m": -2.939408828862844e-05,
+        "wheels_on_start_plane": true,
+        "right_gripper_opening_m": 0.07999920099973679,
+        "car_robot_contact": false,
+        "physical_cart_grasp_seen": true
+      }
+    },
+    "release_and_measure_at_5cm": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "release_at_s": 26.131249999999998,
+        "cart_released_at_s": 26.635416666666668,
+        "lift_completed_at_s": 26.70625,
+        "maximum_gate_sideways_travel_m": 1.619846010088334e-06,
+        "push_contact_count": 0,
+        "stopped_at_s": 29.622916666666665,
+        "support_held_during_roll": true,
+        "distance_m": 0.24051853309829319,
+        "settled_corner_range_m": 0.0004930677351505446
+      }
+    },
+    "lock_at_10cm": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "unlock_observed": true,
+        "locked_at_s": 56.833333333333336,
+        "minimum_pin_q_m": -0.030004918575286865,
+        "maximum_release_height_m": 0.1509494345873867
+      }
+    },
+    "place_and_wait_at_10cm": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "target_height_m": 0.1,
+        "wait_started_at_s": 121.52916666666667,
+        "source": "native rigid poses, robot articulation DOFs and physical finger contacts",
+        "time_s": 123.52916666666667,
+        "gate_q_m": -1.2665987014770508e-07,
+        "gate_position_m": [
+          -0.07499989122152328,
+          -0.7800000309944153,
+          0.09232448786497116
+        ],
+        "pin_q_m": -0.00041294097900390625,
+        "release_height_m": 0.09973459863318479,
+        "start_front_error_m": -8.537372166932122e-05,
+        "wheels_on_start_plane": true,
+        "right_gripper_opening_m": 0.07999911531805992,
+        "car_robot_contact": false,
+        "physical_cart_grasp_seen": true
+      }
+    },
+    "release_and_measure_at_10cm": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "release_at_s": 129.42083333333332,
+        "cart_released_at_s": 129.98333333333332,
+        "lift_completed_at_s": 130.05625,
+        "maximum_gate_sideways_travel_m": 1.8290378697423827e-06,
+        "push_contact_count": 0,
+        "stopped_at_s": 133.18958333333333,
+        "support_held_during_roll": true,
+        "distance_m": 0.4915382863383848,
+        "settled_corner_range_m": 0.0004905050278065196
+      }
+    },
+    "lock_at_15cm": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "unlock_observed": true,
+        "locked_at_s": 159.35,
+        "minimum_pin_q_m": -0.030004918575286865,
+        "maximum_release_height_m": 0.1509494345873867
+      }
+    },
+    "place_and_wait_at_15cm": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "target_height_m": 0.15,
+        "wait_started_at_s": 208.38958333333332,
+        "source": "native rigid poses, robot articulation DOFs and physical finger contacts",
+        "time_s": 210.38958333333332,
+        "gate_q_m": -7.450580596923828e-08,
+        "gate_position_m": [
+          -0.0749998539686203,
+          -0.7799999117851257,
+          0.14232537150382996
+        ],
+        "pin_q_m": -0.00029724836349487305,
+        "release_height_m": 0.15008982064035273,
+        "start_front_error_m": -0.0001383705993019818,
+        "wheels_on_start_plane": true,
+        "right_gripper_opening_m": 0.0799991637468338,
+        "car_robot_contact": false,
+        "physical_cart_grasp_seen": true
+      }
+    },
+    "release_and_measure_at_15cm": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "release_at_s": 216.28125,
+        "cart_released_at_s": 216.88333333333333,
+        "lift_completed_at_s": 216.92083333333332,
+        "maximum_gate_sideways_travel_m": 1.9286644946323237e-06,
+        "push_contact_count": 0,
+        "stopped_at_s": 220.31666666666666,
+        "support_held_during_roll": true,
+        "distance_m": 0.6749853034574842,
+        "settled_corner_range_m": 0.0004928317052160788,
+        "final_track": {
+          "held": true,
+          "time_s": 220.31666666666666,
+          "stop_time_s": 220.31666666666666,
+          "stop_body_position_m": [
+            0.9999302625656128,
+            -0.7819037437438965,
+            0.02499999850988388
+          ],
+          "stop_body_quaternion_wxyz": [
+            0.999999463558197,
+            -3.8657358203408876e-08,
+            -5.249245305094519e-08,
+            -0.001121310517191887
+          ],
+          "disturbed_after_stop": false,
+          "robot_contact_after_stop": false,
+          "maximum_corner_displacement_from_stop_m": 0.0,
+          "body_rest_ready": true,
+          "both_hands_clear": true,
+          "car_robot_contact": false
+        },
+        "distances_m": [
+          0.24051853309829319,
+          0.4915382863383848,
+          0.6749853034574842
+        ]
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "ramp_car_distance",
+    "task_content_id": "cf8a9504efa1efed41fb416fbceab1d7",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 288000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "place_and_wait_at_5cm",
+        "release_and_measure_at_5cm",
+        "lock_at_10cm",
+        "place_and_wait_at_10cm",
+        "release_and_measure_at_10cm",
+        "lock_at_15cm",
+        "place_and_wait_at_15cm",
+        "release_and_measure_at_15cm"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "bf8c59a2-11b1-4607-8ce1-3890617ba2a9",
+    "trial_name": "006_cart_travel_distance_from_a__BL9YCfQ",
+    "task_id": "ramp_car_distance",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 288000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 105752,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 105752,
+      "rejected_submissions": 0,
+      "elapsed_s": 3408.4493207999913,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 3408.4493207999913
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 105753,
+      "sample_hz": 480,
+      "physics_hz": 480
+    }
+  }
+}

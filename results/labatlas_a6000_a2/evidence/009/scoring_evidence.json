@@ -1,0 +1,204 @@
+{
+  "reward": 0.5714285714285714,
+  "scoring_checks": {
+    "afloat": {
+      "passed": true,
+      "evidence": {
+        "time_s": 3.8583333333333334,
+        "shaft_x_mm": 0.060243588159703,
+        "shaft_height_mm": 208.6787642907359,
+        "initial_support": true,
+        "supported_at_entry": true,
+        "water_vertical_N": 31.586826895958517,
+        "stable_ticks": 12,
+        "status": "passed"
+      }
+    },
+    "trim_verified": {
+      "passed": true,
+      "evidence": {
+        "time_s": 27.808333333333334,
+        "shaft_x_mm": 0.0658526350368338,
+        "shaft_height_mm": 208.67746590898207,
+        "trim_x_mm": -0.05526002566408339,
+        "checks": [
+          3,
+          20
+        ],
+        "status": "passed"
+      }
+    },
+    "high_center": {
+      "passed": true,
+      "evidence": {
+        "time_s": 12.183333333333334,
+        "shaft_x_mm": 0.05812993654064069,
+        "shaft_height_mm": 208.67746595435221,
+        "pointer_deg": 0.013953710946426305,
+        "settled": true,
+        "status": "passed"
+      }
+    },
+    "high_right": {
+      "passed": true,
+      "evidence": {
+        "time_s": 59.15833333333333,
+        "shaft_x_mm": 30.032696137267223,
+        "shaft_height_mm": 208.6964195290063,
+        "pointer_deg": 6.367410348608022,
+        "settled": true,
+        "status": "passed"
+      }
+    },
+    "low_seated": {
+      "passed": false,
+      "evidence": {
+        "time_s": 241.60833333333332,
+        "shaft_x_mm": 30.010800552014327,
+        "shaft_height_mm": 208.69439607437624,
+        "seated": false,
+        "same_mark_error_mm": 0.0218955852528957,
+        "measured_high_mark_mm": 30.032696137267223,
+        "closest_low_seat": {
+          "time_s": 192.60833333333332,
+          "shaft_x_mm": 30.016356239157105,
+          "shaft_height_mm": 208.6935422932842,
+          "seated": false,
+          "same_mark_error_mm": 0.016356239157105934,
+          "measured_high_mark_mm": 30.032696137267223
+        },
+        "status": "failed"
+      }
+    },
+    "low_right": {
+      "passed": false,
+      "evidence": {
+        "time_s": 241.60833333333332,
+        "shaft_x_mm": 30.010800552014327,
+        "shaft_height_mm": 208.69439607437624,
+        "pointer_deg": 6.393105111402084,
+        "settled": false,
+        "same_mark_error_mm": 0.0218955852528957,
+        "status": "failed"
+      }
+    },
+    "low_center": {
+      "passed": false,
+      "evidence": {
+        "time_s": 241.60833333333332,
+        "shaft_x_mm": 30.010800552014327,
+        "shaft_height_mm": 208.69439607437624,
+        "pointer_deg": 6.393105111402084,
+        "settled": false,
+        "status": "failed",
+        "reading_status": "failed",
+        "comparison": {
+          "status": "blocked"
+        }
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "floating_body_stability",
+    "task_content_id": "13ff2321859f58436930276ae3080e1e",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 72000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": 0.1,
+      "criteria": [
+        "afloat",
+        "trim_verified",
+        "high_center",
+        "high_right",
+        "low_seated",
+        "low_right",
+        "low_center"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": false,
+  "trial": {
+    "job_id": "72fb1f85-0b79-4c66-91df-8fc13b6b47f6",
+    "trial_name": "009_floating_body_stability__N5NMpaD",
+    "task_id": "floating_body_stability",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 72000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 28993,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 28993,
+      "rejected_submissions": 0,
+      "elapsed_s": 2409.290101515013,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 2409.290101515013
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 28994,
+      "sample_hz": 120,
+      "physics_hz": 120
+    }
+  }
+}

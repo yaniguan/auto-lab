@@ -1,0 +1,39 @@
+{
+  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/019_zinc_copper_galvanic_cell/expert/2026-12-30_23-14-09/published/scoring_evidence.json",
+  "outcomes": {
+    "electrodes": "passed",
+    "bridge_seated": "passed",
+    "open_reading": "passed",
+    "closed_reading": "failed",
+    "bridge_removed": "failed",
+    "final_reading": "failed"
+  },
+  "score": {
+    "task_key": "019_zinc_copper_galvanic_cell",
+    "model": "",
+    "discipline": "",
+    "complete_success": false,
+    "handling_control_success": false,
+    "execution_success": false,
+    "observation_success": false,
+    "has_handling_control": true,
+    "has_execution": true,
+    "has_observation": true,
+    "met_by_type": {
+      "object_handling": 2,
+      "apparatus_control": 0,
+      "sample_processing": 0,
+      "process_response": 0,
+      "quantitative_readout": 1
+    },
+    "total_by_type": {
+      "object_handling": 3,
+      "apparatus_control": 0,
+      "sample_processing": 0,
+      "process_response": 0,
+      "quantitative_readout": 3
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

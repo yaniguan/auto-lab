@@ -1,0 +1,213 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "baseline": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 6.741666666666666,
+        "horizontal_offset_mm": 0.7952281845623664,
+        "height_error_mm": 4.348754883976014e-05,
+        "compass_speed_mm_s": 1.9569029100239277,
+        "compass_up_z": 0.9993832537153549,
+        "selector_deg": 0.0,
+        "current_ma": 0.0,
+        "needle_deg": 0.0,
+        "needle_speed_deg_s": 0.0,
+        "stable_s": 1.1,
+        "status": "passed"
+      }
+    },
+    "forward": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 15.483333333333333,
+        "horizontal_offset_mm": 0.7952281845623664,
+        "height_error_mm": 4.348754883976014e-05,
+        "compass_speed_mm_s": 1.9002917688339949,
+        "compass_up_z": 0.9993832537153549,
+        "selector_deg": 23.00202278109278,
+        "current_ma": 30.999999999999986,
+        "needle_deg": 46.289089285952905,
+        "needle_speed_deg_s": -0.005140893906738209,
+        "stable_s": 1.1,
+        "status": "passed",
+        "powered_at": {
+          "sim_time_s": 13.266666666666667,
+          "selector_deg": 17.254568228772612,
+          "current_ma": 3.479268718596086
+        }
+      }
+    },
+    "center_off": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 21.675,
+        "horizontal_offset_mm": 0.7952281845623664,
+        "height_error_mm": 4.348754883976014e-05,
+        "compass_speed_mm_s": 1.876793336123228,
+        "compass_up_z": 0.9993832537153549,
+        "selector_deg": -2.2358223416318132e-05,
+        "current_ma": 1.1797248059746733e-25,
+        "needle_deg": -0.001061751490742927,
+        "needle_speed_deg_s": 0.023321159659060762,
+        "stable_s": 1.1,
+        "status": "passed",
+        "after_powered": {
+          "sim_time_s": 15.483333333333333,
+          "selector_deg": 23.00202278109278,
+          "current_ma": 30.999999999999986
+        }
+      }
+    },
+    "reverse": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 27.929166666666667,
+        "horizontal_offset_mm": 0.7952281845623664,
+        "height_error_mm": 4.348754883976014e-05,
+        "compass_speed_mm_s": 1.784441526979208,
+        "compass_up_z": 0.9993832537153549,
+        "selector_deg": -23.00202278109278,
+        "current_ma": -30.999999999999986,
+        "needle_deg": -46.28908928596649,
+        "needle_speed_deg_s": 0.005140893906730217,
+        "stable_s": 1.1,
+        "status": "passed",
+        "powered_at": {
+          "sim_time_s": 25.7125,
+          "selector_deg": -17.3226814171737,
+          "current_ma": -3.479268718596086
+        },
+        "comparison": {
+          "status": "passed",
+          "baseline_deg": 0.0,
+          "forward_deflection_deg": 46.289089285952905,
+          "reverse_deflection_deg": -46.28908928596649,
+          "magnitude_difference_deg": 1.3585577107733116e-11
+        }
+      }
+    },
+    "final_off": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 33.80416666666667,
+        "horizontal_offset_mm": 0.7952281845623664,
+        "height_error_mm": 4.348754883976014e-05,
+        "compass_speed_mm_s": 1.8914268584921956,
+        "compass_up_z": 0.9993832537153549,
+        "selector_deg": -2.2358223416318132e-05,
+        "current_ma": -1.1797248059746733e-25,
+        "needle_deg": 0.0010617514907492007,
+        "needle_speed_deg_s": -0.023321159659096157,
+        "stable_s": 1.1,
+        "status": "passed",
+        "after_powered": {
+          "sim_time_s": 27.929166666666667,
+          "selector_deg": -23.00202278109278,
+          "current_ma": -30.999999999999986
+        }
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "helmholtz_compass",
+    "task_content_id": "4223865fb1d26b13d8bf5de7d012fd76",
+    "seed": 54,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": 0.1,
+      "criteria": [
+        "baseline",
+        "forward",
+        "center_off",
+        "reverse",
+        "final_off"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "348ec25f-7f46-48ba-880a-c0da608aa8a5",
+    "trial_name": "018_helmholtz_coils_and_compass__vypP3Ri",
+    "task_id": "helmholtz_compass",
+    "seed": 54,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 8136,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 8113,
+      "rejected_submissions": 0,
+      "elapsed_s": 134.5146603030007,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 134.5146603030007
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 8137,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

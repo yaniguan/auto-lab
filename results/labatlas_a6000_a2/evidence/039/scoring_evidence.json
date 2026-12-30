@@ -1,0 +1,207 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "add_luminol_and_return_vial": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 11.15,
+        "stable_s": 0.1,
+        "vessel": "LuminolVial",
+        "home_error_m": 0.019036765290789955,
+        "tilt_deg": 3.6444916670650374,
+        "robot_contact_n": 0.0,
+        "received_fraction": 1.0,
+        "status": "passed"
+      }
+    },
+    "pour_water_and_return_cylinder": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 40.4,
+        "stable_s": 0.1,
+        "vessel": "WaterCylinder50",
+        "home_error_m": 0.021846067273457392,
+        "tilt_deg": 7.249309942345823,
+        "robot_contact_n": 0.0,
+        "received_ml": 39.999999999999986,
+        "spilled_ml": 0.0,
+        "status": "passed"
+      }
+    },
+    "magnetic_stir_to_dissolution": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 62.86666666666667,
+        "stable_s": 0.008333333333333333,
+        "dissolved_fraction": 1.0,
+        "stirrer_on": false,
+        "stirrer_toggles": 2,
+        "water_ready": true,
+        "status": "passed"
+      }
+    },
+    "pour_formalin_and_return_cylinder": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 85.41666666666667,
+        "stable_s": 0.1,
+        "vessel": "FormalinCylinder",
+        "home_error_m": 0.009215475170078974,
+        "tilt_deg": 5.8828914466204045,
+        "robot_contact_n": 0.0,
+        "received_ml": 9.999999999999984,
+        "spilled_ml": 0.0,
+        "status": "passed"
+      }
+    },
+    "transfer_solution_to_reactor": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 112.625,
+        "stable_s": 0.1,
+        "vessel": "PrepBeaker100",
+        "home_error_m": 0.0025357668209692384,
+        "tilt_deg": 0.7376193482415995,
+        "robot_contact_n": 0.0,
+        "received_ml": 50.00000000000017,
+        "spilled_ml": 0.0,
+        "remaining_ml": 3.075872889723996e-13,
+        "status": "passed"
+      }
+    },
+    "pour_peroxide_and_return_cylinder": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 141.075,
+        "stable_s": 0.1,
+        "vessel": "PeroxideCylinder50",
+        "home_error_m": 0.007435930686429481,
+        "tilt_deg": 4.787238559013351,
+        "robot_contact_n": 0.0,
+        "received_ml": 39.99999999999999,
+        "spilled_ml": 0.0,
+        "status": "passed"
+      }
+    },
+    "observe_two_color_chemiluminescence": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 224.44166666666666,
+        "stable_s": 0.008333333333333333,
+        "red_peak": 1.0,
+        "red_phase_seen": true,
+        "simultaneous_color_peak": 0.9781064432595162,
+        "later_blue_peak": 1.5699999999999998,
+        "foam_peak_m": 0.062,
+        "reaction_duration_s": 93.00833333324874,
+        "continuous_clear_s": 93.01666666668676,
+        "hand_clearance_m": 0.5670639276504517,
+        "reaction_prepared": true,
+        "status": "passed"
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "luminol_two_color_chemiluminescence",
+    "task_content_id": "0a86add01704fe01e757794d7c5a61f7",
+    "seed": 44,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 72000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "add_luminol_and_return_vial",
+        "pour_water_and_return_cylinder",
+        "magnetic_stir_to_dissolution",
+        "pour_formalin_and_return_cylinder",
+        "transfer_solution_to_reactor",
+        "pour_peroxide_and_return_cylinder",
+        "observe_two_color_chemiluminescence"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "c09c578f-75f4-4963-8634-db412232aa49",
+    "trial_name": "039_two_color_luminol_chemilumin__fA9ARuj",
+    "task_id": "luminol_two_color_chemiluminescence",
+    "seed": 44,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 72000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 27174,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 27174,
+      "rejected_submissions": 0,
+      "elapsed_s": 689.983885925998,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 689.983885925998
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 27175,
+      "sample_hz": 120,
+      "physics_hz": 120
+    }
+  }
+}

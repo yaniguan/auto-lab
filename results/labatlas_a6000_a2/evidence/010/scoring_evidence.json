@@ -1,0 +1,418 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "position_a": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 7.15,
+        "stable_s": 0.008333333333333333,
+        "cylinders_under_outlet": [
+          true,
+          false
+        ],
+        "cylinder_volumes_ml": [
+          0.0,
+          0.0
+        ],
+        "setpoint_rpm": 62.6,
+        "rotor_rpm": 0.0,
+        "spill_ml": 0.0,
+        "runs": 0,
+        "encoder_force_n": 0.0,
+        "hands_clear": true
+      }
+    },
+    "set_low_speed": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 7.15,
+        "stable_s": 0.008333333333333333,
+        "cylinders_under_outlet": [
+          true,
+          false
+        ],
+        "cylinder_volumes_ml": [
+          0.0,
+          0.0
+        ],
+        "setpoint_rpm": 62.6,
+        "rotor_rpm": 0.0,
+        "spill_ml": 0.0,
+        "runs": 0,
+        "encoder_force_n": 0.0,
+        "hands_clear": true
+      }
+    },
+    "start_a": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 12.775,
+        "stable_s": 0.008333333333333333,
+        "cylinders_under_outlet": [
+          true,
+          false
+        ],
+        "cylinder_volumes_ml": [
+          0.0,
+          0.0
+        ],
+        "setpoint_rpm": 62.6,
+        "rotor_rpm": 0.0,
+        "spill_ml": 0.0,
+        "runs": 1,
+        "encoder_force_n": 0.0,
+        "hands_clear": true,
+        "run": {
+          "start_s": 12.774999999999915,
+          "stop_s": null,
+          "setpoint_rpm": 62.6,
+          "key_depth_m": 0.001185298086798191,
+          "key_force_n": 0.44285049774374946,
+          "key_released_s": null,
+          "first_rotor_s": null,
+          "first_exit_s": null,
+          "first_arrival_s": null,
+          "last_arrival_s": null,
+          "collection_s": [
+            0.0,
+            0.0
+          ],
+          "volume_ml": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "read_a": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 32.99166666666667,
+        "stable_s": 0.008333333333333333,
+        "cylinders_under_outlet": [
+          true,
+          false
+        ],
+        "cylinder_volumes_ml": [
+          19.310546818524326,
+          0.0
+        ],
+        "setpoint_rpm": 62.6,
+        "rotor_rpm": 5.34033918033227e-16,
+        "spill_ml": 0.0,
+        "runs": 1,
+        "encoder_force_n": 0.0,
+        "hands_clear": true,
+        "run": {
+          "start_s": 12.774999999999915,
+          "stop_s": 32.77499999999878,
+          "setpoint_rpm": 62.6,
+          "key_depth_m": 0.001185298086798191,
+          "key_force_n": 0.44285049774374946,
+          "key_released_s": 12.916666666666574,
+          "first_rotor_s": 12.79166666666658,
+          "first_exit_s": 12.958333333333238,
+          "first_arrival_s": 13.191666666666558,
+          "last_arrival_s": 32.99166666666544,
+          "collection_s": [
+            19.999999999999506,
+            0.0
+          ],
+          "volume_ml": [
+            19.310546818524326,
+            0.0
+          ]
+        },
+        "settled_reading": {
+          "start_s": 12.774999999999915,
+          "end_s": 32.99166666666544,
+          "duration_s": 19.99999999999887,
+          "rpm": 62.6,
+          "volume_ml": 19.310546818524326,
+          "spill_ml": 0.0
+        }
+      }
+    },
+    "park_a": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 40.56666666666667,
+        "stable_s": 0.008333333333333333,
+        "cylinders_under_outlet": [
+          false,
+          false
+        ],
+        "cylinder_volumes_ml": [
+          19.310546818524326,
+          0.0
+        ],
+        "setpoint_rpm": 62.6,
+        "rotor_rpm": 1.4944550990038207e-15,
+        "spill_ml": 0.0,
+        "runs": 1,
+        "encoder_force_n": 0.0,
+        "hands_clear": true,
+        "readout_position_error_m": 0.006213210265263579
+      }
+    },
+    "position_b": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 55.55833333333333,
+        "stable_s": 0.008333333333333333,
+        "cylinders_under_outlet": [
+          false,
+          true
+        ],
+        "cylinder_volumes_ml": [
+          19.310546818524326,
+          0.0
+        ],
+        "setpoint_rpm": 122.6,
+        "rotor_rpm": 2.1352619487192963e-16,
+        "spill_ml": 0.0,
+        "runs": 1,
+        "encoder_force_n": 0.0,
+        "hands_clear": true
+      }
+    },
+    "set_high_speed": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 55.55,
+        "stable_s": 0.008333333333333333,
+        "cylinders_under_outlet": [
+          false,
+          true
+        ],
+        "cylinder_volumes_ml": [
+          19.310546818524326,
+          0.0
+        ],
+        "setpoint_rpm": 122.6,
+        "rotor_rpm": 3.203128550040106e-16,
+        "spill_ml": 0.0,
+        "runs": 1,
+        "encoder_force_n": 0.0,
+        "hands_clear": true
+      }
+    },
+    "start_b": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 61.175,
+        "stable_s": 0.008333333333333333,
+        "cylinders_under_outlet": [
+          false,
+          true
+        ],
+        "cylinder_volumes_ml": [
+          19.310546818524326,
+          0.0
+        ],
+        "setpoint_rpm": 122.6,
+        "rotor_rpm": 3.203119703167947e-16,
+        "spill_ml": 0.0,
+        "runs": 2,
+        "encoder_force_n": 0.0,
+        "hands_clear": true,
+        "run": {
+          "start_s": 61.17499999999717,
+          "stop_s": null,
+          "setpoint_rpm": 122.6,
+          "key_depth_m": 0.0011839425157644749,
+          "key_force_n": 0.44226350982164087,
+          "key_released_s": null,
+          "first_rotor_s": null,
+          "first_exit_s": null,
+          "first_arrival_s": null,
+          "last_arrival_s": null,
+          "collection_s": [
+            0.0,
+            0.0
+          ],
+          "volume_ml": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "compare_volume": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 81.36666666666666,
+        "stable_s": 0.008333333333333333,
+        "cylinders_under_outlet": [
+          false,
+          true
+        ],
+        "cylinder_volumes_ml": [
+          19.310546818524326,
+          37.844332187169975
+        ],
+        "setpoint_rpm": 122.6,
+        "rotor_rpm": 0.0,
+        "spill_ml": 0.0,
+        "runs": 2,
+        "encoder_force_n": 0.0,
+        "hands_clear": true,
+        "run": {
+          "start_s": 61.17499999999717,
+          "stop_s": 81.17500000001067,
+          "setpoint_rpm": 122.6,
+          "key_depth_m": 0.0011839425157644749,
+          "key_force_n": 0.44226350982164087,
+          "key_released_s": 61.31666666666383,
+          "first_rotor_s": 61.191666666663835,
+          "first_exit_s": 61.31666666666383,
+          "first_arrival_s": 61.54999999999715,
+          "last_arrival_s": 81.36666666667749,
+          "collection_s": [
+            0.0,
+            19.999999999986013
+          ],
+          "volume_ml": [
+            0.0,
+            37.844332187169975
+          ]
+        },
+        "settled_reading": {
+          "start_s": 61.17499999999717,
+          "end_s": 81.36666666667749,
+          "duration_s": 20.0000000000135,
+          "rpm": 122.6,
+          "volume_ml": 37.844332187169975,
+          "spill_ml": 0.0
+        },
+        "reading_status": "passed",
+        "comparison": {
+          "status": "passed",
+          "flow_rates_ml_min": [
+            57.93164045557626,
+            113.5329965614333
+          ]
+        },
+        "run_volumes_ml": [
+          19.310546818524326,
+          37.844332187169975
+        ],
+        "volume_difference_ml": 18.53378536864565
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "peristaltic_pump",
+    "task_content_id": "37cae5114b0e136535abf5fe205289cd",
+    "seed": 87,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 72000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "position_a",
+        "set_low_speed",
+        "start_a",
+        "read_a",
+        "park_a",
+        "position_b",
+        "set_high_speed",
+        "start_b",
+        "compare_volume"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "aa1da97a-10df-4822-b31b-567076dde686",
+    "trial_name": "010_pump_speed_and_delivered_vol__VTp7iGz",
+    "task_id": "peristaltic_pump",
+    "seed": 87,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 72000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 9874,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 9874,
+      "rejected_submissions": 0,
+      "elapsed_s": 294.38507673399727,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 294.38507673399727
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 9875,
+      "sample_hz": 120,
+      "physics_hz": 120
+    }
+  }
+}

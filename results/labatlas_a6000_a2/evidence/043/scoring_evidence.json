@@ -1,0 +1,487 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "dispense_starch": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 19.958333333333332,
+        "stable_s": 0.004166666666666667,
+        "delivered_ml": {
+          "starch": 4.848726517569462,
+          "water": 0.0
+        },
+        "remaining_ml": 0.144966216135197,
+        "stroke": {
+          "full_at_s": 19.958333333333332,
+          "reset_at_s": null,
+          "target": "starch_cup",
+          "valid": true,
+          "measured_fraction": 0.9710067567729604,
+          "nozzle": {
+            "clearance_m": 0.004517982868700881,
+            "radial_offset_m": 0.00018555968616170083,
+            "inside_opening": true,
+            "nozzle_world_m": [
+              0.5051844120025635,
+              -3.1399881839752197,
+              0.8640973567962646
+            ]
+          }
+        }
+      }
+    },
+    "return_starch_sampler": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 30.441666666666666,
+        "stable_s": 0.004166666666666667,
+        "sampler": "starch_sampler",
+        "pose": {
+          "position_m": [
+            0.370601087808609,
+            -3.3495357036590576,
+            0.8638150095939636
+          ],
+          "quaternion_wxyz": [
+            0.9999461770057678,
+            0.004240295849740505,
+            -0.005588776897639036,
+            0.0076478044502437115
+          ],
+          "linear_velocity_mps": [
+            -0.0002483538701198995,
+            -0.0005057045491412282,
+            -0.00013922191283199936
+          ],
+          "angular_velocity_radps": [
+            0.016544558107852936,
+            -0.007642912678420544,
+            0.0018694096943363547
+          ]
+        },
+        "moved": true,
+        "released": true
+      }
+    },
+    "dispense_water": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 51.733333333333334,
+        "stable_s": 0.004166666666666667,
+        "delivered_ml": {
+          "starch": 0.0,
+          "water": 4.838871190676276
+        },
+        "remaining_ml": 0.14964287675265986,
+        "stroke": {
+          "full_at_s": 51.733333333333334,
+          "reset_at_s": null,
+          "target": "water_cup",
+          "valid": true,
+          "measured_fraction": 0.9700714246494675,
+          "nozzle": {
+            "clearance_m": 0.004745753939048563,
+            "radial_offset_m": 0.00018626650443448483,
+            "inside_opening": true,
+            "nozzle_world_m": [
+              0.6951794028282166,
+              -3.140047550201416,
+              0.8643103241920471
+            ]
+          }
+        }
+      }
+    },
+    "return_water_sampler": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 81.15416666666667,
+        "stable_s": 0.004166666666666667,
+        "sampler": "water_sampler",
+        "pose": {
+          "position_m": [
+            0.6007053852081299,
+            -3.3512027263641357,
+            0.8638927340507507
+          ],
+          "quaternion_wxyz": [
+            0.9999120235443115,
+            -0.011426984332501888,
+            -0.006706050597131252,
+            -0.0006771673215553164
+          ],
+          "linear_velocity_mps": [
+            -0.0016406301874667406,
+            -0.0021256273612380028,
+            -0.0005421243840828538
+          ],
+          "angular_velocity_radps": [
+            0.06462956964969635,
+            -0.046156708151102066,
+            0.017346108332276344
+          ]
+        },
+        "moved": true,
+        "released": true
+      }
+    },
+    "iodine_starch": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 106.48333333333333,
+        "stable_s": 0.004166666666666667,
+        "cup": "starch_cup",
+        "iodine_ml": 0.15000000000000002,
+        "presses": [
+          {
+            "full_at_s": 99.76666666666667,
+            "reset_at_s": 100.44583333333334,
+            "target": "starch_cup",
+            "valid": true,
+            "measured_fraction": 0.9702568732850269,
+            "nozzle": {
+              "clearance_m": 0.007407153112348668,
+              "radial_offset_m": 0.0033068353428305744,
+              "inside_opening": true,
+              "nozzle_world_m": [
+                0.5021165609359741,
+                -3.1383793354034424,
+                0.867209792137146
+              ]
+            }
+          },
+          {
+            "full_at_s": 102.87916666666666,
+            "reset_at_s": 103.63333333333334,
+            "target": "starch_cup",
+            "valid": true,
+            "measured_fraction": 0.9719172545574621,
+            "nozzle": {
+              "clearance_m": 0.007026084399776988,
+              "radial_offset_m": 0.00037321722859658135,
+              "inside_opening": true,
+              "nozzle_world_m": [
+                0.5048302412033081,
+                -3.13966703414917,
+                0.8669047355651855
+              ]
+            }
+          },
+          {
+            "full_at_s": 105.77916666666667,
+            "reset_at_s": 106.48333333333333,
+            "target": "starch_cup",
+            "valid": true,
+            "measured_fraction": 0.972482799186767,
+            "nozzle": {
+              "clearance_m": 0.006571999963261434,
+              "radial_offset_m": 0.0017471769838372315,
+              "inside_opening": true,
+              "nozzle_world_m": [
+                0.5035180449485779,
+                -3.139072895050049,
+                0.8665266633033752
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "iodine_water": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 150.42083333333332,
+        "stable_s": 0.004166666666666667,
+        "cup": "water_cup",
+        "iodine_ml": 0.15000000000000002,
+        "presses": [
+          {
+            "full_at_s": 142.775,
+            "reset_at_s": 143.54583333333332,
+            "target": "water_cup",
+            "valid": true,
+            "measured_fraction": 0.9717578118545878,
+            "nozzle": {
+              "clearance_m": 0.005295586764441839,
+              "radial_offset_m": 0.005609306481011822,
+              "inside_opening": true,
+              "nozzle_world_m": [
+                0.6899300813674927,
+                -3.1375985145568848,
+                0.8651040196418762
+              ]
+            }
+          },
+          {
+            "full_at_s": 146.2875,
+            "reset_at_s": 147.04583333333332,
+            "target": "water_cup",
+            "valid": true,
+            "measured_fraction": 0.9784865579557952,
+            "nozzle": {
+              "clearance_m": 0.004819209836248129,
+              "radial_offset_m": 0.009727564425777477,
+              "inside_opening": true,
+              "nozzle_world_m": [
+                0.7035905718803406,
+                -3.1445624828338623,
+                0.8647036552429199
+              ]
+            }
+          },
+          {
+            "full_at_s": 149.77916666666667,
+            "reset_at_s": 150.42083333333332,
+            "target": "water_cup",
+            "valid": true,
+            "measured_fraction": 0.9709427135725733,
+            "nozzle": {
+              "clearance_m": 0.00434187961070868,
+              "radial_offset_m": 0.00919767956183305,
+              "inside_opening": true,
+              "nozzle_world_m": [
+                0.7031737565994263,
+                -3.1442160606384277,
+                0.8643023371696472
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "return_iodine": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 176.39583333333334,
+        "stable_s": 0.004166666666666667,
+        "pose": {
+          "position_m": [
+            0.8301679491996765,
+            -3.350616931915283,
+            0.8619388937950134
+          ],
+          "quaternion_wxyz": [
+            0.9996941685676575,
+            -6.26439432380721e-05,
+            -0.0008812002488411963,
+            0.024714257568120956
+          ],
+          "linear_velocity_mps": [
+            -0.0011212590616196394,
+            0.0037272328045219183,
+            0.0015132249100133777
+          ],
+          "angular_velocity_radps": [
+            -0.08957414329051971,
+            -0.0076110647059977055,
+            -0.02921649068593979
+          ]
+        },
+        "moved": true,
+        "released": true
+      }
+    },
+    "mix_starch": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 190.81666666666666,
+        "stable_s": 0.004166666666666667,
+        "cup": "starch_cup",
+        "start_s": 185.31666666666666,
+        "end_s": 190.81666666666666,
+        "duration_s": 5.5,
+        "active_fraction": 0.9787878787878774,
+        "translation_span_m": [
+          0.016084223985671997,
+          0.01599717140197754,
+          0.015988945960998535
+        ],
+        "angular_span_deg": [
+          0.10733401777764946,
+          0.06803664956739573,
+          0.12431165987745618
+        ],
+        "equivalent_path_length_m": 0.2736268861643484,
+        "measured_reciprocating_motion": true,
+        "maximum_tilt_deg": 0.08028195071812096,
+        "maximum_linear_speed_mps": 0.08750372245080919,
+        "maximum_angular_speed_radps": 0.2504461864105321,
+        "minimum_lift_m": 0.05901124477386477,
+        "bilateral_grasp_continuous_with_contact_memory": true,
+        "sample_ml": 4.995666343111517,
+        "iodine_ml": 0.15000000000000002
+      }
+    },
+    "mix_water": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 204.2375,
+        "stable_s": 0.004166666666666667,
+        "cup": "water_cup",
+        "start_s": 198.7375,
+        "end_s": 204.2375,
+        "duration_s": 5.5,
+        "active_fraction": 0.9651515151515107,
+        "translation_span_m": [
+          0.015987932682037354,
+          0.01614093780517578,
+          0.015795230865478516
+        ],
+        "angular_span_deg": [
+          0.11167723556558372,
+          0.08489125965671479,
+          0.10772531371571438
+        ],
+        "equivalent_path_length_m": 0.2732853044529084,
+        "measured_reciprocating_motion": true,
+        "maximum_tilt_deg": 0.10481368198055413,
+        "maximum_linear_speed_mps": 0.1358349369149309,
+        "maximum_angular_speed_radps": 0.28406511762442965,
+        "minimum_lift_m": 0.0592679023742676,
+        "bilateral_grasp_continuous_with_contact_memory": true,
+        "sample_ml": 4.999281545144526,
+        "iodine_ml": 0.15000000000000002
+      }
+    },
+    "settle_cups": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 210.90416666666667,
+        "stable_s": 3.0,
+        "cups": {
+          "starch_cup": {
+            "sample_ml": 4.995666343111517,
+            "iodine_ml": 0.15000000000000002,
+            "colour_observation": "blue"
+          },
+          "water_cup": {
+            "sample_ml": 4.999281545144526,
+            "iodine_ml": 0.15000000000000002,
+            "colour_observation": "pale yellow-brown"
+          }
+        },
+        "cups_ready": {
+          "starch_cup": true,
+          "water_cup": true
+        },
+        "spilled_ml": 0.0
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "starch_iodine",
+    "task_content_id": "4038787f64dc4f9b90b5302003e858cf",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "dispense_starch",
+        "return_starch_sampler",
+        "dispense_water",
+        "return_water_sampler",
+        "iodine_starch",
+        "iodine_water",
+        "return_iodine",
+        "mix_starch",
+        "mix_water",
+        "settle_cups"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "64845c4f-726b-4d6c-baa1-b17983a8f460",
+    "trial_name": "043_iodine_test_for_starch__j8z2ZaN",
+    "task_id": "starch_iodine",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 51122,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 51122,
+      "rejected_submissions": 0,
+      "elapsed_s": 2500.144923286003,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 2500.144923286003
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 51123,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

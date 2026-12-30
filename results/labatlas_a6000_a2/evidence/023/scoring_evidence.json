@@ -1,0 +1,276 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "dose_cold": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 7.716666666666667,
+        "stable_s": 0.004166666666666667,
+        "opening": {
+          "offset_m": 0.010716408348904216,
+          "clearance_m": 0.060768035562385414
+        },
+        "received_g": 0.478125,
+        "pour_geometry": {
+          "lip_world_m": [
+            0.024770673656666443,
+            -0.8189400480155368,
+            1.221994909724982
+          ],
+          "cup_xy_m": [
+            0.024999745190143585,
+            -0.8140000104904175
+          ],
+          "clearance_m": 0.02599631183484341
+        }
+      }
+    },
+    "dose_warm": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 26.179166666666667,
+        "stable_s": 0.004166666666666667,
+        "opening": {
+          "offset_m": 0.010577129988901835,
+          "clearance_m": 0.07485752041009897
+        },
+        "received_g": 0.47708333333333336,
+        "pour_geometry": {
+          "lip_world_m": [
+            -0.10135903181035838,
+            -0.9159586001494331,
+            0.976001299191122
+          ],
+          "cup_xy_m": [
+            -0.10100000351667404,
+            -0.9110000133514404
+          ],
+          "clearance_m": 0.02600090505540842
+        }
+      }
+    },
+    "return_scoops": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 32.72083333333333,
+        "stable_s": 0.004166666666666667,
+        "scoops_returned": {
+          "cold": true,
+          "warm": true
+        },
+        "scoops_moved": [
+          "cold",
+          "warm"
+        ]
+      }
+    },
+    "set_timers": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 51.68333333333333,
+        "stable_s": 0.004166666666666667,
+        "timer_set_s": {
+          "cold": 10,
+          "warm": 10
+        }
+      }
+    },
+    "place_beakers": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 68.13333333333334,
+        "stable_s": 0.004166666666666667,
+        "placements": {
+          "cold": {
+            "currently_seated": true,
+            "peak_lifted_tilt_deg": 0.060108989025439916,
+            "immersed_s": 67.44583333333334,
+            "minimum_foot_to_rack_m": -1.5751055562063243e-06,
+            "seated_s": 68.0125,
+            "released_s": 68.02916666666667,
+            "position_m": [
+              0.16790883243083954,
+              -0.5641131401062012,
+              1.0659984350204468
+            ],
+            "center_error_m": 0.0001453004105218874
+          },
+          "warm": {
+            "currently_seated": true,
+            "peak_lifted_tilt_deg": 3.9275803135527925,
+            "immersed_s": 62.766666666666666,
+            "minimum_foot_to_rack_m": -1.4494320317304243e-06,
+            "seated_s": 63.229166666666664,
+            "released_s": 63.30416666666667,
+            "position_m": [
+              -0.10047272592782974,
+              -0.5641304850578308,
+              1.065998911857605
+            ],
+            "center_error_m": 0.0005431798021835016
+          }
+        }
+      }
+    },
+    "start_timers": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 75.52916666666667,
+        "stable_s": 0.004166666666666667,
+        "start_presses_s": {
+          "cold": [
+            72.6375
+          ],
+          "warm": [
+            75.41666666666667
+          ]
+        },
+        "starts_at_required_setup": {
+          "cold": true,
+          "warm": true
+        }
+      }
+    },
+    "compare": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 86.41666666666667,
+        "stable_s": 0.004166666666666667,
+        "matched_observations": {
+          "cold": {
+            "time_s": 22.479166666666668,
+            "elapsed_from_first_water_contact_s": 15.0,
+            "recorded_residue_g": 0.27721842880899306,
+            "temperature_c": 20.0,
+            "delivered_g": 0.5
+          },
+          "warm": {
+            "time_s": 40.94166666666667,
+            "elapsed_from_first_water_contact_s": 15.000000000000004,
+            "recorded_residue_g": 0.16259029983422207,
+            "temperature_c": 40.0,
+            "delivered_g": 0.5
+          }
+        },
+        "zero_s": {
+          "cold": 82.6375,
+          "warm": 85.41666666666667
+        },
+        "cup_drift_m": {
+          "cold": 0.0,
+          "warm": 3.5832567979130295e-07
+        }
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "sugar_water_bath",
+    "task_content_id": "7ffed4abc951b2ceaa0378c197c616e4",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "dose_cold",
+        "dose_warm",
+        "return_scoops",
+        "set_timers",
+        "place_beakers",
+        "start_timers",
+        "compare"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "c29bd15a-a67d-4c5a-be30-be3e8128999d",
+    "trial_name": "023_temperature_and_sugar_dissol__u84Ahr5",
+    "task_id": "sugar_water_bath",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 21770,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 21770,
+      "rejected_submissions": 0,
+      "elapsed_s": 516.4324753770052,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 516.4324753770052
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 21771,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

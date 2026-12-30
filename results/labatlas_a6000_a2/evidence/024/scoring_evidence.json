@@ -1,0 +1,176 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "marker1_aligned": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "stage": "marker1_aligned",
+        "time_s": 3.1875,
+        "marker1_ml": 2.5938202191418993,
+        "plunger_ml": 5.000001051854622,
+        "error_mm": 2.7462828074964336
+      }
+    },
+    "cradle_tilted_and_poured": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "stage": "cradle_tilted_and_poured",
+        "time_s": 9.6625,
+        "cradle_deg": 62.846588562581566,
+        "powder_in_vial": 0.0,
+        "gas_produced_ml": 9.538677314374644
+      }
+    },
+    "upright_released_observing": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "stage": "upright_released_observing",
+        "time_s": 13.3125,
+        "cradle_deg": -0.49102657608711897,
+        "plunger_ml": 29.391076229774114,
+        "gas_rate_ml_s": 1.3124023660422848
+      }
+    },
+    "marker2_aligned": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "stage": "marker2_aligned",
+        "time_s": 24.075,
+        "marker2_ml": 34.15774265420936,
+        "plunger_ml": 31.7710410499416,
+        "error_mm": 2.7240514755249023
+      }
+    },
+    "marker2_locked": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "stage": "marker2_locked",
+        "time_s": 26.4,
+        "lock_deg": 62.106869458301304,
+        "marker2_ml": 32.164646800048075,
+        "rail_peak_N": 7.238852977752686
+      }
+    },
+    "withdrawn_and_verified": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "stage": "withdrawn_and_verified",
+        "time_s": 28.8583,
+        "marker1_ml": 4.99279425956131,
+        "marker2_ml": 32.164646800048075,
+        "measured_gas_volume_ml": 27.171852540486764,
+        "plunger_final_ml": 31.7710410499416,
+        "lock_deg": 75.67094098720871,
+        "gas_path_intact": true
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "gas_syringe_volume",
+    "task_content_id": "4b423096c6d5ebbea1cef36daf39e3a5",
+    "seed": 68,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "marker1_aligned",
+        "cradle_tilted_and_poured",
+        "upright_released_observing",
+        "marker2_aligned",
+        "marker2_locked",
+        "withdrawn_and_verified"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "f615ba78-99ff-494b-97b5-32cc89fcecce",
+    "trial_name": "024_gas_volume_measurement_with__wvrDtGc",
+    "task_id": "gas_syringe_volume",
+    "seed": 68,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 7453,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 7453,
+      "rejected_submissions": 0,
+      "elapsed_s": 180.0005931340056,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 180.0005931340056
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 7454,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

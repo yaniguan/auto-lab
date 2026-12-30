@@ -1,0 +1,274 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "load_a": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 22.0375,
+        "stable_s": 0.25,
+        "lid_deg": -100.00000091226697,
+        "device_status": "ready",
+        "sample": "A",
+        "radial_error_mm": 0.12328725568730943,
+        "height_error_mm": 0.0020923614501011656,
+        "tilt_deg": 0.7589587975269863,
+        "speed_mm_s": 4.8288704590504494e-05,
+        "held": false,
+        "sealed": true
+      }
+    },
+    "load_b": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 44.71666666666667,
+        "stable_s": 0.25,
+        "lid_deg": -100.00000091226697,
+        "device_status": "ready",
+        "sample": "B",
+        "radial_error_mm": 0.15876962874655337,
+        "height_error_mm": 0.0009002685545933531,
+        "tilt_deg": 0.8143842026027458,
+        "speed_mm_s": 0.0041921039155568,
+        "held": false,
+        "sealed": true
+      }
+    },
+    "close_lid": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 67.62916666666666,
+        "stable_s": 0.25,
+        "lid_deg": -0.6108062239759298,
+        "device_status": "ready",
+        "placements": {
+          "A": {
+            "radial_error_mm": 0.12326694923811671,
+            "height_error_mm": 0.0020923614501011656,
+            "tilt_deg": 0.7607899075266042,
+            "speed_mm_s": 0.0,
+            "held": false,
+            "sealed": true
+          },
+          "B": {
+            "radial_error_mm": 0.15869643812757814,
+            "height_error_mm": 0.0009002685545933531,
+            "tilt_deg": 0.814248919566523,
+            "speed_mm_s": 0.0,
+            "held": false,
+            "sealed": true
+          }
+        }
+      }
+    },
+    "start_preset": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 81.1,
+        "stable_s": 0.004166666666666667,
+        "lid_deg": 0.006855094105849558,
+        "device_status": "running",
+        "physical_start_contact": true,
+        "placements": {
+          "A": {
+            "radial_error_mm": 0.12727972271289284,
+            "height_error_mm": 0.001853942870999603,
+            "tilt_deg": 0.6369149898694269,
+            "speed_mm_s": 5.699272733181715,
+            "held": false,
+            "sealed": true,
+            "displacement_speed_mm_s": 0.0303457309278437
+          },
+          "B": {
+            "radial_error_mm": 0.16367444632632622,
+            "height_error_mm": 0.0010194778441441343,
+            "tilt_deg": 0.5962855248513397,
+            "speed_mm_s": 1.9828577060252428,
+            "held": false,
+            "sealed": true,
+            "displacement_speed_mm_s": 0.0491657033617527
+          }
+        }
+      }
+    },
+    "open_after_unlock": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 124.49583333333334,
+        "stable_s": 0.25,
+        "lid_deg": -90.19201820862439,
+        "device_status": "complete"
+      }
+    },
+    "return_a": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 154.64583333333334,
+        "stable_s": 0.25,
+        "lid_deg": -100.00000175413449,
+        "device_status": "complete",
+        "sample": "A",
+        "radial_error_mm": 0.12559285919714522,
+        "height_error_mm": 0.008133888244610255,
+        "tilt_deg": 2.204810663177772,
+        "speed_mm_s": 0.01378531760565238,
+        "held": false,
+        "sealed": true
+      }
+    },
+    "return_b": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 176.05,
+        "stable_s": 0.25,
+        "lid_deg": -100.00000175413449,
+        "device_status": "complete",
+        "sample": "B",
+        "radial_error_mm": 0.06687157047462122,
+        "height_error_mm": 0.008551120758037989,
+        "tilt_deg": 1.9444692194069877,
+        "speed_mm_s": 0.10352506069466472,
+        "held": false,
+        "sealed": true
+      }
+    },
+    "close_final_lid": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 198.66666666666666,
+        "stable_s": 0.25,
+        "lid_deg": -0.6108140145491541,
+        "device_status": "complete",
+        "placements": {
+          "A": {
+            "radial_error_mm": 0.12557107936586168,
+            "height_error_mm": 0.008133888244610255,
+            "tilt_deg": 2.204999352628386,
+            "speed_mm_s": 0.0,
+            "held": false,
+            "sealed": true
+          },
+          "B": {
+            "radial_error_mm": 0.06687319581102213,
+            "height_error_mm": 0.008372306823711817,
+            "tilt_deg": 1.9448364458683531,
+            "speed_mm_s": 0.0,
+            "held": false,
+            "sealed": true
+          }
+        }
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "pcr_thermal_cycle",
+    "task_content_id": "4414c73c51fd217b8c2240f8bc5de5ad",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "load_a",
+        "load_b",
+        "close_lid",
+        "start_preset",
+        "open_after_unlock",
+        "return_a",
+        "return_b",
+        "close_final_lid"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "e9e0805e-e1f9-4738-a048-a70c3dc7d0a6",
+    "trial_name": "042_thermal_cycler_loading_and_r__uNnBRdM",
+    "task_id": "pcr_thermal_cycle",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 48266,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 48266,
+      "rejected_submissions": 0,
+      "elapsed_s": 831.3465084799973,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 831.3465084799973
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 48267,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

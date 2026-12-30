@@ -1,0 +1,377 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "hold_short_at_rest": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 6.791666666666667,
+        "checks": {
+          "measured_rest_pose": true,
+          "same_bob_grasped_with_both_fingers": true,
+          "actual_held_motion_reached_30deg": true
+        },
+        "pose": {
+          "angle_deg": 29.925989786839047,
+          "length_m": 0.3000576558565454,
+          "linear_speed_m_s": 0.010836009523163008,
+          "orbital_rate_rad_s": 0.03590967019220854,
+          "attachment_speed_m_s": 0.014694003353332624
+        },
+        "bilateral_contact_s": 4.135416666666592
+      }
+    },
+    "release_short_and_withdraw": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 8.05,
+        "checks": {
+          "opening_registered": true,
+          "measured_stationary_hold_precedes_opening": true,
+          "opening_3d_inclination_within_tolerance": true,
+          "opening_actual_COM_length_matches_group": true,
+          "opening_translation_nearly_stationary": true,
+          "opening_orbital_motion_nearly_stationary": true,
+          "opening_orbital_amplitude_matches_30deg": true,
+          "hands_clear_full_sweep_before_timing": true
+        },
+        "opening": {
+          "angle_deg": 29.925989786839047,
+          "length_m": 0.3000576558565454,
+          "linear_speed_m_s": 0.010836009523163008,
+          "orbital_rate_rad_s": 0.03590967019220854,
+          "attachment_speed_m_s": 0.014694003353332624
+        },
+        "opening_time_s": 6.791666666666667,
+        "minimum_clearance_m": 0.0203482800255263
+      }
+    },
+    "measure_short_period": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 19.372916666666665,
+        "checks": {
+          "eleven_same_direction_crossings_for_ten_periods": true,
+          "independently_closed_measurement_window": true,
+          "no_bob_contact_during_this_free_window": true,
+          "actual_free_COM_length_within_tolerance": true,
+          "COM_length_drift_within_tolerance": true,
+          "actual_release_plane_excursion_within_tolerance": true,
+          "period_error_within_tolerance": true,
+          "period_cv_within_tolerance": true,
+          "same_phase_energy_growth_within_tolerance": true,
+          "same_phase_energy_span_within_tolerance": true,
+          "free_orbital_amplitude_within_tolerance": true,
+          "valid_release_for_this_measurement": true
+        },
+        "nominal_length_m": 0.3,
+        "actual_mean_length_m": 0.3000732890838871,
+        "period_s": 1.1183649439601586,
+        "period_relative_error": 0.00015985988558653362,
+        "period_cv": 1.8973196308691791e-06,
+        "same_direction_crossings": 11
+      }
+    },
+    "recapture_and_brake": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 23.608333333333334,
+        "checks": {
+          "captured_with_two_real_fingers": true,
+          "capture_contact_at_least_50ms": true,
+          "ball_still_held": true,
+          "ball_translation_stopped": true,
+          "ball_orbital_motion_stopped": true,
+          "attachment_point_translation_stopped": true,
+          "actual_short_length": true,
+          "recaptured_and_braked": true
+        },
+        "bilateral_contact_s": 0.049999999999999996,
+        "capture_pose": {
+          "angle_deg": 29.869187637784776,
+          "length_m": 0.3000587796192059,
+          "linear_speed_m_s": 0.002331828433898832,
+          "orbital_rate_rad_s": 0.0077610707284772595,
+          "attachment_speed_m_s": 0.0032772796589157984
+        }
+      }
+    },
+    "turn_reel_while_supporting": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 57.489583333333336,
+        "checks": {
+          "joint_and_body_rotation_agree": true,
+          "actual_long_length": true,
+          "ball_continuously_held": true,
+          "ball_still_held": true,
+          "wheel_paid_out_with_finger_contact": true
+        },
+        "actual_length_m": 0.45000219449538587,
+        "actual_net_turns": 1.4994307788986276,
+        "delta_actual_length_m": 0.14994341487617996,
+        "hold_coverage_fraction": 1.0,
+        "reel_motion_started_s": 31.775
+      }
+    },
+    "release_reel_and_stabilize": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 60.641666666666666,
+        "checks": {
+          "wheel_hand_released_for_stability_window": true,
+          "actual_length_stable_after_wheel_release": true,
+          "actual_wheel_position_stable": true,
+          "completed_supported_adjustment": true
+        },
+        "stability_length_span_m": 1.430503430821517e-06,
+        "stability_wheel_angular_span_rad": 0.000392913818359375
+      }
+    },
+    "hold_long_at_rest": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 66.60833333333333,
+        "checks": {
+          "measured_rest_pose": true,
+          "same_bob_grasped_with_both_fingers": true,
+          "actual_held_motion_reached_30deg": true
+        },
+        "pose": {
+          "angle_deg": 29.96721056411158,
+          "length_m": 0.500056365169199,
+          "linear_speed_m_s": 0.009812208845925282,
+          "orbital_rate_rad_s": 0.0193746658478606,
+          "attachment_speed_m_s": 0.010370041425072248
+        },
+        "bilateral_contact_s": 43.05000000000193
+      }
+    },
+    "release_long_and_withdraw": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 67.89583333333333,
+        "checks": {
+          "opening_registered": true,
+          "measured_stationary_hold_precedes_opening": true,
+          "opening_3d_inclination_within_tolerance": true,
+          "opening_actual_COM_length_matches_group": true,
+          "opening_translation_nearly_stationary": true,
+          "opening_orbital_motion_nearly_stationary": true,
+          "opening_orbital_amplitude_matches_30deg": true,
+          "hands_clear_full_sweep_before_timing": true,
+          "matched_actual_release_angles": true
+        },
+        "opening": {
+          "angle_deg": 29.96721056411158,
+          "length_m": 0.500056365169199,
+          "linear_speed_m_s": 0.009812208845925282,
+          "orbital_rate_rad_s": 0.0193746658478606,
+          "attachment_speed_m_s": 0.010370041425072248
+        },
+        "opening_time_s": 66.60833333333333,
+        "minimum_clearance_m": 0.020139723622391414
+      }
+    },
+    "measure_long_period": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 82.84791666666666,
+        "checks": {
+          "eleven_same_direction_crossings_for_ten_periods": true,
+          "independently_closed_measurement_window": true,
+          "no_bob_contact_during_this_free_window": true,
+          "actual_free_COM_length_within_tolerance": true,
+          "COM_length_drift_within_tolerance": true,
+          "actual_release_plane_excursion_within_tolerance": true,
+          "period_error_within_tolerance": true,
+          "period_cv_within_tolerance": true,
+          "same_phase_energy_growth_within_tolerance": true,
+          "same_phase_energy_span_within_tolerance": true,
+          "free_orbital_amplitude_within_tolerance": true,
+          "finished_after_second_measurement": true,
+          "valid_release_for_this_measurement": true
+        },
+        "nominal_length_m": 0.5,
+        "actual_mean_length_m": 0.50007336711046,
+        "period_s": 1.443455241331587,
+        "period_relative_error": 4.547600057618683e-05,
+        "period_cv": 4.950791024353603e-07,
+        "same_direction_crossings": 11,
+        "comparison": {
+          "status": "passed",
+          "release_angle_difference_deg": 0.041220777272531706,
+          "short_period_s": 1.1183649439601586,
+          "long_period_s": 1.443455241331587,
+          "period_ratio_long_over_short": 1.2906835547082471
+        }
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "pendulum_length_period",
+    "task_content_id": "3a64ee158cf6bbf3b62f868a230d8104",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 288000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": 0.1,
+      "criteria": [
+        "hold_short_at_rest",
+        "release_short_and_withdraw",
+        "measure_short_period",
+        "recapture_and_brake",
+        "turn_reel_while_supporting",
+        "release_reel_and_stabilize",
+        "hold_long_at_rest",
+        "release_long_and_withdraw",
+        "measure_long_period"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "ec6014a4-41ad-470e-8927-c45683e3da6c",
+    "trial_name": "005_pendulum_length_and_period__yfGEaC7",
+    "task_id": "pendulum_length_period",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 288000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {
+      "invariant_length_m": 0.0001,
+      "release_angle_deg": 30.0,
+      "release_angle_tolerance_deg": 3.0,
+      "period_error": 0.1,
+      "period_cv": 0.1,
+      "same_phase_energy_growth": 0.1,
+      "same_phase_energy_span": 0.1,
+      "finger_speed_m_s": 0.05,
+      "arm_speed_rad_s": [
+        2.175,
+        2.175,
+        2.175,
+        2.175,
+        2.61,
+        2.61,
+        2.61
+      ],
+      "arm_acceleration_rad_s2": [
+        15.0,
+        7.5,
+        10.0,
+        12.5,
+        15.0,
+        20.0,
+        20.0
+      ],
+      "stable_after_wheel_release_s": 0.2,
+      "tension_numeric_tolerance_N": 0.001,
+      "relative_error_tolerance": 0.1,
+      "length_tolerance_by_group_m": [
+        0.03,
+        0.05
+      ],
+      "physics_hz": 480.0,
+      "side_excursion_fraction_of_nominal_30deg_horizontal_amplitude": 0.1,
+      "release_plane_max_abs_offset_by_group_m": [
+        {
+          "group": 0,
+          "nominal_length_m": 0.3,
+          "limit_m": 0.014999999999999998
+        },
+        {
+          "group": 1,
+          "nominal_length_m": 0.5,
+          "limit_m": 0.024999999999999998
+        }
+      ],
+      "rest_COM_speed_m_s": 0.015,
+      "rest_orbital_rate_rad_s": 0.05,
+      "rest_attachment_point_speed_m_s": 0.015,
+      "release_attachment_point_speed_limit_m_s": null,
+      "wheel_stability_length_tolerance_m": 0.020000000000000004
+    },
+    "simulator_usage": {
+      "physics_steps": 39767,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 39767,
+      "rejected_submissions": 0,
+      "elapsed_s": 2944.0828275759995,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 2944.0828275759995
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 39768,
+      "sample_hz": 480,
+      "physics_hz": 480
+    }
+  }
+}

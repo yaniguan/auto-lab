@@ -1,0 +1,264 @@
+{
+  "reward": 0.3333333333333333,
+  "scoring_checks": {
+    "reda": {
+      "passed": true,
+      "evidence": {
+        "socket": "P1",
+        "plug": "RedA",
+        "depth_m": 0.01591337201480325,
+        "radial_error_m": 3.889751010921183e-05,
+        "axis_error_deg": 0.32780304130294463,
+        "electrical_contact": true,
+        "fully_seated": true,
+        "tool_clearance_m": 0.04484587387063917,
+        "status": "passed",
+        "time_s": 9.583333333333334
+      }
+    },
+    "redb": {
+      "passed": true,
+      "evidence": {
+        "socket": "P2",
+        "plug": "RedB",
+        "depth_m": 0.015928534186836707,
+        "radial_error_m": 2.0685394333819036e-05,
+        "axis_error_deg": 0.2250361460533029,
+        "electrical_contact": true,
+        "fully_seated": true,
+        "tool_clearance_m": 0.04472307425723041,
+        "status": "passed",
+        "time_s": 19.15833333333333
+      }
+    },
+    "blacka": {
+      "passed": false,
+      "evidence": {
+        "socket": "Q1",
+        "plug": "BlackA",
+        "depth_m": 0.09309853517005307,
+        "radial_error_m": 0.02730764352281547,
+        "axis_error_deg": 0.6667260261683516,
+        "electrical_contact": false,
+        "fully_seated": false,
+        "tool_clearance_m": 0.4960415470229875,
+        "electrical_contact_at_end": false,
+        "status": "failed",
+        "time_s": null
+      }
+    },
+    "blackb": {
+      "passed": true,
+      "evidence": {
+        "socket": "Q2",
+        "plug": "BlackB",
+        "depth_m": 0.01593684533660733,
+        "radial_error_m": 2.91190351386808e-05,
+        "axis_error_deg": 0.19451077000618158,
+        "electrical_contact": true,
+        "fully_seated": true,
+        "tool_clearance_m": 0.044794368881325236,
+        "electrical_contact_at_end": true,
+        "status": "passed",
+        "time_s": 38.4
+      }
+    },
+    "power_on": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "time_s": null
+      }
+    },
+    "coarse": {
+      "passed": false,
+      "evidence": {
+        "current_uA": 0.0,
+        "coarse_deg": 0.051982418196295094,
+        "decade_digit": 0,
+        "needle_deg": -1.377718805425216e-12,
+        "continuous_s": 0.0,
+        "status": "failed",
+        "time_s": null
+      }
+    },
+    "fine": {
+      "passed": false,
+      "evidence": {
+        "current_uA": 0.0,
+        "fine_deg": 59.99984752222651,
+        "decade_digit": 2,
+        "needle_deg": -1.377718805425216e-12,
+        "continuous_s": 0.0,
+        "status": "failed",
+        "time_s": null
+      }
+    },
+    "record": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "time_s": null,
+        "observation": null
+      }
+    },
+    "power_off": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "time_s": null
+      }
+    },
+    "reset_coarse": {
+      "passed": true,
+      "evidence": {
+        "coarse_deg": 0.052223889138038534,
+        "coarse_previously_adjusted": true,
+        "fine_deg": 59.99984752222577,
+        "fine_reference_deg": 59.999847522225934,
+        "fine_preserved": true,
+        "supply_output": false,
+        "status": "passed",
+        "time_s": 68.8375
+      }
+    },
+    "return_p1": {
+      "passed": false,
+      "evidence": {
+        "socket": "P1",
+        "plug": "RedA",
+        "supply_output": false,
+        "parking_depth_m": 0.32565815032861434,
+        "radial_error_m": 0.14521603784685128,
+        "axis_error_deg": 87.29181293742529,
+        "hand_released": true,
+        "socket_depth_m": 0.1375081503286143,
+        "status": "failed",
+        "time_s": null
+      }
+    },
+    "return_p2": {
+      "passed": false,
+      "evidence": {
+        "socket": "P2",
+        "plug": "RedB",
+        "supply_output": false,
+        "parking_depth_m": 0.04888979011383365,
+        "radial_error_m": 0.013013786755760311,
+        "axis_error_deg": 89.18295290427936,
+        "hand_released": true,
+        "socket_depth_m": -0.1392602098861664,
+        "status": "failed",
+        "time_s": null
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "wheatstone_bridge_unknown_resistance",
+    "task_content_id": "89b6a77227a952f45fd13de9f3c015e1",
+    "seed": 1729,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "reda",
+        "redb",
+        "blacka",
+        "blackb",
+        "power_on",
+        "coarse",
+        "fine",
+        "record",
+        "power_off",
+        "reset_coarse",
+        "return_p1",
+        "return_p2"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": false,
+  "trial": {
+    "job_id": "fbc6510c-1baa-4d52-85c7-23f9c92c37be",
+    "trial_name": "021_unknown_resistance_with_a_wh__Tzr8RYD",
+    "task_id": "wheatstone_bridge_unknown_resistance",
+    "seed": 1729,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 21518,
+      "images": 1,
+      "fixed_images": 1,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 21518,
+      "rejected_submissions": 0,
+      "elapsed_s": 811.1337229919882,
+      "render_seconds": 4.7874220840021735,
+      "measured_render_seconds": 4.7874220840021735,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 806.346300907986
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 21519,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

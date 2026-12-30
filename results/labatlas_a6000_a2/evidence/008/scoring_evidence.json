@@ -1,0 +1,305 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "position_receiver": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 13.175,
+        "height_above_manifold_mm": [
+          59.999999999999986,
+          59.999999999999986,
+          59.999999999999986,
+          59.999999999999986
+        ],
+        "spread_mm": 0.0,
+        "rate_mm_s": 0.0,
+        "receiver_ml": 0.0,
+        "added_ml": 0.0,
+        "spill_ml": 0.0,
+        "valve_deg": -1.9541325706201403e-11,
+        "volume_balance_error_ml": 0.0,
+        "receiver_under_outlet": true,
+        "hands_clear": false,
+        "source_speed_m_s": 0.0,
+        "source_parked": false,
+        "valve_aperture_m2": 0.0,
+        "status": "passed",
+        "stable_s": 0.008333333333333333
+      }
+    },
+    "fill_vessels": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 34.99166666666667,
+        "height_above_manifold_mm": [
+          75.30327264690544,
+          75.63326350018811,
+          75.27491594081114,
+          76.72507113684422
+        ],
+        "spread_mm": 1.4501551960330872,
+        "rate_mm_s": 7.561908263761241,
+        "receiver_ml": 0.0,
+        "added_ml": 36.10471231931062,
+        "spill_ml": 0.0,
+        "valve_deg": -1.9541325706201403e-11,
+        "volume_balance_error_ml": 3.7947076036992655e-13,
+        "receiver_under_outlet": true,
+        "hands_clear": false,
+        "source_speed_m_s": 0.0015279710850728333,
+        "source_parked": false,
+        "valve_aperture_m2": 0.0,
+        "status": "passed",
+        "stable_s": 0.008333333333333333,
+        "pour_spill_ml": 0.0
+      }
+    },
+    "return_pour_beaker": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 50.1,
+        "height_above_manifold_mm": [
+          79.63098386973942,
+          79.63098613566306,
+          79.63098781941623,
+          79.63098632547596
+        ],
+        "spread_mm": 3.94967680783509e-06,
+        "rate_mm_s": 1.5767254168963518e-06,
+        "receiver_ml": 0.0,
+        "added_ml": 40.0,
+        "spill_ml": 0.0,
+        "valve_deg": -1.9541325706201403e-11,
+        "volume_balance_error_ml": -9.486769009248164e-14,
+        "receiver_under_outlet": true,
+        "hands_clear": false,
+        "source_speed_m_s": 0.0,
+        "source_parked": true,
+        "valve_aperture_m2": 0.0,
+        "status": "passed",
+        "stable_s": 0.25
+      }
+    },
+    "observe_upper": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 58.266666666666666,
+        "height_above_manifold_mm": [
+          79.63098571394369,
+          79.63098571894768,
+          79.63098572268122,
+          79.63098571935753
+        ],
+        "spread_mm": 8.737538470526829e-09,
+        "rate_mm_s": 3.4938718584953676e-09,
+        "receiver_ml": 0.0,
+        "added_ml": 40.0,
+        "spill_ml": 0.0,
+        "valve_deg": -1.9541325706201403e-11,
+        "volume_balance_error_ml": -1.4907779871675686e-13,
+        "receiver_under_outlet": true,
+        "hands_clear": true,
+        "source_speed_m_s": 0.0,
+        "source_parked": true,
+        "valve_aperture_m2": 0.0,
+        "status": "passed",
+        "stable_s": 6.625
+      }
+    },
+    "open_stopcock": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 64.56666666666666,
+        "height_above_manifold_mm": [
+          78.47331686046367,
+          78.41129009280732,
+          78.56444818112294,
+          78.4724468210839
+        ],
+        "spread_mm": 0.15315808831561917,
+        "rate_mm_s": 1.9836459346711521,
+        "receiver_ml": 1.8891977815459962,
+        "added_ml": 40.0,
+        "spill_ml": 0.0,
+        "valve_deg": 63.76907237448097,
+        "volume_balance_error_ml": -2.981555974335137e-13,
+        "receiver_under_outlet": true,
+        "hands_clear": false,
+        "source_speed_m_s": 0.0,
+        "source_parked": true,
+        "valve_aperture_m2": 3.6341587592737804e-06,
+        "status": "passed",
+        "stable_s": 0.008333333333333333,
+        "drain_interval_spill_ml": 0.0
+      }
+    },
+    "close_stopcock": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 69.025,
+        "height_above_manifold_mm": [
+          63.32104968956946,
+          64.10252468264517,
+          66.43909832324583,
+          63.93158381224868
+        ],
+        "spread_mm": 3.1180486336763735,
+        "rate_mm_s": 1.1070607310736946,
+        "receiver_ml": 29.156360395078575,
+        "added_ml": 40.0,
+        "spill_ml": 0.0,
+        "valve_deg": 44.618842767126566,
+        "volume_balance_error_ml": -2.0328790734103208e-13,
+        "receiver_under_outlet": true,
+        "hands_clear": false,
+        "source_speed_m_s": 0.0,
+        "source_parked": true,
+        "valve_aperture_m2": 0.0,
+        "status": "passed",
+        "stable_s": 0.008333333333333333
+      }
+    },
+    "observe_lower": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 76.175,
+        "height_above_manifold_mm": [
+          64.92625367891031,
+          64.96072949090144,
+          65.00414595036618,
+          64.95829021251147
+        ],
+        "spread_mm": 0.07789227145585387,
+        "rate_mm_s": 0.023082328748369463,
+        "receiver_ml": 29.156360395078575,
+        "added_ml": 40.0,
+        "spill_ml": 0.0,
+        "valve_deg": 0.14859344746582442,
+        "volume_balance_error_ml": -3.9302328752599536e-13,
+        "receiver_under_outlet": true,
+        "hands_clear": true,
+        "source_speed_m_s": 0.0,
+        "source_parked": true,
+        "valve_aperture_m2": 0.0,
+        "status": "passed",
+        "stable_s": 2.0,
+        "reading_status": "passed",
+        "comparison": {
+          "status": "passed",
+          "all_lower": true,
+          "drop_by_branch_mm": [
+            14.704732035033373,
+            14.670256228046242,
+            14.626839772315037,
+            14.672695506846054
+          ],
+          "upper_spread_mm": 8.737529810787237e-09,
+          "lower_spread_mm": 0.07789227145586608
+        }
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "communicating_vessels",
+    "task_content_id": "f53ae25fe5b1eedd65c926a46a89a51f",
+    "seed": 50,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 72000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": 0.1,
+      "criteria": [
+        "position_receiver",
+        "fill_vessels",
+        "return_pour_beaker",
+        "observe_upper",
+        "open_stopcock",
+        "close_stopcock",
+        "observe_lower"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "f2036ca6-0115-4d21-84d9-184d3c491d37",
+    "trial_name": "008_liquid_levels_in_communicati__wt6ZWcS",
+    "task_id": "communicating_vessels",
+    "seed": 50,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 72000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 9378,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 9378,
+      "rejected_submissions": 0,
+      "elapsed_s": 343.41193958700023,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 343.41193958700023
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 9379,
+      "sample_hz": 120,
+      "physics_hz": 120
+    }
+  }
+}

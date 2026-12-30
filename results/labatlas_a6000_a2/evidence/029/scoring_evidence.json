@@ -1,0 +1,440 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "pick_up": {
+      "passed": true,
+      "evidence": {
+        "grasp": {
+          "pad_force_n": [
+            9.77510929107666,
+            9.775090217590332
+          ],
+          "jaw_gap_m": 0.007863578386604786,
+          "wire_lift_m": 0.047971004620194435,
+          "liquid": null,
+          "dip_depth_m": null,
+          "through_cobalt": null,
+          "wire_seat_error_m": 0.04797133627195835,
+          "wire_speed_m_s": 0.13877028226852417,
+          "rack_supported": false,
+          "sodium_load": 0.0,
+          "potassium_load": 0.0,
+          "water_film": 0.0,
+          "acid_film": 0.0,
+          "normalized_heat": 0.0,
+          "carbonate_load": 0.0,
+          "co2_equivalent": 0.0,
+          "washed_sodium": 0.0,
+          "na_emission": 0.0,
+          "k_emission": 0.0,
+          "observed_band": "baseline",
+          "tick": 613,
+          "time_s": 2.5541666666666667,
+          "dwell_s": 0.14166666666666666
+        },
+        "status": "passed"
+      }
+    },
+    "baseline": {
+      "passed": true,
+      "evidence": {
+        "baseline": {
+          "pad_force_n": [
+            9.77607250213623,
+            9.777726173400879
+          ],
+          "jaw_gap_m": 0.007863666862249374,
+          "wire_lift_m": 0.06420683301985264,
+          "liquid": null,
+          "dip_depth_m": null,
+          "through_cobalt": {
+            "clear_rays": 5,
+            "ray_count": 5,
+            "minimum_edge_m": 0.01398188120820798,
+            "occluded_rays": 0,
+            "eye_m": [
+              0.5224188551776081,
+              -0.3374116624798691,
+              1.0572046601789618
+            ],
+            "loop_ray_hits_plate": true
+          },
+          "wire_seat_error_m": 0.33213872360792834,
+          "wire_speed_m_s": 0.006507561542093754,
+          "rack_supported": false,
+          "sodium_load": 0.0,
+          "potassium_load": 0.0,
+          "water_film": 0.0,
+          "acid_film": 0.0,
+          "normalized_heat": 0.9997757564405363,
+          "carbonate_load": 0.0,
+          "co2_equivalent": 0.0,
+          "washed_sodium": 0.0,
+          "na_emission": 0.0,
+          "k_emission": 0.0,
+          "observed_band": "baseline",
+          "tick": 1344,
+          "time_s": 5.6,
+          "dwell_s": 0.85
+        },
+        "status": "passed"
+      }
+    },
+    "sodium": {
+      "passed": true,
+      "evidence": {
+        "sodium_dip": {
+          "pad_force_n": [
+            9.77428913116455,
+            9.774746894836426
+          ],
+          "jaw_gap_m": 0.00786369014531374,
+          "wire_lift_m": 0.06425904668867588,
+          "liquid": "sodium",
+          "dip_depth_m": 0.002936124281132657,
+          "through_cobalt": null,
+          "wire_seat_error_m": 0.16180693620647496,
+          "wire_speed_m_s": 0.006153321824967861,
+          "rack_supported": false,
+          "sodium_load": 0.9936012397480762,
+          "potassium_load": 0.0,
+          "water_film": 0.9936012397480762,
+          "acid_film": 0.0,
+          "normalized_heat": 5.450981060795477e-05,
+          "carbonate_load": 0.9936012397480762,
+          "co2_equivalent": 0.0,
+          "washed_sodium": 0.0,
+          "na_emission": 0.0,
+          "k_emission": 0.0,
+          "observed_band": "baseline",
+          "tick": 2295,
+          "time_s": 9.5625,
+          "dwell_s": 0.2833333333333333
+        },
+        "sodium_flame": {
+          "pad_force_n": [
+            9.771905899047852,
+            9.773188591003418
+          ],
+          "jaw_gap_m": 0.007863715291023254,
+          "wire_lift_m": 0.06420552171766758,
+          "liquid": null,
+          "dip_depth_m": null,
+          "through_cobalt": {
+            "clear_rays": 5,
+            "ray_count": 5,
+            "minimum_edge_m": 0.013983107624841118,
+            "occluded_rays": 0,
+            "eye_m": [
+              0.5224195603567202,
+              -0.33741260832430536,
+              1.0572031051563195
+            ],
+            "loop_ray_hits_plate": true
+          },
+          "wire_seat_error_m": 0.33213893413287365,
+          "wire_speed_m_s": 0.006497434806078672,
+          "rack_supported": false,
+          "sodium_load": 0.5850825665116371,
+          "potassium_load": 0.0,
+          "water_film": 2.5193723957616506e-06,
+          "acid_film": 0.0,
+          "normalized_heat": 0.9999920003367558,
+          "carbonate_load": 0.5850825665116371,
+          "co2_equivalent": 0.0,
+          "washed_sodium": 0.0,
+          "na_emission": 0.586174447817257,
+          "k_emission": 0.0,
+          "observed_band": "sodium_yellow",
+          "tick": 3449,
+          "time_s": 14.370833333333334,
+          "dwell_s": 1.25
+        },
+        "status": "passed"
+      }
+    },
+    "clean": {
+      "passed": true,
+      "evidence": {
+        "acid_dip": {
+          "pad_force_n": [
+            9.774763107299805,
+            9.77502155303955
+          ],
+          "jaw_gap_m": 0.007863583043217659,
+          "wire_lift_m": 0.06418007053434849,
+          "liquid": "acid",
+          "dip_depth_m": 0.003014481727299567,
+          "through_cobalt": null,
+          "wire_seat_error_m": 0.16927948717248828,
+          "wire_speed_m_s": 0.005805079825222492,
+          "rack_supported": false,
+          "sodium_load": 0.004176286590468987,
+          "potassium_load": 0.0,
+          "water_film": 0.999999999824985,
+          "acid_film": 0.999999999824985,
+          "normalized_heat": 1.6757214666714182e-07,
+          "carbonate_load": 0.004176286590468987,
+          "co2_equivalent": 0.3254644922697134,
+          "washed_sodium": 0.3254644922697134,
+          "na_emission": 0.0,
+          "k_emission": 0.0,
+          "observed_band": "baseline",
+          "tick": 4683,
+          "time_s": 19.5125,
+          "dwell_s": 1.25
+        },
+        "reburn": {
+          "pad_force_n": [
+            9.777931213378906,
+            9.779670715332031
+          ],
+          "jaw_gap_m": 0.007863661274313927,
+          "wire_lift_m": 0.06420707143843174,
+          "liquid": null,
+          "dip_depth_m": null,
+          "through_cobalt": {
+            "clear_rays": 5,
+            "ray_count": 5,
+            "minimum_edge_m": 0.01398209877312162,
+            "occluded_rays": 0,
+            "eye_m": [
+              0.5224168061214983,
+              -0.3374110970279806,
+              1.0572045722058323
+            ],
+            "loop_ray_hits_plate": true
+          },
+          "wire_seat_error_m": 0.3321380616534126,
+          "wire_speed_m_s": 0.004009634722024202,
+          "rack_supported": false,
+          "sodium_load": 0.00014087114536968023,
+          "potassium_load": 0.0,
+          "water_film": 1.660877987510357e-06,
+          "acid_film": 1.660877987510357e-06,
+          "normalized_heat": 0.9999943470517421,
+          "carbonate_load": 0.00014087114536968023,
+          "co2_equivalent": 0.32939545055301994,
+          "washed_sodium": 0.32939545055301994,
+          "na_emission": 0.00014113449237050343,
+          "k_emission": 0.0,
+          "observed_band": "baseline",
+          "tick": 5855,
+          "time_s": 24.395833333333332,
+          "dwell_s": 1.0
+        },
+        "status": "passed"
+      }
+    },
+    "potassium": {
+      "passed": true,
+      "evidence": {
+        "potassium_dip": {
+          "pad_force_n": [
+            9.773222923278809,
+            9.773655891418457
+          ],
+          "jaw_gap_m": 0.007863394916057587,
+          "wire_lift_m": 0.06411766447126865,
+          "liquid": "potassium",
+          "dip_depth_m": 0.0030768822146060026,
+          "through_cobalt": null,
+          "wire_seat_error_m": 0.211282284964762,
+          "wire_speed_m_s": 0.00450909323990345,
+          "rack_supported": false,
+          "sodium_load": 8.271045240329432e-05,
+          "potassium_load": 0.9936012397480762,
+          "water_film": 0.9936012397481534,
+          "acid_film": 1.2055613501916197e-11,
+          "normalized_heat": 0.00010666330855530265,
+          "carbonate_load": 0.9936839502004796,
+          "co2_equivalent": 0.32939545055301994,
+          "washed_sodium": 0.32939545055301994,
+          "na_emission": 0.0,
+          "k_emission": 0.0,
+          "observed_band": "baseline",
+          "tick": 6834,
+          "time_s": 28.475,
+          "dwell_s": 0.2833333333333333
+        },
+        "potassium_flame": {
+          "pad_force_n": [
+            9.773041725158691,
+            9.774189949035645
+          ],
+          "jaw_gap_m": 0.00786370038986206,
+          "wire_lift_m": 0.06420558132231236,
+          "liquid": null,
+          "dip_depth_m": null,
+          "through_cobalt": {
+            "clear_rays": 5,
+            "ray_count": 5,
+            "minimum_edge_m": 0.013983196928132546,
+            "occluded_rays": 0,
+            "eye_m": [
+              0.522418921976639,
+              -0.33741201017552314,
+              1.0572032729786185
+            ],
+            "loop_ray_hits_plate": true
+          },
+          "wire_seat_error_m": 0.3321389099428994,
+          "wire_speed_m_s": 0.0056759025901556015,
+          "rack_supported": false,
+          "sodium_load": 4.4227400411120264e-05,
+          "potassium_load": 0.5347254947713181,
+          "water_film": 3.4096267437974315e-07,
+          "acid_film": 4.110515413050162e-18,
+          "normalized_heat": 0.9999984890587841,
+          "carbonate_load": 0.5347697221717298,
+          "co2_equivalent": 0.32939545055301994,
+          "washed_sodium": 0.32939545055301994,
+          "na_emission": 4.431032236638916e-05,
+          "k_emission": 0.5357280516285242,
+          "observed_band": "potassium_violet",
+          "tick": 7982,
+          "time_s": 33.25833333333333,
+          "dwell_s": 1.45
+        },
+        "status": "passed"
+      }
+    },
+    "return": {
+      "passed": true,
+      "evidence": {
+        "return": {
+          "pad_force_n": [
+            0.0,
+            0.0
+          ],
+          "jaw_gap_m": 0.028999999165534973,
+          "wire_lift_m": -0.0004278477281332016,
+          "liquid": null,
+          "dip_depth_m": null,
+          "through_cobalt": null,
+          "wire_seat_error_m": 0.00043120224192646475,
+          "wire_speed_m_s": 0.0002630899543873966,
+          "rack_supported": true,
+          "sodium_load": 2.4918104088585266e-05,
+          "potassium_load": 0.3012690190622596,
+          "water_film": 9.895847289207887e-13,
+          "acid_film": 1.1930054479270085e-23,
+          "normalized_heat": 4.1839312654179e-06,
+          "carbonate_load": 0.30129393716634834,
+          "co2_equivalent": 0.32939545055301994,
+          "washed_sodium": 0.32939545055301994,
+          "na_emission": 0.0,
+          "k_emission": 0.0,
+          "observed_band": "baseline",
+          "tick": 9358,
+          "time_s": 38.99166666666667,
+          "prior_off_rack_time_s": 2.2291666666666665,
+          "dwell_s": 0.55
+        },
+        "status": "passed"
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "flame_test",
+    "task_content_id": "2c8e8e83132d4b9bf62d322d3e8de8d2",
+    "seed": 105,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "pick_up",
+        "baseline",
+        "sodium",
+        "clean",
+        "potassium",
+        "return"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "71060eaf-4c77-49b1-8191-cd1e83351804",
+    "trial_name": "029_sodium_and_potassium_flame_c__DDyZydW",
+    "task_id": "flame_test",
+    "seed": 105,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 9490,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 9490,
+      "rejected_submissions": 0,
+      "elapsed_s": 163.36305141999765,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 163.36305141999765
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 9491,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

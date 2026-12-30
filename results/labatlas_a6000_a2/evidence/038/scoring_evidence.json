@@ -1,0 +1,215 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "dissolve_and_return_stirring_rod": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 14.254166666666666,
+        "dissolved_fraction": 1.0,
+        "zinc_in_tube": 0,
+        "zinc_in_cup": 64,
+        "spilled_zinc_count": 0,
+        "tube_liquid_ml": 0.0,
+        "molybdate_beaker_ml": 15.0,
+        "spilled_ml": 0.0,
+        "hcl_aspirated": false,
+        "drops_discharged": 0,
+        "drops_landed": 0,
+        "reaction_time_s": 0.0,
+        "zinc_corrosion_fraction": 0.0,
+        "home_offset_m": 7.731620090134985e-06,
+        "home_tilt_deg": 0.10940269466277519,
+        "rod_sleeve_radius_m": 0.003145950316813765,
+        "rod_tip_height_m": 0.010003491553679814,
+        "rod_speed_m_s": 0.0016705094891608474
+      }
+    },
+    "pour_zinc_granules_and_return_cup": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 28.641666666666666,
+        "dissolved_fraction": 1.0,
+        "zinc_in_tube": 64,
+        "zinc_in_cup": 0,
+        "spilled_zinc_count": 0,
+        "tube_liquid_ml": 0.0,
+        "molybdate_beaker_ml": 15.0,
+        "spilled_ml": 0.0,
+        "hcl_aspirated": false,
+        "drops_discharged": 0,
+        "drops_landed": 0,
+        "reaction_time_s": 0.0,
+        "zinc_corrosion_fraction": 0.0,
+        "home_offset_m": 0.0001288428761416552,
+        "home_tilt_deg": 2.4148365394514667e-06
+      }
+    },
+    "pour_molybdate_solution_and_return_beaker": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 55.5875,
+        "dissolved_fraction": 1.0,
+        "zinc_in_tube": 64,
+        "zinc_in_cup": 0,
+        "spilled_zinc_count": 0,
+        "tube_liquid_ml": 14.999999999999957,
+        "molybdate_beaker_ml": 0.0,
+        "spilled_ml": 0.0,
+        "hcl_aspirated": false,
+        "drops_discharged": 0,
+        "drops_landed": 0,
+        "reaction_time_s": 0.0,
+        "zinc_corrosion_fraction": 0.0,
+        "home_offset_m": 3.891720037715985e-05,
+        "home_tilt_deg": 1.7075472925031877e-06,
+        "solution_in_tube_before_acid_ml": 14.999999999999957,
+        "solution_spilled_ml": 0.0
+      }
+    },
+    "dropwise_hcl_addition_and_return_pipette": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 75.20416666666667,
+        "dissolved_fraction": 1.0,
+        "zinc_in_tube": 64,
+        "zinc_in_cup": 0,
+        "spilled_zinc_count": 0,
+        "tube_liquid_ml": 15.274999999999956,
+        "molybdate_beaker_ml": 0.0,
+        "spilled_ml": 0.0,
+        "hcl_aspirated": true,
+        "drops_discharged": 5,
+        "drops_landed": 5,
+        "reaction_time_s": 7.293750000000151,
+        "zinc_corrosion_fraction": 0.6213493656786078,
+        "home_offset_m": 0.00020263490437401061,
+        "home_tilt_deg": 4.2977985044806233e-05
+      }
+    },
+    "retract_arms_and_observe_mo154_reaction": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 91.84583333333333,
+        "dissolved_fraction": 1.0,
+        "zinc_in_tube": 64,
+        "zinc_in_cup": 0,
+        "spilled_zinc_count": 0,
+        "tube_liquid_ml": 15.274999999999956,
+        "molybdate_beaker_ml": 0.0,
+        "spilled_ml": 0.0,
+        "hcl_aspirated": true,
+        "drops_discharged": 5,
+        "drops_landed": 5,
+        "reaction_time_s": 22.271250000000716,
+        "zinc_corrosion_fraction": 0.9201418802786056,
+        "uninterrupted_watch_s": 15.0
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "molybdenum_blue_mo154",
+    "task_content_id": "e7deacdbd89c157cbe86da4427596db3",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "dissolve_and_return_stirring_rod",
+        "pour_zinc_granules_and_return_cup",
+        "pour_molybdate_solution_and_return_beaker",
+        "dropwise_hcl_addition_and_return_pipette",
+        "retract_arms_and_observe_mo154_reaction"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "cd2efb84-eba7-4861-bdc8-d3390a4e8d19",
+    "trial_name": "038_molybdenum_blue_self_assembl__gfzDwW2",
+    "task_id": "molybdenum_blue_mo154",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 22980,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 22980,
+      "rejected_submissions": 0,
+      "elapsed_s": 983.1373590259973,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 983.1373590259973
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 22981,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

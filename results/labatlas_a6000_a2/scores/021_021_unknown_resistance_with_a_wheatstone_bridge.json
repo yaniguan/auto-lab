@@ -1,0 +1,45 @@
+{
+  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/021_unknown_resistance_with_a_wheatstone_bridge/expert/2026-12-30_22-06-31/published/scoring_evidence.json",
+  "outcomes": {
+    "reda": "passed",
+    "redb": "passed",
+    "blacka": "failed",
+    "blackb": "passed",
+    "power_on": "failed",
+    "coarse": "failed",
+    "fine": "failed",
+    "record": "failed",
+    "power_off": "failed",
+    "reset_coarse": "passed",
+    "return_p1": "failed",
+    "return_p2": "failed"
+  },
+  "score": {
+    "task_key": "021_unknown_resistance_with_a_wheatstone_bridge",
+    "model": "",
+    "discipline": "",
+    "complete_success": false,
+    "handling_control_success": false,
+    "execution_success": false,
+    "observation_success": false,
+    "has_handling_control": true,
+    "has_execution": true,
+    "has_observation": true,
+    "met_by_type": {
+      "object_handling": 3,
+      "apparatus_control": 1,
+      "sample_processing": 0,
+      "process_response": 0,
+      "quantitative_readout": 0
+    },
+    "total_by_type": {
+      "object_handling": 6,
+      "apparatus_control": 5,
+      "sample_processing": 0,
+      "process_response": 0,
+      "quantitative_readout": 1
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/030_iron_ion_color_test/expert/2026-12-30_22-29-08/published/scoring_evidence.json",
+  "outcomes": {
+    "iron_iii_sample": "passed",
+    "iron_ii_sample": "passed",
+    "aspirate_indicator": "passed",
+    "dose_iron_iii": "passed",
+    "dose_iron_ii": "passed",
+    "compare_and_return": "passed"
+  },
+  "score": {
+    "task_key": "030_iron_ion_color_test",
+    "model": "",
+    "discipline": "",
+    "complete_success": true,
+    "handling_control_success": true,
+    "execution_success": true,
+    "observation_success": true,
+    "has_handling_control": false,
+    "has_execution": true,
+    "has_observation": true,
+    "met_by_type": {
+      "object_handling": 0,
+      "apparatus_control": 0,
+      "sample_processing": 5,
+      "process_response": 1,
+      "quantitative_readout": 0
+    },
+    "total_by_type": {
+      "object_handling": 0,
+      "apparatus_control": 0,
+      "sample_processing": 5,
+      "process_response": 1,
+      "quantitative_readout": 0
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

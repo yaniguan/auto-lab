@@ -1,0 +1,257 @@
+{
+  "reward": 0.5,
+  "scoring_checks": {
+    "electrodes": {
+      "passed": true,
+      "evidence": {
+        "time_s": 42.979166666666664,
+        "meter_divisions": -7.316097915966259e-13,
+        "simulated_coil_current_a": 0.0,
+        "simulated_charge_c": 0.0,
+        "electrode_cups": [
+          "ZincCup",
+          "CopperCup"
+        ],
+        "bridge_cups": [
+          null,
+          null
+        ],
+        "complete_wiring": false,
+        "wet_face_triangles": [
+          0,
+          0
+        ],
+        "wired_bridge_seen": false,
+        "stable_ticks": 120,
+        "status": "passed"
+      }
+    },
+    "bridge_seated": {
+      "passed": true,
+      "evidence": {
+        "time_s": 61.8125,
+        "meter_divisions": -7.316097915966259e-13,
+        "simulated_coil_current_a": 0.0,
+        "simulated_charge_c": 0.0,
+        "electrode_cups": [
+          "ZincCup",
+          "CopperCup"
+        ],
+        "bridge_cups": [
+          "ZincCup",
+          "CopperCup"
+        ],
+        "complete_wiring": false,
+        "wet_face_triangles": [
+          0,
+          4451
+        ],
+        "wired_bridge_seen": false,
+        "stable_ticks": 120,
+        "status": "passed"
+      }
+    },
+    "open_reading": {
+      "passed": true,
+      "evidence": {
+        "time_s": 61.0625,
+        "meter_divisions": -7.316097915966259e-13,
+        "simulated_coil_current_a": 0.0,
+        "simulated_charge_c": 0.0,
+        "electrode_cups": [
+          "ZincCup",
+          "CopperCup"
+        ],
+        "bridge_cups": [
+          "ZincCup",
+          "CopperCup"
+        ],
+        "complete_wiring": false,
+        "wet_face_triangles": [
+          0,
+          3953
+        ],
+        "wired_bridge_seen": false,
+        "stable_ticks": 120,
+        "status": "passed"
+      }
+    },
+    "closed_reading": {
+      "passed": false,
+      "evidence": {
+        "time_s": 198.55416666666667,
+        "meter_divisions": -7.316097915966259e-13,
+        "simulated_coil_current_a": 0.0,
+        "simulated_charge_c": 0.0,
+        "electrode_cups": [
+          "ZincCup",
+          "CopperCup"
+        ],
+        "bridge_cups": [
+          null,
+          null
+        ],
+        "complete_wiring": false,
+        "wet_face_triangles": [
+          0,
+          4457
+        ],
+        "wired_bridge_seen": false,
+        "stable_ticks": 0,
+        "status": "failed"
+      }
+    },
+    "bridge_removed": {
+      "passed": false,
+      "evidence": {
+        "time_s": 198.55416666666667,
+        "meter_divisions": -7.316097915966259e-13,
+        "simulated_coil_current_a": 0.0,
+        "simulated_charge_c": 0.0,
+        "electrode_cups": [
+          "ZincCup",
+          "CopperCup"
+        ],
+        "bridge_cups": [
+          null,
+          null
+        ],
+        "complete_wiring": false,
+        "wet_face_triangles": [
+          0,
+          4457
+        ],
+        "wired_bridge_seen": false,
+        "stable_ticks": 0,
+        "status": "failed"
+      }
+    },
+    "final_reading": {
+      "passed": false,
+      "evidence": {
+        "time_s": 198.55416666666667,
+        "meter_divisions": -7.316097915966259e-13,
+        "simulated_coil_current_a": 0.0,
+        "simulated_charge_c": 0.0,
+        "electrode_cups": [
+          "ZincCup",
+          "CopperCup"
+        ],
+        "bridge_cups": [
+          null,
+          null
+        ],
+        "complete_wiring": false,
+        "wet_face_triangles": [
+          0,
+          4457
+        ],
+        "wired_bridge_seen": false,
+        "stable_ticks": 0,
+        "status": "failed"
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "zinc_copper_cell",
+    "task_content_id": "55006b642e7d41d6402c6ef545bbd72b",
+    "seed": 0,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "electrodes",
+        "bridge_seated",
+        "open_reading",
+        "closed_reading",
+        "bridge_removed",
+        "final_reading"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": false,
+  "trial": {
+    "job_id": "48cbd060-0e3f-4ff0-969f-49e60d4b59fa",
+    "trial_name": "019_zinc_copper_galvanic_cell__Lu42YNo",
+    "task_id": "zinc_copper_cell",
+    "seed": 0,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 47653,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 47653,
+      "rejected_submissions": 0,
+      "elapsed_s": 2150.561788592997,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 2150.561788592997
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 47654,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

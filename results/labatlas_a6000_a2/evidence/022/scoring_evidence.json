@@ -1,0 +1,170 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "stirred_dose_and_return": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 11.779166666666667,
+        "received_g": 6.0,
+        "cup_at_home": true,
+        "cup_touched": false
+      }
+    },
+    "rod_immersed": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 26.754166666666666,
+        "tip_depth_m": 0.0032811543560465894,
+        "bottom_clearance_m": 0.03595059802322509,
+        "held": true
+      }
+    },
+    "ten_turns_five_seconds": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 31.591666666666665,
+        "tip_depth_m": 0.007974123841920977,
+        "bottom_clearance_m": 0.0312576285373507,
+        "held": true,
+        "stirred_delivered_g": 6.0,
+        "start_s": 26.754166666666666,
+        "end_s": 31.591666666666665,
+        "duration_s": 4.837499999999999,
+        "turns": 9.50359667453575,
+        "active_fraction": 1.0,
+        "radius_min_m": 0.009508497545311941,
+        "radius_max_m": 0.010034143037537649,
+        "continuous_submersion_and_grasp": true
+      }
+    },
+    "rod_returned_and_released": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 37.17916666666667,
+        "rod_at_home": true,
+        "rod_touched": false,
+        "previously_moved": true
+      }
+    },
+    "still_dose_and_return": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 47.45,
+        "received_g": 6.0,
+        "cup_at_home": true,
+        "cup_touched": false,
+        "stirred_delivered_g": 6.0,
+        "dose_difference_g": 0.0,
+        "ready_for_still_dose": true,
+        "still_dose_started_in_order": true,
+        "still_immersed_tip_travel_m": 0.0
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "salt_dissolution",
+    "task_content_id": "06d3f2597de625f56cd3b89be283aa44",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "stirred_dose_and_return",
+        "rod_immersed",
+        "ten_turns_five_seconds",
+        "rod_returned_and_released",
+        "still_dose_and_return"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "a221b4db-8b00-406b-bab0-1b0578599e0b",
+    "trial_name": "022_salt_dissolution_with_and_wi__krVY4Md",
+    "task_id": "salt_dissolution",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 11620,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 11620,
+      "rejected_submissions": 0,
+      "elapsed_s": 805.3014820710014,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 805.3014820710014
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 11621,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

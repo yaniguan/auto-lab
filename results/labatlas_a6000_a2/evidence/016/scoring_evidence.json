@@ -1,0 +1,476 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "open_for_water": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 7.225,
+        "stable_s": 0.004166666666666667,
+        "lid_angle_deg": 136.01688042867724,
+        "samples": {
+          "Water": "saddle",
+          "Sucrose": "saddle"
+        },
+        "cell_lift_m": {
+          "Water": 0.0,
+          "Sucrose": 1.7881393432617188e-07
+        },
+        "hand_force_n": {
+          "Water": 0.0,
+          "Sucrose": 0.0
+        },
+        "lid_contact_n": 0.0,
+        "optical_events": [],
+        "water_deg": null,
+        "sucrose_deg": null
+      }
+    },
+    "lift_water": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 11.570833333333333,
+        "stable_s": 0.004166666666666667,
+        "lid_angle_deg": 145.00000244926684,
+        "samples": {
+          "Water": null,
+          "Sucrose": "saddle"
+        },
+        "cell_lift_m": {
+          "Water": 0.02509009838104248,
+          "Sucrose": 1.7881393432617188e-07
+        },
+        "hand_force_n": {
+          "Water": 24.34996434395669,
+          "Sucrose": 0.0
+        },
+        "lid_contact_n": 0.0,
+        "optical_events": [],
+        "water_deg": null,
+        "sucrose_deg": null
+      }
+    },
+    "seat_water": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 16.65,
+        "stable_s": 0.004166666666666667,
+        "lid_angle_deg": 145.00000244926684,
+        "samples": {
+          "Water": "chamber",
+          "Sucrose": "saddle"
+        },
+        "cell_lift_m": {
+          "Water": 0.1122637391090393,
+          "Sucrose": 1.7881393432617188e-07
+        },
+        "hand_force_n": {
+          "Water": 0.0,
+          "Sucrose": 0.0
+        },
+        "lid_contact_n": 0.0,
+        "optical_events": [],
+        "water_deg": null,
+        "sucrose_deg": null
+      }
+    },
+    "close_with_water": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 25.3875,
+        "stable_s": 0.12083333333333333,
+        "lid_angle_deg": 0.027288576234863266,
+        "samples": {
+          "Water": "chamber",
+          "Sucrose": "saddle"
+        },
+        "cell_lift_m": {
+          "Water": 0.1114702820777893,
+          "Sucrose": 1.7881393432617188e-07
+        },
+        "hand_force_n": {
+          "Water": 0.0,
+          "Sucrose": 0.0
+        },
+        "lid_contact_n": 0.0,
+        "optical_events": [],
+        "water_deg": null,
+        "sucrose_deg": null
+      }
+    },
+    "press_zero": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 27.754166666666666,
+        "stable_s": 0.004166666666666667,
+        "lid_angle_deg": 0.02719524644090535,
+        "samples": {
+          "Water": "chamber",
+          "Sucrose": "saddle"
+        },
+        "cell_lift_m": {
+          "Water": 0.1114702820777893,
+          "Sucrose": 1.7881393432617188e-07
+        },
+        "hand_force_n": {
+          "Water": 0.0,
+          "Sucrose": 0.0
+        },
+        "lid_contact_n": 0.0,
+        "optical_events": [
+          "zero_start"
+        ],
+        "water_deg": null,
+        "sucrose_deg": null
+      }
+    },
+    "read_water_blank": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 32.8875,
+        "stable_s": 0.14166666666666666,
+        "lid_angle_deg": 0.02719524644090535,
+        "samples": {
+          "Water": "chamber",
+          "Sucrose": "saddle"
+        },
+        "cell_lift_m": {
+          "Water": 0.1114702820777893,
+          "Sucrose": 1.7881393432617188e-07
+        },
+        "hand_force_n": {
+          "Water": 0.0,
+          "Sucrose": 0.0
+        },
+        "lid_contact_n": 0.0,
+        "optical_events": [
+          "water_zeroed",
+          "zero_start"
+        ],
+        "water_deg": 0.0,
+        "sucrose_deg": null
+      }
+    },
+    "reopen_for_exchange": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 40.69166666666667,
+        "stable_s": 0.004166666666666667,
+        "lid_angle_deg": 136.10690849139294,
+        "samples": {
+          "Water": "chamber",
+          "Sucrose": "saddle"
+        },
+        "cell_lift_m": {
+          "Water": 0.1114702820777893,
+          "Sucrose": 1.7881393432617188e-07
+        },
+        "hand_force_n": {
+          "Water": 0.0,
+          "Sucrose": 0.0
+        },
+        "lid_contact_n": 0.0,
+        "optical_events": [
+          "water_zeroed",
+          "zero_start"
+        ],
+        "water_deg": 0.0,
+        "sucrose_deg": null
+      }
+    },
+    "return_water": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 48.0625,
+        "stable_s": 0.004166666666666667,
+        "lid_angle_deg": 144.99999713835584,
+        "samples": {
+          "Water": "saddle",
+          "Sucrose": "saddle"
+        },
+        "cell_lift_m": {
+          "Water": 0.004694640636444092,
+          "Sucrose": 1.7881393432617188e-07
+        },
+        "hand_force_n": {
+          "Water": 0.0,
+          "Sucrose": 0.0
+        },
+        "lid_contact_n": 0.0,
+        "optical_events": [
+          "water_zeroed",
+          "zero_start"
+        ],
+        "water_deg": 0.0,
+        "sucrose_deg": null
+      }
+    },
+    "lift_sucrose": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 52.791666666666664,
+        "stable_s": 0.004166666666666667,
+        "lid_angle_deg": 144.99999713835584,
+        "samples": {
+          "Water": "saddle",
+          "Sucrose": null
+        },
+        "cell_lift_m": {
+          "Water": -2.980232238769531e-07,
+          "Sucrose": 0.025170326232910156
+        },
+        "hand_force_n": {
+          "Water": 0.0,
+          "Sucrose": 24.85496245968966
+        },
+        "lid_contact_n": 0.0,
+        "optical_events": [
+          "water_zeroed",
+          "zero_start"
+        ],
+        "water_deg": 0.0,
+        "sucrose_deg": null
+      }
+    },
+    "seat_sucrose": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 57.97083333333333,
+        "stable_s": 0.004166666666666667,
+        "lid_angle_deg": 144.99999713835584,
+        "samples": {
+          "Water": "saddle",
+          "Sucrose": "chamber"
+        },
+        "cell_lift_m": {
+          "Water": -2.980232238769531e-07,
+          "Sucrose": 0.11180311441421509
+        },
+        "hand_force_n": {
+          "Water": 0.0,
+          "Sucrose": 0.0
+        },
+        "lid_contact_n": 0.0,
+        "optical_events": [
+          "water_zeroed",
+          "zero_start"
+        ],
+        "water_deg": 0.0,
+        "sucrose_deg": null
+      }
+    },
+    "close_with_sucrose": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 66.70416666666667,
+        "stable_s": 0.12083333333333333,
+        "lid_angle_deg": 0.007108377629807589,
+        "samples": {
+          "Water": "saddle",
+          "Sucrose": "chamber"
+        },
+        "cell_lift_m": {
+          "Water": -2.980232238769531e-07,
+          "Sucrose": 0.11147016286849976
+        },
+        "hand_force_n": {
+          "Water": 0.0,
+          "Sucrose": 0.0
+        },
+        "lid_contact_n": 0.0,
+        "optical_events": [
+          "water_zeroed",
+          "zero_start"
+        ],
+        "water_deg": 0.0,
+        "sucrose_deg": null
+      }
+    },
+    "start_measurement": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 69.10416666666667,
+        "stable_s": 0.0625,
+        "lid_angle_deg": 0.007012698285884451,
+        "samples": {
+          "Water": "saddle",
+          "Sucrose": "chamber"
+        },
+        "cell_lift_m": {
+          "Water": -2.980232238769531e-07,
+          "Sucrose": 0.11147016286849976
+        },
+        "hand_force_n": {
+          "Water": 0.0,
+          "Sucrose": 0.0
+        },
+        "lid_contact_n": 0.0,
+        "optical_events": [
+          "measure_start",
+          "water_zeroed",
+          "zero_start"
+        ],
+        "water_deg": 0.0,
+        "sucrose_deg": null
+      }
+    },
+    "read_sucrose": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 74.3375,
+        "stable_s": 0.3,
+        "lid_angle_deg": 0.007012698285884451,
+        "samples": {
+          "Water": "saddle",
+          "Sucrose": "chamber"
+        },
+        "cell_lift_m": {
+          "Water": -2.980232238769531e-07,
+          "Sucrose": 0.11147016286849976
+        },
+        "hand_force_n": {
+          "Water": 0.0,
+          "Sucrose": 0.0
+        },
+        "lid_contact_n": 0.0,
+        "optical_events": [
+          "measure_start",
+          "sucrose_recorded",
+          "water_zeroed",
+          "zero_start"
+        ],
+        "water_deg": 0.0,
+        "sucrose_deg": 6.65,
+        "screen_hand_clearance_m": 0.2548681602374838,
+        "reading_status": "passed",
+        "blank_correction": {
+          "status": "passed",
+          "water_blank_deg": 0.0,
+          "corrected_rotation_deg": 6.65
+        },
+        "difference_deg": 6.65
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "polarimeter_water_sucrose",
+    "task_content_id": "992e80ef9ddcbb95a65781c8c0995852",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "open_for_water",
+        "lift_water",
+        "seat_water",
+        "close_with_water",
+        "press_zero",
+        "read_water_blank",
+        "reopen_for_exchange",
+        "return_water",
+        "lift_sucrose",
+        "seat_sucrose",
+        "close_with_sucrose",
+        "start_measurement",
+        "read_sucrose"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "66327363-39e9-4554-b24f-26fb49e163fd",
+    "trial_name": "016_optical_rotation_of_water_an__srKWQnQ",
+    "task_id": "polarimeter_water_sucrose",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 17841,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 17841,
+      "rejected_submissions": 0,
+      "elapsed_s": 1642.042016804,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 1642.042016804
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 17842,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

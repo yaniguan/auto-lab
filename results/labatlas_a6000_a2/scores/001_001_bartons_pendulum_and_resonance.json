@@ -1,0 +1,41 @@
+{
+  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/001_bartons_pendulum_and_resonance/expert/2026-12-30_22-48-26/published/scoring_evidence.json",
+  "outcomes": {
+    "mount_same_marker": "passed",
+    "mount_short_marker": "passed",
+    "settle_pendulums": "passed",
+    "grasp_driver": "passed",
+    "draw_driver": "passed",
+    "release_driver": "passed",
+    "clear_swing": "passed",
+    "compare_amplitudes": "passed"
+  },
+  "score": {
+    "task_key": "001_bartons_pendulum_and_resonance",
+    "model": "",
+    "discipline": "",
+    "complete_success": true,
+    "handling_control_success": true,
+    "execution_success": true,
+    "observation_success": true,
+    "has_handling_control": true,
+    "has_execution": true,
+    "has_observation": true,
+    "met_by_type": {
+      "object_handling": 6,
+      "apparatus_control": 0,
+      "sample_processing": 0,
+      "process_response": 1,
+      "quantitative_readout": 1
+    },
+    "total_by_type": {
+      "object_handling": 6,
+      "apparatus_control": 0,
+      "sample_processing": 0,
+      "process_response": 1,
+      "quantitative_readout": 1
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

@@ -1,0 +1,332 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "tare_scale": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 5.558333333333334,
+        "stable_s": 0.004166666666666667,
+        "spill_ml": 0.0,
+        "scale": {
+          "raw_mass_g": 0.0,
+          "filtered_mass_g": 0.0,
+          "display_mass_g": 0.0,
+          "tare_offset_g": 0.0,
+          "tare_count": 1,
+          "tare_last_time_s": 5.558333333333334,
+          "button_displacement_m": 0.00015151131718966817,
+          "stable": true,
+          "typical_stabilization_s": 3.0
+        }
+      }
+    },
+    "weigh_sample": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 23.829166666666666,
+        "stable_s": 2.0,
+        "spill_ml": 0.0,
+        "mass_g": 100.01,
+        "scale": {
+          "raw_mass_g": 100.00575128771843,
+          "filtered_mass_g": 100.00575127516822,
+          "display_mass_g": 100.01,
+          "tare_offset_g": 0.0,
+          "tare_count": 1,
+          "tare_last_time_s": 5.558333333333334,
+          "button_displacement_m": 9.768235326786533e-07,
+          "stable": true,
+          "typical_stabilization_s": 3.0
+        },
+        "center_error_m": 0.0003667142824441416,
+        "pan_contact": true
+      }
+    },
+    "fill_cylinder": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 53.141666666666666,
+        "stable_s": 0.004166666666666667,
+        "spill_ml": 0.0,
+        "supply_ml": 0.35189055877740444,
+        "cylinder_ml": 29.50880157438027,
+        "transferred_ml": 29.50880157438027,
+        "supply_spill_ml": 0.0
+      }
+    },
+    "return_supply": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 85.5125,
+        "stable_s": 0.004166666666666667,
+        "spill_ml": 0.0,
+        "supply_ml": 0.0,
+        "cylinder_ml": 30.0,
+        "supply_pose": {
+          "position_m": [
+            0.23043397068977356,
+            -0.809853196144104,
+            0.9002371430397034
+          ],
+          "quaternion_wxyz": [
+            0.999984860420227,
+            0.004936608485877514,
+            0.00224311207421124,
+            0.0009472821257077157
+          ],
+          "linear_velocity_mps": [
+            -0.0006949808448553085,
+            -0.006100205238908529,
+            -0.00644563976675272
+          ],
+          "angular_velocity_radps": [
+            -0.30572983622550964,
+            -0.03810395672917366,
+            -0.142246812582016
+          ]
+        }
+      }
+    },
+    "read_initial": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 56.2125,
+        "stable_s": 2.0,
+        "spill_ml": 0.0,
+        "supply_ml": 0.0,
+        "cylinder_ml": 30.0,
+        "reading_ml": 30.0,
+        "surface_speed_m_s": 1.2804959946309234e-06
+      }
+    },
+    "immerse_sample": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 147.225,
+        "stable_s": 0.004166666666666667,
+        "spill_ml": 0.0,
+        "top_immersion_m": 0.0010831352294848884,
+        "bottom_clearance_m": 0.026666102612886267,
+        "bore_clearance_m": 0.0011717858529654204,
+        "ring_held": true,
+        "immersed_metal_ml": 11.765523201749227,
+        "cylinder_ml": 30.0,
+        "reference_water_ml": 30.0
+      }
+    },
+    "read_displaced": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 166.2375,
+        "stable_s": 2.0,
+        "spill_ml": 0.0,
+        "top_immersion_m": 0.021285299146473813,
+        "bottom_clearance_m": 0.006470157445269797,
+        "bore_clearance_m": 0.0009622845698244002,
+        "ring_held": true,
+        "immersed_metal_ml": 11.76552320174923,
+        "cylinder_ml": 30.0,
+        "reference_water_ml": 30.0,
+        "reading_ml": 41.800000000000004,
+        "initial_reading_ml": 30.0,
+        "surface_speed_m_s": 0.0006925525532466145,
+        "displaced_ml": 11.800000000000004,
+        "density_g_ml": 8.475423728813556
+      }
+    },
+    "return_sample": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 184.70833333333334,
+        "stable_s": 0.25,
+        "spill_ml": 0.0,
+        "sample_pose": {
+          "position_m": [
+            -0.30398792028427124,
+            -0.8919742107391357,
+            0.9009334444999695
+          ],
+          "quaternion_wxyz": [
+            0.5649623870849609,
+            1.1038693514819897e-07,
+            -1.1220419082746957e-07,
+            -0.8251166939735413
+          ],
+          "linear_velocity_mps": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "angular_velocity_radps": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "previously_lifted": true
+      }
+    },
+    "drain_cylinder": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 204.09583333333333,
+        "stable_s": 0.004166666666666667,
+        "spill_ml": 0.0,
+        "cylinder_ml": 0.4920969453067792,
+        "waste_ml": 29.219975862334806,
+        "transferred_ml": 29.219975862334806,
+        "cylinder_spill_ml": 0.0
+      }
+    },
+    "return_cylinder": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 210.85416666666666,
+        "stable_s": 0.25,
+        "spill_ml": 0.0,
+        "cylinder_ml": 0.0,
+        "waste_ml": 30.00000000000001,
+        "cylinder_pose": {
+          "position_m": [
+            0.0398593507707119,
+            -0.6800545454025269,
+            0.9000005125999451
+          ],
+          "quaternion_wxyz": [
+            0.999984860420227,
+            3.3334117688355036e-09,
+            3.3449749636815795e-09,
+            -0.00550943985581398
+          ],
+          "linear_velocity_mps": [
+            1.5982333934516646e-05,
+            -0.00012823144788853824,
+            0.0008019897504709661
+          ],
+          "angular_velocity_radps": [
+            0.00034756341483443975,
+            6.019986903993413e-05,
+            -0.00010609041783027351
+          ]
+        },
+        "previously_moved": true
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "solid_density",
+    "task_content_id": "3b6335fe76744b2bd11a9ea58d74e1a5",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "tare_scale",
+        "weigh_sample",
+        "fill_cylinder",
+        "return_supply",
+        "read_initial",
+        "immerse_sample",
+        "read_displaced",
+        "return_sample",
+        "drain_cylinder",
+        "return_cylinder"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "845a6922-90c4-4593-8bfc-cd3743fa5223",
+    "trial_name": "011_solid_density_by_water_displ__DuKFS2t",
+    "task_id": "solid_density",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 50931,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 50931,
+      "rejected_submissions": 0,
+      "elapsed_s": 3654.2593994729978,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 3654.2593994729978
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 50932,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

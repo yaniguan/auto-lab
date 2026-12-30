@@ -1,0 +1,197 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "observe_50g": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 12.670833333333333,
+        "continuous_s": 2.0,
+        "extension_m": 0.03270828723907471,
+        "tray_vertical_speed_m_s": 9.437560220248997e-05,
+        "mass_ids": [
+          0
+        ],
+        "added_mass_g": 50.0,
+        "expected_extension_m": 0.03270000188599032,
+        "hands_touch_load": false
+      }
+    },
+    "observe_100g": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 27.2125,
+        "continuous_s": 2.0,
+        "extension_m": 0.06537055969238281,
+        "tray_vertical_speed_m_s": -0.000339982274454087,
+        "mass_ids": [
+          0,
+          1
+        ],
+        "added_mass_g": 100.0,
+        "expected_extension_m": 0.06540000377198064,
+        "hands_touch_load": false
+      }
+    },
+    "observe_150g": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 41.204166666666666,
+        "continuous_s": 2.0,
+        "extension_m": 0.09818482398986816,
+        "tray_vertical_speed_m_s": 0.0007407006924040616,
+        "mass_ids": [
+          0,
+          1,
+          2
+        ],
+        "added_mass_g": 150.0,
+        "expected_extension_m": 0.09810000565797097,
+        "hands_touch_load": false
+      }
+    },
+    "return_masses": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 80.12083333333334,
+        "continuous_s": 0.25,
+        "extension_m": 4.57763671875e-05,
+        "tray_vertical_speed_m_s": 0.0005580011056736112,
+        "pocket_by_mass": {
+          "0": 0,
+          "1": 1,
+          "2": 2
+        },
+        "load_observations": {
+          "1": {
+            "time_s": 10.579166666666666,
+            "mass_ids": [
+              0
+            ],
+            "added_mass_g": 50.0
+          },
+          "2": {
+            "time_s": 25.120833333333334,
+            "mass_ids": [
+              0,
+              1
+            ],
+            "added_mass_g": 100.0
+          },
+          "3": {
+            "time_s": 39.11666666666667,
+            "mass_ids": [
+              0,
+              1,
+              2
+            ],
+            "added_mass_g": 150.0
+          }
+        }
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "hookes_law",
+    "task_content_id": "3d266e0bf70ac890f6f26991460369af",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": 0.1,
+      "criteria": [
+        "observe_50g",
+        "observe_100g",
+        "observe_150g",
+        "return_masses"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "2173637f-c6a4-48f0-abb8-456c411e0e33",
+    "trial_name": "002_hookes_law__H7YkfMF",
+    "task_id": "hookes_law",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 19522,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 19522,
+      "rejected_submissions": 0,
+      "elapsed_s": 707.7654998899961,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 707.7654998899961
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 19523,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}
