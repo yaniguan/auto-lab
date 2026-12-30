@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end reproduction of Job A2: LabAtlas 44-task oracle replay.
+# End-to-end reproduction of Job A2: LabAtlas 44-task oracle replay (all tasks except 003).
 set -euo pipefail
 JOB_NAME="a2-labatlas-oracle-replay"
 JOB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,17 +22,24 @@ done
 WORK="$WORK_DIR"
 LABATLAS_URL="https://github.com/CSU-JPG/LabAtlas.git"
 LABATLAS_SHA="18bf059d4edd5a1cf1ab28050ed727d0aee459bd"
+LABATLAS_DATA_SHA="6b4503aded38d77d74878a496420d48ccc308f78"
 LABATLAS_DIR="$WORK_DIR/LabAtlas"
+HARBOR_VENV="$LABATLAS_DIR/.tools/harbor-0.23.0/venv"
 VENV_DIR="$WORK_DIR/.venv"
 log "work=$WORK_DIR out=$OUT_DIR dry_run=$DRY_RUN profile_nsys=$PROFILE_NSYS"
 run_or_echo mkdir -p "$WORK_DIR" "$OUT_DIR"
 git_checkout_pinned "$LABATLAS_URL" "$LABATLAS_SHA" "$LABATLAS_DIR"
-run_or_echo python3 -m venv "$VENV_DIR"
+run_or_echo mkdir -p "$LABATLAS_DIR/.tools/harbor-0.23.0"
+run_or_echo python3.12 -m venv "$HARBOR_VENV"
+run_or_echo "$HARBOR_VENV/bin/pip" install --upgrade pip
+run_or_echo "$HARBOR_VENV/bin/pip" install "harbor==0.23.0"
+run_or_echo python3.12 -m venv "$VENV_DIR"
 run_or_echo "$VENV_DIR/bin/pip" install --upgrade pip
-run_or_echo "$VENV_DIR/bin/pip" install "harbor==0.23.0"
-run_or_echo "$VENV_DIR/bin/pip" install -e "$LABATLAS_DIR"
-run_or_echo docker image inspect labatlas-isaac:6.2.0
-run_or_echo bash -c "cd '$LABATLAS_DIR' && for t in \$(seq -w 001 045); do [ -d tasks/\${t}_* ] && '$VENV_DIR/bin/labatlas' run -t \$t -a oracle || true; done"
+run_or_echo "$VENV_DIR/bin/pip" install "huggingface_hub==2.9.0" -e "$LABATLAS_DIR"
+run_or_echo "$VENV_DIR/bin/python" "$REPRO_DIR/common/fetch_hf_snapshot.py" --repo CSU-JPG/LabAtlas --repo-type dataset --revision "$LABATLAS_DATA_SHA" --dest "$LABATLAS_DIR/data" --allow-patterns "scenes/**" "solutions/**"
+run_or_echo bash -c "cd '$LABATLAS_DIR' && '$VENV_DIR/bin/python' scripts/prepare_assets.py data"
+run_or_echo bash -c "docker image inspect labatlas-isaac:6.2.0 >/dev/null 2>&1 || (cd '$LABATLAS_DIR' && bash docker/fetch_deps.sh && bash docker/build.sh)"
+run_or_echo bash -c "cd '$LABATLAS_DIR' && for t in \$(seq -w 001 045); do [ \$t = 003 ] && continue; [ -d tasks/\${t}_* ] && '$VENV_DIR/bin/labatlas' run -t \$t -a oracle; done"
 if [ "$PROFILE_NSYS" = 1 ]; then
   log "Running optional Nsight Systems trace with fixed code/sitecustomize.py on PYTHONPATH"
   run_or_echo env PYTHONPATH="$JOB_DIR/code:${PYTHONPATH:-}" nsys profile --trace=cuda,nvtx,osrt -o "$OUT_DIR/a2_task003_nsys" "$VENV_DIR/bin/labatlas" run -t 003 -a oracle

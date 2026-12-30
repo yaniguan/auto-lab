@@ -17,7 +17,7 @@ Rescores WignerFlow Lennard-Jones argon checkpoints under the PR #128 system-awa
     python3 repro/b1-wignerflow-rescoring/check_cpu.py
     bash repro/b1-wignerflow-rescoring/run.sh --dry-run
     bash repro/b1-wignerflow-rescoring/run.sh --out repro/b1-wignerflow-rescoring/runs/repro [--inputs-tar wf_b1_inputs.tar]
-    python3 repro/b1-wignerflow-rescoring/verify.py --run-dir repro/b1-wignerflow-rescoring/runs/repro
+    python3 repro/b1-wignerflow-rescoring/verify.py --run-dir repro/b1-wignerflow-rescoring/runs/repro --mode public  # or --mode full with --inputs-tar
 
 ## Checkpoint Verification and Known Gaps
 1. **cpu_reduced checkpoints verified (no checksum mismatch)**: Both checkpoints/argon_flow_v0.pt (4c8e035e...) and checkpoints/argon_flow_v1_cpu_reduced.pt (ff3d4cf1...) passed sha256_ok=true in reference/checkpoint_checks.json and match yaniguan/WignerFlow@7ef3d9a exactly. The row cpu_reduced/v1 has verdict=fail on the physics evaluation criteria (it is a 1000-step CPU-reduced checkpoint), not a checksum mismatch.

@@ -29,14 +29,10 @@ run_or_echo mkdir -p "$WORK_DIR" "$OUT_DIR"
 run_or_echo rm -rf "$SRC_WORK"
 run_or_echo cp -a "$JOB_DIR/code" "$SRC_WORK"
 if [ "$APPLY_PR107" = 1 ]; then
-  log "Applying PR #107 patch (fixes issue #106 so both SFT arms respect --eval-max-new-tokens 1792)"
   run_or_echo patch -d "$SRC_WORK" -p1 -i "$JOB_DIR/patches/pr107_sft_eval_budget.patch"
 fi
-log "Fetching pinned non-vendored datasets (BioProBench CC BY-NC 4.0; data/v0 mixed CC-BY-SA)"
 run_or_echo python3 "$REPRO_DIR/common/fetch_pinned_files.py" --manifest "$JOB_DIR/configs/data_manifest.json" --dest "$SRC_WORK"
-run_or_echo python3 -m venv "$VENV_DIR"
-run_or_echo "$VENV_DIR/bin/pip" install --upgrade pip
-run_or_echo "$VENV_DIR/bin/pip" install -r "$JOB_DIR/env/requirements.txt"
+make_venv "$VENV_DIR" "$JOB_DIR/env/requirements.txt"
 run_or_echo "$VENV_DIR/bin/python" "$REPRO_DIR/common/fetch_hf_snapshot.py" --repo Qwen/Qwen3-1.7B --revision "$QWEN_REV" --dest "$MODEL_DIR"
-run_or_echo env PYTHONPATH="$SRC_WORK:${PYTHONPATH:-}" "$VENV_DIR/bin/python" "$SRC_WORK/scripts/posttrain/run_interleaved_varlen_operator_gpu.py" --model-name "$MODEL_DIR" --seeds 0 1 2 --eval-max-new-tokens 1792 --checkpoint-root "$OUT_DIR/checkpoints" --out-dir "$OUT_DIR"
+run_or_echo env PYTHONPATH="$SRC_WORK/src:$SRC_WORK:${PYTHONPATH:-}" "$VENV_DIR/bin/python" "$SRC_WORK/scripts/posttrain/run_interleaved_varlen_operator_gpu.py" --model-name "$MODEL_DIR" --seeds 0 1 2 --eval-max-new-tokens 1792 --checkpoint-root "$OUT_DIR/checkpoints" --out-dir "$OUT_DIR"
 log "done. Verify with: python3 $JOB_DIR/verify.py --run-dir $OUT_DIR"

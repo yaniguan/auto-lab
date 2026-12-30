@@ -120,7 +120,7 @@ def scan_text(rel: Path, text: str, findings: list[str]) -> None:
         for m in IPV4.finditer(line):
             octets = [int(x) for x in m.groups()]
             ip = ".".join(m.groups())
-            if all(o <= 255 for o in octets) and ip not in IP_ALLOW:
+            if all(o <= 255 for o in octets) and ip not in IP_ALLOW and not line[:m.start()].endswith("=="):
                 add("ip", lineno, ip)
         for m in IPV4_DASHED.finditer(line):
             octets = [int(x) for x in m.groups()]

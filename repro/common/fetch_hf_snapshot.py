@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""Download a pinned Hugging Face model revision to a local directory.
+"""Download a pinned Hugging Face model or dataset revision to a local directory.
 
 Enforces exact 40-hex commit SHA pinning at runtime instead of floating on main.
-Usage:
-    python3 repro/common/fetch_hf_snapshot.py --repo Qwen/Qwen3-1.7B --revision <sha> --dest DIR
 """
 from __future__ import annotations
-import argparse, sys
+import argparse
 from pathlib import Path
 
 
@@ -15,6 +13,8 @@ def main() -> int:
     ap.add_argument("--repo", required=True)
     ap.add_argument("--revision", required=True)
     ap.add_argument("--dest", required=True, type=Path)
+    ap.add_argument("--repo-type", choices=["model", "dataset"], default="model")
+    ap.add_argument("--allow-patterns", nargs="*", default=None)
     args = ap.parse_args()
     if len(args.revision) != 40:
         raise SystemExit(f"expected 40-hex commit sha for --revision, got {args.revision!r}")
@@ -22,10 +22,12 @@ def main() -> int:
     args.dest.mkdir(parents=True, exist_ok=True)
     snapshot_download(
         repo_id=args.repo,
+        repo_type=args.repo_type,
         revision=args.revision,
         local_dir=str(args.dest),
+        allow_patterns=args.allow_patterns,
     )
-    print(f"[hf] pinned {args.repo} @ {args.revision} -> {args.dest}")
+    print(f"[hf] pinned {args.repo_type} {args.repo} @ {args.revision} -> {args.dest}")
     return 0
 
 
