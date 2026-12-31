@@ -40,7 +40,7 @@ The checks are static: they do not import the vendored code, so they need neithe
 | **Ouroboros-OCSR** | `ouroboros-ocsr-steerable/` | 1x V100 or A6000 (evaluation) | `2.14.0+cu126` | not recorded | Complete | C8 steerable CNN: 43.9% (C), 46.2% (C+) vs 30.4% (B), 12.6% (A) |
 | **YLM v0** | `ylm-equivariant-v0/` | 1x V100 or A6000 | `2.14.0+cu126` | ~35 min per checkpoint training on one V100 (upstream `checkpoints/v0/README.md`) | Complete | MatSciBERT dipole MAE 0.0856, force atom_acc 94.16%, eq_err 2.1e-6 |
 | **Twinstep** | `twinstep-protocol-packing/` | 1x RTX 2080 Ti (11 GB) | `2.11.0+cu128` (recorded) | 3,524.8 s | Complete | 6 packing/padding arms x 3 seeds x 3 suites (structured_multistage F1 0.710-0.756) |
-| **Lab-Ears WLP** | `lab-ears-wlp-scibert/` | 1x NVIDIA L40S (48 GB) | `2.14.0+cu126` | 314.7 s | Complete | SciBERT + 17-state BIOES CRF on WLP (dev micro-F1 exact `0.8822`, 3 seeds) |
+| **Lab-Ears WLP** | `lab-ears-wlp-scibert/` | 1x NVIDIA L40S (48 GB) | `2.14.0+cu126` | 314.7 s | Complete | SciBERT + 17-state BIOES CRF on WLP (best dev micro-F1 exact `0.8822` from hyperparameter search; trained with 3 seeds) |
 
 "(recorded)" means the reference outputs record that exact torch build. For B1, Ouroboros, YLM and Lab-Ears the original torch build was not recorded; they use the CUDA 12.6 build of the same torch release because it covers every GPU named above.
 
@@ -117,10 +117,10 @@ Each `<job>/code/` is a byte-identical copy of files from the pinned upstream co
 Files added to the snapshots in this revision, all byte-identical to the pinned upstream commit:
 - B11 (`labbench-posttrain@da5cda6`): `scientist/` (7 files), `autolab_wire.py`, `configs/audit_thresholds.yaml`.
 - Showcase (`labbench-posttrain@4c614ef`): `autolab_wire.py`, `bioenvs/` (14 files), `common/__init__.py`, `common/run_meta.py`, `labeval/` (8), `scientist/` (7), `scripts/posttrain/pass_rate_filter.py`, `configs/audit_thresholds.yaml`.
+- YLM (`YLM@8d929ac`): `scripts/06b_unpack_release.py`, `lab/__init__.py`, `recipes/__init__.py`, `recipes/coscientist_posttrain/__init__.py`.
+- Twinstep (`twinstep@14de91e`): `community_extensions/` (2 files).
 
 Not vendored on purpose (B11 and Showcase): `common/llm.py`, an HTTP client for hosted LLM APIs that only the LAB-Bench transfer evaluation imports, and `scripts/posttrain/run_nemo_rl.py`, which is imported only when NeMo RL is installed. Neither job executes those paths; the reasons are recorded in `OPTIONAL` in `common/check_entrypoints.py`.
-- YLM (`YLM@8d929ac`): `scripts/06b_unpack_release.py`.
-- Twinstep (`twinstep@14de91e`): `community_extensions/` (2 files).
 
 ## Honest Known Gaps and Fixes Applied vs. Original Runs
 

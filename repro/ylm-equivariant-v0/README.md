@@ -1,7 +1,7 @@
 # YLM v0: Equivariant 3D Vector Prediction (MatSciBERT, MiniLM, TaskID)
 
 ## Summary
-Packages the main GPU training and evaluation pipeline of yaniguan/YLM on TensorQA-v0 (QM9-size organic molecules, GFN2-xTB dipole and atomic force labels, 60 epochs, ~35 min per seed on 1x V100 or RTX A6000).
+Packages the main GPU training and evaluation pipeline of yaniguan/YLM on TensorQA-v0 (QM9-size organic molecules, GFN2-xTB dipole and atomic force labels, 60 epochs, ~35 min per seed on 1x V100).
 
 - **Source commit**: yaniguan/YLM@8d929ac74b447faa0a25b5a1e9d3400d7e5a5752 (MIT, vendored in code/)
 - **Pinned HF text encoders**:
