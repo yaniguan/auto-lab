@@ -67,7 +67,7 @@ def main() -> int:
             f"{counts['pass']} pass the physics verdict",
             f"{counts['fail']} fail",
             f"{na} are not applicable",
-        ] + [f"\`{row}\`" for row in crashed_rows]
+        ] + [f"{row}" for row in crashed_rows]
         for phrase in required:
             if phrase not in readme_txt:
                 raise rl.CheckFailure(f"README.md missing verdict-table statement: {phrase}")

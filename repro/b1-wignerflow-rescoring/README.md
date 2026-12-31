@@ -3,7 +3,7 @@
 ## Summary
 Rescoring of 24 WignerFlow argon checkpoints under the PR #128 system-aware overlap rule (`yaniguan/WignerFlow@7ef3d9a`, Apache-2.0 license). On 1x RTX A6000 (18 h graceful cap, `rc=75`), 17/24 rows completed with exit code 0, including all 3 headline priority rows (`h100_v1/eval`, `B_S3a_seed3/eval`, `B_S3a_seed4/eval`).
 
-Under the new overlap rule, 164/167 rollouts in the completed rows did not crash (3 crashed rollouts, all 3 rollouts of \`A_S3a_direct/eval\`). Of the 17 completed rows, 3 pass the physics verdict (the 3 headline priority rows), 5 fail, and 9 are not applicable (short or thermostat runs). Source: \`reference/verdict_table.json\`.
+Under the new overlap rule, 164/167 rollouts in the completed rows did not crash (3 crashed rollouts, all 3 rollouts of `A_S3a_direct/eval`). Of the 17 completed rows, 3 pass the physics verdict (the 3 headline priority rows), 5 fail, and 9 are not applicable (short or thermostat runs). Source: `reference/verdict_table.json`.
 
 ## Quickstart
 ```bash
