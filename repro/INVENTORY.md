@@ -12,9 +12,9 @@ Complete inventory of GPU experiments, reported results, and reproducibility sta
 | B1: WignerFlow argon r109 rescoring | `WignerFlow` | 1x RTX A6000 | 17/24 rows (rc=75) | Partial (needs `wf_b1_inputs.tar` 1.61 GB from Hoffman2/Drive for full 17/24; public smoke check works out of box) |
 | B11: Interleaved varlen Operator SFT -> GDPO | `labbench-posttrain` | 1x RTX A6000 | Complete + 1792 reeval | Yes (code + PR #107 patch + all 9 ckpts on Release `repro-gpu-v1`) |
 | Showcase: Auto-lab scientist checkpoints (`Qwen3-4B`) | `labbench-posttrain` (`4c614ef`) | 1x H100 80GB | Running (`pilot_sft`) | Yes for setup/data/training (archive-only dataset); final reference metrics pending completion |
-| Ouroboros-OCSR: Parameter-matched C8 steerable CNN (`v0.2.0-mit`) | `ouroboros-ocsr` | 1x V100 / A6000 | Complete | Yes (MIT code vendored; MIT weights on Release `v0.2.0-mit`) |
+| Ouroboros-OCSR: Parameter-matched C8 steerable CNN (`v0.2.0-mit`) | `ouroboros-ocsr` | 1x V100 / A6000 | Complete | Yes for evaluation of the released checkpoints (MIT code vendored; MIT weights on Release `v0.2.0-mit`); the exact training-set build command was not recorded |
 | YLM v0: Equivariant dipole/force prediction (MatSciBERT/MiniLM) | `YLM` | 1x V100 / A6000 | Complete | Yes (MIT code vendored; v0 checkpoints + HF revisions pinned) |
-| Twinstep: Naive padding vs protocol-boundary sequence packing | `twinstep` | 1x RTX 2080 Ti | Complete | Yes (MIT code + bundled protocols vendored; 6 arms x 3 seeds x 3 suites) |
+| Twinstep: Naive padding vs protocol-boundary sequence packing | `twinstep` | 1x RTX 2080 Ti | Complete | Partial (`structured_multistage` suite exact; `open_protocols` and `all_protocols_heterogeneous` depend on an open-protocol corpus whose contents were not recorded) |
 | Lab-Ears: Zero-leakage SciBERT + BIOES CRF on WLP | `lab-ears` | 1x NVIDIA L40S | Complete | Yes (MIT code vendored; WLP commit + SciBERT HF SHA pinned) |
 
 ## 2. Unpackaged GPU Runs Across Sub-Repositories (`pending`)

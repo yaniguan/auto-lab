@@ -24,3 +24,13 @@ bash repro/twinstep-protocol-packing/run.sh --dry-run
 bash repro/twinstep-protocol-packing/run.sh --out repro/twinstep-protocol-packing/runs/repro
 python3 repro/twinstep-protocol-packing/verify.py --run-dir repro/twinstep-protocol-packing/runs/repro
 ```
+
+## Environment
+- `env/requirements.txt` pins `torch==2.11.0+cu128`, the build recorded in `reference/protocol_packing_vs_padding_gpu.json` (CUDA 12.8; compiled for sm_75 to sm_120, so the recorded RTX 2080 Ti (sm_75) is supported and V100 is not). `make_venv` fails if the installed build differs.
+
+## Vendored Code
+- `code/` is `twinstep@14de91e` except one line of `benchmarks/run_protocol_packing_vs_padding.py` (line 347): the upstream default for `--open-data-dir` pointed to a private cluster scratch directory and now points to `data/open_protocols` inside the work tree. `run.sh` always passes `--open-data-dir`, so the default is not used.
+- `code/community_extensions/` (`__init__.py`, `saboteur_evolver.py`) was added in this revision, byte-identical to `14de91e`. `twinstep.injectors.synthesize_saboteur_records` loads `community_extensions/saboteur_evolver.py` when the file exists, and the benchmark calls it for every suite with `include_saboteurs=True`. Without the file the `structured_multistage` suite has 867 train / 251 test records instead of the recorded 869 / 253; with it, the train and test record counts and the short/long step counts match the reference exactly (measured on CPU with `build_all_study_suites`).
+
+## Known Gap: open protocol corpus
+`open_protocols` and `all_protocols_heterogeneous` are built from `data/open_protocols/`. The recorded run read a pre-populated cluster directory whose contents were not recorded (reference `protocol_counts`: open_protocols train 67 / val 30 / test 124 protocols). `scripts/fetch_open_protocols.py` at `14de91e` downloads only the catalog's sample slices (6 WLP protocols, 10 Opentrons files, 6 BioPlanner files, 2 BioProBench files), from which the loader builds 6 / 2 / 59 protocols (measured). The loader prefers `wlp/train`, `wlp/val` and `wlp/test` directories (top 48 / 24 / 36 protocols by size), up to 140 Opentrons JSON files and 24 BioPlanner files. These two suites will therefore differ from the reference; `verify.py` checks numbers only for `structured_multistage` (macro-F1 within 0.08 per arm) and only the presence of the other two suites.

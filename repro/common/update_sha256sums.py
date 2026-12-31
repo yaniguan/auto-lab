@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regenerate <job>/SHA256SUMS for one or all job directories (run after an intentional edit).
 
-    python3 repro/common/update_sha256sums.py            # all six jobs
+    python3 repro/common/update_sha256sums.py            # all ten jobs
     python3 repro/common/update_sha256sums.py b11-gdpo-trajectory
 
 check_cpu.py fails when a file differs from, is missing from, or is not listed in SHA256SUMS.

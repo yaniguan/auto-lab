@@ -34,21 +34,51 @@ def main() -> int:
     rep.check("verify_selftest", lambda: rl.run_verify_selftest(JOB_DIR, JOB_DIR / "reference", perturb))
     rep.check("dry_run", lambda: rl.run_dry_run(JOB_DIR))
 
-    def check_splits_aggregation_pipeline():
-        import json, subprocess, tempfile
-        ref = rl.load_json(JOB_DIR / "reference/results.json")
-        with tempfile.TemporaryDirectory() as td:
-            d = Path(td)
-            for k, f in [("ylm_matscibert_s0", "eval_matscibert.json"), ("ylm_minilm_s0", "eval_minilm.json"), ("baseline_taskid_s0", "eval_taskid.json")]:
-                (d / f).write_text(json.dumps({"checkpoint": f"{k}.pt", "splits": ref.get(k, ref["ylm_matscibert_s0"])}))
-            res = {k: json.loads((d / f).read_text())["splits"] for k, f in [("ylm_matscibert_s0", "eval_matscibert.json"), ("ylm_minilm_s0", "eval_minilm.json"), ("baseline_taskid_s0", "eval_taskid.json")]}
-            (d / "results.json").write_text(json.dumps(res, indent=2))
-            r = subprocess.run([sys.executable, str(JOB_DIR / "verify.py"), "--run-dir", str(d)], capture_output=True, text=True)
-            if r.returncode != 0:
-                raise rl.CheckFailure(f"verify.py rejected splits-extracted results.json: {r.stdout} {r.stderr}")
-        return "09_eval_checkpoint splits aggregation -> verify.py passed"
+    def check_aggregation_matches_verify():
+        """Run the exact aggregation command that run.sh prints (eval and --train modes) on files shaped like the
+        outputs of scripts/09_eval_checkpoint.py --out and scripts/04_train.py (runs/<name>/results.json), then
+        require verify.py to accept the result. The command is taken from run.sh --dry-run, not re-typed."""
+        import shlex, subprocess, tempfile
+        ref = rl.load_json(JOB_DIR / "reference" / "results.json")
+        names = ["ylm_matscibert_s0", "ylm_minilm_s0", "baseline_taskid_s0"]
+        checked = []
+        for mode in ([], ["--train"]):
+            with tempfile.TemporaryDirectory() as td:
+                work, out = Path(td) / "work", Path(td) / "out"
+                r = subprocess.run(["bash", str(JOB_DIR / "run.sh"), "--dry-run", "--work", str(work), "--out", str(out)]
+                                   + mode, capture_output=True, text=True, timeout=120)
+                if r.returncode:
+                    raise rl.CheckFailure(f"run.sh --dry-run {mode} failed: {r.stderr[-300:]}")
+                agg = [shlex.split(ln[len("  [dry-run] "):]) for ln in r.stdout.splitlines()
+                       if ln.startswith("  [dry-run] python3 -c ") and "results.json" in ln]
+                if len(agg) != 1:
+                    raise rl.CheckFailure(f"expected one aggregation command in run.sh {mode}, found {len(agg)}")
+                for n in names:
+                    if mode:  # 04_train.py writes {"args", "scale", "test", "test_heldout", "provenance"}
+                        d = out / "train" / n
+                        d.mkdir(parents=True)
+                        (d / "results.json").write_text(json.dumps({"args": {"name": n}, "scale": [1.0, 1.0],
+                                                                    "test": ref[n]["test"],
+                                                                    "test_heldout": ref[n]["test_heldout"],
+                                                                    "provenance": {}}))
+                    else:  # 09_eval_checkpoint.py --out writes {"checkpoint", ..., "splits": {split: metrics}}
+                        out.mkdir(parents=True, exist_ok=True)
+                        (out / f"eval_{n}.json").write_text(json.dumps({"checkpoint": f"checkpoints/v0/{n}.pt",
+                                                                        "text": n.split("_")[1], "splits": ref[n]}))
+                r = subprocess.run(agg[0], capture_output=True, text=True)
+                if r.returncode:
+                    raise rl.CheckFailure(f"aggregation command failed: {r.stderr[-300:]}")
+                got = rl.load_json(out / "results.json")
+                if got != {n: {"test": ref[n]["test"], "test_heldout": ref[n]["test_heldout"]} for n in names}:
+                    raise rl.CheckFailure(f"aggregated results.json ({mode}) differs from the per-checkpoint inputs")
+                r = subprocess.run([sys.executable, str(JOB_DIR / "verify.py"), "--run-dir", str(out)],
+                                   capture_output=True, text=True)
+                if r.returncode:
+                    raise rl.CheckFailure(f"verify.py rejected the aggregated results.json ({mode}): {r.stdout[-300:]}")
+                checked.append("--train" if mode else "eval")
+        return f"run.sh aggregation ({', '.join(checked)} modes) -> results.json accepted by verify.py"
 
-    rep.check("splits_aggregation_pipeline", check_splits_aggregation_pipeline)
+    rep.check("aggregation_matches_verify", check_aggregation_matches_verify)
     return rep.finish()
 
 

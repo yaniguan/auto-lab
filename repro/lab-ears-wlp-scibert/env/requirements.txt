@@ -1,4 +1,4 @@
-torch==2.14.0
+torch==2.14.0+cu126
 transformers==5.27.1
 huggingface_hub==2.9.0
 numpy==2.4.6

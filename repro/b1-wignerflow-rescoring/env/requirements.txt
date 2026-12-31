@@ -1,5 +1,5 @@
-torch==2.14.0
-e3nn==0.6.0
+torch==2.14.0+cu126
+e3nn==0.5.9
 openmm==8.2.0
 numpy==2.4.6
 scipy==1.18.1

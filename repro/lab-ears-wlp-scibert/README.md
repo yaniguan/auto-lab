@@ -19,3 +19,6 @@ bash repro/lab-ears-wlp-scibert/run.sh --dry-run
 bash repro/lab-ears-wlp-scibert/run.sh --out repro/lab-ears-wlp-scibert/runs/repro
 python3 repro/lab-ears-wlp-scibert/verify.py --run-dir repro/lab-ears-wlp-scibert/runs/repro
 ```
+
+## Environment
+- `env/requirements.txt` pins `torch==2.14.0+cu126` (compiled for sm_50 to sm_90, which covers the recorded L40S, sm_89). The torch build of the original run was not recorded. `make_venv` fails if the installed build differs.

@@ -4,8 +4,7 @@
 Runs the complete 44-task LabAtlas oracle replay suite inside NVIDIA Isaac Sim 6.2.0 via Harbor 0.23.0 on a single RTX A6000 GPU.
 
 - **Hardware**: 1x NVIDIA RTX A6000 (48 GB VRAM)
-- **Wall time**: 7.48 hours
-- **Estimated cost**: $8.20 on Lambda Cloud
+- **Wall time**: 7.48 hours with 3 tasks running concurrently (`reference/a2_summary.json`: `concurrency: 3`, mean trial wall time 1740.5 s). `run.sh` replays one task at a time by default; pass `--concurrency 3` to match the recorded setting (44 sequential trials at the recorded mean take about 21.3 h).
 - **Headline result**: 44/44 tasks scored, 36/44 at reward = 1.0, mean reward = 0.9113
 
 ## Pinned Sources and Licenses

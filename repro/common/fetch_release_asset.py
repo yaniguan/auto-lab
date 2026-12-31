@@ -13,6 +13,7 @@ Exit codes: 0 ok, 2 bad arguments, 3 download failed, 4 checksum mismatch, 5 uns
 Environment:
   REPRO_RELEASE_BASE_URL   override the download base URL (for a mirror); the asset name is appended
   REPRO_OFFLINE=1          never touch the network (only --dest or --local-cache copies are used)
+(run.sh passes --local-cache "$REPRO_LOCAL_CACHE" when that variable is set; see common/lib.sh, fetch_release.)
 """
 
 from __future__ import annotations
@@ -162,8 +163,9 @@ def main(argv: list[str] | None = None) -> int:
                 download(url, target, info.get("bytes"))
             except RuntimeError as exc:
                 print(f"[fetch] ERROR: {exc}", file=sys.stderr)
-                print("[fetch] If the release is not published yet, place the asset in a directory and pass "
-                      "--local-cache DIR (see repro/README.md, 'Release asset downloads').", file=sys.stderr)
+                print("[fetch] If the release cannot be reached, place the asset in a directory and pass "
+                      "--local-cache DIR (run.sh: set REPRO_LOCAL_CACHE=DIR); see repro/README.md, "
+                      "'Release Assets and Download Settings'.", file=sys.stderr)
                 return 3
         got = sha256_file(target)
         if got != info["sha256"]:

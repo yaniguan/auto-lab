@@ -34,17 +34,26 @@ run_or_echo "$VENV_DIR/bin/pip" install --no-deps -e "$SRC_WORK"
 run_or_echo "$VENV_DIR/bin/python" "$REPRO_DIR/common/fetch_hf_snapshot.py" --repo m3rg-iitd/matscibert --revision ced9d8f5f208712c4a90f98a246fe32155b29995 --dest "$MAT_DIR"
 run_or_echo "$VENV_DIR/bin/python" "$REPRO_DIR/common/fetch_hf_snapshot.py" --repo sentence-transformers/all-MiniLM-L6-v2 --revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41 --dest "$MINI_DIR"
 run_or_echo sed -i "s|m3rg-iitd/matscibert|$MAT_DIR|g; s|sentence-transformers/all-MiniLM-L6-v2|$MINI_DIR|g" "$SRC_WORK/scripts/03_embed_text.py" "$SRC_WORK/scripts/09_eval_checkpoint.py"
-run_or_echo bash -c "mkdir -p '$SRC_WORK/data/qm9' && curl -sSL https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/gdb9.tar.gz | tar -xz -C '$SRC_WORK/data/qm9'"
-run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/01_sample_qm9.py --sdf data/qm9/gdb9.sdf --out data/molecules.jsonl --n 5000 --seed 0"
-run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/02_label_xtb.py --in data/molecules.jsonl --out data/tensorqa_v0.h5 --split-out data/splits.json"
-run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/03_embed_text.py --name matscibert --out data/text_emb_matscibert.pt"
-run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/03_embed_text.py --name minilm --out data/text_emb_minilm.pt"
+# Official TensorQA-v0 data: release v0.1.0 tensorqa_v0.tar.gz (sha256 pinned in code/src/provenance.py).
+# Rebuilding labels with scripts/01_make_labels.py + 02_make_questions.py gives a different question file (DATA_CARD.md).
+run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/06b_unpack_release.py --download --tarball data/release/tensorqa_v0.tar.gz --labels-out data/qm9_xtb.pkl --questions-out data/tensorqa_v0.json"
+run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' -m src.provenance --check-v0 data/tensorqa_v0.json"
+run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/03_embed_text.py --name matscibert --out data/text_matscibert.pt"
+run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/03_embed_text.py --name minilm --out data/text_minilm.pt"
+# name:text pairs; results.json maps each name to {"test": ..., "test_heldout": ...} as in reference/results.json.
+ARMS="ylm_matscibert_s0:matscibert ylm_minilm_s0:minilm baseline_taskid_s0:taskid"
 if [ "$TRAIN" = 1 ]; then
-  run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/04_train.py --data data/tensorqa_v0.h5 --splits data/splits.json --text-emb data/text_emb_matscibert.pt --seed 0 --out '$OUT_DIR/ylm_matscibert_s0'"
+  # Same arguments as stored in the v0 checkpoints' "args" (60 epochs, batch 128, lr 1e-3, seed 0, 32 eval rotations).
+  for arm in $ARMS; do
+    name="${arm%%:*}"; text="${arm##*:}"
+    run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/04_train.py --text $text --name $name --epochs 60 --batch_size 128 --lr 0.001 --seed 0 --eval_rotations 32 --output_dir '$OUT_DIR/train/$name'"
+  done
+  run_or_echo python3 -c "import json,sys; from pathlib import Path; d=Path(sys.argv[1]); res={n: {s: json.loads((d/'train'/n/'results.json').read_text())[s] for s in ('test','test_heldout')} for n in sys.argv[2:]}; (d/'results.json').write_text(json.dumps(res,indent=2)+'\n')" "$OUT_DIR" ylm_matscibert_s0 ylm_minilm_s0 baseline_taskid_s0
 else
-  run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/09_eval_checkpoint.py --ckpt checkpoints/v0/ylm_matscibert_s0.pt --data data/tensorqa_v0.h5 --splits data/splits.json --text-emb data/text_emb_matscibert.pt --out '$OUT_DIR/eval_matscibert.json'"
-  run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/09_eval_checkpoint.py --ckpt checkpoints/v0/ylm_minilm_s0.pt --data data/tensorqa_v0.h5 --splits data/splits.json --text-emb data/text_emb_minilm.pt --out '$OUT_DIR/eval_minilm.json'"
-  run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/09_eval_checkpoint.py --ckpt checkpoints/v0/baseline_taskid_s0.pt --data data/tensorqa_v0.h5 --splits data/splits.json --out '$OUT_DIR/eval_taskid.json'"
-  run_or_echo python3 -c "import json,sys; from pathlib import Path; d=Path(sys.argv[1]); res={k: json.loads((d/f).read_text())['splits'] for k,f in [('ylm_matscibert_s0','eval_matscibert.json'),('ylm_minilm_s0','eval_minilm.json'),('baseline_taskid_s0','eval_taskid.json')]}; (d/'results.json').write_text(json.dumps(res,indent=2)+'\n')" "$OUT_DIR"
+  for arm in $ARMS; do
+    name="${arm%%:*}"
+    run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/09_eval_checkpoint.py --ckpt checkpoints/v0/$name.pt --data_dir data --splits test test_heldout --eval_rotations 32 --out '$OUT_DIR/eval_$name.json'"
+  done
+  run_or_echo python3 -c "import json,sys; from pathlib import Path; d=Path(sys.argv[1]); res={n: json.loads((d/f'eval_{n}.json').read_text())['splits'] for n in sys.argv[2:]}; (d/'results.json').write_text(json.dumps(res,indent=2)+'\n')" "$OUT_DIR" ylm_matscibert_s0 ylm_minilm_s0 baseline_taskid_s0
 fi
 log "done. Verify with: python3 $JOB_DIR/verify.py --run-dir $OUT_DIR"

@@ -28,10 +28,16 @@ run_or_echo cp -a "$JOB_DIR/code" "$SRC_WORK"
 make_venv "$VENV_DIR" "$JOB_DIR/env/requirements.txt"
 run_or_echo "$VENV_DIR/bin/pip" install --no-deps -e "$SRC_WORK"
 run_or_echo "$VENV_DIR/bin/python" -m ouroboros.weights fetch --preset param-matched --out "$WEIGHTS_DIR"
-run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/build_dataset.py --out '$WORK_DIR/data' --preset 50k --seed 0"
-for arm in A B C-pure Cplus-pure; do
-  run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/prepare_and_aggregate_eval.py prepare --ckpt '$WEIGHTS_DIR/ouroboros-$arm.pt' --base-config '$SRC_WORK/configs/base.yaml' --data-shards '$WORK_DIR/data/shards' --run-dir '$WORK_DIR/runs/$arm'"
-  run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/evaluate.py --run '$WORK_DIR/runs/$arm' --ckpt '$WEIGHTS_DIR/ouroboros-$arm.pt'"
+# Evaluation shards, built with the recipe recorded in reference/param_matched_summary.json: ZINC250k only,
+# --mirror-pairs (normal and mirrored enantiomer drawings), seed 0. Splits are nested prefixes, so the first 500
+# test drawings scored per angle do not depend on --train-size/--val-size; the exact train/val sizes behind the
+# recorded 36,342/1,455 drawings are not recorded upstream (README.md, Known Gaps).
+run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/build_dataset.py --out '$WORK_DIR/data' --cache '$WORK_DIR/data_cache' --sources zinc250k --mirror-pairs --seed 0 --train-size 1000 --val-size 1000 --test-size 1000"
+# Run directory name -> v0.2.0-mit param-matched checkpoint written by `ouroboros.weights fetch --preset param-matched`.
+for arm in A:ouroboros-pm-A.pt B:ouroboros-pm-B.pt C-pure:ouroboros-pm-C-pure.pt Cplus-pure:ouroboros-pm-Cplus-pure.pt; do
+  name="${arm%%:*}"; ckpt="$WEIGHTS_DIR/${arm##*:}"
+  run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/prepare_and_aggregate_eval.py prepare --ckpt '$ckpt' --base-config '$SRC_WORK/configs/base.yaml' --data-shards '$WORK_DIR/data/shards' --run-dir '$WORK_DIR/runs/$name'"
+  run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/evaluate.py --run '$WORK_DIR/runs/$name' --ckpt '$ckpt' --set eval.sweep_max_samples=500 eval.sets.rendered_test.max_samples=500"
 done
 run_or_echo "$VENV_DIR/bin/python" "$SRC_WORK/scripts/prepare_and_aggregate_eval.py" aggregate --runs-root "$WORK_DIR/runs" --out "$OUT_DIR/param_matched_summary.json"
 log "done. Verify with: python3 $JOB_DIR/verify.py --run-dir $OUT_DIR"

@@ -11,10 +11,23 @@ log()  { printf '[%s %s] %s\n' "${JOB_NAME:-repro}" "$(date -u +%H:%M:%S)" "$*";
 warn() { printf '[%s %s] WARNING: %s\n' "${JOB_NAME:-repro}" "$(date -u +%H:%M:%S)" "$*" >&2; }
 die()  { printf '[%s %s] ERROR: %s\n' "${JOB_NAME:-repro}" "$(date -u +%H:%M:%S)" "$*" >&2; exit 1; }
 
-# run_or_echo CMD...: executes the command, or only prints it when DRY_RUN=1.
+# shell_quote ARG: print ARG quoted like Python's shlex.quote.
+shell_quote() {
+  local sq="'" esc="'\\''"
+  case "$1" in
+    '' | *[!A-Za-z0-9_@%+=:,./-]*) printf "'%s'" "${1//$sq/$esc}" ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+# run_or_echo CMD...: executes the command, or only prints it when DRY_RUN=1. Dry-run lines quote each
+# argument (shell_quote), so common/check_entrypoints.py can recover the exact argv with shlex.split.
 run_or_echo() {
   if [ "${DRY_RUN:-0}" = 1 ]; then
-    printf '  [dry-run] %s\n' "$*"
+    local a
+    printf '  [dry-run]'
+    for a in "$@"; do printf ' '; shell_quote "$a"; done
+    printf '\n'
   else
     "$@"
   fi
@@ -144,21 +157,37 @@ ensure_python312() {
   python3.12 --version
 }
 
-# make_venv DIR REQUIREMENTS [TORCH_INDEX_URL]: python3.12 venv with CUDA torch, then the pinned requirements.
+# make_venv DIR REQUIREMENTS [EXPECTED_TORCH]: python3.12 venv with the pinned requirements and an exact torch build.
+#
+# REQUIREMENTS pins torch with a local version (for example torch==2.14.0+cu126). That build exists only on
+# https://download.pytorch.org/whl/<tag>, so pip cannot silently substitute another CUDA build. A pin without a
+# local version (the Showcase lock, torch==2.14.0) resolves to the single PyPI wheel; EXPECTED_TORCH then names
+# the build that wheel must report (2.14.0+cu130). After installing, the venv must report exactly the expected
+# torch.__version__ (and a torchvision build for the same CUDA, when pinned), otherwise make_venv fails. On a
+# machine with a GPU it also fails when the GPU architecture is not compiled into the torch build.
 make_venv() {
-  local venv="$1" req="$2" torch_index="${3:-https://download.pytorch.org/whl/cu128}"
+  local venv="$1" req="$2" expected="${3:-}" pin tag
+  pin="$(sed -n 's/^torch==\([^ ;#]*\).*/\1/p' "$req" | head -n 1)"
+  [ -n "$pin" ] || die "$req does not pin torch==<version>"
+  case "$pin" in
+    *+*) expected="${expected:-$pin}" ;;
+    *) [ -n "$expected" ] || die "$req pins torch==$pin without a local version; pass the expected build to make_venv" ;;
+  esac
+  [ "$expected" = "$pin" ] || [ "${expected%%+*}" = "$pin" ] || die "expected torch $expected does not match the pin torch==$pin in $req"
+  tag="${expected#*+}"
+  local pip_args=(-r "$req")
+  case "$pin" in *+*) pip_args=(--extra-index-url "https://download.pytorch.org/whl/$tag" "${pip_args[@]}") ;; esac
   if [ "${DRY_RUN:-0}" = 1 ]; then
-    printf '  [dry-run] python3.12 -m venv %s && pip install -r %s (torch from %s)\n' "$venv" "$req" "$torch_index"
+    run_or_echo python3.12 -m venv "$venv"
+    run_or_echo "$venv/bin/python" -m pip install "${pip_args[@]}"
+    run_or_echo "$venv/bin/python" "$REPRO_COMMON/check_torch_build.py" --expect "$expected" --requirements "$req"
     return 0
   fi
   [ -x "$venv/bin/python" ] || python3.12 -m venv "$venv"
   "$venv/bin/python" -m pip install -q --upgrade pip
-  "$venv/bin/python" -m pip install -q --extra-index-url "$torch_index" -r "$req"
-  "$venv/bin/python" - <<'PY'
-import torch
-print("torch", torch.__version__, "cuda", torch.version.cuda, "available", torch.cuda.is_available(),
-      torch.cuda.get_device_name(0) if torch.cuda.is_available() else "")
-PY
+  "$venv/bin/python" -m pip install -q "${pip_args[@]}"
+  "$venv/bin/python" "$REPRO_COMMON/check_torch_build.py" --expect "$expected" --requirements "$req" \
+    || die "installed torch build differs from $expected (see above); remove $venv and rerun"
 }
 
 # copy_tree SRC DEST: copy vendored code into a scratch work tree (keeps repro/ itself clean).

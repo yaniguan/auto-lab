@@ -33,3 +33,11 @@ All three Hugging Face models are fetched at pinned 40-hex commit SHAs via `repr
 
 ## Status
 Final reference metrics are pending completion of the live H100 4B retry; see `reference/PENDING_FINAL_RESULTS.md`.
+
+## Environment
+`run.sh` builds the venv from `env/requirements-lock.txt`, the lock of the recorded H100 run (`env/pip_freeze_and_hardware.txt`: driver 580.105.08, CUDA 13.0 packages). It pins the PyPI wheel `torch==2.14.0`, which is the CUDA 13.0 build; `make_venv` requires the installed torch to report exactly `2.14.0+cu130` and needs an NVIDIA driver >= 580. The upstream stage script `scripts/showcase/run_lambda.sh` (`setup` stage) installs `torch==2.14.0+cu126` instead when the driver is older than 580 (upstream behavior, unchanged).
+
+## Vendored Code
+`code/` is a byte-identical subset of `labbench-posttrain@4c614ef`. The earlier snapshot lacked local modules that the pipeline imports, so the GRPO, filter, eval and export steps of the vendored `scripts/showcase/smoke_cpu.py` failed (`pass=False`). Added in this revision, byte-identical to `4c614ef`: `autolab_wire.py` (imported by `posttrain/grpo.py` in every GRPO step), `bioenvs/` (imported by `posttrain/rewards.py` and `posttrain/hacking_checks.py`), `scripts/posttrain/pass_rate_filter.py` (loaded by path by `scripts/showcase/filter_grpo_prompts.py`), their local dependencies `common/__init__.py`, `common/run_meta.py`, `labeval/` and `scientist/`, and `configs/audit_thresholds.yaml` (read by `bioenvs/audit.py`). Not vendored on purpose: `scripts/posttrain/run_nemo_rl.py`, imported by `src/labrl/engines/__init__.py` only when NeMo RL is installed, and `common/llm.py`, an HTTP client for hosted LLM APIs imported by `labeval/run.py`, which only the LAB-Bench transfer evaluation uses (no Showcase stage calls it).
+
+CPU smoke after the change: a scratch copy of `code/` ran `PYTHONPATH=.:src python scripts/showcase/smoke_cpu.py --work <tmp>` to `smoke pass=True in 426.7s` on a shared 8-core CPU (tiny models; all steps including GRPO, prompt filter, eval, export and the closed-loop demos). That run used a venv with the B11 pins (torch 2.14.0, transformers 5.27.1, peft 0.22.0), not the full Showcase lock.

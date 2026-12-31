@@ -20,3 +20,7 @@ Trains Qwen/Qwen3-1.7B with LoRA (r=16, alpha=32) on 20 replay-verified LabDojo 
 ## Known Gaps
 1. **Original LoRA adapter weights not preserved**: The 3 trained adapter_model.safetensors files (69.8 MB each) were not downloaded before instance termination. Re-running run.sh trains fresh LoRA weights from the exact same pinned commits, seeds, and hyperparameters.
 2. **Non-commercial dependency**: LabDojo is PolyForm Noncommercial 1.0.0 / CC BY-NC 4.0 and is therefore never vendored in this MIT repository.
+
+## Environment
+- `env/requirements.txt` pins `torch==2.11.0+cu128`, the build recorded in `reference/summary.json` (CUDA 12.8; compiled for sm_75 to sm_120, which covers the RTX A6000; V100 is not supported). `make_venv` fails if the installed build differs.
+- `code/posttrain/rewards.py` imports `bioenvs` (not vendored) only inside `BioEnvReward.__init__`; A3 scores rollouts with `LabDojoVerifiedReward` (`code/posttrain/labdojo_bridge.py`) and never creates a `BioEnvReward`. This exception is recorded in `repro/common/check_entrypoints.py` (`OPTIONAL`).

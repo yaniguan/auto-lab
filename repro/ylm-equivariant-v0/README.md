@@ -17,3 +17,16 @@ Packages the main GPU training and evaluation pipeline of yaniguan/YLM on Tensor
     bash repro/ylm-equivariant-v0/run.sh --dry-run
     bash repro/ylm-equivariant-v0/run.sh --out repro/ylm-equivariant-v0/runs/repro
     python3 repro/ylm-equivariant-v0/verify.py --run-dir repro/ylm-equivariant-v0/runs/repro
+
+## What run.sh does
+1. Copies `code/` to the work tree and fetches the 3 v0 checkpoints (`configs/v0_ckpts_manifest.json`, sha256-verified).
+2. Builds the venv (`torch==2.14.0+cu126`: compiled for sm_50 to sm_90, so the recorded V100 and RTX A6000 are supported; `make_venv` fails if the installed build differs) and downloads both text encoders at pinned revisions.
+3. Unpacks the official TensorQA-v0 data with `scripts/06b_unpack_release.py --download` (release `v0.1.0` asset `tensorqa_v0.tar.gz`; the script and `python -m src.provenance --check-v0` verify the pinned sha256 values and the 84,757 questions / 584 unique strings / 19,843 molecules). This is the upstream-documented path (`README.md`, Reproduce; `DATA_CARD.md`): rebuilding labels with `scripts/01_make_labels.py` and `02_make_questions.py` yields a different question file across tblite/RDKit builds, so the v0 table must not be compared with a rebuild.
+4. Embeds all 584 questions with each frozen encoder (`scripts/03_embed_text.py --name matscibert|minilm`).
+5. Default: evaluates each checkpoint with `scripts/09_eval_checkpoint.py --ckpt checkpoints/v0/<name>.pt --data_dir data --splits test test_heldout --eval_rotations 32 --out OUT/eval_<name>.json`.
+   `--train`: retrains each model with `scripts/04_train.py --text <matscibert|minilm|taskid> --name <name> --epochs 60 --batch_size 128 --lr 0.001 --seed 0 --eval_rotations 32 --output_dir OUT/train/<name>`, the arguments stored in each v0 checkpoint's `args`.
+6. Writes `OUT/results.json` = `{name: {"test": ..., "test_heldout": ...}}` for `ylm_matscibert_s0`, `ylm_minilm_s0` and `baseline_taskid_s0`, the layout of `reference/results.json`, which `verify.py` reads. `check_cpu.py` runs the exact aggregation commands printed by `run.sh --dry-run` (both modes) and requires `verify.py` to accept the result.
+
+## Changes in this revision
+- The earlier run.sh called `scripts/01_sample_qm9.py` and `scripts/02_label_xtb.py` (they do not exist in YLM) and passed flags that `09_eval_checkpoint.py` and `04_train.py` do not have (`--text-emb`, `--splits <file>`, `--data` silently abbreviated to `--data_dir`). It now uses the vendored scripts with their real flags (checked by `repro/common/check_entrypoints.py`).
+- `code/scripts/06b_unpack_release.py` was added, byte-identical to `YLM@8d929ac`.

@@ -29,7 +29,8 @@ run_or_echo rm -rf "$SRC_WORK"
 run_or_echo cp -a "$JOB_DIR/code" "$SRC_WORK"
 run_or_echo mkdir -p "$SRC_WORK/configs/showcase"
 run_or_echo cp -a "$JOB_DIR/configs/"*.yaml "$SRC_WORK/configs/showcase/"
-make_venv "$VENV_DIR" "$JOB_DIR/env/requirements-lock.txt"
+# The recorded H100 environment: PyPI torch 2.14.0 is the CUDA 13.0 build (needs NVIDIA driver >= 580).
+make_venv "$VENV_DIR" "$JOB_DIR/env/requirements-lock.txt" 2.14.0+cu130
 run_or_echo "$VENV_DIR/bin/python" "$REPRO_DIR/common/fetch_hf_snapshot.py" --repo Qwen/Qwen3-4B --revision 1cfa9a7208912126459214e8b04321603b3df60c --dest "$M4B"
 run_or_echo "$VENV_DIR/bin/python" "$REPRO_DIR/common/fetch_hf_snapshot.py" --repo Qwen/Qwen3-8B --revision b968826d9c46dd6066d109eabc6255188de91218 --dest "$M8B"
 run_or_echo "$VENV_DIR/bin/python" "$REPRO_DIR/common/fetch_hf_snapshot.py" --repo Qwen/Qwen2.5-7B-Instruct --revision a09a35458c702b33eeacc393d103063234e8bc28 --dest "$M7B"
