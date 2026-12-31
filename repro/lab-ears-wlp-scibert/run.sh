@@ -29,7 +29,9 @@ run_or_echo mkdir -p "$WORK_DIR" "$OUT_DIR"
 run_or_echo rm -rf "$SRC_WORK"
 run_or_echo cp -a "$JOB_DIR/code" "$SRC_WORK"
 make_venv "$VENV_DIR" "$JOB_DIR/env/requirements.txt"
-run_or_echo "$VENV_DIR/bin/pip" install --no-deps -e "$SRC_WORK"
+# No editable install: code/pyproject.toml has no build-system or package list, so
+# "pip install -e" fails (multiple top-level packages: demo, protocol).
+# scripts/train_wlp_gpu.py adds the repository root to sys.path itself.
 git_checkout_pinned https://github.com/chaitanya2334/WLP-Dataset.git 1f51ae6e620a5aa3590acf725713f430783f56d7 "$WLP_DIR"
 run_or_echo "$VENV_DIR/bin/python" "$REPRO_DIR/common/fetch_hf_snapshot.py" --repo allenai/scibert_scivocab_uncased --revision 24f92d32b1bfb0bcaf9ab193ff3ad01e87732fc1 --dest "$SCIBERT_DIR"
 run_or_echo bash -c "cd '$SRC_WORK' && '$VENV_DIR/bin/python' scripts/train_wlp_gpu.py --train '$WLP_DIR/train' --dev '$WLP_DIR/dev' --test '$WLP_DIR/test' --encoder '$SCIBERT_DIR' --local-files-only --seeds 0 1 2 --epochs 14 --batch-size 16 --encoder-lr 3e-5 --head-lr 1e-3 --fn-margin 0.15 --device '$DEVICE' --out '$OUT_DIR/wlp_neural_gpu.json'"
