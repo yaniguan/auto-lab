@@ -34,7 +34,7 @@ The checks are static: they do not import the vendored code, so they need neithe
 | **A1** | `a1-labatlas-setup/` | 1x RTX A6000 (48 GB) | LabAtlas container | 35m 12s | Complete | Task 003 oracle replay passed (`reward = 1.0`) |
 | **A2** | `a2-labatlas-oracle-replay/` | 1x RTX A6000 (48 GB) | LabAtlas container | 7.48 h with 3 concurrent tasks | Complete | 44/44 scored, 36/44 at 1.0, mean reward `0.9113` |
 | **A3** | `a3-labdojo-qwen3-lora/` | 1x RTX A6000 (48 GB) | `2.11.0+cu128` (recorded) | not recorded | Complete | Held-out strict pass (3 seeds): 9/30 base -> 14/30 SFT -> 14/30 GRPO |
-| **B1** | `b1-wignerflow-rescoring/` | 1x RTX A6000 (48 GB) | `2.14.0+cu126` | 18 h cap (`rc=75`) | 17/24 rows | 0 overlap crashes; full 17/24 needs `wf_b1_inputs.tar` (unavailable) |
+| **B1** | `b1-wignerflow-rescoring/` | 1x RTX A6000 (48 GB) | `2.14.0+cu126` | 18 h cap (`rc=75`) | 17/24 rows | 3 crashed rollouts out of 167; 3 headline priority rows pass; full 17/24 needs `wf_b1_inputs.tar` (unavailable) |
 | **B11** | `b11-gdpo-trajectory/` | 1x RTX A6000 (48 GB) | `2.11.0+cu128` (recorded) | not recorded | Complete + 1792 reeval | 3 seeds x 3 arms; 9 checkpoints on Release `repro-gpu-v1` |
 | **Showcase** | `showcase-scientist-ckpt/` | 1x H100 80GB HBM3 | `2.14.0+cu130` (recorded lock) | in progress | Running (`pilot_sft`, Qwen3-4B) | `labbench-posttrain@4c614ef`; final metrics pending |
 | **Ouroboros-OCSR** | `ouroboros-ocsr-steerable/` | 1x V100 or A6000 (evaluation) | `2.14.0+cu126` | not recorded | Complete | C8 steerable CNN: 43.9% (C), 46.2% (C+) vs 30.4% (B), 12.6% (A) |

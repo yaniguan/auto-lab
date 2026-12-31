@@ -47,7 +47,37 @@ def main() -> int:
         for row in summary["headline_priority"]:
             if row not in readme_txt:
                 raise rl.CheckFailure(f"README.md missing headline priority row {row!r}")
-        return "argon.yaml schema & README exact hashes/headline rows verified"
+        verdicts = rl.load_json(JOB_DIR / "reference/verdict_table.json")
+        done = [v for v in verdicts if v.get("new_not_crashed")]
+        ok = total = 0
+        crashed_rows = []
+        for v in done:
+            a, b = (int(n) for n in v["new_not_crashed"].split("/"))
+            ok += a
+            total += b
+            if a < b:
+                crashed_rows.append(v["row"])
+        counts = {k: sum(v["new_verdict"] == k for v in done) for k in ("pass", "fail")}
+        na = len(done) - counts["pass"] - counts["fail"]
+        if sorted(v["row"] for v in done) != sorted(summary["completed"]):
+            raise rl.CheckFailure("verdict table rows differ from completed rows")
+        required = [
+            f"{ok}/{total} rollouts",
+            f"{total - ok} crashed rollouts",
+            f"{counts['pass']} pass the physics verdict",
+            f"{counts['fail']} fail",
+            f"{na} are not applicable",
+        ] + [f"\`{row}\`" for row in crashed_rows]
+        for phrase in required:
+            if phrase not in readme_txt:
+                raise rl.CheckFailure(f"README.md missing verdict-table statement: {phrase}")
+        top = (JOB_DIR.parent / "README.md").read_text()
+        if f"{total - ok} crashed rollouts out of {total}" not in top:
+            raise rl.CheckFailure("top-level README.md crash count disagrees with verdict table")
+        if "0 overlap crashes" in readme_txt or "0 overlap crashes" in top:
+            if ok < total:
+                raise rl.CheckFailure("README claims 0 overlap crashes but the verdict table records crashes")
+        return f"argon.yaml schema & README exact hashes/headline rows verified ({ok}/{total} rollouts not crashed)"
 
     rep.check("readme_and_data_config", check_readme_and_data_config)
     return rep.finish()
