@@ -178,11 +178,13 @@ make_venv() {
   local pip_args=(-r "$req")
   case "$pin" in *+*) pip_args=(--extra-index-url "https://download.pytorch.org/whl/$tag" "${pip_args[@]}") ;; esac
   if [ "${DRY_RUN:-0}" = 1 ]; then
+    ensure_python312
     run_or_echo python3.12 -m venv "$venv"
     run_or_echo "$venv/bin/python" -m pip install "${pip_args[@]}"
     run_or_echo "$venv/bin/python" "$REPRO_COMMON/check_torch_build.py" --expect "$expected" --requirements "$req"
     return 0
   fi
+  ensure_python312 || die "Python 3.12 with venv, headers and gcc is required"
   [ -x "$venv/bin/python" ] || python3.12 -m venv "$venv"
   "$venv/bin/python" -m pip install -q --upgrade pip
   "$venv/bin/python" -m pip install -q "${pip_args[@]}"
