@@ -83,6 +83,7 @@ AI_PATTERNS = [
     re.compile(r"(?i)\bcursor" + r"(?:\.sh|\.com|rules)\b|\.cur" + r"sor/"),
     re.compile(r"(?i)\bchat" + r"gpt\b|\bcopi" + r"lot\b|\bgem" + r"ini (?:cli|code assist)\b"),
     re.compile(r"(?i)co-autho" + r"red-by"),
+    re.compile(r"(?i)\bco" + r"dex\b"),
     re.compile(r"(?i)\b(?:generated|written|authored|created) (?:with|by) (?:an? )?(?:ai|llm|language model)\b"),
     re.compile(r"(?i)\bai[- ]" + r"(?:generated|written|authored)\b"),
     re.compile(r"(?i)noreply@anth" + r"ropic"),

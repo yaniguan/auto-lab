@@ -1,6 +1,6 @@
 """Ingest MESSY real lab data (raw instrument files, run logs, failed runs, notebook text, images).
 
-Sources were found by the codex CLI scout (gpt-6.1-sol, reasoning=ultra) and checked by hand.
+Sources were found by an automated search and checked by hand.
 Every file gets one small parse function (KISS). We keep:
   - the raw/messy excerpt  -> data/v0/raw_samples/<file>   (small copies or first lines)
   - the cleaned records    -> data/interim/messy.jsonl     (record.raw points at the raw excerpt)

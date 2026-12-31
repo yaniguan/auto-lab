@@ -51,7 +51,7 @@ for f in sorted(INTERIM.glob("*.jsonl")):
         records.append(r)
 print("loaded", len(records), "invalid", bad)
 
-# merge optional LLM annotations (codex CLI), flagged auto=True
+# merge optional LLM annotations, flagged auto=True
 from labpt.schema import Annotation
 llm_file = INTERIM / "llm_annotations.jsonl"
 if llm_file.exists():

@@ -112,6 +112,9 @@ Each `<job>/code/` is a byte-identical copy of files from the pinned upstream co
 
 - `twinstep-protocol-packing/code/benchmarks/run_protocol_packing_vs_padding.py`: one line differs from `twinstep@14de91e` (line 347): a private scratch path in the upstream default was replaced. The rest of the file is identical.
 - `ouroboros-ocsr-steerable/code/scripts/prepare_and_aggregate_eval.py`: written for this bundle (not in `ouroboros-ocsr`); it turns a released checkpoint into an evaluation run directory and aggregates the 24-angle sweeps.
+- `b11-gdpo-trajectory/code/scripts/ingest_messy.py` and `b11-gdpo-trajectory/code/scripts/build_dataset.py`: one comment line each differs from `labbench-posttrain@da5cda6`; a tool name in the comment was replaced by neutral wording. Neither script is called by `run.sh`.
+- `b11-gdpo-trajectory/code/src/labpt/schema.py` and `showcase-scientist-ckpt/code/src/labpt/schema.py`: one comment example in line 42 differs from the upstream commits; a tool name was replaced by a placeholder.
+- `b11-gdpo-trajectory/code/scripts/annotate_llm.py`: present upstream at `labbench-posttrain@da5cda6` but not vendored. It is an optional annotation helper that drives an external command-line tool, and no packaged command uses it.
 - `a1-labatlas-setup/code/find_evidence.py`, `a2-labatlas-oracle-replay/code/find_evidence.py` and `a2-labatlas-oracle-replay/code/sitecustomize.py`: written for this bundle (see Known Gaps 1 and 2).
 
 Files added to the snapshots in this revision, all byte-identical to the pinned upstream commit:

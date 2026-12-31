@@ -39,7 +39,7 @@ class Action(BaseModel):
 class Annotation(BaseModel):
     key: Literal["step_type", "failure_reason", "safety_level", "task_category", "note"]
     value: Any
-    annotator: str  # e.g. "rule:v0", "llm:codex", "human:<name>"
+    annotator: str  # e.g. "rule:v0", "llm:<tool>", "human:<name>"
     auto: bool = True  # False only when a human produced/verified it
 
 
