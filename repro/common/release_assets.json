@@ -62,6 +62,22 @@
         "data/showcase/recovery/train_grpo.jsonl": "18914d2ba6213aae41fc6319ebf65e410e1797edc1297753213011de37655a47",
         "data/showcase/recovery/train_sft.jsonl": "862f9b7b346eae6640509b0af399ab6b785ea5692ffbdba9c8867e552a3a9a9f"
       }
+    },
+    "showcase_grpo_s1_adapter.tar.gz": {
+      "sha256": "fb67f7bbaa4a8836b6c112f9f41412af2dfb4f4798b74f0764ebfa8855230176",
+      "bytes": 491464700,
+      "job": "showcase-scientist-ckpt",
+      "license": "LoRA adapter trained from Qwen/Qwen3-4B. Treat as a research artifact under the base model license.",
+      "description": "Final selected showcase export grpo_s1: LoRA adapter, adapter config, tokenizer files, and export metadata. Member sha256 values are in showcase-scientist-ckpt/reference/final/adapter_sha256.txt.",
+      "members": {
+        "showcase_grpo_s1/README.md": "a1413c344805304934593440796a5e2943ad962aeacf74f6fecd12bc4739b36a",
+        "showcase_grpo_s1/adapter_config.json": "83d202d419845166033ca5707dc18152c65e1e166800fe6e2c2212fc07af29d1",
+        "showcase_grpo_s1/adapter_model.safetensors": "b7a33a27d1943e74b0087e5969d1fb52752ccabbdd954eea8f7b33cc2ccd3a4d",
+        "showcase_grpo_s1/chat_template.jinja": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "showcase_grpo_s1/showcase_export.json": "8d36d91082574528e0025764ac60f30199668af80ae017fc7f0285c67ccc8c19",
+        "showcase_grpo_s1/tokenizer.json": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+        "showcase_grpo_s1/tokenizer_config.json": "2e3bd3cb5055f7a903a54e7062b2fd14d21b70f4174c3ffcd9fc81ec50a25631"
+      }
     }
   }
 }

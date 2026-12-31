@@ -254,7 +254,8 @@ class Full:
         rc = self.run(["bash", f"{S}/profile_nsys.sh", str(prof / "nsys_sft"), "--", *sft])
         rc = rc or self.run(["bash", f"{S}/profile_nsys.sh", str(prof / "nsys_grpo"), "--", *grpo])
         # Torch profiler traces in separate short runs (Kineto and nsys both use CUPTI).
-        tsft = [*sft, "--profile"]
+        # emit_nvtx() uses the autograd profiler; keep it separate from torch profiling.
+        tsft = [arg for arg in sft if arg != "--nvtx"] + ["--profile"]
         tsft[tsft.index("--out") + 1] = "runs/showcase/profile_sft_torch"
         tgrpo = [*grpo, "--profile"]
         tgrpo[tgrpo.index("--out") + 1] = "runs/showcase/profile_grpo_torch"

@@ -32,7 +32,7 @@ def make_torch_profiler(out_dir: Path, wait=1, warmup=1, active=2):
         (out_dir / "top_ops.txt").write_text(p.key_averages().table(sort_by="self_cpu_time_total", row_limit=25))
 
     return torch.profiler.profile(activities=acts, schedule=torch.profiler.schedule(wait=wait, warmup=warmup, active=active, repeat=1),
-                                  on_trace_ready=_save, record_shapes=False, profile_memory=True)
+                                  on_trace_ready=_save, record_shapes=False, profile_memory=False, with_stack=False)
 
 
 class StepTimer:
