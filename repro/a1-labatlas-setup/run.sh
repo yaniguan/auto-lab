@@ -33,6 +33,7 @@ if [ "$SKIP_VULKAN_FIX" = 0 ]; then
 fi
 git_checkout_pinned "$LABATLAS_URL" "$LABATLAS_SHA" "$LABATLAS_DIR"
 # Install official Harbor 0.23.0 at the exact path simbench/harbor/entry.py expects
+ensure_python312 || die "Python 3.12 with venv, headers and gcc is required"
 run_or_echo mkdir -p "$LABATLAS_DIR/.tools/harbor-0.23.0"
 run_or_echo python3.12 -m venv "$HARBOR_VENV"
 run_or_echo "$HARBOR_VENV/bin/pip" install --upgrade pip

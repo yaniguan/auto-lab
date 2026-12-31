@@ -32,6 +32,7 @@ case "$CONCURRENCY" in ''|*[!0-9]*|0) die "--concurrency needs a positive intege
 log "work=$WORK_DIR out=$OUT_DIR dry_run=$DRY_RUN profile_nsys=$PROFILE_NSYS concurrency=$CONCURRENCY"
 run_or_echo mkdir -p "$WORK_DIR" "$OUT_DIR"
 git_checkout_pinned "$LABATLAS_URL" "$LABATLAS_SHA" "$LABATLAS_DIR"
+ensure_python312 || die "Python 3.12 with venv, headers and gcc is required"
 run_or_echo mkdir -p "$LABATLAS_DIR/.tools/harbor-0.23.0"
 run_or_echo python3.12 -m venv "$HARBOR_VENV"
 run_or_echo "$HARBOR_VENV/bin/pip" install --upgrade pip
