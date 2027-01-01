@@ -234,6 +234,8 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
             initial_solute_fmol_by_well={"reservoir:sample": 500_000},
             seal_before_heater_wells=seal_set,
             group_id=f"clean_group_{(idx - 1) // 3}",
+            # Unsealed wells heated above ambient need a declared hold time to bound evaporation.
+            heater_hold_s=600 if 30.0 < temp_c < 80.0 else None,
         )
         scenarios.append(
             BenchmarkScenario(

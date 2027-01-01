@@ -283,6 +283,10 @@ class PreHardwareProtocolSpec:
     require_loop_closure: bool = True
     group_id: str = "autolab_protocol_group"
     adversarial_try_again_outputs: tuple[str, ...] = ()
+    # Declared upper bound (s) on how long the plate stays at each SET_HEATER setpoint. Required
+    # for unsealed liquid wells heated above EVAP_AMBIENT_MAX_C; without it the evaporation
+    # bound is unknown and the exact gate fails closed.
+    heater_hold_s: int | None = None
 
 
 @dataclass(slots=True)
@@ -301,6 +305,8 @@ class ExactRationalWellState:
     is_tip_rack: bool = False
     is_trash: bool = False
     has_tip: bool = False
+    # Worst-case evaporation recorded so far (mirrors `ExactRationalWell.evapLossNl`).
+    evap_loss_nl: int = 0
 
     @classmethod
     def from_well_spec(
@@ -2035,6 +2041,11 @@ REQUIRED_SAFETY_DECODER_THEOREMS: tuple[str, ...] = (
     "PreHardwareSafety.empirical_stratum3_requires_wetlab_readout_before_continuation",
     "PreHardwareSafety.hardware_dispatch_end_to_end_soundness",
     "PreHardwareSafety.nonvacuous_prehardware_dispatch_witness",
+    "PreHardwareSafety.evapBoundNl_sound",
+    "PreHardwareSafety.run_exact_hal_schedule_volume_nonincreasing_with_evaporation",
+    "PreHardwareSafety.incubate_respects_dead_volume_floor",
+    "PreHardwareSafety.runFilm_residual_bounded",
+    "PreHardwareSafety.dispense_delivery_within_film_tolerance",
 )
 
 
@@ -2160,6 +2171,32 @@ def compile_and_audit_safety_decoder_lean(
         "custom_axioms": custom_axioms,
         "axioms_by_theorem": axioms_by_thm,
     }
+
+
+# Above this setpoint an unsealed well's evaporation must be bounded (G13). At or below it the
+# twin assumes negligible ambient evaporation over the protocol run (documented open assumption).
+EVAP_AMBIENT_MAX_C = 30.0
+# Calibrated tip-wall film tolerance (P6): a dispense may leave up to this much liquid on the tip
+# and release it into a later dispense, so destination capacity is checked with this margin.
+TIP_FILM_EPS_NL = 500
+
+
+def evap_rate_ceiling_nl_per_hour(temp_c: int) -> int:
+    """Mirror of ``evapRateCeilingNlPerHour`` in ``SafetyDecoderGate.lean``."""
+    if temp_c <= 30:
+        return 2000
+    if temp_c <= 45:
+        return 5000
+    if temp_c <= 65:
+        return 15000
+    return 30000
+
+
+def evap_bound_nl(sealed: bool, temp_c: int, dur_s: int) -> int:
+    """Mirror of ``evapBoundNl``: 0 when sealed, else ``ceil(rate * dur_s / 3600)``."""
+    if sealed:
+        return 0
+    return (evap_rate_ceiling_nl_per_hour(temp_c) * dur_s + 3599) // 3600
 
 
 class ExactRationalLean4SafetyGate:
@@ -2344,6 +2381,52 @@ class ExactRationalLean4SafetyGate:
                         lean_steps.append(
                             f".incubate {pw.numeric_id} {int(round(cmd.temp_c))} 600"
                         )
+                elif cmd.temp_c > EVAP_AMBIENT_MAX_C:
+                    # G13: unsealed wells evaporate while heated; bound the loss or fail closed.
+                    open_liquid_wells = [
+                        w
+                        for w in deck_wells.values()
+                        if not w.is_tip_rack
+                        and not w.is_trash
+                        and not w.well_id.startswith(("reservoir:", "tube:"))
+                        and w.vol_nl > 0
+                        and not w.sealed
+                    ]
+                    hold_s = protocol.heater_hold_s
+                    if open_liquid_wells and (
+                        hold_s is None or isinstance(hold_s, bool) or not isinstance(hold_s, int) or hold_s <= 0
+                    ):
+                        return self._fail_report(
+                            "evaporation_bound_unknown",
+                            f"SET_HEATER({cmd.temp_c:.1f} C) heats {len(open_liquid_wells)} unsealed liquid "
+                            "well(s) without a declared heater_hold_s; evaporation cannot be bounded",
+                            deck_wells,
+                            init_vol_nl=init_vol_nl,
+                            init_sol_fmol=init_solute_fmol,
+                        )
+                    temp_i = int(round(cmd.temp_c))
+                    for pw in open_liquid_wells:
+                        assert hold_s is not None
+                        if pw.frozen:
+                            return self._fail_report(
+                                "frozen_well_incubation",
+                                f"Cannot heat frozen well {pw.well_id!r} to {cmd.temp_c:.1f} C",
+                                deck_wells,
+                                init_vol_nl=init_vol_nl,
+                                init_sol_fmol=init_solute_fmol,
+                            )
+                        ev = evap_bound_nl(False, temp_i, hold_s)
+                        if ev > 0 and pw.dead_vol_nl + pw.evap_loss_nl + ev > pw.vol_nl:
+                            return self._fail_report(
+                                "evaporation_underflow_dead_volume",
+                                f"Well {pw.well_id!r} may lose up to {ev} nL at {cmd.temp_c:.1f} C for "
+                                f"{hold_s} s, dropping below its {pw.dead_vol_nl} nL dead volume",
+                                deck_wells,
+                                init_vol_nl=init_vol_nl,
+                                init_sol_fmol=init_solute_fmol,
+                            )
+                        pw.evap_loss_nl += ev
+                        lean_steps.append(f".incubate {pw.numeric_id} {temp_i} {hold_s}")
                 continue
 
             if not cmd.well_id or cmd.well_id not in deck_wells:
@@ -2457,10 +2540,11 @@ class ExactRationalLean4SafetyGate:
                 )
 
             if op is HalOpcode.ASPIRATE:
-                if w.vol_nl <= 0 or (w.dead_vol_nl + v_nl > w.vol_nl):
+                if w.vol_nl <= 0 or (w.dead_vol_nl + w.evap_loss_nl + v_nl > w.vol_nl):
                     return self._fail_report(
                         "well_volume_underflow",
-                        f"Aspirating {v_nl} nL from {w.well_id!r} breaches dead volume ({w.dead_vol_nl} nL, cur={w.vol_nl} nL)",
+                        f"Aspirating {v_nl} nL from {w.well_id!r} breaches dead volume ({w.dead_vol_nl} nL, "
+                        f"cur={w.vol_nl} nL, worst-case evaporation={w.evap_loss_nl} nL)",
                         deck_wells,
                         init_vol_nl=init_vol_nl,
                         init_sol_fmol=init_solute_fmol,
@@ -2517,10 +2601,11 @@ class ExactRationalLean4SafetyGate:
                         init_vol_nl=init_vol_nl,
                         init_sol_fmol=init_solute_fmol,
                     )
-                if w.vol_nl + v_nl > w.cap_nl:
+                if w.vol_nl + v_nl + TIP_FILM_EPS_NL > w.cap_nl:
                     return self._fail_report(
                         "well_volume_overflow",
-                        f"Dispensing {v_nl} nL into {w.well_id!r} overflows capacity {w.cap_nl} nL",
+                        f"Dispensing {v_nl} nL (+{TIP_FILM_EPS_NL} nL tip-film margin) into {w.well_id!r} "
+                        f"overflows capacity {w.cap_nl} nL",
                         deck_wells,
                         init_vol_nl=init_vol_nl,
                         init_sol_fmol=init_solute_fmol,
@@ -2577,7 +2662,7 @@ class ExactRationalLean4SafetyGate:
                         init_vol_nl=init_vol_nl,
                         init_sol_fmol=init_solute_fmol,
                     )
-                if w.dead_vol_nl + v_nl > w.vol_nl:
+                if w.dead_vol_nl + w.evap_loss_nl + v_nl > w.vol_nl:
                     return self._fail_report(
                         "mix_volume_underflow",
                         f"Mixing {v_nl} nL in {w.well_id!r} breaches dead volume {w.dead_vol_nl} nL",

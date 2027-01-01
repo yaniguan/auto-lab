@@ -29,6 +29,14 @@ Formalizes Auto-Lab's 3-stage pre-hardware safety decoder in Lean 4.36.0:
    - `empirical_stratum3_requires_wetlab_readout_before_continuation`
    - `hardware_dispatch_end_to_end_soundness`
    - `nonvacuous_prehardware_dispatch_witness`
+
+4. **Evaporation and tip film (Phase 1, P5/P6)**: `incubate` records a sound worst-case
+   evaporation bound (`evapBoundNl`, zero when sealed) in `evapLossNl`; aspiration and mix are
+   checked against the lower bound `volNl - evapLossNl`, capacity against the upper bound
+   `volNl`. Proves `evapBoundNl_sound`,
+   `run_exact_hal_schedule_volume_nonincreasing_with_evaporation`,
+   `incubate_respects_dead_volume_floor`, and, for an explicit tip-film model,
+   `runFilm_residual_bounded` and `dispense_delivery_within_film_tolerance`.
 -/
 
 namespace PreHardwareSafety
@@ -247,6 +255,9 @@ structure ExactRationalWell where
   scaledSoluteFmol : Nat  -- pre-scaled integer femtomoles (eliminating sub-quantum floor loss)
   frozen           : Bool -- internal container thermal state bit
   sealed           : Bool -- internal container vapor-seal state bit
+  /-- Accumulated worst-case evaporation (nL). `volNl` stays the upper bound on the liquid in the
+      well (used for capacity); `volNl - evapLossNl` is the lower bound (used for aspiration). -/
+  evapLossNl       : Nat := 0
   deriving DecidableEq, Repr
 
 structure ExactTransferResult where
@@ -467,6 +478,32 @@ def initExactDeckValid (d : ExactDeckState) : Bool :=
   decide (0 < d.pipMinNl ∧ d.pipMinNl ≤ d.pipMaxNl) &&
   d.wells.all (fun w => decide (w.volNl ≤ w.capNl ∧ w.deadVolNl ≤ w.capNl))
 
+/-! ### Evaporation upper bound for incubation (P5)
+
+Physical assumption (discharged outside Lean, by calibration): an open well at `tempC` loses at
+most `evapRateCeilingNlPerHour tempC` nL per hour, and a sealed well loses nothing. -/
+
+/-- Conservative evaporation-rate ceiling for one open well, nL per hour, by temperature band. -/
+def evapRateCeilingNlPerHour (tempC : Nat) : Nat :=
+  if tempC ≤ 30 then 2000 else if tempC ≤ 45 then 5000 else if tempC ≤ 65 then 15000 else 30000
+
+/-- Upper bound on the volume one well loses during an incubation: zero when sealed, otherwise
+    `ceil(rate * durSec / 3600)` (the same rounding as the `hi` end of `FuzzyIR.evapInterval`). -/
+def evapBoundNl (sealed : Bool) (tempC durSec : Nat) : Nat :=
+  if sealed then 0 else (evapRateCeilingNlPerHour tempC * durSec + 3599) / 3600
+
+/-- Soundness of the bound: any loss within the rate ceiling is at most `evapBoundNl`. -/
+theorem evapBoundNl_sound (tempC durSec lossNl : Nat)
+    (hrate : lossNl * 3600 ≤ evapRateCeilingNlPerHour tempC * durSec) :
+    lossNl ≤ evapBoundNl false tempC durSec := by
+  unfold evapBoundNl
+  simp only [Bool.false_eq_true, ↓reduceIte]
+  omega
+
+/-- Record `evNl` more worst-case evaporation on a well (its `volNl` upper bound is unchanged). -/
+def addEvapLoss (evNl : Nat) (w : ExactRationalWell) : ExactRationalWell :=
+  { w with evapLossNl := w.evapLossNl + evNl }
+
 def stepExactHalDeck (d : ExactDeckState) (st : ExactHalStep) : Option ExactDeckState :=
   match st with
   | .pickTip =>
@@ -477,12 +514,16 @@ def stepExactHalDeck (d : ExactDeckState) (st : ExactHalStep) : Option ExactDeck
     if d.tipMounted && decide (srcId ≠ dstId ∧ d.pipMinNl ≤ vNl ∧ vNl ≤ d.pipMaxNl) then
       match findExactWell srcId d.wells, findExactWell dstId d.wells with
       | some src, some dst =>
-        match exactHalTransfer src dst vNl with
-        | some res =>
-          let w1 := updateExactWell srcId (fun _ => res.srcAfter) d.wells
-          let w2 := updateExactWell dstId (fun _ => res.dstAfter) w1
-          some { d with wells := w2 }
-        | none => none
+        -- Aspiration is checked against the lower bound `volNl - evapLossNl`.
+        if src.deadVolNl + src.evapLossNl + vNl ≤ src.volNl then
+          match exactHalTransfer src dst vNl with
+          | some res =>
+            let w1 := updateExactWell srcId (fun _ => res.srcAfter) d.wells
+            let w2 := updateExactWell dstId (fun _ => res.dstAfter) w1
+            some { d with wells := w2 }
+          | none => none
+        else
+          none
       | _, _ => none
     else
       none
@@ -490,7 +531,7 @@ def stepExactHalDeck (d : ExactDeckState) (st : ExactHalStep) : Option ExactDeck
     if d.tipMounted && decide (3 ≤ reps ∧ d.pipMinNl ≤ vNl ∧ vNl ≤ d.pipMaxNl) then
       match findExactWell wid d.wells with
       | some w =>
-        if !w.frozen && !w.sealed && decide (w.deadVolNl + vNl ≤ w.volNl) then
+        if !w.frozen && !w.sealed && decide (w.deadVolNl + w.evapLossNl + vNl ≤ w.volNl) then
           some d
         else
           none
@@ -517,8 +558,10 @@ def stepExactHalDeck (d : ExactDeckState) (st : ExactHalStep) : Option ExactDeck
     match findExactWell wid d.wells with
     | some w =>
       if !w.frozen && decide (0 < durSec ∧ 4 ≤ tempC ∧ tempC ≤ 98) &&
-         decide (tempC < 80 ∨ w.sealed = true) then
-        some d
+         decide (tempC < 80 ∨ w.sealed = true) &&
+         decide (evapBoundNl w.sealed tempC durSec = 0 ∨
+                 w.deadVolNl + w.evapLossNl + evapBoundNl w.sealed tempC durSec ≤ w.volNl) then
+        some { d with wells := updateExactWell wid (addEvapLoss (evapBoundNl w.sealed tempC durSec)) d.wells }
       else
         none
     | none => none
@@ -663,7 +706,14 @@ theorem stepExactHalDeck_conserves_and_fits (d d' : ExactDeckState) (st : ExactH
       split at hstep <;> try contradiction
       injection hstep with hstep
       subst hstep
-      exact ⟨rfl, rfl, hfit⟩
+      have hv := totalDeckVolNl_update wid (addEvapLoss (evapBoundNl w.sealed tempC durSec)) w d.wells hfw
+      have hs := totalDeckSoluteFmol_update wid (addEvapLoss (evapBoundNl w.sealed tempC durSec)) w d.wells hfw
+      simp only [addEvapLoss] at hv hs
+      refine ⟨by dsimp only; omega, by dsimp only; omega, ?_⟩
+      intro x hx
+      rcases mem_updateExactWell wid _ x d.wells hx with hx0 | ⟨w0, hw0, rfl⟩
+      · exact hfit x hx0
+      · exact hfit w0 (findExactWell_mem hw0)
   | sealWell wid =>
     simp only [stepExactHalDeck] at hstep
     cases hfw : findExactWell wid d.wells with
@@ -714,6 +764,7 @@ theorem stepExactHalDeck_conserves_and_fits (d d' : ExactDeckState) (st : ExactH
       | none => simp [hsrc, hdst] at hstep
       | some dst =>
         simp only [hsrc, hdst] at hstep
+        split at hstep <;> try contradiction
         cases htr : exactHalTransfer src dst vNl with
         | none => simp [htr] at hstep
         | some res =>
@@ -829,6 +880,376 @@ theorem run_exact_hal_schedule_conserves_deck_volume_and_solute
     have ⟨hv, hs, hfitEnd⟩ := runExactHalSteps_conserves_and_fits steps d dMid hrun hfit0
     simp only [Bool.not_eq_true'] at htip
     exact ⟨hv, hs, hfitEnd, htip⟩
+
+/-! ### P5: Evaporation-Aware Conservation (volume non-increasing, bounded below by dead volume)
+
+`volNl` is an upper bound on the liquid in each well and is conserved exactly (theorem above).
+`evapLossNl` accumulates the worst-case evaporation bound, so `volNl - evapLossNl` is a lower
+bound. The facts below show that the lower-bound deck volume never increases, that every well's
+recorded evaporation stays within its volume, and that an accepted incubation leaves the
+incubated well's lower bound at or above its dead volume. -/
+
+def totalDeckEvapNl : List ExactRationalWell → Nat
+  | [] => 0
+  | w :: ws => w.evapLossNl + totalDeckEvapNl ws
+
+theorem totalDeckEvapNl_update (wid : Nat) (f : ExactRationalWell → ExactRationalWell)
+    (w0 : ExactRationalWell) :
+    ∀ ws, findExactWell wid ws = some w0 →
+      totalDeckEvapNl (updateExactWell wid f ws) + w0.evapLossNl =
+        totalDeckEvapNl ws + (f w0).evapLossNl
+  | [], h => by simp [findExactWell] at h
+  | w :: ws, h => by
+    by_cases hw : w.wellId = wid
+    · simp [findExactWell, hw] at h
+      subst h
+      simp [updateExactWell, hw, totalDeckEvapNl]
+      omega
+    · simp [findExactWell, hw] at h
+      have ih := totalDeckEvapNl_update wid f w0 ws h
+      simp [updateExactWell, hw, totalDeckEvapNl]
+      omega
+
+/-- Every well's recorded evaporation is within its (upper-bound) volume. -/
+def AllEvapWithinVol (ws : List ExactRationalWell) : Prop :=
+  ∀ w ∈ ws, w.evapLossNl ≤ w.volNl
+
+theorem stepExactHalDeck_evap_sound (d d' : ExactDeckState) (st : ExactHalStep)
+    (hstep : stepExactHalDeck d st = some d')
+    (hinv : AllEvapWithinVol d.wells) :
+    AllEvapWithinVol d'.wells ∧ totalDeckEvapNl d.wells ≤ totalDeckEvapNl d'.wells := by
+  cases st with
+  | pickTip =>
+    simp only [stepExactHalDeck] at hstep
+    split at hstep <;> try contradiction
+    injection hstep with hstep
+    subst hstep
+    exact ⟨hinv, Nat.le_refl _⟩
+  | dropTip =>
+    simp only [stepExactHalDeck] at hstep
+    split at hstep <;> try contradiction
+    injection hstep with hstep
+    subst hstep
+    exact ⟨hinv, Nat.le_refl _⟩
+  | mix wid vNl reps =>
+    simp only [stepExactHalDeck] at hstep
+    split at hstep <;> try contradiction
+    cases hfw : findExactWell wid d.wells with
+    | none => simp [hfw] at hstep
+    | some w =>
+      rw [hfw] at hstep
+      simp only [] at hstep
+      split at hstep <;> try contradiction
+      injection hstep with hstep
+      subst hstep
+      exact ⟨hinv, Nat.le_refl _⟩
+  | incubate wid tempC durSec =>
+    simp only [stepExactHalDeck] at hstep
+    cases hfw : findExactWell wid d.wells with
+    | none => simp [hfw] at hstep
+    | some w =>
+      rw [hfw] at hstep
+      simp only [] at hstep
+      split at hstep <;> try contradiction
+      rename_i hguard
+      injection hstep with hstep
+      subst hstep
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at hguard
+      have hev := hguard.2
+      have hw := hinv w (findExactWell_mem hfw)
+      have he := totalDeckEvapNl_update wid (addEvapLoss (evapBoundNl w.sealed tempC durSec)) w d.wells hfw
+      simp only [addEvapLoss] at he
+      refine ⟨?_, by dsimp only; omega⟩
+      intro x hx
+      rcases mem_updateExactWell wid _ x d.wells hx with hx0 | ⟨w0, hw0, rfl⟩
+      · exact hinv x hx0
+      · rw [hfw] at hw0
+        cases hw0
+        simp only [addEvapLoss]
+        rcases hev with h0 | hle
+        · omega
+        · omega
+  | sealWell wid =>
+    simp only [stepExactHalDeck] at hstep
+    cases hfw : findExactWell wid d.wells with
+    | none => simp [hfw] at hstep
+    | some w =>
+      rw [hfw] at hstep
+      simp only [] at hstep
+      split at hstep <;> try contradiction
+      injection hstep with hstep
+      subst hstep
+      have he := totalDeckEvapNl_update wid (fun x => { x with sealed := true }) w d.wells hfw
+      simp at he
+      refine ⟨?_, by dsimp only; omega⟩
+      intro x hx
+      rcases mem_updateExactWell wid (fun x => { x with sealed := true }) x d.wells hx with hx0 | ⟨w0, hw0, rfl⟩
+      · exact hinv x hx0
+      · exact hinv w0 (findExactWell_mem hw0)
+  | thawWell wid =>
+    simp only [stepExactHalDeck] at hstep
+    cases hfw : findExactWell wid d.wells with
+    | none => simp [hfw] at hstep
+    | some w =>
+      rw [hfw] at hstep
+      simp only [] at hstep
+      split at hstep <;> try contradiction
+      injection hstep with hstep
+      subst hstep
+      have he := totalDeckEvapNl_update wid (fun x => { x with frozen := false }) w d.wells hfw
+      simp at he
+      refine ⟨?_, by dsimp only; omega⟩
+      intro x hx
+      rcases mem_updateExactWell wid (fun x => { x with frozen := false }) x d.wells hx with hx0 | ⟨w0, hw0, rfl⟩
+      · exact hinv x hx0
+      · exact hinv w0 (findExactWell_mem hw0)
+  | transfer srcId dstId vNl =>
+    simp only [stepExactHalDeck] at hstep
+    split at hstep <;> try contradiction
+    rename_i hpre
+    have hne : srcId ≠ dstId := by
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at hpre
+      exact hpre.2.1
+    cases hsrc : findExactWell srcId d.wells with
+    | none => simp [hsrc] at hstep
+    | some src =>
+      cases hdst : findExactWell dstId d.wells with
+      | none => simp [hsrc, hdst] at hstep
+      | some dst =>
+        simp only [hsrc, hdst] at hstep
+        split at hstep <;> try contradiction
+        rename_i hlo
+        cases htr : exactHalTransfer src dst vNl with
+        | none => simp [htr] at hstep
+        | some res =>
+          simp only [htr, Option.some.injEq] at hstep
+          subst hstep
+          have htr_copy := htr
+          unfold exactHalTransfer at htr_copy
+          split at htr_copy <;> try contradiction
+          split at htr_copy <;> try contradiction
+          split at htr_copy <;> try contradiction
+          split at htr_copy <;> try contradiction
+          split at htr_copy <;> try contradiction
+          simp only [] at htr_copy
+          split at htr_copy <;> try contradiction
+          injection htr_copy with hres_def
+          have hsrc_id : res.srcAfter.wellId = srcId := by
+            rw [← hres_def]
+            simp only [exactHalTransferCore]
+            exact findExactWell_wellId hsrc
+          have hsrc_ev : res.srcAfter.evapLossNl = src.evapLossNl := by
+            rw [← hres_def]
+            simp only [exactHalTransferCore]
+          have hsrc_vol : res.srcAfter.volNl = src.volNl - vNl := by
+            rw [← hres_def]
+            simp only [exactHalTransferCore]
+          have hdst_ev : res.dstAfter.evapLossNl = dst.evapLossNl := by
+            rw [← hres_def]
+            simp only [exactHalTransferCore]
+          have hdst_vol : res.dstAfter.volNl = dst.volNl + vNl := by
+            rw [← hres_def]
+            simp only [exactHalTransferCore]
+          let fSrc : ExactRationalWell → ExactRationalWell :=
+            fun w => if w.wellId = srcId then res.srcAfter else w
+          have heq_u1 : ∀ (ws : List ExactRationalWell),
+              updateExactWell srcId (fun _ => res.srcAfter) ws =
+              updateExactWell srcId fSrc ws := by
+            intro ws
+            induction ws with
+            | nil => rfl
+            | cons w ws ih =>
+              by_cases hw : w.wellId = srcId
+              · simp [updateExactWell, fSrc, hw]
+              · simp [updateExactWell, hw, ih]
+          have hfSrc_id : ∀ w, (fSrc w).wellId = w.wellId := by
+            intro w
+            by_cases hw : w.wellId = srcId
+            · simp [fSrc, hw, hsrc_id]
+            · simp [fSrc, hw]
+          have hdst2 : findExactWell dstId
+              (updateExactWell srcId (fun _ => res.srcAfter) d.wells) = some dst := by
+            rw [heq_u1 d.wells, findExactWell_update_ne srcId dstId fSrc hfSrc_id hne]
+            exact hdst
+          have he1 := totalDeckEvapNl_update srcId (fun _ => res.srcAfter) src d.wells hsrc
+          have he2 := totalDeckEvapNl_update dstId (fun _ => res.dstAfter) dst
+                        (updateExactWell srcId (fun _ => res.srcAfter) d.wells) hdst2
+          have hdst_inv := hinv dst (findExactWell_mem hdst)
+          dsimp only []
+          refine ⟨?_, by omega⟩
+          intro x hx
+          rcases mem_updateExactWell dstId (fun _ => res.dstAfter) x _ hx with hx1 | ⟨_, _, rfl⟩
+          · rcases mem_updateExactWell srcId (fun _ => res.srcAfter) x d.wells hx1 with hx0 | ⟨_, _, rfl⟩
+            · exact hinv x hx0
+            · show res.srcAfter.evapLossNl ≤ res.srcAfter.volNl
+              omega
+          · show res.dstAfter.evapLossNl ≤ res.dstAfter.volNl
+            omega
+
+theorem runExactHalSteps_evap_sound :
+    ∀ (steps : List ExactHalStep) (d dEnd : ExactDeckState),
+      runExactHalSteps d steps = some dEnd →
+      AllEvapWithinVol d.wells →
+      AllEvapWithinVol dEnd.wells ∧ totalDeckEvapNl d.wells ≤ totalDeckEvapNl dEnd.wells
+  | [], d, dEnd, hrun, hinv => by
+    simp [runExactHalSteps] at hrun
+    subst hrun
+    exact ⟨hinv, Nat.le_refl _⟩
+  | st :: rest, d, dEnd, hrun, hinv => by
+    simp only [runExactHalSteps] at hrun
+    cases hst : stepExactHalDeck d st with
+    | none => simp [hst] at hrun
+    | some d' =>
+      simp only [hst] at hrun
+      have ⟨hinv1, hle1⟩ := stepExactHalDeck_evap_sound d d' st hst hinv
+      have ⟨hinv2, hle2⟩ := runExactHalSteps_evap_sound rest d' dEnd hrun hinv1
+      exact ⟨hinv2, Nat.le_trans hle1 hle2⟩
+
+/-- P5 (weaker conservation with evaporation): along any accepted schedule the upper-bound deck
+    volume is conserved, the recorded evaporation never decreases, so the lower-bound deck volume
+    `totalDeckVolNl - totalDeckEvapNl` is non-increasing, and no well records more evaporation
+    than it holds. -/
+theorem run_exact_hal_schedule_volume_nonincreasing_with_evaporation
+    (d dEnd : ExactDeckState) (steps : List ExactHalStep)
+    (hsched : runExactHalSchedule d steps = some dEnd)
+    (hinv : AllEvapWithinVol d.wells) :
+    totalDeckVolNl dEnd.wells = totalDeckVolNl d.wells ∧
+    totalDeckVolNl dEnd.wells - totalDeckEvapNl dEnd.wells ≤
+      totalDeckVolNl d.wells - totalDeckEvapNl d.wells ∧
+    AllEvapWithinVol dEnd.wells := by
+  have hcons := run_exact_hal_schedule_conserves_deck_volume_and_solute d dEnd steps hsched
+  unfold runExactHalSchedule at hsched
+  split at hsched <;> try contradiction
+  cases hrun : runExactHalSteps d steps with
+  | none => simp [hrun] at hsched
+  | some dMid =>
+    simp only [hrun] at hsched
+    split at hsched <;> try contradiction
+    injection hsched with hend
+    subst hend
+    have ⟨hinvEnd, hle⟩ := runExactHalSteps_evap_sound steps d dMid hrun hinv
+    exact ⟨hcons.1, by omega, hinvEnd⟩
+
+/-- P5 (dead-volume floor): an accepted incubation either records no evaporation (sealed well or
+    zero bound) or leaves the well's lower-bound volume at or above its dead volume. -/
+theorem incubate_respects_dead_volume_floor
+    (d d' : ExactDeckState) (wid tempC durSec : Nat) (w : ExactRationalWell)
+    (hfw : findExactWell wid d.wells = some w)
+    (hstep : stepExactHalDeck d (.incubate wid tempC durSec) = some d') :
+    evapBoundNl w.sealed tempC durSec = 0 ∨
+    w.deadVolNl ≤ w.volNl - (w.evapLossNl + evapBoundNl w.sealed tempC durSec) := by
+  simp only [stepExactHalDeck, hfw] at hstep
+  split at hstep <;> try contradiction
+  rename_i hguard
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at hguard
+  rcases hguard.2 with h0 | hle
+  · exact Or.inl h0
+  · exact Or.inr (by omega)
+
+/-- A sealed well never records evaporation. -/
+theorem sealed_incubation_records_no_evaporation (tempC durSec : Nat) :
+    evapBoundNl true tempC durSec = 0 := rfl
+
+/-! ### P6: Residual Tip Film
+
+The metered model above ends every schedule with an empty tip. Physically a dispense can leave
+a wetting film on the tip wall. This model makes that film explicit: each dispense leaves a
+film `retainNl ≤ epsNl` (the calibrated film tolerance, an assumption discharged outside Lean),
+the previous film is re-entrained into the next dispense, and a dropped tip discards its film
+as waste. The facts below replace "tip volume = 0 at drop" by "residual at drop ≤ epsNl", with
+exact conservation of deck + tip + film + waste. -/
+
+structure FilmTipState where
+  deckNl    : Nat  -- liquid on the deck (all wells together)
+  carriedNl : Nat  -- metered liquid inside the tip
+  filmNl    : Nat  -- film on the tip wall after the last dispense
+  wasteNl   : Nat  -- film discarded with dropped tips
+  deriving DecidableEq, Repr
+
+inductive FilmStep where
+  | aspirate (vNl : Nat)
+  | dispense (vNl retainNl : Nat)
+  | dropTip
+  deriving DecidableEq, Repr
+
+def stepFilm (epsNl : Nat) (s : FilmTipState) : FilmStep → Option FilmTipState
+  | .aspirate v =>
+    if v ≤ s.deckNl then some { s with deckNl := s.deckNl - v, carriedNl := s.carriedNl + v } else none
+  | .dispense v r =>
+    if v ≤ s.carriedNl ∧ r ≤ epsNl ∧ r ≤ v + s.filmNl then
+      some { s with deckNl := s.deckNl + (v + s.filmNl - r), carriedNl := s.carriedNl - v, filmNl := r }
+    else none
+  | .dropTip =>
+    if s.carriedNl = 0 then some { s with filmNl := 0, wasteNl := s.wasteNl + s.filmNl } else none
+
+def runFilm (epsNl : Nat) (s : FilmTipState) : List FilmStep → Option FilmTipState
+  | [] => some s
+  | st :: rest =>
+    match stepFilm epsNl s st with
+    | none => none
+    | some s' => runFilm epsNl s' rest
+
+def filmTotalNl (s : FilmTipState) : Nat := s.deckNl + s.carriedNl + s.filmNl + s.wasteNl
+
+theorem stepFilm_sound (epsNl : Nat) (s s' : FilmTipState) (st : FilmStep)
+    (hstep : stepFilm epsNl s st = some s') (hfilm : s.filmNl ≤ epsNl) :
+    filmTotalNl s' = filmTotalNl s ∧ s'.filmNl ≤ epsNl ∧
+    (st = .dropTip → s'.wasteNl - s.wasteNl ≤ epsNl) := by
+  cases st with
+  | aspirate v =>
+    simp only [stepFilm] at hstep
+    split at hstep <;> try contradiction
+    injection hstep with hstep
+    subst hstep
+    simp only [filmTotalNl]
+    refine ⟨by omega, hfilm, by intro h; cases h⟩
+  | dispense v r =>
+    simp only [stepFilm] at hstep
+    split at hstep <;> try contradiction
+    rename_i hg
+    injection hstep with hstep
+    subst hstep
+    simp only [filmTotalNl]
+    refine ⟨by omega, hg.2.1, by intro h; cases h⟩
+  | dropTip =>
+    simp only [stepFilm] at hstep
+    split at hstep <;> try contradiction
+    injection hstep with hstep
+    subst hstep
+    simp only [filmTotalNl]
+    refine ⟨by omega, Nat.zero_le _, fun _ => by omega⟩
+
+/-- P6: along any accepted film run the total is conserved, the film never exceeds `epsNl`, and
+    so every dropped tip discards a residual of at most `epsNl` (instead of exactly zero). -/
+theorem runFilm_residual_bounded (epsNl : Nat) :
+    ∀ (steps : List FilmStep) (s sEnd : FilmTipState),
+      runFilm epsNl s steps = some sEnd → s.filmNl ≤ epsNl →
+      filmTotalNl sEnd = filmTotalNl s ∧ sEnd.filmNl ≤ epsNl
+  | [], s, sEnd, hrun, hfilm => by
+    simp [runFilm] at hrun
+    subst hrun
+    exact ⟨rfl, hfilm⟩
+  | st :: rest, s, sEnd, hrun, hfilm => by
+    simp only [runFilm] at hrun
+    cases hst : stepFilm epsNl s st with
+    | none => simp [hst] at hrun
+    | some s' =>
+      simp only [hst] at hrun
+      have ⟨ht1, hf1, _⟩ := stepFilm_sound epsNl s s' st hst hfilm
+      have ⟨ht2, hf2⟩ := runFilm_residual_bounded epsNl rest s' sEnd hrun hf1
+      exact ⟨by rw [ht2, ht1], hf2⟩
+
+/-- P6: each accepted dispense delivers between `v - epsNl` and `v + epsNl` to the deck. -/
+theorem dispense_delivery_within_film_tolerance (epsNl v r : Nat) (s s' : FilmTipState)
+    (hstep : stepFilm epsNl s (.dispense v r) = some s') (hfilm : s.filmNl ≤ epsNl) :
+    s.deckNl + v ≤ s'.deckNl + epsNl ∧ s'.deckNl ≤ s.deckNl + v + epsNl := by
+  simp only [stepFilm] at hstep
+  split at hstep <;> try contradiction
+  rename_i hg
+  injection hstep with hstep
+  subst hstep
+  dsimp only
+  omega
 
 /-! ### Empirical Stratum-3 Wet-Lab Readout Certificate & End-to-End Hardware Dispatch Gate -/
 
