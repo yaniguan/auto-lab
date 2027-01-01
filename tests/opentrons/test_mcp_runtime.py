@@ -227,13 +227,14 @@ def test_canonical_wire_format_cross_repo_contract() -> None:
 
 def test_gate_minted_envelope_roundtrip() -> None:
     from autolab.rehearsal.gate.mcp_gate import LeanMcpGate, verify_mcp_envelope
+    from tests._lean_receipts import kernel_receipt
 
     shared_secret = "live-lab-verify-stepbot-bridge"
     python_code = compile_file(ROOT / "examples" / "opentrons" / "reservoir_mix.yaml")
 
     # 1. Mint in lab-verify -> consume in stepbot
     lv_gate = LeanMcpGate(secret_key=shared_secret, initial_deck_epoch=1)
-    lv_env = lv_gate.mint(python_code, nonce="bridge-n1")
+    lv_env = lv_gate.mint(python_code, nonce="bridge-n1", lean_kernel_receipt=kernel_receipt(python_code))
     sb_exec = StepbotMcpExecutor(secret_key=shared_secret, current_deck_epoch=1, use_mock=True)
     receipt = sb_exec.dispatch(python_code, json.loads(lv_env.to_json()))
     assert receipt["ok"] is True
@@ -252,7 +253,10 @@ def test_gate_minted_envelope_roundtrip() -> None:
         current_deck_epoch=2,
         actual_protocol=sb_bundle.python_code,
     )
-    assert lv_verdict.passed is True
+    # Fail-closed (Phase 1 / G2): the stepbot bundle's proof flag comes from a static check with
+    # no live Lean kernel receipt, so lab-verify denies it.
+    assert lv_verdict.passed is False
+    assert lv_verdict.layer == "mcp_lean_kernel_receipt"
 
 
 def test_static_validation_failure_blocks_bundle_minting() -> None:

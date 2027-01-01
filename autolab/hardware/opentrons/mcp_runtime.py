@@ -59,6 +59,9 @@ _REQUIRED_ENVELOPE_KEYS = frozenset(
     }
 )
 
+# Optional keys a `lean-mcp/v1` envelope may carry (covered by the HMAC like every other key).
+_OPTIONAL_ENVELOPE_KEYS = frozenset({"lean_kernel_receipt_sha256"})
+
 _ALLOWED_STATE_KEYS = frozenset(
     {
         "current_deck_epoch",
@@ -539,7 +542,7 @@ class StepbotMcpExecutor:
             raise McpSecurityViolation(
                 "mcp_schema", f"MCP envelope missing required field(s): {', '.join(missing)}"
             )
-        extra = sorted(set(envelope.keys()) - _REQUIRED_ENVELOPE_KEYS)
+        extra = sorted(set(envelope.keys()) - _REQUIRED_ENVELOPE_KEYS - _OPTIONAL_ENVELOPE_KEYS)
         if extra:
             raise McpSecurityViolation(
                 "mcp_schema", f"MCP envelope contains unknown field(s): {', '.join(extra)}"

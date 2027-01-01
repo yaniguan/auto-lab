@@ -22,6 +22,14 @@ from autolab.rehearsal.gate.mcp_gate import AUTH_MODE_ED25519, compute_protocol_
 
 from autolab.rehearsal.gate.cli import LeanMcpGate, mint_mcp_envelope, verify_mcp_envelope
 
+from tests._lean_receipts import (  # noqa: E402
+    RECEIPT_PIP_MAX,
+    RECEIPT_PIP_MIN,
+    RECEIPT_STEPS,
+    RECEIPT_WELLS,
+    kernel_receipt,
+)
+
 from autolab.rehearsal.gate.mcp_gate import (  # noqa: E402
     _pure_ed25519_pubkey,
     _pure_ed25519_sign,
@@ -56,7 +64,7 @@ def run(protocol):
 
 def test_stale_epoch_replay_blocked_after_deck_mutation() -> None:
     gate = LeanMcpGate(secret_key="epoch-secret", initial_deck_epoch=3)
-    env = gate.mint(SAMPLE_PROTOCOL_STEPS, nonce="epoch3-call")
+    env = gate.mint(SAMPLE_PROTOCOL_STEPS, nonce="epoch3-call", lean_kernel_receipt=kernel_receipt(SAMPLE_PROTOCOL_STEPS))
 
     first = gate.verify(env, actual_protocol=SAMPLE_PROTOCOL_STEPS, mutates_deck_state=True)
     assert first.passed is True
@@ -70,7 +78,11 @@ def test_stale_epoch_replay_blocked_after_deck_mutation() -> None:
 
 def test_same_epoch_nonce_replay_blocked() -> None:
     gate = LeanMcpGate(secret_key="nonce-secret", initial_deck_epoch=1)
-    env = gate.mint(SAMPLE_PROTOCOL_STEPS, nonce="single-use-nonce-77")
+    env = gate.mint(
+        SAMPLE_PROTOCOL_STEPS,
+        nonce="single-use-nonce-77",
+        lean_kernel_receipt=kernel_receipt(SAMPLE_PROTOCOL_STEPS),
+    )
 
     ok = gate.verify(env, actual_protocol=SAMPLE_PROTOCOL_STEPS, mutates_deck_state=False)
     assert ok.passed is True
@@ -84,7 +96,14 @@ def test_same_epoch_nonce_replay_blocked() -> None:
 
 def test_hmac_tampering_on_any_envelope_field_blocked() -> None:
     secret = "hmac-integrity-secret"
-    env = mint_mcp_envelope(SAMPLE_OPENTRONS_PY, secret_key=secret, token_epoch=2, nonce="n-hmac")
+    env = mint_mcp_envelope(
+        SAMPLE_OPENTRONS_PY,
+        secret_key=secret,
+        token_epoch=2,
+        nonce="n-hmac",
+        lean_kernel_receipt=kernel_receipt(SAMPLE_OPENTRONS_PY),
+    )
+    assert env.lean_proof_valid is True
 
     for field_name, forged_val in [
         ("token_epoch", 99),
@@ -166,6 +185,7 @@ def test_overnight_frontier_deferral_and_daytime_human_cosign_release() -> None:
     routine_env = gate.mint(
         SAMPLE_PROTOCOL_STEPS,
         nonce="overnight-routine-02",
+        lean_kernel_receipt=kernel_receipt(SAMPLE_PROTOCOL_STEPS),
     )
     routine_ok = gate.verify(
         routine_env,
@@ -214,7 +234,12 @@ def test_malformed_schema_and_type_confusion_rejected() -> None:
 
 def test_lean_kernel_check_fails_closed_when_binary_absent(tmp_path: Path) -> None:
     missing_bin = tmp_path / "nonexistent-autolab-lean"
-    env = mint_mcp_envelope(SAMPLE_OPENTRONS_PY, secret_key="fallback-sec", token_epoch=5)
+    env = mint_mcp_envelope(
+        SAMPLE_OPENTRONS_PY,
+        secret_key="fallback-sec",
+        token_epoch=5,
+        lean_kernel_receipt=kernel_receipt(SAMPLE_OPENTRONS_PY),
+    )
 
     v_missing = verify_mcp_envelope(
         env,
@@ -246,7 +271,14 @@ def test_wire_compatibility_with_opentrons_executor() -> None:
 
     shared_secret = "lab-verify-to-stepbot-e2e-key"
     compiled_py = compile_file(REPO_ROOT / "examples" / "opentrons" / "dilution_series.yaml")
-    minted = mint_mcp_envelope(compiled_py, secret_key=shared_secret, token_epoch=1, nonce="lv-to-sb-1")
+    minted = mint_mcp_envelope(
+        compiled_py,
+        secret_key=shared_secret,
+        token_epoch=1,
+        nonce="lv-to-sb-1",
+        lean_kernel_receipt=kernel_receipt(compiled_py),
+    )
+    assert "lean_kernel_receipt_sha256" in minted.to_dict()
 
     executor = StepbotMcpExecutor(secret_key=shared_secret, current_deck_epoch=1, use_mock=True)
     receipt = executor.dispatch(compiled_py, minted.to_dict())
@@ -260,6 +292,19 @@ def test_cli_flag_mode_and_subprocess_invocation(tmp_path: Path) -> None:
     proto_json = tmp_path / "bench_proto.json"
     proto_json.write_text(json.dumps(SAMPLE_PROTOCOL_STEPS), encoding="utf-8")
     env_file = tmp_path / "flag_env.json"
+    kernel_receipt(SAMPLE_PROTOCOL_STEPS)  # skip (or fail) early when the Lean binary is absent
+    rehearsal_json = tmp_path / "rehearsal.json"
+    rehearsal_json.write_text(
+        json.dumps(
+            {
+                "pip_min": RECEIPT_PIP_MIN,
+                "pip_max": RECEIPT_PIP_MAX,
+                "wells": list(RECEIPT_WELLS),
+                "steps": [list(st) for st in RECEIPT_STEPS],
+            }
+        ),
+        encoding="utf-8",
+    )
 
     env_vars = {**os.environ, "PYTHONPATH": str(SRC_DIR), "LEAN_MCP_SECRET_KEY": "env-var-secret"}
     mint_proc = subprocess.run(
@@ -271,6 +316,8 @@ def test_cli_flag_mode_and_subprocess_invocation(tmp_path: Path) -> None:
             str(proto_json),
             "--mcp-epoch",
             "4",
+            "--mcp-rehearsal",
+            str(rehearsal_json),
             "--mcp-output",
             str(env_file),
         ],
@@ -356,6 +403,7 @@ def test_issue_24_ed25519_role_separation_and_compromised_verifier() -> None:
         minter_key_id="l4-minter-k1",
         token_epoch=1,
         nonce="ed-routine-01",
+        lean_kernel_receipt=kernel_receipt(SAMPLE_OPENTRONS_PY),
     )
     assert routine_env.auth_mode == AUTH_MODE_ED25519
     assert len(routine_env.minter_ed25519_sig) == 128
@@ -485,7 +533,9 @@ def test_issue_25_multiprocess_race_and_bounded_nonces(tmp_path: Path) -> None:
         state_path=state_file,
         max_consumed_nonces=5,
     )
-    env = init_gate.mint(SAMPLE_OPENTRONS_PY, nonce="race-nonce-001")
+    env = init_gate.mint(
+        SAMPLE_OPENTRONS_PY, nonce="race-nonce-001", lean_kernel_receipt=kernel_receipt(SAMPLE_OPENTRONS_PY)
+    )
     env_file.write_text(env.to_json(), encoding="utf-8")
 
     tasks = [(str(env_file), str(state_file), secret) for _ in range(8)]
@@ -506,8 +556,9 @@ def test_issue_25_multiprocess_race_and_bounded_nonces(tmp_path: Path) -> None:
         max_consumed_nonces=5,
     )
     assert bounded_gate.current_deck_epoch == 2
+    steps_receipt = kernel_receipt(SAMPLE_PROTOCOL_STEPS)
     for i in range(10):
-        e_i = bounded_gate.mint(SAMPLE_PROTOCOL_STEPS, nonce=f"bnonce-{i}")
+        e_i = bounded_gate.mint(SAMPLE_PROTOCOL_STEPS, nonce=f"bnonce-{i}", lean_kernel_receipt=steps_receipt)
         assert bounded_gate.verify(e_i, actual_protocol=SAMPLE_PROTOCOL_STEPS).passed is True
     assert len(bounded_gate.consumed_nonces) == 5
     persisted = json.loads(state_file.read_text(encoding="utf-8"))

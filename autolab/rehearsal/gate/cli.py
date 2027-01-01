@@ -11,8 +11,10 @@ from typing import Sequence
 
 from .lean_gate import verify_lean
 from .mcp_gate import (
+    LeanKernelReceipt,
     LeanMcpEnvelope,
     LeanMcpGate,
+    issue_lean_kernel_receipt,
     mint_mcp_envelope,
     verify_mcp_envelope,
 )
@@ -54,7 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--lean-static-only",
         action="store_true",
-        help="Run heuristic static Lean scan without invoking the Lean 4 compiler.",
+        help="Run only the static Lean scan; never reports PASS because the Lean kernel is not invoked.",
     )
     parser.add_argument(
         "--leanchecker",
@@ -101,7 +103,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--no-payload-binding",
         action="store_true",
-        help="Explicitly skip payload binding check during MCP verification (dry-run only).",
+        help="Deprecated: payload binding is mandatory, so verification without --protocol always fails.",
     )
     parser.add_argument(
         "--allow-insecure-dev-key",
@@ -110,8 +112,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--check-lean-kernel",
-        action="store_true",
-        help="Cross-check MCP invariants against compiled lab-verify-lean binary (fails closed if missing).",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Cross-check MCP invariants against the compiled Lean binary (default on; fails closed if missing).",
+    )
+    parser.add_argument(
+        "--mcp-rehearsal",
+        type=Path,
+        default=None,
+        help=(
+            "Rehearsal JSON ({pip_min, pip_max, wells, steps}) to run in the compiled Lean kernel at "
+            "--mcp-mint; without an accepted rehearsal the envelope has lean_proof_valid=false."
+        ),
     )
     parser.add_argument(
         "--lean-kernel-bin",
@@ -152,6 +164,26 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _issue_cli_receipt(mint_target: str, rehearsal_path: Path | None) -> LeanKernelReceipt | None:
+    """Run the `--mcp-rehearsal` spec through the compiled Lean kernel, bound to the minted protocol."""
+    if rehearsal_path is None:
+        return None
+    spec = json.loads(rehearsal_path.read_text(encoding="utf-8"))
+    if not isinstance(spec, dict):
+        raise ValueError("--mcp-rehearsal JSON root must be an object")
+    target = mint_target.strip()
+    is_sha = len(target) == 64 and all(c in "0123456789abcdefABCDEF" for c in target)
+    return issue_lean_kernel_receipt(
+        None if is_sha else mint_target,
+        protocol_sha256=target if is_sha else None,
+        pip_min=spec["pip_min"],
+        pip_max=spec["pip_max"],
+        wells=spec["wells"],
+        steps=[tuple(st) for st in spec["steps"]],
+        failed_hashes=spec.get("failed_hashes", ()),
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(list(sys.argv[1:] if argv is None else argv))
@@ -162,6 +194,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         sup_secret = _resolve_secret(args.mcp_supervisor_secret_key, "LEAN_MCP_SUPERVISOR_SECRET_KEY")
         allow_dev = bool(args.allow_insecure_dev_key)
         try:
+            receipt = _issue_cli_receipt(args.mcp_mint, args.mcp_rehearsal)
             if state_path is not None:
                 gate = LeanMcpGate(
                     secret_key=secret,
@@ -171,7 +204,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     state_path=state_path,
                     allow_insecure_dev_key=allow_dev,
                 )
-                env = gate.mint(args.mcp_mint, token_epoch=args.mcp_epoch)
+                env = gate.mint(args.mcp_mint, token_epoch=args.mcp_epoch, lean_kernel_receipt=receipt)
             else:
                 env = mint_mcp_envelope(
                     args.mcp_mint,
@@ -179,6 +212,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     supervisor_secret_key=sup_secret,
                     token_epoch=1 if args.mcp_epoch is None else args.mcp_epoch,
                     allow_insecure_dev_key=allow_dev,
+                    lean_kernel_receipt=receipt,
                 )
         except (OSError, PermissionError, TypeError, ValueError) as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
