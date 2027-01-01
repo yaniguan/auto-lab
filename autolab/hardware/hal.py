@@ -347,6 +347,7 @@ class PreExecutionSafetyGate:
         "tip_reagent_mask",
         "initial_total_nl",
         "state_uncertain",
+        "uncertain_well_ids",
     )
 
     def __init__(
@@ -453,22 +454,41 @@ class PreExecutionSafetyGate:
         self.initial_total_nl: int = sum(wvol)
         # Set when a dispatch failed without knowing whether the robot acted; blocks arming.
         self.state_uncertain: bool = False
+        # Wells touched by the command(s) whose outcome is unknown; `resync` must measure them.
+        self.uncertain_well_ids: set[str] = set()
+
+    def mark_state_uncertain(self, well_id: str | None) -> None:
+        """Record that a dispatch touching `well_id` may or may not have moved liquid or tips."""
+        self.state_uncertain = True
+        if well_id is not None:
+            self.uncertain_well_ids.add(well_id)
 
     def reset_deck_state(self) -> None:
+        """Restore the *planned* initial deck model.
+
+        This is not a measurement of the physical deck, so it never clears `state_uncertain`;
+        only `resync(...)` with measured volumes can do that.
+        """
         self._well_vol_nl[:] = self._init_vol_nl
         self._well_reagent_mask[:] = self._init_reagent_mask
         self._well_has_tip[:] = self._init_has_tip
         self.tip_mounted = False
         self.tip_vol_nl = 0
         self.tip_reagent_mask = 0
-        self.state_uncertain = False
 
     def resync(self, volumes_ul: Mapping[str, float], *, tip_mounted: bool = False) -> None:
         """Overwrite tracked state with operator-measured well volumes and tip status.
 
         Wells not listed keep their tracked volume. The tip barrel is declared empty; a
         still-mounted tip keeps its reagent mask so the wet-tip interlock stays conservative.
+        While the state is uncertain, every well touched by an unknown-outcome dispatch must be
+        measured, otherwise the resync is refused and the deck stays uncertain.
         """
+        missing = sorted(self.uncertain_well_ids - set(volumes_ul))
+        if self.state_uncertain and missing:
+            raise ValueError(
+                f"resync must include measured volumes for uncertain well(s): {', '.join(missing)}"
+            )
         updates: list[tuple[int, int]] = []
         for well_id, vol_ul in volumes_ul.items():
             w = self.resolve_well_idx(well_id)
@@ -485,6 +505,7 @@ class PreExecutionSafetyGate:
         if not self.tip_mounted:
             self.tip_reagent_mask = 0
         self.state_uncertain = False
+        self.uncertain_well_ids.clear()
 
     def _snapshot(self, well_idx: int, well_id: str | None) -> tuple[int, int, int, bool, bool, int, int]:
         """Capture the state `validate_and_commit_raw` may mutate for one command."""
@@ -1701,8 +1722,8 @@ class RobotHalController:
         if self._gate.state_uncertain:
             raise HardwareSafetyError(
                 "deck_state_uncertain",
-                "A failed dispatch may have moved liquid or tips; call gate.resync(...) or "
-                "gate.reset_deck_state() before arming",
+                "A failed dispatch may have moved liquid or tips; call gate.resync(...) with "
+                "measured volumes before arming (reset_deck_state() does not clear this)",
                 self._state,
             )
         stalled = self._watchdog.find_stalled_subsystem(self._clock_ns())
@@ -1837,7 +1858,7 @@ class RobotHalController:
             if snap is not None and err.executed is not True:
                 gate._restore(snap)
             if err.executed is None:
-                gate.state_uncertain = True
+                gate.mark_state_uncertain(well_label)
             self.trigger_safe_hold(f"transport_error:{err.code}")
             if err is exc:
                 raise

@@ -120,6 +120,14 @@ def test_value_error_transport_ends_in_safe_hold_and_recovers() -> None:
     assert orch.hal.state is HardwareState.SAFE_HOLD
 
     orch.hal._transport = SimHalTransport()
+    # Fail-closed (F10): the failed dispatch has an unknown outcome, so resetting the planned deck
+    # model alone must not re-arm; the operator has to resync the affected wells first.
+    gate = orch.hal.gate
+    assert gate.state_uncertain is True
+    with pytest.raises(HardwareSafetyError) as exc_info:
+        orch.reset_deck_and_recover()
+    assert exc_info.value.rule == "deck_state_uncertain"
+    gate.resync({w: gate.well_volume_ul(w) for w in gate.uncertain_well_ids})
     orch.reset_deck_and_recover()
     ok = orch.execute_cycle({}, well_slot_idx=0)
     assert ok["hal_commands_dispatched"] == 5

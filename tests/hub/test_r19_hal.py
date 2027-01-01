@@ -666,8 +666,15 @@ def test_unknown_dispatch_outcome_blocks_arm_until_resync() -> None:
     assert hal.arm() is HardwareState.ARMED
     hal.drop_tip("trash:A1")
 
-    gate.state_uncertain = True
+    # Fail-closed (F10): resetting the planned deck model is not a measurement, so it must not
+    # clear an uncertain state; only a resync that measures the affected wells does.
+    gate.mark_state_uncertain("reservoir:buffer")
     gate.reset_deck_state()
+    assert gate.state_uncertain is True
+    with pytest.raises(ValueError):
+        gate.resync({"plate:A1": 0.0})
+    assert gate.state_uncertain is True
+    gate.resync({"reservoir:buffer": 1950.0})
     assert gate.state_uncertain is False
 
 

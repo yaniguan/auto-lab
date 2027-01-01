@@ -154,7 +154,8 @@ class CompiledClosedLoopOrchestrator:
 
     def reset_deck_and_recover(self) -> None:
         """Reset deck state and recover cleanly after a SAFE_HOLD or E-STOP fault test."""
-        # Reset first: it also clears `state_uncertain`, which would otherwise block `arm()`.
+        # Resets the planned deck model only; an uncertain physical state still blocks `arm()`
+        # until `gate.resync(...)` is given measured volumes.
         self._hal.gate.reset_deck_state()
         if self._hal.state is HardwareState.ESTOP_LATCHED:
             tok = self._hal.request_estop_reset_challenge()
