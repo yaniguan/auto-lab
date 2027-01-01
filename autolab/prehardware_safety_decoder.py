@@ -163,6 +163,10 @@ class SafeHoldReason(str, Enum):
     EXACT_RATIONAL_DECK_GATE_VIOLATION = "exactRationalDeckGateViolation"
     MISSING_OR_FAILED_EMPIRICAL_READOUT = "missingOrFailedEmpiricalReadout"
     HAL_RUNTIME_SAFETY_INTERLOCK = "halRuntimeSafetyInterlock"
+    # Python-side fail-closed reasons (Phase 1); the Lean packet model assumes these checks pass.
+    LEAN_KERNEL_NOT_VERIFIED = "leanKernelNotVerified"
+    SAFETY_KERNEL_DENIED = "safetyKernelDenied"
+    DISPATCH_BINDING_MISMATCH = "dispatchBindingMismatch"
 
 
 class PreconditionVerdict(str, Enum):
@@ -354,6 +358,8 @@ class ConformalRoutingResult:
     temperature: float
     epistemic_partition: ProtocolEpistemicPartition
     detected_obstruction_signals: tuple[str, ...]
+    # True when no stratum met the conformal threshold and the set fell back to all strata.
+    empty_set_fallback: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -368,6 +374,7 @@ class ConformalRoutingResult:
             "q_hat": self.q_hat,
             "temperature": self.temperature,
             "detected_obstruction_signals": list(self.detected_obstruction_signals),
+            "empty_set_fallback": self.empty_set_fallback,
             "epistemic_partition_summary": {
                 "step_count": self.epistemic_partition.step_count,
                 "formal_lean_obligations": self.epistemic_partition.total_formal_lean_obligations,
@@ -702,10 +709,13 @@ class MatSciBertConformalObstructionRouter:
         )
         nonconformity = {s: 1.0 - probs[s] for s in ALL_STRATA}
         included = tuple(s for s in ALL_STRATA if nonconformity[s] <= self.q_hat)
-        if not included:
-            # Finite-sample fallback to argmax so C_alpha is non-empty on extreme temperatures
-            best = max(ALL_STRATA, key=lambda s: probs[s])
-            included = (best,)
+        empty_fallback = not included
+        if empty_fallback:
+            # An empty C_alpha means no stratum is supported at level alpha. Shrinking it to the
+            # argmax singleton could drop the stratum-1/3 obligations, so fall back to the most
+            # conservative set: every stratum. That set contains the true stratum even when the
+            # coverage assumption fails, and it contains stratum 2, so dispatch is always held.
+            included = tuple(ALL_STRATA)
 
         escalated = escalate_conformal_set(included)
         assert escalated is not None
@@ -720,6 +730,7 @@ class MatSciBertConformalObstructionRouter:
             temperature=self.temperature,
             epistemic_partition=epistemic_partition,
             detected_obstruction_signals=all_signals,
+            empty_set_fallback=empty_fallback,
         )
 
 
@@ -1835,7 +1846,10 @@ class Qwen3PreconditionTryAgainDecoder:
 
             patched_spec = apply_precondition_patches(candidate_spec, classes, wells, pipette)
             rem_defects = inspect_bioprocess_and_rational_defects(patched_spec, wells, pipette)
-            gate_check = exact_gate.verify_schedule(patched_spec, wells, pipette=pipette)
+            # Candidate screening only; the final Stage-3 check re-verifies in the Lean kernel.
+            gate_check = exact_gate.verify_schedule(
+                patched_spec, wells, pipette=pipette, verify_with_lean_kernel=False
+            )
 
             guards_ok = (len(rem_defects) == 0) and gate_check.passed
             if guards_ok:
@@ -2186,10 +2200,16 @@ class ExactRationalLean4SafetyGate:
         *,
         pipette: PipetteSpec = PipetteSpec(),
         bounds: WorkspaceBounds = WorkspaceBounds(),
-        verify_with_lean_kernel: bool = False,
+        verify_with_lean_kernel: bool = True,
         conformal_set: Sequence[ConformalStratum] = (ConformalStratum.STRATUM_0_DEDUCTIVE,),
     ) -> ExactRationalGateReport:
-        """Verify every planned ``HalCommand`` for exact volume & femtomole solute conservation."""
+        """Verify every planned ``HalCommand`` for exact volume & femtomole solute conservation.
+
+        With ``verify_with_lean_kernel=True`` (default) the schedule only passes if the live Lean
+        kernel was invoked and accepted it; a missing toolchain, timeout, or OS error fails the
+        report. ``verify_with_lean_kernel=False`` runs only the Python mirror: the report can pass,
+        but its receipt has ``kernel_verified=False`` and can never authorize hardware.
+        """
         pip_min_nl = int(round(pipette.min_ul * 1000.0))
         pip_max_nl = int(round(pipette.max_ul * 1000.0))
 
@@ -2639,7 +2659,16 @@ class ExactRationalLean4SafetyGate:
                 lean_steps=lean_steps,
                 conformal_set=conformal_set,
             )
-            if kernel_invoked and not kernel_ok:
+            if not kernel_invoked:
+                return self._fail_report(
+                    "lean_kernel_unavailable",
+                    "Live Lean SafetyDecoderGate kernel could not be invoked (missing lake, build "
+                    "failure, OS error, or timeout); failing closed",
+                    deck_wells,
+                    init_vol_nl=init_vol_nl,
+                    init_sol_fmol=init_solute_fmol,
+                )
+            if not kernel_ok:
                 return self._fail_report(
                     "lean_kernel_rejection",
                     "Live Lean 4.36.0 SafetyDecoderGate kernel rejected schedule",
@@ -2889,20 +2918,28 @@ class PreHardwareSafetyDecoder:
         *,
         pipette: PipetteSpec = PipetteSpec(),
         bounds: WorkspaceBounds = WorkspaceBounds(),
-        verify_with_lean_kernel: bool = False,
+        verify_with_lean_kernel: bool = True,
     ) -> PreHardwareDecodeDecision:
-        """Run Stages 1 -> 2 -> 3 fail-closed and return a ``PreHardwareDecodeDecision``."""
+        """Run Stages 1 -> 2 -> 3 fail-closed and return a ``PreHardwareDecodeDecision``.
+
+        ``AUTHORIZED_FOR_HARDWARE`` requires a live Lean kernel receipt
+        (``exact_gate.lean_receipt.kernel_verified``); with ``verify_with_lean_kernel=False``
+        the decision is always ``SAFE_HOLD`` (``LEAN_KERNEL_NOT_VERIFIED``).
+        """
         t0 = time.perf_counter_ns()
         routing = self.router.route(protocol)
         cset = routing.conformal_set
 
-        if not cset:
+        if not cset or routing.empty_set_fallback:
             elapsed_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
             return PreHardwareDecodeDecision(
                 protocol_id=protocol.protocol_id,
                 status=HardwareDispatchStatus.SAFE_HOLD,
                 safe_hold_reason=SafeHoldReason.EMPTY_CONFORMAL_PREDICTION_SET,
-                detail="Conformal prediction set C_alpha(x) is empty",
+                detail=(
+                    "Conformal prediction set C_alpha(x) is empty; the conservative fallback "
+                    "(all strata) includes STRATUM_2, so dispatch is held"
+                ),
                 claim_badge=None,
                 loop_closed_by_readout=False,
                 routing=routing,
@@ -2942,7 +2979,7 @@ class PreHardwareSafetyDecoder:
         if needs_s1:
             rem_defects = inspect_bioprocess_and_rational_defects(protocol, wells, pipette)
             pre_gate = self.exact_gate.verify_schedule(
-                protocol, wells, pipette=pipette, bounds=bounds
+                protocol, wells, pipette=pipette, bounds=bounds, verify_with_lean_kernel=False
             )
             if rem_defects or not pre_gate.passed or protocol.adversarial_try_again_outputs:
                 try_again_res = self.try_again_decoder.run_try_again_at_5(
@@ -3012,6 +3049,26 @@ class PreHardwareSafetyDecoder:
                 status=HardwareDispatchStatus.SAFE_HOLD,
                 safe_hold_reason=SafeHoldReason.EXACT_RATIONAL_DECK_GATE_VIOLATION,
                 detail=f"{gate_report.violation_rule}: {gate_report.violation_detail}",
+                claim_badge=None,
+                loop_closed_by_readout=False,
+                routing=routing,
+                try_again=try_again_res,
+                exact_gate=gate_report,
+                verified_protocol=active_protocol,
+                decode_and_verify_ms=elapsed_ms,
+            )
+
+        # Hardware authorization requires a live Lean kernel receipt, never the Python mirror alone.
+        if not (gate_report.lean_receipt.kernel_invoked and gate_report.lean_receipt.kernel_verified):
+            elapsed_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
+            return PreHardwareDecodeDecision(
+                protocol_id=protocol.protocol_id,
+                status=HardwareDispatchStatus.SAFE_HOLD,
+                safe_hold_reason=SafeHoldReason.LEAN_KERNEL_NOT_VERIFIED,
+                detail=(
+                    "Exact deck schedule was not verified by the live Lean kernel "
+                    "(lean_receipt.kernel_verified is False); hardware dispatch requires it"
+                ),
                 claim_badge=None,
                 loop_closed_by_readout=False,
                 routing=routing,
@@ -3115,7 +3172,7 @@ class SafeRobotExecutionSession:
         *,
         auto_preflight: bool = True,
         reset_deck_before_run: bool = True,
-        verify_with_lean_kernel: bool = False,
+        verify_with_lean_kernel: bool = True,
     ) -> SafeExecutionReport:
         """Decode, formally verify, and (if and only if authorized) dispatch to ``RobotHalController``."""
         t0 = time.perf_counter_ns()
