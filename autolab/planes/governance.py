@@ -523,7 +523,9 @@ class GovernancePlane:
         for chk in self.__checks:
             layer = chk.name
             try:
-                result = chk.check(pkt, pkt.protocol())
+                # Each checker gets its own packet and protocol copies, so a checker that
+                # mutates its inputs cannot influence later checkers or the minted envelope.
+                result = chk.check(ProposalPacket.from_dict(pkt.to_dict()), pkt.protocol())
             except Exception as exc:
                 return SafetyVerdict.deny(pid, sha, layer, (f"{layer}.checker_exception",),
                                           f"{type(exc).__name__}: {exc}", tuple(passed)), None

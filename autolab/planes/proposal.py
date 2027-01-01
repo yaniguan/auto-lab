@@ -41,9 +41,7 @@ import json
 import os
 from pathlib import Path
 import secrets
-import subprocess
 import sys
-import tempfile
 import time
 from typing import Any, Callable, Mapping, Sequence
 
@@ -240,18 +238,21 @@ def _denied_path(p):
 class SandboxViolation(PermissionError):
     pass
 
+class SandboxImportBlocked(ImportError):
+    pass
+
 def _audit(event, args):
     if event in EVENTS or event.startswith("os.exec") or event.startswith("os.spawn"):
         raise SandboxViolation(f"sandbox: {event} is not permitted")
     if event == "import" and args and isinstance(args[0], str) and _blocked_name(args[0]):
-        raise SandboxViolation(f"sandbox: import of {args[0]} is not permitted")
+        raise SandboxImportBlocked(f"sandbox: import of {args[0]} is not permitted")
     if event == "open" and args and _denied_path(args[0]):
         raise SandboxViolation(f"sandbox: open of {args[0]!r} is not permitted")
 
 class _Guard:
     def find_spec(self, name, path=None, target=None):
         if _blocked_name(name):
-            raise SandboxViolation(f"sandbox: import of {name} is not permitted")
+            raise SandboxImportBlocked(f"sandbox: import of {name} is not permitted")
         return None
 
 root = cfg["repo_root"]
@@ -353,6 +354,11 @@ class SandboxedProposerRunner:
         return cls(p.read_text(encoding="utf-8"), filename=str(p), **kwargs)
 
     def run(self, request: Mapping[str, Any] | None = None) -> SandboxRunResult:
+        # Imported here so this module stays importable inside the sandbox, where
+        # process-spawning modules are blocked.
+        import subprocess
+        import tempfile
+
         cfg = {
             "repo_root": str(_REPO_ROOT),
             "source": self._source,
