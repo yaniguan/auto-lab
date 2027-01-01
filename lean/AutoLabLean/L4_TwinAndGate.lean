@@ -148,9 +148,9 @@ def checkDeckStep (s : DeckState) (st : RehearsalStep) : Option RegimeViolation 
     match findWell wid s.wells with
     | some w =>
       firstViolation
-        [ (decide (0 < reps),
-            { repo := .labRehearsal, rule := "positive_mix_reps",
-              detail := "mix repetitions must be >= 1" }),
+        [ (decide (3 ≤ reps),
+            { repo := .labRehearsal, rule := "min_mix_reps",
+              detail := "mix repetitions must be >= 3 (homogeneity; same bound as the exact HAL twin)" }),
           (decide (s.pipMin ≤ v ∧ v ≤ s.pipMax),
             { repo := .labRehearsal, rule := "mix_barrel_volume_range",
               detail := "mix volume outside pipette [pipMin, pipMax] bounds" }),
