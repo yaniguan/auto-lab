@@ -44,8 +44,9 @@ def test_committed_15repo_audit_json_integrity_and_zero_personal_paths() -> None
     hub = recorded["hub_unified_lean_summary"]
     assert hub["file_count"] == base_audit["file_count"] == 18
     assert hub["guard_witness_count"] == base_audit["guard_count"] == 40
-    # 79 unattributed `theorem` lines + 2 `@[simp] theorem` helpers in Basic.lean = 81; +2 new modules = 83
-    assert hub["theorem_count"] == base_audit["theorem_count"] + 2 == 83
+    # 79 unattributed `theorem` lines + 2 `@[simp] theorem` helpers in Basic.lean = 81; +2 new modules = 83;
+    # +12 Phase 1 P2/P3 `REHEARSAL_CAP` theorems in L4_TwinAndGate.lean = 95
+    assert hub["theorem_count"] == base_audit["theorem_count"] + 2 == 95
     assert (
         hub["genuine_algebraic_or_inductive_theorems"]
         + hub["biconditional_spec_theorems"]
