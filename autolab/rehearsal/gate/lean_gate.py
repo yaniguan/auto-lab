@@ -12,6 +12,9 @@ from typing import Sequence
 
 from .verdict import VerifyVerdict
 
+# Reason reported by `verify_lean(static_only=True)` when every static check passed.
+STATIC_ONLY_REASON = "static_only_not_kernel_verified"
+
 ALLOWED_LEAN_AXIOMS: frozenset[str] = frozenset(
     {
         "propext",
@@ -301,7 +304,9 @@ def verify_lean(
 ) -> VerifyVerdict:
     """Compile Lean 4 candidate source, verify `#print axioms` against `{propext, Classical.choice, Quot.sound}`, and optionally run `leanchecker`.
 
-    Fails closed when `lean`/`lake` is missing unless `static_only=True` (or legacy `run_toolchain=False`) is explicitly passed.
+    Fails closed when `lean`/`lake` is missing. `static_only=True` (or legacy `run_toolchain=False`)
+    runs only the static checks and never returns `passed=True`: it reports
+    `reason == STATIC_ONLY_REASON` when those checks pass, because `.passed` means kernel-verified.
     """
     effective_static_only = bool(static_only) or (run_toolchain is False)
 
@@ -385,10 +390,12 @@ def verify_lean(
         )
 
     if effective_static_only:
+        # Static checks are a pre-filter, not a proof: `.passed` means kernel-verified, so a
+        # static-only run never passes.
         return VerifyVerdict(
-            passed=True,
-            layer=None,
-            reason="static_only",
+            passed=False,
+            layer="kernel_not_invoked",
+            reason=STATIC_ONLY_REASON,
             diagnostics=["static soundness checks passed; Lean kernel was not invoked"],
         )
 
@@ -434,7 +441,7 @@ def verify_lean(
             return VerifyVerdict(
                 passed=False,
                 layer="execution",
-                reason="Lean toolchain ('lake') not found on PATH; pass static_only=True for static-only checks",
+                reason="Lean toolchain ('lake') not found on PATH; the Lean kernel is required to pass",
                 diagnostics=["lake binary not found on PATH"],
             )
     else:
@@ -443,7 +450,7 @@ def verify_lean(
             return VerifyVerdict(
                 passed=False,
                 layer="execution",
-                reason=f"Lean 4 compiler ('{missing_tool}') not found on PATH; pass static_only=True for static-only checks",
+                reason=f"Lean 4 compiler ('{missing_tool}') not found on PATH; the Lean kernel is required to pass",
                 diagnostics=[f"{missing_tool} binary not found on PATH"],
             )
 
@@ -590,4 +597,4 @@ def verify_lean(
                     diagnostics=chk_err.splitlines(),
                 )
 
-    return VerifyVerdict(passed=True, layer=None, reason="match", diagnostics=[])
+    return VerifyVerdict(passed=True, layer=None, reason="match", diagnostics=[], kernel_verified=True)
