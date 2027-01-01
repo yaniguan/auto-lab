@@ -125,9 +125,24 @@ class Lab:
         }
         return ids
 
+    def record(self, handle, candidate_id, evidence=None):
+        """Record evidence for a candidate through the recorder of the handle's partition."""
+        if evidence is False:
+            return None
+        recorder = self.store.open_evidence_recorder(handle.partition, "recorder")
+        if evidence is None:
+            payload = evidence_payload()
+        elif isinstance(evidence, PromotionEvidence):
+            payload = evidence_payload(evidence)
+        else:
+            payload = evidence  # raw payload, possibly malformed
+        return recorder.record(candidate_id, payload)
+
     def promote(self, handle, candidate_id, evidence=None, signatures=None):
+        """Record evidence (unless evidence is False) and request promotion."""
+        self.record(handle, candidate_id, evidence)
         sigs = self.signatures(handle, candidate_id) if signatures is None else signatures
-        return handle.request_promotion(candidate_id, full_evidence() if evidence is None else evidence, sigs)
+        return handle.request_promotion(candidate_id, sigs)
 
 
 def make_gate(config: GateConfig | None = None, probe=None) -> PromotionGate:
@@ -154,4 +169,95 @@ def helpers():
     h.SCI_KEY, h.GOV_KEY = SCI_KEY, GOV_KEY
     h.A_IDENTITIES, h.B_IDENTITIES, h.A_SECRETS = A_IDENTITIES, B_IDENTITIES, A_SECRETS
     h.make_candidate, h.full_evidence, h.make_gate, h.Lab = make_candidate, full_evidence, make_gate, Lab
+    h.evidence_payload = evidence_payload
     return h
+
+
+# --- recorded evidence (written by an EvidenceRecorder, never by the requester) -------------
+
+CLEAN_TELEMETRY = {
+    "dispense_error_permille": 20,
+    "aspiration_clean": True,
+    "incubation_window_clean": True,
+    "seal_intact": True,
+    "positive_control_passed": True,
+    "blank_uncontaminated": True,
+    "detector_calibrated": True,
+    "precursor_overlap_permille": 10,
+    "spectral_residual_permille": 10,
+    "snr_tenths": 100,
+    "target_signal_present": True,
+    "positive_control_recovery_permille": 900,
+    "plate_z_prime_tenths": 65,
+    "positive_control_zscore_tenths": 50,
+}
+
+
+def _readout(modality: str, confirmed: bool) -> dict:
+    return {"modality": modality, "instrument_calibrated": True, "orthogonal_snr_tenths": 100,
+            "selectivity_clean": True, "target_confirmed": confirmed}
+
+
+def evidence_payload(ev: PromotionEvidence | None = None, **overrides) -> dict:
+    """Translate a PromotionEvidence scenario into the raw recorded form the recorder stores.
+
+    Attribution, hygiene, replication, confounder distances and the derivation verdict are
+    recomputed by the store from these raw inputs.
+    """
+    ev = full_evidence() if ev is None else ev
+    if overrides:
+        ev = replace(ev, **overrides)
+    a = ev.attribution
+    runs = []
+    reps = ev.replication.runs if ev.replication is not None else ()
+    for run in reps:
+        tel = dict(CLEAN_TELEMETRY)
+        readout = None
+        primary = "fluorescence"
+        if a is not None:
+            if a.outcome == "EXECUTION_ARTIFACT":
+                # An execution fault outside the three G3 numbers, so G1 fails alone.
+                tel["seal_intact"] = False
+            elif a.outcome == "AMBIGUOUS_CHARACTERIZATION":
+                tel["detector_calibrated"] = False
+            elif a.outcome == "CERTIFIED_NEGATIVE":
+                tel["target_signal_present"] = False
+            if a.outcome == "AMBIGUOUS_CHARACTERIZATION" and a.resolved_outcome in (
+                    "CERTIFIED_POSITIVE", "CERTIFIED_NEGATIVE"):
+                mods = [m for m in (ev.orthogonal.modalities if ev.orthogonal else ())
+                        if m != (ev.orthogonal.primary_modality if ev.orthogonal else None)]
+                modality = "LC-MS" if mods else "Raman"
+                if not mods and ev.orthogonal is not None:
+                    primary = "Raman"
+                readout = _readout(modality, a.resolved_outcome == "CERTIFIED_POSITIVE")
+        if ev.hygiene is not None:
+            tel["dispense_error_permille"] = max(tel["dispense_error_permille"], ev.hygiene.dispense_error_permille)                 if a is None or a.outcome != "EXECUTION_ARTIFACT" else tel["dispense_error_permille"]
+            tel["positive_control_recovery_permille"] = ev.hygiene.positive_control_recovery_permille
+            tel["plate_z_prime_tenths"] = ev.hygiene.z_prime_permille // 10
+        runs.append({"run_id": run.run_id, "deck_epoch": run.deck_epoch, "operator_ref": run.operator_ref,
+                     "primary_modality": primary, "telemetry": tel, "orthogonal_readout": readout})
+    body: dict = {"runs": runs}
+    if ev.statistics is not None:
+        s = ev.statistics
+        body["statistics"] = {"mode": s.mode, "effect_estimate": s.effect_estimate, "null_value": s.null_value,
+                              "calibration_scores": list(s.calibration_scores), "alpha_permille": s.alpha_permille,
+                              "bayes_factor_10": s.bayes_factor_10, "n_observations": s.n_observations}
+    if ev.confounders is not None:
+        f = ev.confounders
+        base = [float(i) for i in range(40)]
+        body["samples"] = {
+            "baseline": base,
+            "effect": [x + f.effect_sw2 for x in base],
+            "inert_null": [x + f.inert_null_sw2 for x in base],
+            "permutation_null": [x + f.permutation_null_sw2 for x in base],
+        }
+    if ev.causal_graph is not None:
+        g = ev.causal_graph
+        body["causal_graph"] = {"edges": [list(e) for e in g.edges], "cause": g.cause, "effect": g.effect}
+    if ev.derivation is not None:
+        d = ev.derivation
+        body["derivation"] = {"law": d.law, "predicted": 1.0, "simulated": 1.0 + d.residual,
+                              "calibrated_residual_band": d.calibrated_residual_band}
+        if not d.reproduced:
+            body["derivation"]["simulated"] = 1.0 + d.calibrated_residual_band + 1.0
+    return body

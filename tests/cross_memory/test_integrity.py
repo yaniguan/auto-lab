@@ -57,6 +57,7 @@ def test_t5_file_backed_round_trip_and_layout(tmp_path, helpers):
     lab = helpers.Lab(store)
     ids = lab.seed()
     assert lab.promote(lab.a, ids["a_cand"]).promoted
+    store.close()
     reopened = _file_store(tmp_path, helpers=helpers)
     assert all(ok for ok, _ in reopened.verify_integrity().values())
     again = reopened.open_partition(helpers.A, "agent-a")
@@ -122,6 +123,7 @@ def test_t5_plaintext_store_payload_tamper_is_detected(tmp_path, helpers):
     handle.write(Tier.EPISODIC, "transcript", {"yield": 0.42})
     _rewrite_line(_chain_file(tmp_path, helpers.A), 0, lambda o: o["payload"].update({"yield": 0.99}))
     with pytest.raises(IntegrityError):
+        store.close()
         PartitionedMemoryStore(tmp_path)
 
 

@@ -8,6 +8,7 @@ import pytest
 
 from autolab.cross_memory import CausalValidity, GLOBAL_SEMANTIC_PARTITION, PromotionState, Tier
 from autolab.cross_memory.errors import AccessDenied, ReceiptError
+from autolab.cross_memory.evidence import EvidenceFormatError
 from autolab.cross_memory.gate import (
     CLAUSES,
     AttributionEvidence,
@@ -96,7 +97,9 @@ def _break(clause: str, lab, helpers, ids):
         ev = replace(ev, attribution=AttributionEvidence("AMBIGUOUS_CHARACTERIZATION", "CERTIFIED_POSITIVE"),
                      orthogonal=OrthogonalEvidence("fluorescence", ("fluorescence",)))
     elif clause == "G3":
-        ev = replace(ev, hygiene=HygieneEvidence(51, 900, 650))
+        # Positive-control recovery is a G3 threshold that attribution does not consult,
+        # so G3 fails alone.
+        ev = replace(ev, hygiene=HygieneEvidence(20, 700, 650))
     elif clause == "G4":
         cid = lab.a.stage_candidate(helpers.make_candidate(helpers.A_IDENTITIES, causal_chain=""))
     elif clause == "G5":
@@ -126,8 +129,15 @@ def test_t3_any_single_failing_clause_blocks_promotion(lab, helpers, clause):
     cid, ev, sigs = _break(clause, lab, helpers, ids)
     out = lab.promote(lab.a, cid, evidence=ev, signatures=sigs)
     assert out.verdict in ("HOLD_IN_TIER2", "REJECT")
-    assert out.evaluation.first_violated_clause == clause
-    assert [c.clause for c in out.evaluation.clauses if not c.passed] == [clause]
+    assert out.evaluation.first_violated_clause == ("G1" if clause == "G3" else clause)
+    failed = [c.clause for c in out.evaluation.clauses if not c.passed]
+    if clause == "G3":
+        # Attribution is recomputed from the same telemetry, and every G3 threshold is part of
+        # execution_clean, so a G3 failure is always also an execution artifact under G1.
+        assert failed == ["G1", "G3"]
+        assert out.evaluation.clause("G1").reason == "execution artifact"
+    else:
+        assert failed == [clause]
     assert not out.promoted
     assert _semantic_count(lab.store) == 0 and lab.b.semantic() == []
 
@@ -174,13 +184,22 @@ def test_t3_confounded_candidates_are_tagged_and_never_promoted(lab, helpers):
 
 def test_t3_missing_evidence_denies(lab, helpers):
     ids = lab.seed()
-    for evidence in (PromotionEvidence(), None, "not evidence", {"attribution": "CERTIFIED_POSITIVE"}):
-        out = lab.a.request_promotion(ids["a_cand"], evidence, lab.signatures(lab.a, ids["a_cand"]))
+    # Nothing recorded: denied.
+    out = lab.promote(lab.a, ids["a_cand"], evidence=False)
+    assert out.verdict == "HOLD_IN_TIER2"
+    assert out.evaluation.first_violated_clause == "G1"
+    missing = {c.clause for c in out.evaluation.clauses if c.reason == "missing evidence"}
+    assert {"G1", "G2", "G3", "G5", "G6", "G7", "G10"} <= missing
+    # Malformed recordings are refused by the recorder, so the candidate still has no evidence.
+    for evidence in (PromotionEvidence(), "not evidence", {"attribution": "CERTIFIED_POSITIVE"}):
+        with pytest.raises(EvidenceFormatError):
+            lab.record(lab.a, ids["a_cand"], evidence)
+        out = lab.promote(lab.a, ids["a_cand"], evidence=False)
         assert out.verdict == "HOLD_IN_TIER2"
         assert out.evaluation.first_violated_clause == "G1"
         missing = {c.clause for c in out.evaluation.clauses if c.reason == "missing evidence"}
         assert {"G1", "G2", "G3", "G5", "G6", "G7", "G10"} <= missing
-    out = lab.a.request_promotion(ids["a_cand"], helpers.full_evidence(), ())
+    out = lab.promote(lab.a, ids["a_cand"], signatures=())
     assert out.evaluation.first_violated_clause == "G11"
     assert _semantic_count(lab.store) == 0
 
@@ -199,6 +218,11 @@ def test_t3_undersized_conformal_calibration_abstains(lab, helpers):
 def test_t3_bayes_factor_mode(lab, helpers, bf, n, ok):
     ids = lab.seed()
     stats = StatisticalEvidence("BAYES_FACTOR", effect_estimate=0.3, bayes_factor_10=bf, n_observations=n)
+    if isinstance(bf, float) and bf != bf:
+        with pytest.raises(EvidenceFormatError):  # NaN cannot be recorded at all
+            lab.promote(lab.a, ids["a_cand"], evidence=helpers.full_evidence(statistics=stats))
+        assert _semantic_count(lab.store) == 0
+        return
     out = lab.promote(lab.a, ids["a_cand"], evidence=helpers.full_evidence(statistics=stats))
     assert out.evaluation.clause("G6").passed is ok
 
@@ -267,11 +291,11 @@ def test_t3_confounded_tag_cannot_be_committed_even_with_a_receipt(lab):
 def test_t3_only_owner_can_promote_its_candidate(lab, helpers):
     ids = lab.seed()
     with pytest.raises(AccessDenied):
-        lab.b.request_promotion(ids["a_cand"], helpers.full_evidence(), ())
+        lab.b.request_promotion(ids["a_cand"], ())
     with pytest.raises(AccessDenied):
         lab.b.prepare_promotion(ids["a_cand"])
     with pytest.raises(AccessDenied):  # an own Tier 1 record is not a staged candidate
-        lab.a.request_promotion(lab.a.write(Tier.EPISODIC, "transcript", {"x": 1}), helpers.full_evidence(), ())
+        lab.a.request_promotion(lab.a.write(Tier.EPISODIC, "transcript", {"x": 1}), ())
 
 
 def test_t3_signoff_requires_two_distinct_valid_roles(lab, helpers):
@@ -322,11 +346,11 @@ def test_t3_gate_hash_is_deterministic_and_covers_the_evaluation(lab, helpers):
     ids = lab.seed()
     sigs = lab.signatures(lab.a, ids["a_cand"])
     ev = helpers.full_evidence(derivation=None)
-    e1 = lab.a.request_promotion(ids["a_cand"], ev, sigs).evaluation
-    e2 = lab.a.request_promotion(ids["a_cand"], ev, sigs).evaluation
+    e1 = lab.promote(lab.a, ids["a_cand"], evidence=ev, signatures=sigs).evaluation
+    e2 = lab.promote(lab.a, ids["a_cand"], evidence=ev, signatures=sigs).evaluation
     assert e1.gate_hash == e2.gate_hash
-    e3 = lab.a.request_promotion(ids["a_cand"], helpers.full_evidence(derivation=None, hygiene=HygieneEvidence(
-        30, 900, 650)), sigs).evaluation
+    e3 = lab.promote(lab.a, ids["a_cand"], evidence=helpers.full_evidence(derivation=None, hygiene=HygieneEvidence(
+        30, 900, 650)), signatures=sigs).evaluation
     assert e3.gate_hash != e1.gate_hash
 
 
