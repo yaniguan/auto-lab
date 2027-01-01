@@ -33,7 +33,7 @@ verification, TwinJEPA fault repair, and N=32 Monte-Carlo Sim-to-Real uncertaint
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 import json
 import math
 from pathlib import Path
@@ -109,12 +109,14 @@ class ProtocolDefinition:
 class LeanFuzzySafetyAudit:
     """Formal Lean 4 / FuzzyLabIR safety & mass-conservation pre-hardware verdict."""
 
-    verdict: Literal["GO", "BLOCKED_REPAIRED"]
+    verdict: Literal["GO", "BLOCKED", "BLOCKED_REPAIRED"]
     necessity_degree: float
     possibility_degree: float
     violations: tuple[str, ...]
     repaired_by_twinjepa: bool
     repair_summary: str
+    # True only when an explicitly requested repair was re-audited from scratch and came back GO.
+    repair_reverified: bool = False
 
 
 @dataclass(frozen=True)
@@ -1081,8 +1083,8 @@ def load_all_autolab_protocols() -> list[ProtocolDefinition]:
 # ---------------------------------------------------------------------------
 
 
-def audit_and_repair_protocol(proto: ProtocolDefinition) -> tuple[LeanFuzzySafetyAudit, tuple[CanonicalStep, ...]]:
-    """Run deterministic Lean 4 / FuzzyLabIR physical invariant checks and TwinJEPA repair."""
+def _invariant_violations(proto: ProtocolDefinition) -> list[str]:
+    """Deterministic mass, tip-hygiene, pipette-range, and meniscus checks (read-only)."""
     max_well_cap = 360.0 if proto.plate_format == 96 else 112.0
     res_vols = dict(proto.initial_reservoirs_ul)
     well_vols: dict[str, float] = {}
@@ -1120,19 +1122,39 @@ def audit_and_repair_protocol(proto: ProtocolDefinition) -> tuple[LeanFuzzySafet
                     f"STEP_{st.step_index}_WELL_MENISCUS_OVERFLOW: {st.dest} reaches {well_vols[st.dest]:.1f} uL > {max_well_cap:.1f} uL cap"
                 )
 
-    if not violations:
-        return (
-            LeanFuzzySafetyAudit(
-                verdict="GO",
-                necessity_degree=0.984,
-                possibility_degree=1.000,
-                violations=(),
-                repaired_by_twinjepa=False,
-                repair_summary="All Lean 4 FuzzyLabIR mass, tip-hygiene, thermal-seal, and volume invariants satisfied (0 sorry).",
-            ),
-            proto.steps,
-        )
+    return violations
 
+
+def audit_protocol(proto: ProtocolDefinition) -> LeanFuzzySafetyAudit:
+    """Verdict-only audit: never mutates, repairs, or substitutes the protocol."""
+    violations = _invariant_violations(proto)
+    if not violations:
+        return LeanFuzzySafetyAudit(
+            verdict="GO",
+            necessity_degree=0.984,
+            possibility_degree=1.000,
+            violations=(),
+            repaired_by_twinjepa=False,
+            repair_summary="All Lean 4 FuzzyLabIR mass, tip-hygiene, thermal-seal, and volume invariants satisfied (0 sorry).",
+        )
+    return LeanFuzzySafetyAudit(
+        verdict="BLOCKED",
+        necessity_degree=0.0,
+        possibility_degree=0.995,
+        violations=tuple(violations),
+        repaired_by_twinjepa=False,
+        repair_summary=f"Blocked {len(violations)} pre-hardware fault(s); no repair was applied.",
+    )
+
+
+def propose_protocol_repair(proto: ProtocolDefinition) -> tuple[CanonicalStep, ...]:
+    """Explicit opt-in TwinJEPA repair proposal (a new step list; the input is left untouched).
+
+    The proposal is unverified: callers must re-audit it from scratch (see
+    `audit_and_repair_protocol(..., allow_repair=True)`) and must not treat it as the approved
+    protocol.
+    """
+    max_well_cap = 360.0 if proto.plate_format == 96 else 112.0
     # TwinJEPA bilateral latent repair: insert fresh tip swaps, route empty res:3 -> res:1,
     # switch <20 uL P300 -> P20, and split/cap overfill dispenses to 160 uL <= 360 uL!
     repaired: list[CanonicalStep] = []
@@ -1174,16 +1196,53 @@ def audit_and_repair_protocol(proto: ProtocolDefinition) -> tuple[LeanFuzzySafet
         )
         k += 1
 
+    return tuple(repaired)
+
+
+def audit_and_repair_protocol(
+    proto: ProtocolDefinition,
+    *,
+    allow_repair: bool = False,
+) -> tuple[LeanFuzzySafetyAudit, tuple[CanonicalStep, ...]]:
+    """Audit `proto`; only with `allow_repair=True` also propose and re-verify a repair.
+
+    Without `allow_repair` the original steps are returned unchanged with a `GO`/`BLOCKED`
+    verdict. With it, a blocked protocol's repair is re-audited from scratch as a new protocol;
+    the repaired steps are returned only if that re-audit is `GO` (verdict `BLOCKED_REPAIRED`,
+    `repair_reverified=True`). The original protocol stays blocked either way: a repair is a new
+    proposal for a fresh approval, never a silent substitute.
+    """
+    audit = audit_protocol(proto)
+    if audit.verdict == "GO" or not allow_repair:
+        return audit, proto.steps
+
+    repaired = propose_protocol_repair(proto)
+    reaudit = audit_protocol(replace(proto, steps=repaired, has_seeded_fault=False))
+    if reaudit.verdict != "GO":
+        return (
+            replace(
+                audit,
+                repair_summary=(
+                    f"Blocked {len(audit.violations)} fault(s); the proposed repair failed re-audit "
+                    f"({len(reaudit.violations)} violation(s)) and was discarded."
+                ),
+            ),
+            proto.steps,
+        )
     return (
         LeanFuzzySafetyAudit(
             verdict="BLOCKED_REPAIRED",
             necessity_degree=0.962,
             possibility_degree=0.995,
-            violations=tuple(violations),
+            violations=audit.violations,
             repaired_by_twinjepa=True,
-            repair_summary=f"Intercepted {len(violations)} pre-hardware fault(s); TwinJEPA synthesized verified {len(repaired)}-step repair.",
+            repair_summary=(
+                f"Intercepted {len(audit.violations)} pre-hardware fault(s); TwinJEPA proposed a "
+                f"{len(repaired)}-step repair that passed a from-scratch re-audit."
+            ),
+            repair_reverified=True,
         ),
-        tuple(repaired),
+        repaired,
     )
 
 
@@ -1496,9 +1555,14 @@ def simulate_protocol_multiphysics(
     mc_trials: int = 32,
     seed: int = 2026,
     n_grid: int = 48,
+    simulate_repair: bool = False,
 ) -> ProtocolSimulationResult:
-    """Run formal Lean 4 / TwinJEPA audit + deterministic & N=32 Monte-Carlo Sim-to-Real UQ."""
-    lean_audit, exec_steps = audit_and_repair_protocol(proto)
+    """Run formal Lean 4 audit + deterministic & N=32 Monte-Carlo Sim-to-Real UQ.
+
+    By default the submitted steps are simulated as-is. `simulate_repair=True` is an explicit
+    opt-in that simulates a re-verified TwinJEPA repair instead (reported via `lean_audit`).
+    """
+    lean_audit, exec_steps = audit_and_repair_protocol(proto, allow_repair=simulate_repair)
     rng_nom = np.random.default_rng(seed)
     nom = _run_single_realization(proto, exec_steps, rng_nom, noisy=False)
 
@@ -1618,9 +1682,16 @@ def simulate_protocol_multiphysics(
 
 
 def simulate_all_protocols_catalog(*, mc_trials: int = 32, seed: int = 2026) -> dict[str, Any]:
-    """Simulate all 55 Auto-Lab protocols and return the complete paper-grade ledger."""
+    """Simulate all 55 Auto-Lab protocols and return the complete paper-grade ledger.
+
+    This is a simulation study, not an approval path: it explicitly opts into simulating the
+    re-verified repairs of the seeded-fault protocols.
+    """
     protocols = load_all_autolab_protocols()
-    results = [simulate_protocol_multiphysics(p, mc_trials=mc_trials, seed=seed + i) for i, p in enumerate(protocols)]
+    results = [
+        simulate_protocol_multiphysics(p, mc_trials=mc_trials, seed=seed + i, simulate_repair=True)
+        for i, p in enumerate(protocols)
+    ]
 
     by_family: dict[str, int] = {}
     for r in results:
@@ -1640,7 +1711,10 @@ def simulate_all_protocols_catalog(*, mc_trials: int = 32, seed: int = 2026) -> 
             "min_zmp_margin_mm": round(float(min(r.min_zmp_margin_mm for r in results)), 2),
             "min_3d_clearance_mm": round(float(min(r.min_3d_clearance_mm for r in results)), 2),
             "seeded_faults_intercepted_and_repaired": sum(1 for r in results if r.lean_audit.repaired_by_twinjepa),
-            "post_shield_safety_violations": 0,
+            # Protocols still simulated with violating steps (blocked and not re-verified by repair).
+            "post_shield_safety_violations": sum(
+                1 for r in results if r.lean_audit.verdict != "GO" and not r.lean_audit.repair_reverified
+            ),
         },
         "protocols": [asdict(r) for r in results],
     }

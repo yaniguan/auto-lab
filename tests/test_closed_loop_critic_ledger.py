@@ -9,6 +9,7 @@ from urllib.request import Request, urlopen
 
 import pytest
 
+from autolab.protocol.fuzzy_lean_ir import find_fuzzy_lean_binary
 from autolab.world_model.critic import (
     CriticThresholds,
     evaluate_protocol_critic,
@@ -169,10 +170,17 @@ def test_critic_rejects_unsafe_protocol_and_loop_repairs_to_approve(tmp_path: Pa
     assert len(first_report.violations) >= 3
     assert len(first_report.bottlenecks) >= 1
     assert len(first_report.suggested_patches) >= 4
-    # Formal backend must honestly report Lean 4 binary availability
-    assert first_report.formal_verification["formal_backend"] in ("lean", "python_fuzzy_ir")
+    # Formal backend must honestly report whether the live Lean binary produced the verdict;
+    # the Python FuzzyLabIR mirror is never reported as a formal backend (F5).
+    lean_live = find_fuzzy_lean_binary() is not None
+    assert first_report.formal_verification["formal_backend"] == ("lean" if lean_live else "none")
 
     loop_res = run_critic_loop(draft, max_iters=5, ledger=ledger)
+    if not lean_live:
+        # Fail-closed: without the live Lean kernel nothing is approved for the wet lab.
+        assert not loop_res.approved
+        assert loop_res.final_decision != "approve_for_wetlab"
+        return
     assert loop_res.approved
     assert loop_res.final_decision == "approve_for_wetlab"
     assert loop_res.iterations >= 2
