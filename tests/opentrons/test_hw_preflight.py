@@ -248,8 +248,14 @@ def test_preflight_blocks_uncalibrated_deck_wrong_pipette_bad_tiplength_and_mode
 def test_mcp_executor_with_strict_preflight_commits_only_when_calibrated() -> None:
     secret = "ot2-hil-strict-preflight-secret"
     spec = parse_and_validate(OT2_ASSAY_DICT)
+    from tests._lean_receipts import receipt_factory
+
     bundle = compile_with_mcp_envelope(
-        OT2_ASSAY_DICT, deck_epoch=1, secret_key=secret, nonce="ot2-pf-1"
+        OT2_ASSAY_DICT,
+        deck_epoch=1,
+        secret_key=secret,
+        nonce="ot2-pf-1",
+        lean_kernel_receipt_factory=receipt_factory,
     )
 
     # Uncalibrated deck blocks BEFORE consuming nonce or advancing deck_epoch!
@@ -264,7 +270,7 @@ def test_mcp_executor_with_strict_preflight_commits_only_when_calibrated() -> No
             hardware_adapter=bad_adapter,
         )
         with pytest.raises(McpSecurityViolation) as exc_block:
-            executor.dispatch(bundle.python_code, bundle.envelope)
+            executor.dispatch(bundle.python_code, bundle.envelope, lean_kernel_receipt=bundle.lean_kernel_receipt)
         assert exc_block.value.rule == "mcp_deck_uncalibrated"
         assert executor.current_deck_epoch == 1
         assert "ot2-pf-1" not in executor.consumed_nonces
@@ -279,7 +285,7 @@ def test_mcp_executor_with_strict_preflight_commits_only_when_calibrated() -> No
             use_mock=True,
             hardware_adapter=ok_adapter,
         )
-        receipt = executor.dispatch(bundle.python_code, bundle.envelope)
+        receipt = executor.dispatch(bundle.python_code, bundle.envelope, lean_kernel_receipt=bundle.lean_kernel_receipt)
         assert receipt["ok"] is True
         assert receipt["run_status"] == "succeeded"
         assert executor.current_deck_epoch == 2

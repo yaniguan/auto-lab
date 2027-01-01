@@ -306,12 +306,13 @@ def test_gate_opentrons_and_attrib_integration() -> None:
     plate_yaml = REPO_ROOT / "examples" / "opentrons" / "plate_fill.yaml"
     bundle = compile_with_mcp_envelope(plate_yaml, secret_key="cross-repo-test-key", deck_epoch=1)
 
-    # Direction A: the stepbot compiler sets lean_proof_valid from a static check only, with no
-    # live Lean kernel receipt, so lab-verify's gate now denies it (fail-closed, Phase 1 / G2).
+    # Direction A: without a live Lean kernel receipt the stepbot compiler no longer claims a
+    # proof (Phase 1: a static check is not a proof), so lab-verify's gate denies it.
+    assert bundle.envelope["lean_proof_valid"] is False
     gate_a = LeanMcpGate(secret_key="cross-repo-test-key", initial_deck_epoch=1, check_lean_kernel=False)
     verdict_a = gate_a.verify(bundle.envelope, actual_protocol=bundle.python_code, mutates_deck_state=True)
     assert verdict_a.passed is False
-    assert verdict_a.layer == "mcp_lean_kernel_receipt"
+    assert verdict_a.layer in {"mcp_lean_kernel_receipt", "mcp_proof_or_cosigned_exception"}
     assert gate_a.current_deck_epoch == 1
 
     # Direction B: lab-verify-minted envelope (with a live Lean kernel receipt) dispatched in stepbot.

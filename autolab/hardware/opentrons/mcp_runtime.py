@@ -60,7 +60,10 @@ _REQUIRED_ENVELOPE_KEYS = frozenset(
 )
 
 # Optional keys a `lean-mcp/v1` envelope may carry (covered by the HMAC like every other key).
-_OPTIONAL_ENVELOPE_KEYS = frozenset({"lean_kernel_receipt_sha256"})
+_OPTIONAL_ENVELOPE_KEYS = frozenset(
+    {"lean_kernel_receipt_sha256", "supervisor_key_id", "supervisor_ed25519_sig"}
+)
+_HEX128_RE = re.compile(r"^[0-9a-fA-F]{128}$")
 
 _ALLOWED_STATE_KEYS = frozenset(
     {
@@ -80,6 +83,8 @@ class CompiledMcpBundle:
     protocol_sha256: str
     envelope: dict[str, object]
     manifest: dict[str, Any] = field(default_factory=dict)
+    # The live Lean kernel receipt behind `lean_proof_valid` (None when no proof was minted).
+    lean_kernel_receipt: Any | None = None
 
 
 @dataclass(frozen=True)
@@ -411,8 +416,22 @@ def compile_with_mcp_envelope(
     human_supervisor_id: str = "",
     nonce: str | None = None,
     tool_name: str = DEFAULT_MCP_TOOL_NAME,
+    lean_kernel_receipt: Any | None = None,
+    lean_kernel_receipt_factory: Callable[[str], Any] | None = None,
+    supervisor_private_key: Any | None = None,
+    supervisor_key_id: str = "",
 ) -> CompiledMcpBundle:
-    """Compile a YAML/JSON protocol and mint a wire-compatible `lean-mcp/v1` envelope."""
+    """Compile a YAML/JSON protocol and mint a wire-compatible `lean-mcp/v1` envelope.
+
+    Fail-closed: `lean_proof_valid` is True only when the static check passes AND an authentic,
+    kernel-verified `LeanKernelReceipt` (from `issue_lean_kernel_receipt`) is bound to the
+    compiled script hash. Pass the receipt directly, or a factory that is called with the
+    protocol SHA-256 once it is known. A static check alone never sets `lean_proof_valid`.
+
+    `human_supervisor_signed` is a declaration only. It authorizes nothing at dispatch unless
+    the envelope also carries an Ed25519 cosignature (made here with `supervisor_private_key`)
+    that verifies under a key the executor trusts.
+    """
     if isinstance(deck_epoch, bool) or deck_epoch < 0:
         raise ValueError("deck_epoch must be a non-negative integer")
     if not secret_key:
@@ -425,12 +444,19 @@ def compile_with_mcp_envelope(
     python_code = render_protocol(spec)
     manifest = build_protocol_manifest(spec, python_code)
     static_check = check_protocol_source(python_code, use_mock=True)
-    lean_proof_valid = bool(static_check.ok)
 
     protocol_sha256 = compute_protocol_sha256(python_code)
     resolved_nonce = secrets.token_hex(16) if nonce is None else nonce
     if not resolved_nonce.strip():
         raise ValueError("nonce must be a non-empty string")
+
+    from autolab.rehearsal.gate.mcp_gate import receipt_is_authentic
+
+    receipt = lean_kernel_receipt
+    if receipt is None and lean_kernel_receipt_factory is not None:
+        receipt = lean_kernel_receipt_factory(protocol_sha256)
+    receipt_ok = receipt_is_authentic(receipt, protocol_sha256)
+    lean_proof_valid = bool(static_check.ok) and receipt_ok
 
     envelope: dict[str, object] = {
         "schema_version": LEAN_MCP_SCHEMA_VERSION,
@@ -444,6 +470,21 @@ def compile_with_mcp_envelope(
         "human_supervisor_id": human_supervisor_id,
         "envelope_bounds": _extract_envelope_bounds(spec),
     }
+    if lean_proof_valid:
+        envelope["lean_kernel_receipt_sha256"] = receipt.digest()
+    if supervisor_private_key is not None:
+        from autolab.rehearsal.gate.mcp_gate import sign_supervisor_cosignature
+
+        if not supervisor_key_id.strip():
+            raise ValueError("supervisor_key_id is required when signing with supervisor_private_key")
+        envelope["supervisor_key_id"] = supervisor_key_id
+        envelope["supervisor_ed25519_sig"] = sign_supervisor_cosignature(
+            supervisor_private_key,
+            nonce=resolved_nonce,
+            token_epoch=deck_epoch,
+            protocol_sha256=protocol_sha256,
+            envelope_bounds=envelope["envelope_bounds"],  # type: ignore[arg-type]
+        )
     envelope["hmac_sha256"] = compute_envelope_hmac(envelope, secret_key)
 
     return CompiledMcpBundle(
@@ -451,6 +492,7 @@ def compile_with_mcp_envelope(
         protocol_sha256=protocol_sha256,
         envelope=envelope,
         manifest=manifest,
+        lean_kernel_receipt=receipt if lean_proof_valid else None,
     )
 
 
@@ -468,6 +510,7 @@ class StepbotMcpExecutor:
         hardware_adapter: HardwareRunAdapter | None = None,
         deck_tainted: bool = False,
         taint_reason: str | None = None,
+        supervisor_public_keys: Mapping[str, Any] | None = None,
     ) -> None:
         if not secret_key:
             raise ValueError("secret_key must be a non-empty string")
@@ -489,6 +532,9 @@ class StepbotMcpExecutor:
         self.deck_tainted: bool = bool(deck_tainted)
         self.taint_reason: str | None = taint_reason
         self.last_check_result: CheckResult | None = None
+        # Trusted human-supervisor Ed25519 verifying keys by key id. Empty = no frontier
+        # exception can be authorized, whatever the envelope declares.
+        self.supervisor_public_keys: dict[str, Any] = dict(supervisor_public_keys or {})
 
     @property
     def consumed_nonces(self) -> tuple[str, ...]:
@@ -517,8 +563,19 @@ class StepbotMcpExecutor:
         *,
         simulate: bool = True,
         on_pre_play_commit: Callable[[], None] | None = None,
+        lean_kernel_receipt: Any | None = None,
     ) -> dict[str, object]:
-        """Verify all `lean-mcp/v1` invariants, enforce `envelope_bounds`, and execute."""
+        """Verify all `lean-mcp/v1` invariants, enforce `envelope_bounds`, and execute.
+
+        Fail-closed proof rules:
+        - `lean_proof_valid=True` counts only with a `lean_kernel_receipt_sha256` in the
+          HMAC-covered envelope. Physical hardware dispatch additionally needs the receipt
+          object itself (`lean_kernel_receipt`), which must be authentic, kernel-verified,
+          bound to this script, and match the envelope digest.
+        - A frontier exception is authorized only by an Ed25519 supervisor cosignature that
+          verifies under `supervisor_public_keys`; the `human_supervisor_signed` flag alone
+          is a self-declaration and authorizes nothing.
+        """
         if self.deck_tainted:
             detail = f" ({self.taint_reason})" if self.taint_reason else ""
             raise McpSecurityViolation(
@@ -618,10 +675,70 @@ class StepbotMcpExecutor:
                 f"Replay detected: capability nonce {nonce!r} has already been consumed",
             )
 
-        # 5. Formal proof certificate OR human-supervisor co-signed frontier override
-        authorized = (lean_proof_valid and not is_frontier_exception) or (
-            is_frontier_exception and human_supervisor_signed
-        )
+        # 5. Formal proof certificate OR human-supervisor co-signed frontier override.
+        receipt_digest = envelope.get("lean_kernel_receipt_sha256", "")
+        if not isinstance(receipt_digest, str) or (
+            receipt_digest and not _HEX64_RE.match(receipt_digest)
+        ):
+            raise McpSecurityViolation(
+                "mcp_schema", "lean_kernel_receipt_sha256 must be a 64-character hex string"
+            )
+        sup_key_id = envelope.get("supervisor_key_id", "")
+        sup_sig = envelope.get("supervisor_ed25519_sig", "")
+        if not isinstance(sup_key_id, str):
+            raise McpSecurityViolation("mcp_schema", "supervisor_key_id must be a string")
+        if not isinstance(sup_sig, str) or (sup_sig and not _HEX128_RE.match(sup_sig)):
+            raise McpSecurityViolation(
+                "mcp_schema", "supervisor_ed25519_sig must be a 128-character hex string"
+            )
+
+        proof_ok = False
+        if lean_proof_valid and not is_frontier_exception:
+            if not receipt_digest:
+                raise McpSecurityViolation(
+                    "mcp_lean_kernel_receipt",
+                    "lean_proof_valid=True without a lean_kernel_receipt_sha256; a static "
+                    "check is not a Lean kernel proof",
+                )
+            if self.hardware_adapter is not None or lean_kernel_receipt is not None:
+                from autolab.rehearsal.gate.mcp_gate import receipt_is_authentic
+
+                if not receipt_is_authentic(lean_kernel_receipt, protocol_sha256) or (
+                    lean_kernel_receipt.digest().lower() != receipt_digest.lower()
+                ):
+                    raise McpSecurityViolation(
+                        "mcp_lean_kernel_receipt",
+                        "Live Lean kernel receipt missing, not authentic, or not bound to this "
+                        "envelope; physical dispatch requires it",
+                    )
+            proof_ok = True
+
+        cosign_ok = False
+        if is_frontier_exception and human_supervisor_signed:
+            pub = self.supervisor_public_keys.get(sup_key_id) if sup_key_id else None
+            if pub is None or not sup_sig:
+                raise McpSecurityViolation(
+                    "mcp_supervisor_signature_unverified",
+                    "Frontier exception declares human_supervisor_signed but carries no "
+                    "cosignature from a trusted supervisor key",
+                )
+            from autolab.rehearsal.gate.mcp_gate import verify_supervisor_cosignature
+
+            if not verify_supervisor_cosignature(
+                pub,
+                sup_sig,
+                nonce=nonce,
+                token_epoch=token_epoch,
+                protocol_sha256=protocol_sha256,
+                envelope_bounds=envelope_bounds,
+            ):
+                raise McpSecurityViolation(
+                    "mcp_supervisor_signature_unverified",
+                    f"Supervisor cosignature does not verify under trusted key {sup_key_id!r}",
+                )
+            cosign_ok = True
+
+        authorized = proof_ok or cosign_ok
         if not authorized:
             raise McpSecurityViolation(
                 "mcp_proof_or_cosigned_exception",

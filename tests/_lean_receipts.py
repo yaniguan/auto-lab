@@ -42,3 +42,8 @@ def kernel_receipt(protocol: Any = None, *, protocol_sha256: str | None = None) 
     )
     assert receipt.kernel_verified, receipt
     return receipt
+
+
+def receipt_factory(protocol_sha256: str) -> LeanKernelReceipt:
+    """`lean_kernel_receipt_factory` for `compile_with_mcp_envelope`."""
+    return kernel_receipt(protocol_sha256=protocol_sha256)

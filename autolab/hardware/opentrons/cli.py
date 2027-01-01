@@ -20,6 +20,7 @@ from autolab.hardware.opentrons.mcp_runtime import (
     OpentronsHttpRunAdapter,
     StepbotMcpExecutor,
     compile_with_mcp_envelope,
+    compute_protocol_sha256,
     load_mcp_state,
     mcp_state_lock,
     save_mcp_state_atomic,
@@ -112,6 +113,15 @@ def _build_parser() -> argparse.ArgumentParser:
         default="",
         help="Human supervisor identifier when co-signed.",
     )
+    mcp_compile_cmd.add_argument(
+        "--rehearsal",
+        type=Path,
+        default=None,
+        help=(
+            "JSON rehearsal spec (pip_min, pip_max, wells, steps) run through the compiled Lean "
+            "kernel; without an accepted rehearsal the envelope has lean_proof_valid=false."
+        ),
+    )
 
     mcp_dispatch_cmd = sub.add_parser(
         "mcp-dispatch",
@@ -180,12 +190,44 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Supervisor identifier authorizing --clear-taint recovery.",
     )
     mcp_dispatch_cmd.add_argument(
+        "--rehearsal",
+        type=Path,
+        default=None,
+        help=(
+            "JSON rehearsal spec re-run in the live Lean kernel at dispatch; required for "
+            "--robot-url (physical dispatch needs a live kernel receipt)."
+        ),
+    )
+    mcp_dispatch_cmd.add_argument(
         "--mock", action="store_true", help="Force the built-in safe AST mock simulator."
     )
     mcp_dispatch_cmd.add_argument(
         "--json", action="store_true", help="Emit machine-readable JSON dispatch receipt."
     )
     return parser
+
+
+def _rehearsal_receipt_factory(rehearsal_path: Path | None):  # type: ignore[no-untyped-def]
+    """Return a factory issuing a live Lean kernel receipt for `--rehearsal`, or None."""
+    if rehearsal_path is None:
+        return None
+    from autolab.rehearsal.gate.mcp_gate import issue_lean_kernel_receipt
+
+    spec = json.loads(rehearsal_path.read_text(encoding="utf-8"))
+    if not isinstance(spec, dict):
+        raise ValueError("--rehearsal JSON root must be an object")
+
+    def _factory(protocol_sha256: str):  # type: ignore[no-untyped-def]
+        return issue_lean_kernel_receipt(
+            protocol_sha256=protocol_sha256,
+            pip_min=spec["pip_min"],
+            pip_max=spec["pip_max"],
+            wells=spec["wells"],
+            steps=[tuple(st) for st in spec["steps"]],
+            failed_hashes=spec.get("failed_hashes", ()),
+        )
+
+    return _factory
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -258,6 +300,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 human_supervisor_id=str(args.supervisor_id),
                 nonce=args.nonce,
                 tool_name=str(args.tool_name),
+                lean_kernel_receipt_factory=_rehearsal_receipt_factory(args.rehearsal),
             )
             if args.output is not None:
                 args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -351,12 +394,19 @@ def main(argv: Sequence[str] | None = None) -> int:
                             taint_reason=executor.taint_reason,
                         )
 
+                receipt_factory = _rehearsal_receipt_factory(args.rehearsal)
+                live_receipt = (
+                    receipt_factory(compute_protocol_sha256(python_code))
+                    if receipt_factory is not None
+                    else None
+                )
                 try:
                     receipt = executor.dispatch(
                         python_code,
                         raw_env,
                         simulate=True,
                         on_pre_play_commit=_persist_current_state,
+                        lean_kernel_receipt=live_receipt,
                     )
                 except McpSecurityViolation:
                     # Persist post-play taint / pre-committed nonce & epoch if hardware faulted
