@@ -52,6 +52,8 @@ from autolab.cross_memory._canonical import (
 )
 from autolab.cross_memory.audit import ALLOW, DENY, AuditLog
 from autolab.cross_memory.crypto import PayloadCipher, derive_key
+from autolab.cross_memory.durable import ControlJournal, durable_append_line
+from autolab.cross_memory.evidence import EvidenceFormatError, derive_evidence, validate_evidence_payload
 from autolab.cross_memory.errors import AccessDenied, IntegrityError, ReceiptError
 from autolab.cross_memory.machine_state import MachineStateSchemaError, MachineStateStore
 from autolab.cross_memory.partition import (
@@ -78,7 +80,9 @@ KIND_IDENTITY_REGISTRY = "identity_registry"
 KIND_CANDIDATE = "reflection_candidate"
 KIND_GATE_EVALUATION = "gate_evaluation"
 KIND_SEMANTIC = "semantic_invariant"
+KIND_EVIDENCE = "promotion_evidence"
 GATE_WRITTEN_KINDS = frozenset({KIND_GATE_EVALUATION, KIND_SEMANTIC})
+RECORDER_WRITTEN_KINDS = frozenset({KIND_EVIDENCE})
 
 SEMANTIC_PAYLOAD_FIELDS = frozenset({"invariant", "causal_validity", "gate_hash", "evidence_summary"})
 
@@ -210,12 +214,49 @@ class PartitionHandle:
         """Scrub an own Tier 2 candidate and return the proposed invariant and its record hash."""
         return self._store._prepare_promotion(self, candidate_id)
 
-    def request_promotion(self, candidate_id: str, evidence: Any, signatures: Iterable[Any] = ()) -> Any:
-        """Run the store's promotion gate over an own Tier 2 candidate."""
-        return self._store._promote(self, candidate_id, evidence, tuple(signatures))
+    def request_promotion(self, candidate_id: str, signatures: Iterable[Any] = ()) -> Any:
+        """Run the store's promotion gate over an own Tier 2 candidate.
+
+        The request carries no evidence. The gate uses the evidence recorded for this
+        candidate by an EvidenceRecorder; a candidate without recorded evidence is denied.
+        """
+        return self._store._promote(self, candidate_id, tuple(signatures))
 
     def close(self) -> None:
         self._store.revoke_handle(self)
+
+
+class EvidenceRecorder:
+    """Capability that records promotion evidence for candidates of one partition.
+
+    Issued by PartitionedMemoryStore.open_evidence_recorder to the data-acquisition
+    side. It can only append evidence records; it cannot read memory or request promotion.
+    """
+
+    __slots__ = ("_store", "_partition", "_recorder_id", "_token")
+
+    def __init__(self, store: "PartitionedMemoryStore", partition: PartitionKey, recorder_id: str, token: str) -> None:
+        object.__setattr__(self, "_store", store)
+        object.__setattr__(self, "_partition", partition)
+        object.__setattr__(self, "_recorder_id", recorder_id)
+        object.__setattr__(self, "_token", token)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        raise AttributeError("EvidenceRecorder is immutable")
+
+    def __reduce__(self):
+        raise TypeError("evidence recorders are capabilities and cannot be serialized")
+
+    def __repr__(self) -> str:
+        return f"EvidenceRecorder(partition={self._partition})"
+
+    @property
+    def partition(self) -> PartitionKey:
+        return self._partition
+
+    def record(self, candidate_id: str, evidence: Mapping[str, Any]) -> str:
+        """Append evidence for candidate_id; the latest record for a candidate is used."""
+        return self._store._record_evidence(self, candidate_id, evidence)
 
 
 class PartitionedMemoryStore:
@@ -235,11 +276,17 @@ class PartitionedMemoryStore:
         self._spent_receipts: set[str] = set()
         self._dp_spent: dict[tuple[str, str], float] = {}
         self._gate = gate
+        self._recorders: dict[str, PartitionKey] = {}
+        self._control = ControlJournal(self._root / "control" / "journal.jsonl" if self._root else None)
+        self._lock_fh = None
+        if self._root is not None:
+            self._acquire_root_lock()
         self.audit = AuditLog(self._root / "audit.jsonl" if self._root else None)
         self.machine = MachineStateStore(self._root / "global" / "machine.jsonl" if self._root else None)
         self._chains[GLOBAL_SEMANTIC_PARTITION] = PartitionChain(GLOBAL_SEMANTIC_PARTITION)
         if self._root is not None:
             self._load()
+            self._replay_control()
 
     def __reduce__(self):
         raise TypeError("PartitionedMemoryStore cannot be serialized")
@@ -267,7 +314,7 @@ class PartitionedMemoryStore:
         handle_id = os.urandom(16).hex()
         with self._lock:
             self._bindings[handle_id] = _Binding(handle_id, partition, requester, role_set)
-            self._chains.setdefault(partition, PartitionChain(partition))
+            self._register_partition(partition)
         token = hmac_hex(self._handle_key, f"{handle_id}|{partition.canonical()}|{requester}".encode())
         return PartitionHandle(self, handle_id, token, partition, requester)
 
@@ -282,10 +329,14 @@ class PartitionedMemoryStore:
         if source.is_reserved or grantee.is_reserved or source == grantee or not source.same_project(grantee):
             raise PermissionError("Tier 1 grants are only possible between campaigns of one (tenant, project)")
         with self._lock:
+            self._control.append("grant_episodic", {"source": source.to_dict(), "grantee": grantee.to_dict()})
             self._grants.add((source, grantee))
 
     def revoke_episodic(self, source: PartitionKey, grantee: PartitionKey) -> None:
+        if not (isinstance(source, PartitionKey) and isinstance(grantee, PartitionKey)):
+            raise PartitionKeyError("grants need partition keys")
         with self._lock:
+            self._control.append("revoke_episodic", {"source": source.to_dict(), "grantee": grantee.to_dict()})
             self._grants.discard((source, grantee))
 
     def verify_integrity(self) -> dict[str, tuple[bool, str]]:
@@ -371,6 +422,9 @@ class PartitionedMemoryStore:
             self._decide(handle, "write", tier if isinstance(tier, Tier) else None, None, force_deny=reason)
         if kind in GATE_WRITTEN_KINDS:
             self._decide(handle, "write", tier, None, force_deny=f"kind {kind} is written by the gate only")
+        if kind in RECORDER_WRITTEN_KINDS:
+            self._decide(handle, "write", tier, None,
+                         force_deny=f"kind {kind} is written only by an evidence recorder")
         binding = self._decide(handle, "write", tier, getattr(handle, "_partition", None))
         target = binding.partition
         sens = Sensitivity(sensitivity) if sensitivity is not None else DEFAULT_SENSITIVITY[tier]
@@ -582,13 +636,14 @@ class PartitionedMemoryStore:
             class_partitions={c: len(v) for c, v in parts.items()},
         )
 
-    def _promote(self, handle: PartitionHandle, candidate_id: str, evidence: Any, signatures: tuple) -> Any:
+    def _promote(self, handle: PartitionHandle, candidate_id: str, signatures: tuple) -> Any:
         from autolab.cross_memory.gate import PromotionOutcome
 
         binding, rec = self._own_candidate(handle, candidate_id)
         budget_key = (binding.partition.tenant_id, binding.partition.project_id)
         with self._lock:
             spent = self._dp_spent.get(budget_key, 0.0)
+        evidence = self._recorded_evidence(binding.partition, rec.record_id)
         evaluation = self.gate.evaluate(
             rec, evidence, signatures,
             source_identities=self._source_identities(binding.partition),
@@ -603,12 +658,152 @@ class PartitionedMemoryStore:
                                          CausalValidity(evaluation.causal_validity))
             semantic_id = self.commit_semantic(receipt, evaluation.semantic_payload())
             with self._lock:
+                self._control.append("dp_spend", {
+                    "tenant_id": budget_key[0], "project_id": budget_key[1],
+                    "epsilon": float(evaluation.dp_epsilon_cost), "semantic_record_id": semantic_id,
+                })
                 self._dp_spent[budget_key] = spent + evaluation.dp_epsilon_cost
         self.audit.append(requester=binding.requester, requester_partition=str(binding.partition),
                           action="promote", tier=Tier.REFLECTION.value, target_partition=str(binding.partition),
                           record_id=rec.record_id, outcome=ALLOW if semantic_id else DENY,
                           reason=f"{evaluation.verdict}:{evaluation.first_violated_clause or '-'}")
         return PromotionOutcome(evaluation=evaluation, evaluation_record_id=eval_id, semantic_record_id=semantic_id)
+
+    # --- durable control state ----------------------------------------------------------------
+
+    def _acquire_root_lock(self) -> None:
+        """Exclusive advisory lock: one process owns a durable store root at a time."""
+        import fcntl
+
+        assert self._root is not None
+        self._root.mkdir(parents=True, exist_ok=True)
+        fh = open(self._root / "store.lock", "a+")
+        try:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            fh.close()
+            raise IntegrityError("store root is locked by another process") from None
+        self._lock_fh = fh
+
+    def close(self) -> None:
+        """Release the root lock."""
+        if self._lock_fh is not None:
+            import fcntl
+
+            fcntl.flock(self._lock_fh.fileno(), fcntl.LOCK_UN)
+            self._lock_fh.close()
+            self._lock_fh = None
+
+    def _replay_control(self) -> None:
+        registered: set[PartitionKey] = set()
+        for e in self._control.entries():
+            body = e["body"]
+            try:
+                if e["type"] == "partition_registered":
+                    registered.add(PartitionKey.from_dict(body["partition"]))
+                elif e["type"] == "grant_episodic":
+                    self._grants.add((PartitionKey.from_dict(body["source"]), PartitionKey.from_dict(body["grantee"])))
+                elif e["type"] == "revoke_episodic":
+                    self._grants.discard((PartitionKey.from_dict(body["source"]), PartitionKey.from_dict(body["grantee"])))
+                elif e["type"] == "dp_spend":
+                    key = (str(body["tenant_id"]), str(body["project_id"]))
+                    eps = float(body["epsilon"])
+                    if not eps >= 0:
+                        raise ValueError("negative spend")
+                    self._dp_spent[key] = self._dp_spent.get(key, 0.0) + eps
+            except IntegrityError:
+                raise
+            except Exception:
+                raise IntegrityError(f"control journal entry {e['seq']} is malformed") from None
+        on_disk = {k for k in self._chains if not k.is_reserved}
+        missing = on_disk - registered
+        if missing:
+            raise IntegrityError(f"partition chains without a registered partition key: {sorted(map(str, missing))}")
+        for key in registered:
+            self._chains.setdefault(key, PartitionChain(key))
+
+    def _register_partition(self, partition: PartitionKey) -> None:
+        if partition in self._chains:
+            return
+        self._control.append("partition_registered", {"partition": partition.to_dict()})
+        self._chains[partition] = PartitionChain(partition)
+
+    def registered_partitions(self) -> tuple[PartitionKey, ...]:
+        with self._lock:
+            return tuple(sorted((k for k in self._chains if not k.is_reserved), key=str))
+
+    # --- evidence recorder --------------------------------------------------------------------
+
+    def open_evidence_recorder(self, partition: PartitionKey, recorder_id: str) -> EvidenceRecorder:
+        """Issue an evidence-recorder capability for one partition (data-acquisition side only)."""
+        if not isinstance(partition, PartitionKey) or partition.is_reserved:
+            raise PartitionKeyError("recorders can only be issued for user partitions")
+        recorder_id = validate_identifier(recorder_id, "recorder_id")
+        rid = os.urandom(16).hex()
+        with self._lock:
+            self._recorders[rid] = partition
+            self._register_partition(partition)
+        token = hmac_hex(self._handle_key, f"recorder|{rid}|{partition.canonical()}".encode())
+        self.audit.append(requester=recorder_id, requester_partition=str(partition), action="open_recorder",
+                          tier=Tier.REFLECTION.value, target_partition=str(partition), record_id=None,
+                          outcome=ALLOW, reason="evidence recorder issued")
+        return EvidenceRecorder(self, partition, rid, token)
+
+    def _record_evidence(self, recorder: Any, candidate_id: str, evidence: Mapping[str, Any]) -> str:
+        partition = None
+        try:
+            if isinstance(recorder, EvidenceRecorder) and recorder._store is self:
+                bound = self._recorders.get(recorder._recorder_id)
+                if bound is not None and bound == recorder._partition and constant_time_equal(
+                    recorder._token,
+                    hmac_hex(self._handle_key, f"recorder|{recorder._recorder_id}|{bound.canonical()}".encode()),
+                ):
+                    partition = bound
+        except Exception:
+            partition = None
+        if partition is None:
+            self.audit.append(requester="<recorder>", requester_partition="<unknown>", action="record_evidence",
+                              tier=Tier.REFLECTION.value, target_partition=None, record_id=None,
+                              outcome=DENY, reason="invalid evidence recorder")
+            raise AccessDenied(DENIAL_MESSAGE)
+        with self._lock:
+            loc = self._index.get(candidate_id) if isinstance(candidate_id, str) else None
+            cand = self._chains[loc[0]].at(loc[1]) if loc else None
+        if cand is None or cand.partition != partition or cand.tier is not Tier.REFLECTION                 or cand.kind != KIND_CANDIDATE:
+            self.audit.append(requester="<recorder>", requester_partition=str(partition), action="record_evidence",
+                              tier=Tier.REFLECTION.value, target_partition=str(partition), record_id=None,
+                              outcome=DENY, reason="candidate is not a staged candidate of this partition")
+            raise AccessDenied(DENIAL_MESSAGE)
+        body = dict(evidence) if isinstance(evidence, Mapping) else {}
+        body["candidate_id"] = candidate_id
+        try:
+            body = validate_evidence_payload(body)
+        except (EvidenceFormatError, ValueError, TypeError) as exc:
+            self.audit.append(requester="<recorder>", requester_partition=str(partition), action="record_evidence",
+                              tier=Tier.REFLECTION.value, target_partition=str(partition), record_id=candidate_id,
+                              outcome=DENY, reason=f"malformed evidence: {exc}"[:200])
+            raise EvidenceFormatError(str(exc)) from None
+        rec = self._append(partition, Tier.REFLECTION, KIND_EVIDENCE, body, Sensitivity.TENANT_CONFIDENTIAL)
+        self.audit.append(requester="<recorder>", requester_partition=str(partition), action="record_evidence",
+                          tier=Tier.REFLECTION.value, target_partition=str(partition), record_id=rec.record_id,
+                          outcome=ALLOW, reason="evidence recorded")
+        return rec.record_id
+
+    def _recorded_evidence(self, partition: PartitionKey, candidate_id: str) -> Any:
+        """Derive gate evidence from the latest verified evidence record for the candidate."""
+        latest = None
+        with self._lock:
+            chain = self._chains.get(partition)
+            if chain is not None:
+                for i, r in enumerate(chain.records()):
+                    if r.kind == KIND_EVIDENCE and r.tier is Tier.REFLECTION                             and r.payload.get("candidate_id") == candidate_id and chain.verify_record(i)[0]:
+                        latest = r
+        if latest is None:
+            return None
+        try:
+            return derive_evidence(latest.payload)
+        except Exception:
+            return None
 
     # --- persistence --------------------------------------------------------------------------
 
@@ -637,8 +832,7 @@ class PartitionedMemoryStore:
             line["payload_enc"] = cipher.seal(canonical_bytes(payload), self._aad(line))
         path = self._chain_path(record.partition)
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding="utf-8") as fh:
-            fh.write(canonical_json(line) + "\n")
+        durable_append_line(path, canonical_json(line))
 
     def _load(self) -> None:
         assert self._root is not None
