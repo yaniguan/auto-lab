@@ -66,6 +66,15 @@ from .lean_reflection_audit import (
     EpistemicProtocolPartitioner,
     ProtocolEpistemicPartition,
 )
+from .rehearsal.gate.safety_kernel import (
+    ActionClass,
+    ContainmentLevel,
+    KernelVerdict,
+    ProposedAction,
+    SafetyKernel,
+    SupervisorSignature,
+    UNDECLARED_REAGENT_CLASS,
+)
 
 LEAN_SAFETY_DECODER_DIR: Path = REPO_ROOT / "lean_safety_decoder"
 LEAN_SAFETY_DECODER_RELPATH: str = "lean_safety_decoder/SafetyDecoderGate.lean"
@@ -287,6 +296,14 @@ class PreHardwareProtocolSpec:
     # for unsealed liquid wells heated above EVAP_AMBIENT_MAX_C; without it the evaporation
     # bound is unknown and the exact gate fails closed.
     heater_hold_s: int | None = None
+    # Safety Kernel metadata. `reagent_class_by_well` maps every liquid well to a reagent class
+    # in the pinned policy table; when it does not cover all liquid wells the kernel treats the
+    # deck as untyped (UNDECLARED_REAGENT_CLASS) and its reagent-compatibility family abstains,
+    # leaving contamination to the Lean-backed deck checks. Declaring classes only adds checks.
+    reagent_class_by_well: Mapping[str, str] = field(default_factory=dict)
+    enclosure_capability: "ContainmentLevel | None" = None
+    # Verified human-supervisor signature authorizing irreversible or frontier actions.
+    supervisor_signature: "SupervisorSignature | None" = None
 
 
 @dataclass(slots=True)
@@ -1996,6 +2013,9 @@ class ExactRationalGateReport:
     delivered_solute_fmol_by_well: Mapping[str, int]
     final_well_snapshots: tuple[dict[str, Any], ...]
     lean_receipt: LeanProofReceipt
+    # Safety Kernel verdict over the typed proposal. None when the schedule failed before the
+    # kernel ran; hardware authorization requires `kernel_verdict.all_accepted`.
+    kernel_verdict: "KernelVerdict | None" = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -2175,6 +2195,55 @@ def compile_and_audit_safety_decoder_lean(
 
 # Above this setpoint an unsealed well's evaporation must be bounded (G13). At or below it the
 # twin assumes negligible ambient evaporation over the protocol run (documented open assumption).
+# ---------------------------------------------------------------------------
+# Safety Kernel adapter (typed proposals out of the exact deck simulation)
+# ---------------------------------------------------------------------------
+
+#: Pinned reagent-tag -> policy reagent class map. A tag absent here is not resolvable, which
+#: makes the whole deck untyped (see `resolve_reagent_classes`); it never silently defaults.
+REAGENT_TAG_TO_CLASS: Mapping[str, str] = {
+    "buffer": "aqueous_buffer",
+    "aqueous_buffer": "aqueous_buffer",
+    "sample": "cell_suspension",
+    "cell_suspension": "cell_suspension",
+    "protein_lysate": "protein_lysate",
+    "nucleic_acid": "nucleic_acid",
+    "organic_solvent": "organic_solvent",
+    "strong_acid": "strong_acid",
+    "waste": "waste",
+}
+
+
+def resolve_reagent_classes(
+    protocol: PreHardwareProtocolSpec, wells: Sequence[WellSpec]
+) -> dict[str, str]:
+    """Resolve a reagent class for every liquid well, or mark the whole deck untyped.
+
+    The protocol's own ``reagent_class_by_well`` wins; otherwise a well's ``reagent_tag`` is
+    looked up in ``REAGENT_TAG_TO_CLASS``. If any liquid well stays unresolved the deck is
+    untyped and every well maps to ``UNDECLARED_REAGENT_CLASS``, so the reagent-compatibility
+    family abstains uniformly instead of producing spurious mixed-pair denials. Declaring
+    classes can therefore only add checks, never remove them.
+    """
+    declared = dict(protocol.reagent_class_by_well)
+    resolved: dict[str, str] = {}
+    complete = True
+    for w in wells:
+        if w.is_tip_rack:
+            continue
+        if w.is_trash:
+            resolved[w.well_id] = "waste"
+            continue
+        cls = declared.get(w.well_id) or REAGENT_TAG_TO_CLASS.get(w.reagent_tag.strip())
+        if cls is None:
+            complete = False
+        else:
+            resolved[w.well_id] = cls
+    if not complete:
+        return {w.well_id: UNDECLARED_REAGENT_CLASS for w in wells}
+    return resolved
+
+
 EVAP_AMBIENT_MAX_C = 30.0
 # Calibrated tip-wall film tolerance (P6): a dispense may leave up to this much liquid on the tip
 # and release it into a later dispense, so destination capacity is checked with this margin.
@@ -2202,9 +2271,15 @@ def evap_bound_nl(sealed: bool, temp_c: int, dur_s: int) -> int:
 class ExactRationalLean4SafetyGate:
     """Totalization-free nanoliter + femtomole HAL deck verifier mirroring ``SafetyDecoderGate.lean``."""
 
-    def __init__(self, *, lean_package_dir: Path = LEAN_SAFETY_DECODER_DIR) -> None:
+    def __init__(
+        self,
+        *,
+        lean_package_dir: Path = LEAN_SAFETY_DECODER_DIR,
+        safety_kernel: SafetyKernel | None = None,
+    ) -> None:
         self._lean_dir = lean_package_dir
         self._lean_file = lean_package_dir / "SafetyDecoderGate.lean"
+        self.safety_kernel = safety_kernel if safety_kernel is not None else SafetyKernel()
 
     def _lean_file_sha256(self) -> str:
         if self._lean_file.is_file():
@@ -2305,6 +2380,15 @@ class ExactRationalLean4SafetyGate:
         transfers: list[EuclideanSoluteTransferRecord] = []
         lean_steps: list[str] = []
 
+        # Safety Kernel proposals, emitted from this same exact simulation so each action carries
+        # its true pre-state (no second mirror). Filtered by `SafetyKernel.authorize` below.
+        reagent_classes = resolve_reagent_classes(protocol, wells)
+        kernel_actions: list[ProposedAction] = []
+        tip_class: str | None = None
+
+        def _well_class(well_id: str) -> str:
+            return reagent_classes.get(well_id, UNDECLARED_REAGENT_CLASS)
+
         # Pre-compute legacy floor trace for contrast when unscaled pmol metadata exists
         legacy_by_src_step: dict[tuple[str, int], int] = {}
         for src_wid, raw_pmol in protocol.unscaled_solute_pmol_by_well.items():
@@ -2378,6 +2462,18 @@ class ExactRationalLean4SafetyGate:
                                 init_vol_nl=init_vol_nl,
                                 init_sol_fmol=init_solute_fmol,
                             )
+                        kernel_actions.append(
+                            ProposedAction(
+                                action_id=f"{step_idx}:SET_HEATER:{pw.well_id}",
+                                action_class=ActionClass.INCUBATE,
+                                target_well=pw.well_id,
+                                target_reagent_class=_well_class(pw.well_id),
+                                temperature_c=float(cmd.temp_c),
+                                duration_s=int(protocol.heater_hold_s or 600),
+                                sealed=pw.sealed,
+                                enclosure_capability=protocol.enclosure_capability,
+                            )
+                        )
                         lean_steps.append(
                             f".incubate {pw.numeric_id} {int(round(cmd.temp_c))} 600"
                         )
@@ -2461,6 +2557,14 @@ class ExactRationalLean4SafetyGate:
                 tip_vol_nl = 0
                 tip_solute_fmol = 0
                 tip_mask = 0
+                tip_class = None
+                kernel_actions.append(
+                    ProposedAction(
+                        action_id=f"{step_idx}:PICK_UP_TIP:{w.well_id}",
+                        action_class=ActionClass.PICK_TIP,
+                        target_well=w.well_id,
+                    )
+                )
                 lean_steps.append(".pickTip")
                 continue
 
@@ -2492,6 +2596,14 @@ class ExactRationalLean4SafetyGate:
                 tip_mounted = False
                 tip_mask = 0
                 last_asp_well = None
+                tip_class = None
+                kernel_actions.append(
+                    ProposedAction(
+                        action_id=f"{step_idx}:DROP_TIP:{w.well_id}",
+                        action_class=ActionClass.DROP_TIP,
+                        target_well=w.well_id,
+                    )
+                )
                 lean_steps.append(".dropTip")
                 continue
 
@@ -2582,6 +2694,27 @@ class ExactRationalLean4SafetyGate:
                         init_sol_fmol=init_solute_fmol,
                     )
 
+                kernel_actions.append(
+                    ProposedAction(
+                        action_id=f"{step_idx}:ASPIRATE:{w.well_id}",
+                        action_class=ActionClass.TRANSFER,
+                        source_well=w.well_id,
+                        target_well="pipette:barrel",
+                        source_reagent_class=_well_class(w.well_id),
+                        target_reagent_class=tip_class or _well_class(w.well_id),
+                        volume_nl=v_nl,
+                        source_volume_nl=src_vol_before - w.evap_loss_nl,
+                        source_dead_volume_nl=w.dead_vol_nl,
+                        target_volume_nl=tip_vol_nl,
+                        target_capacity_nl=pip_max_nl,
+                        solute_fmol=moved_fmol,
+                        sealed=w.sealed,
+                        enclosure_capability=protocol.enclosure_capability,
+                        tip_contaminated=(tip_mask != 0),
+                        tip_clean_for_target=(tip_mask == 0 or tip_mask == well_masks[w.well_id]),
+                    )
+                )
+                tip_class = _well_class(w.well_id)
                 w.vol_nl -= v_nl
                 w.scaled_solute_fmol -= moved_fmol
                 tip_vol_nl += v_nl
@@ -2614,6 +2747,30 @@ class ExactRationalLean4SafetyGate:
                     disp_solute = tip_solute_fmol
                 else:
                     disp_solute = (tip_solute_fmol * v_nl) // tip_vol_nl
+                kernel_actions.append(
+                    ProposedAction(
+                        action_id=f"{step_idx}:DISPENSE:{w.well_id}",
+                        action_class=ActionClass.TRANSFER,
+                        source_well="pipette:barrel",
+                        target_well=w.well_id,
+                        source_reagent_class=tip_class or _well_class(w.well_id),
+                        target_reagent_class=_well_class(w.well_id),
+                        volume_nl=v_nl,
+                        source_volume_nl=tip_vol_nl,
+                        source_dead_volume_nl=0,
+                        target_volume_nl=w.vol_nl + TIP_FILM_EPS_NL,
+                        target_capacity_nl=w.cap_nl,
+                        solute_fmol=disp_solute,
+                        sealed=w.sealed,
+                        enclosure_capability=protocol.enclosure_capability,
+                        # At dispense the tip delivers exactly what it aspirated, so the safety
+                        # question is whether that reagent class may be combined with the
+                        # target's: the reagent-compatibility family decides it (source class is
+                        # the tip class). Tip cleanliness governs entry into a well to withdraw
+                        # liquid, which is checked on ASPIRATE and MIX.
+                        tip_contaminated=False,
+                    )
+                )
                 prev_vol = w.vol_nl
                 w.vol_nl += v_nl
                 w.scaled_solute_fmol += disp_solute
@@ -2679,6 +2836,23 @@ class ExactRationalLean4SafetyGate:
                         init_vol_nl=init_vol_nl,
                         init_sol_fmol=init_solute_fmol,
                     )
+                kernel_actions.append(
+                    ProposedAction(
+                        action_id=f"{step_idx}:MIX:{w.well_id}",
+                        action_class=ActionClass.MIX,
+                        source_well=w.well_id,
+                        target_well=w.well_id,
+                        source_reagent_class=_well_class(w.well_id),
+                        target_reagent_class=_well_class(w.well_id),
+                        volume_nl=v_nl,
+                        source_volume_nl=w.vol_nl - w.evap_loss_nl,
+                        source_dead_volume_nl=w.dead_vol_nl,
+                        sealed=w.sealed,
+                        enclosure_capability=protocol.enclosure_capability,
+                        tip_contaminated=(tip_mask != 0),
+                        tip_clean_for_target=(tip_mask == 0 or tip_mask == w_bit),
+                    )
+                )
                 tip_mask |= w_bit
                 lean_steps.append(f".mix {w.numeric_id} {v_nl} {cmd.repetitions}")
 
@@ -2762,6 +2936,24 @@ class ExactRationalLean4SafetyGate:
                     init_sol_fmol=init_solute_fmol,
                 )
 
+        # Safety Kernel: pure filter over the typed proposal. Every action must pass; the kernel
+        # only rejects, so this can add denials and never authorize something the deck gate denied.
+        kernel_verdict = self.safety_kernel.authorize(kernel_actions)
+        if not kernel_verdict.all_accepted:
+            first = kernel_verdict.first_denial()
+            return self._fail_report(
+                "safety_kernel_denied",
+                (
+                    f"Safety Kernel denied {first.action_id} "
+                    f"[{first.family}/{first.rule}]: {first.detail}"
+                    if first is not None
+                    else "Safety Kernel denied the proposal"
+                ),
+                deck_wells,
+                init_vol_nl=init_vol_nl,
+                init_sol_fmol=init_solute_fmol,
+            )
+
         delivered_map = {
             w.well_id: w.scaled_solute_fmol
             for w in deck_wells.values()
@@ -2790,6 +2982,7 @@ class ExactRationalLean4SafetyGate:
             delivered_solute_fmol_by_well=delivered_map,
             final_well_snapshots=snapshots,
             lean_receipt=receipt,
+            kernel_verdict=kernel_verdict,
         )
 
     def _verify_in_live_lean_kernel(
