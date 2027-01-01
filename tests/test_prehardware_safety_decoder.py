@@ -44,6 +44,7 @@ from autolab.prehardware_safety_decoder import (
     escalate_conformal_set,
     find_lake_executable,
     parse_qwen3_try_again_xml,
+    sign_empirical_readout,
 )
 from autolab.trust_regime import FORBIDDEN_LEAN_TOKENS
 from autolab.prehardware_safety_decoder import inspect_bioprocess_and_rational_defects
@@ -445,7 +446,10 @@ def test_unsafe_protocols_trigger_hal_safe_hold_with_zero_motor_commands_on_sim_
     )
     http_hal.watchdog.beat_all()
     http_hal.run_preflight()  # Active /runs/run-bench-0001 created
-    http_session = SafeRobotExecutionSession(http_hal, wells)
+    readout_key = b"bench-instrument-readout-key-0001"
+    http_session = SafeRobotExecutionSession(
+        http_hal, wells, decoder=PreHardwareSafetyDecoder(readout_hmac_key=readout_key)
+    )
 
     http_rep = http_session.decode_verify_and_execute(megatheorem_proto)
     assert http_rep.authorized is False
@@ -459,14 +463,17 @@ def test_unsafe_protocols_trigger_hal_safe_hold_with_zero_motor_commands_on_sim_
         protocol_id="s3_certified_recovery",
         description="Run HEK293T lysis readout with certified replicates and positive/negative controls",
         commands=cmds,
-        empirical_readout=EmpiricalReadoutCertificate(
-            assay_name="trypan_blue_viability",
-            replicate_count=3,
-            positive_control_signal_permille=935,
-            min_positive_signal_permille=700,
-            negative_blank_signal_permille=14,
-            max_negative_blank_permille=50,
-            hmac_authentic=True,
+        # The instrument signs the readout; the decoder recomputes the HMAC (P7).
+        empirical_readout=sign_empirical_readout(
+            EmpiricalReadoutCertificate(
+                assay_name="trypan_blue_viability",
+                replicate_count=3,
+                positive_control_signal_permille=935,
+                min_positive_signal_permille=700,
+                negative_blank_signal_permille=14,
+                max_negative_blank_permille=50,
+            ),
+            readout_key,
         ),
         require_loop_closure=True,
         process_conditions={"requires_empirical_readout_oracle": True},

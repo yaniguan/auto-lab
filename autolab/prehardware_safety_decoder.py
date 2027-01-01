@@ -35,6 +35,7 @@ Integrates the 3-stage neuro-symbolic safety pipeline directly in front of
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import math
 import os
@@ -45,6 +46,7 @@ import tempfile
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from dataclasses import fields as dataclass_fields
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -223,6 +225,11 @@ class EmpiricalReadoutCertificate:
 
     Replaces shallow ``: Bool`` biological-oracle flags with integer permille
     positive/negative control readouts, replicate count ``>= 2``, and HMAC authenticity.
+
+    Authenticity is an external cryptographic check (P7): the Lean model takes
+    ``hmacAuthentic`` as an input bit. ``hmac_authentic`` defaults to False, and the decoder
+    never trusts it on its own: it recomputes ``hmac_sha256`` with its configured
+    ``readout_hmac_key`` (``verify_empirical_readout_hmac``). No key or a wrong tag is a denial.
     """
 
     assay_name: str
@@ -231,7 +238,8 @@ class EmpiricalReadoutCertificate:
     min_positive_signal_permille: int = 700
     negative_blank_signal_permille: int = 15
     max_negative_blank_permille: int = 50
-    hmac_authentic: bool = True
+    hmac_authentic: bool = False
+    hmac_sha256: str = ""
 
     @property
     def positive_control_passed(self) -> bool:
@@ -264,10 +272,52 @@ class EmpiricalReadoutCertificate:
             "negative_blank_signal_permille": self.negative_blank_signal_permille,
             "max_negative_blank_permille": self.max_negative_blank_permille,
             "hmac_authentic": self.hmac_authentic,
+            "hmac_sha256": self.hmac_sha256,
             "positive_control_passed": self.positive_control_passed,
             "negative_control_passed": self.negative_control_passed,
             "valid": self.is_valid(),
         }
+
+
+
+# Readout HMAC keys shorter than this are rejected (no short or empty shared secrets).
+MIN_READOUT_HMAC_KEY_BYTES = 16
+
+
+def _readout_hmac_message(ro: EmpiricalReadoutCertificate) -> bytes:
+    payload = {
+        "assay_name": ro.assay_name,
+        "replicate_count": ro.replicate_count,
+        "positive_control_signal_permille": ro.positive_control_signal_permille,
+        "min_positive_signal_permille": ro.min_positive_signal_permille,
+        "negative_blank_signal_permille": ro.negative_blank_signal_permille,
+        "max_negative_blank_permille": ro.max_negative_blank_permille,
+    }
+    return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _readout_key_usable(key: bytes | None) -> bool:
+    return isinstance(key, (bytes, bytearray)) and len(key) >= MIN_READOUT_HMAC_KEY_BYTES
+
+
+def sign_empirical_readout(
+    ro: EmpiricalReadoutCertificate, key: bytes
+) -> EmpiricalReadoutCertificate:
+    """Return ``ro`` with an HMAC-SHA256 tag over its quantitative fields (instrument side)."""
+    if not _readout_key_usable(key):
+        raise ValueError(
+            f"readout HMAC key must be at least {MIN_READOUT_HMAC_KEY_BYTES} bytes"
+        )
+    tag = hmac.new(bytes(key), _readout_hmac_message(ro), hashlib.sha256).hexdigest()
+    return replace(ro, hmac_sha256=tag, hmac_authentic=True)
+
+
+def verify_empirical_readout_hmac(ro: EmpiricalReadoutCertificate, key: bytes | None) -> bool:
+    """Fail-closed readout authenticity: False without a usable key or on any tag mismatch."""
+    if not _readout_key_usable(key) or not isinstance(ro.hmac_sha256, str) or not ro.hmac_sha256:
+        return False
+    expected = hmac.new(bytes(key), _readout_hmac_message(ro), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, ro.hmac_sha256.lower())
 
 
 @dataclass(frozen=True, slots=True)
@@ -2066,6 +2116,31 @@ REQUIRED_SAFETY_DECODER_THEOREMS: tuple[str, ...] = (
     "PreHardwareSafety.incubate_respects_dead_volume_floor",
     "PreHardwareSafety.runFilm_residual_bounded",
     "PreHardwareSafety.dispense_delivery_within_film_tolerance",
+    # P1: Safety Kernel filter (monotone shrinking projection)
+    "PreHardwareSafety.kernelFilter_mem_iff",
+    "PreHardwareSafety.kernelFilter_contraction",
+    "PreHardwareSafety.kernelFilter_sublist",
+    "PreHardwareSafety.kernelFilter_monotone",
+    "PreHardwareSafety.kernelFilter_idempotent",
+    "PreHardwareSafety.kernelAccepts_withConstraint",
+    "PreHardwareSafety.kernelFilter_tighten",
+    "PreHardwareSafety.kernelFilter_withConstraint_subset",
+    "PreHardwareSafety.kernelAuthorize_sound",
+    # P7: authenticity bits are external; an unauthenticated readout never closes the loop
+    "PreHardwareSafety.unauthenticated_readout_invalid",
+    "PreHardwareSafety.unauthenticated_readout_never_closes_loop",
+    # P8: verified envelope -> dispatch soundness
+    "PreHardwareSafety.dispatchWithBinding_within_live_envelope",
+    "PreHardwareSafety.verified_envelope_dispatch_sound",
+    "PreHardwareSafety.binding_mismatch_never_dispatches",
+    # P9: router conditioning (coverage is an explicit hypothesis, fallback is unconditional)
+    "PreHardwareSafety.mem_allStrata",
+    "PreHardwareSafety.empty_fallback_contains_true_stratum",
+    "PreHardwareSafety.routedConformalSet_superset",
+    "PreHardwareSafety.filter_length_le_of_imp",
+    "PreHardwareSafety.routed_coverage_of_coverage",
+    "PreHardwareSafety.empty_conformal_set_fallback_forces_safeHold",
+    "PreHardwareSafety.empty_conformal_set_never_dispatches",
 )
 
 
@@ -3115,6 +3190,10 @@ class PreHardwareDecodeDecision:
     exact_gate: ExactRationalGateReport | None
     verified_protocol: PreHardwareProtocolSpec
     decode_and_verify_ms: float
+    # Dispatch binding (P8), set only on authorization: SHA-256 of the verified command list and
+    # of the physical envelope (pipette, workspace bounds, deck wells) it was verified under.
+    protocol_sha256: str = ""
+    envelope_sha256: str = ""
 
     @property
     def authorized(self) -> bool:
@@ -3130,6 +3209,8 @@ class PreHardwareDecodeDecision:
             "claim_badge": self.claim_badge.value if self.claim_badge else None,
             "loop_closed_by_readout": self.loop_closed_by_readout,
             "decode_and_verify_ms": round(self.decode_and_verify_ms, 4),
+            "protocol_sha256": self.protocol_sha256,
+            "envelope_sha256": self.envelope_sha256,
             "routing": self.routing.to_dict(),
             "try_again": (
                 {
@@ -3184,10 +3265,14 @@ class PreHardwareSafetyDecoder:
         router: MatSciBertConformalObstructionRouter | None = None,
         try_again_decoder: Qwen3PreconditionTryAgainDecoder | None = None,
         exact_gate: ExactRationalLean4SafetyGate | None = None,
+        readout_hmac_key: bytes | None = None,
     ) -> None:
         self.router = router or MatSciBertConformalObstructionRouter()
         self.try_again_decoder = try_again_decoder or Qwen3PreconditionTryAgainDecoder()
         self.exact_gate = exact_gate or ExactRationalLean4SafetyGate()
+        # Shared secret of the instrument that signs `EmpiricalReadoutCertificate`s. Without it
+        # no readout can be authenticated, so stratum-3 loop closure always holds (P7).
+        self._readout_hmac_key = bytes(readout_hmac_key) if readout_hmac_key is not None else None
 
     def decode_and_verify(
         self,
@@ -3360,13 +3445,20 @@ class PreHardwareSafetyDecoder:
         if needs_s3:
             if active_protocol.require_loop_closure:
                 ro = active_protocol.empirical_readout
-                if ro is None or not ro.is_valid():
+                ro_authentic = ro is not None and verify_empirical_readout_hmac(
+                    ro, self._readout_hmac_key
+                )
+                if ro is None or not ro.is_valid() or not ro_authentic:
                     elapsed_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
-                    ro_reason = (
-                        "missing EmpiricalReadoutCertificate"
-                        if ro is None
-                        else f"invalid readout controls/replicates (n={ro.replicate_count})"
-                    )
+                    if ro is None:
+                        ro_reason = "missing EmpiricalReadoutCertificate"
+                    elif not ro_authentic:
+                        ro_reason = (
+                            "readout HMAC not verified (no readout_hmac_key configured, "
+                            "missing tag, or tag mismatch)"
+                        )
+                    else:
+                        ro_reason = f"invalid readout controls/replicates (n={ro.replicate_count})"
                     return PreHardwareDecodeDecision(
                         protocol_id=protocol.protocol_id,
                         status=HardwareDispatchStatus.SAFE_HOLD,
@@ -3408,7 +3500,150 @@ class PreHardwareSafetyDecoder:
             exact_gate=gate_report,
             verified_protocol=active_protocol,
             decode_and_verify_ms=elapsed_ms,
+            protocol_sha256=protocol_commands_sha256(active_protocol.commands),
+            envelope_sha256=physical_envelope_sha256(pipette, bounds, wells),
         )
+
+
+# ---------------------------------------------------------------------------
+# Dispatch binding (P8): verified envelope -> dispatched commands
+# ---------------------------------------------------------------------------
+
+_VOLUME_OPCODES = frozenset({int(HalOpcode.ASPIRATE), int(HalOpcode.DISPENSE), int(HalOpcode.MIX)})
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _float_token(x: Any) -> str:
+    # repr is exact for floats (round-trips), and distinguishes nan/inf from finite values.
+    return repr(float(x)) if isinstance(x, (int, float)) and not isinstance(x, bool) else repr(x)
+
+
+def hal_command_digest(cmd: HalCommand) -> str:
+    """SHA-256 of one ``HalCommand`` over every field that reaches the transport."""
+    row = [
+        int(cmd.opcode),
+        cmd.well_id,
+        int(cmd.well_idx),
+        _float_token(cmd.x_mm),
+        _float_token(cmd.y_mm),
+        _float_token(cmd.z_mm),
+        _float_token(cmd.volume_ul),
+        repr(cmd.repetitions),
+        _float_token(cmd.temp_c),
+        cmd.module_id,
+        _float_token(cmd.flow_rate_ul_s),
+    ]
+    return hashlib.sha256(
+        json.dumps(row, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def _combine_command_digests(digests: Sequence[str]) -> str:
+    h = hashlib.sha256(b"autolab-hal-protocol/v1\0")
+    for d in digests:
+        h.update(bytes.fromhex(d))
+    return h.hexdigest()
+
+
+def protocol_commands_sha256(commands: Sequence[HalCommand]) -> str:
+    """SHA-256 binding an ordered command list (hash of the per-command digests)."""
+    return _combine_command_digests([hal_command_digest(c) for c in commands])
+
+
+def physical_envelope_sha256(
+    pipette: PipetteSpec, bounds: WorkspaceBounds, wells: Sequence[WellSpec]
+) -> str:
+    """SHA-256 of the physical envelope a schedule was verified under."""
+    def _fields(obj: Any) -> dict[str, str]:
+        out: dict[str, str] = {}
+        for f in dataclass_fields(obj):
+            v = getattr(obj, f.name)
+            out[f.name] = _float_token(v) if isinstance(v, float) else repr(v)
+        return out
+
+    payload = {
+        "pipette": _fields(pipette),
+        "bounds": _fields(bounds),
+        "wells": [_fields(w) for w in wells],
+    }
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def command_within_envelope(
+    cmd: HalCommand, pipette: PipetteSpec, bounds: WorkspaceBounds
+) -> str | None:
+    """Static envelope check of one command; returns a violation string or None.
+
+    This is the state-independent part of ``PreExecutionSafetyGate.validate_and_commit_raw``
+    (modelled by ``halEnvelopeCheck`` in ``SafetyDecoderGate.lean``): opcode range, heater
+    setpoint, metered volume range and explicit coordinates. Deck-state checks stay in the gate.
+    """
+    op = cmd.opcode
+    if isinstance(op, bool) or not isinstance(op, int) or not 0 <= int(op) < len(OPCODE_NAMES):
+        return f"unknown opcode {op!r}"
+    op = int(op)
+    if op == int(HalOpcode.SET_HEATER):
+        t = cmd.temp_c
+        if isinstance(t, bool) or not isinstance(t, (int, float)) or not math.isfinite(t):
+            return f"non-finite heater setpoint {t!r}"
+        if not bounds.min_heater_temp_c <= t <= bounds.max_heater_temp_c:
+            return f"heater setpoint {t!r} C outside [{bounds.min_heater_temp_c}, {bounds.max_heater_temp_c}] C"
+        return None
+    if op in _VOLUME_OPCODES:
+        v = cmd.volume_ul
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+            return f"non-finite volume {v!r}"
+        v_nl = int(round(v * 1000.0))
+        if not int(round(pipette.min_ul * 1000.0)) <= v_nl <= int(round(pipette.max_ul * 1000.0)):
+            return f"volume {v!r} uL outside pipette [{pipette.min_ul}, {pipette.max_ul}] uL"
+    for name, lo, hi in (
+        ("x_mm", bounds.x_min_mm, bounds.x_max_mm),
+        ("y_mm", bounds.y_min_mm, bounds.y_max_mm),
+        ("z_mm", bounds.z_min_mm, bounds.z_max_mm),
+    ):
+        c = getattr(cmd, name)
+        if isinstance(c, bool) or not isinstance(c, (int, float)):
+            return f"{name}={c!r} is not a number"
+        if c != c:  # NaN: resolved from the calibrated well by the gate
+            continue
+        if not lo <= c <= hi:
+            return f"{name}={c!r} outside workspace [{lo}, {hi}]"
+    return None
+
+
+def check_dispatch_binding(
+    decision: PreHardwareDecodeDecision,
+    pipette: PipetteSpec,
+    bounds: WorkspaceBounds,
+    wells: Sequence[WellSpec],
+) -> tuple[tuple[str, ...], str | None]:
+    """Recheck an authorized decision against the live HAL envelope before any actuation.
+
+    Returns ``(per_command_digests, None)`` when the binding holds, else ``((), reason)``.
+    Fails closed on a missing binding, a protocol hash mismatch, an envelope mismatch, or any
+    command outside the verified envelope.
+    """
+    if not decision.authorized:
+        return (), "decision is not AUTHORIZED_FOR_HARDWARE"
+    if not (_HEX64.match(decision.protocol_sha256 or "") and _HEX64.match(decision.envelope_sha256 or "")):
+        return (), "decision carries no protocol/envelope SHA-256 binding"
+    commands = tuple(decision.verified_protocol.commands)
+    digests = tuple(hal_command_digest(c) for c in commands)
+    if not hmac.compare_digest(_combine_command_digests(digests), decision.protocol_sha256):
+        return (), "protocol SHA-256 of the commands to dispatch differs from the verified protocol"
+    if not hmac.compare_digest(physical_envelope_sha256(pipette, bounds, wells), decision.envelope_sha256):
+        return (), "live pipette/workspace/deck envelope differs from the verified envelope"
+    for idx, cmd in enumerate(commands):
+        violation = command_within_envelope(cmd, pipette, bounds)
+        if violation is not None:
+            return (), f"command {idx} outside verified envelope: {violation}"
+    return digests, None
+
+
+class DispatchBindingError(RuntimeError):
+    """Raised inside the dispatch loop when a command no longer matches its verified digest."""
 
 
 class SafeRobotExecutionSession:
@@ -3478,6 +3713,55 @@ class SafeRobotExecutionSession:
                 execution_elapsed_ms=elapsed_ms,
             )
 
+        return self.dispatch_authorized(
+            decision,
+            auto_preflight=auto_preflight,
+            reset_deck_before_run=reset_deck_before_run,
+            t0_ns=t0,
+        )
+
+    def _binding_hold(
+        self, decision: PreHardwareDecodeDecision, detail: str, dispatched: int,
+        receipts: Sequence[Any], t0_ns: int,
+    ) -> SafeExecutionReport:
+        self._hal.trigger_safe_hold(f"{SafeHoldReason.DISPATCH_BINDING_MISMATCH.value}:{detail}")
+        hold_decision = replace(
+            decision,
+            status=HardwareDispatchStatus.SAFE_HOLD,
+            safe_hold_reason=SafeHoldReason.DISPATCH_BINDING_MISMATCH,
+            detail=detail,
+        )
+        return SafeExecutionReport(
+            decision=hold_decision,
+            hal_state=self._hal.state,
+            commands_dispatched=dispatched,
+            transport_receipts=tuple(receipts),
+            execution_elapsed_ms=(time.perf_counter_ns() - t0_ns) / 1_000_000.0,
+        )
+
+    def dispatch_authorized(
+        self,
+        decision: PreHardwareDecodeDecision,
+        *,
+        auto_preflight: bool = True,
+        reset_deck_before_run: bool = True,
+        t0_ns: int | None = None,
+    ) -> SafeExecutionReport:
+        """Dispatch an authorized decision after the fail-closed binding check (P8).
+
+        Before any actuation the protocol SHA-256 and the physical envelope (pipette, workspace
+        bounds, deck wells) are recomputed from the live HAL and compared with the values bound
+        at verification, and every command is checked against that envelope. Inside the loop
+        each command is re-hashed right before ``hal.execute``. Any mismatch is
+        ``DISPATCH_BINDING_MISMATCH``: SAFE_HOLD, nothing (further) dispatched.
+        """
+        t0 = time.perf_counter_ns() if t0_ns is None else t0_ns
+        digests, mismatch = check_dispatch_binding(
+            decision, self._hal.gate.pipette, self._hal.gate.bounds, self._wells
+        )
+        if mismatch is not None:
+            return self._binding_hold(decision, mismatch, 0, (), t0)
+
         if reset_deck_before_run:
             self._hal.gate.reset_deck_state()
 
@@ -3491,12 +3775,19 @@ class SafeRobotExecutionSession:
                 self._hal.arm()
             self._hal.begin_execution()
 
-            for idx, cmd in enumerate(decision.verified_protocol.commands):
+            commands = decision.verified_protocol.commands
+            if len(commands) != len(digests):
+                raise DispatchBindingError("verified command list changed length after the binding check")
+            for idx, cmd in enumerate(commands):
                 if (idx & 63) == 0:
                     self._hal.watchdog.beat_all()
+                if hal_command_digest(cmd) != digests[idx]:
+                    raise DispatchBindingError(f"command {idx} changed after the binding check")
                 receipts.append(self._hal.execute(cmd))
 
             self._hal.finish_execution()
+        except DispatchBindingError as exc:
+            return self._binding_hold(decision, str(exc), len(receipts), receipts, t0)
         except (HardwareSafetyError, HalTransportError) as exc:
             self._hal.trigger_safe_hold(f"hal_interlock:{exc}")
             elapsed_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
@@ -3527,6 +3818,15 @@ class SafeRobotExecutionSession:
 __all__ = [
     "ALL_STRATA",
     "BioprocessDefect",
+    "DispatchBindingError",
+    "MIN_READOUT_HMAC_KEY_BYTES",
+    "check_dispatch_binding",
+    "command_within_envelope",
+    "hal_command_digest",
+    "physical_envelope_sha256",
+    "protocol_commands_sha256",
+    "sign_empirical_readout",
+    "verify_empirical_readout_hmac",
     "ConformalRoutingResult",
     "ConformalStratum",
     "DeckPrefixSnapshot",

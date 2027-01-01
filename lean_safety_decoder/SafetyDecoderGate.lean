@@ -37,6 +37,16 @@ Formalizes Auto-Lab's 3-stage pre-hardware safety decoder in Lean 4.36.0:
    `run_exact_hal_schedule_volume_nonincreasing_with_evaporation`,
    `incubate_respects_dead_volume_floor`, and, for an explicit tip-film model,
    `runFilm_residual_bounded` and `dispense_delivery_within_film_tolerance`.
+
+5. **Phase 1 obligations P1, P7, P8, P9** (end of file):
+   - P1 `kernelFilter`: contraction, order-preserving sub-list, monotonicity, idempotence,
+     and shrinking under added constraints (`kernelFilter_tighten`).
+   - P7 `hmacAuthentic` and the live kernel receipt are external assumptions, discharged in
+     Python; `unauthenticated_readout_never_closes_loop`.
+   - P8 `dispatchWithBinding`: `verified_envelope_dispatch_sound` (collision resistance is an
+     explicit hypothesis) and `binding_mismatch_never_dispatches`.
+   - P9 conformal coverage is the explicit hypothesis `ConformalCoverage`; the empty-set
+     fallback needs none: `empty_conformal_set_fallback_forces_safeHold`.
 -/
 
 namespace PreHardwareSafety
@@ -1668,5 +1678,375 @@ theorem nonvacuous_prehardware_dispatch_witness :
 #guard escalateConformalSet [.stratum0Deductive, .stratum2QuarantinedMegatheorem, .stratum3EmpiricalWetLabOracle] == some .stratum2QuarantinedMegatheorem
 #guard (authorizeHardwareDispatch { witnessPacket with conformalSet := [.stratum0Deductive, .stratum2QuarantinedMegatheorem] }) == .safeHold .quarantinedMegatheoremStratum2
 #guard (match authorizeHardwareDispatch witnessPacket with | .authorized c => c.loopClosedByReadout | .safeHold _ => false) == true
+
+/-! ## Phase 1 proof obligations P1, P7, P8, P9 -/
+
+/-! ### P1: Safety Kernel filter (monotone shrinking projection)
+
+Models `autolab/rehearsal/gate/safety_kernel.py`. The kernel decides each action from the
+action and the pinned policy tables only (five predicate families plus added constraints),
+and `K S = S.filter accept`. The action type is a parameter: the theorems hold for every
+concrete encoding of typed proposals. -/
+
+structure KernelPolicy (α : Type) where
+  reagentCompatibility : α → Bool
+  thermalPressure      : α → Bool
+  containment          : α → Bool
+  quantitative         : α → Bool
+  irreversibility      : α → Bool
+  extraConstraints     : List (α → Bool)
+
+def kernelAccepts {α : Type} (p : KernelPolicy α) (a : α) : Bool :=
+  p.reagentCompatibility a && p.thermalPressure a && p.containment a &&
+  p.quantitative a && p.irreversibility a && p.extraConstraints.all (fun c => c a)
+
+/-- `K S`: the accepted sub-list, in input order. -/
+def kernelFilter {α : Type} (p : KernelPolicy α) (S : List α) : List α :=
+  S.filter (kernelAccepts p)
+
+/-- `KernelPolicy.with_constraint`: append one more predicate. -/
+def KernelPolicy.withConstraint {α : Type} (p : KernelPolicy α) (c : α → Bool) : KernelPolicy α :=
+  { p with extraConstraints := p.extraConstraints ++ [c] }
+
+/-- Hardware path (`SafetyKernel.authorize`): all actions pass, or nothing is authorized. -/
+def kernelAuthorize {α : Type} (p : KernelPolicy α) (S : List α) : List α :=
+  if S.all (kernelAccepts p) then S else []
+
+theorem kernelFilter_mem_iff {α : Type} (p : KernelPolicy α) (S : List α) (a : α) :
+    a ∈ kernelFilter p S ↔ a ∈ S ∧ kernelAccepts p a = true := by
+  simp [kernelFilter]
+
+/-- Contraction: `K S ⊆ S`; the kernel never synthesizes an action. -/
+theorem kernelFilter_contraction {α : Type} (p : KernelPolicy α) (S : List α) (a : α)
+    (h : a ∈ kernelFilter p S) : a ∈ S :=
+  ((kernelFilter_mem_iff p S a).mp h).1
+
+/-- Order-preserving contraction: `K S` is a sub-list of `S` (no reordering or rewriting). -/
+theorem kernelFilter_sublist {α : Type} (p : KernelPolicy α) (S : List α) :
+    (kernelFilter p S).Sublist S :=
+  List.filter_sublist
+
+/-- Monotonicity: `S ⊆ T → K S ⊆ K T`. -/
+theorem kernelFilter_monotone {α : Type} (p : KernelPolicy α) (S T : List α) (a : α)
+    (hST : ∀ x, x ∈ S → x ∈ T) (h : a ∈ kernelFilter p S) : a ∈ kernelFilter p T := by
+  rw [kernelFilter_mem_iff] at h ⊢
+  exact ⟨hST a h.1, h.2⟩
+
+/-- Idempotence: `K (K S) = K S`. -/
+theorem kernelFilter_idempotent {α : Type} (p : KernelPolicy α) (S : List α) :
+    kernelFilter p (kernelFilter p S) = kernelFilter p S := by
+  simp only [kernelFilter]
+  rw [List.filter_filter]
+  congr 1
+  funext a
+  simp
+
+/-- Adding a constraint only removes actions from the accepted predicate. -/
+theorem kernelAccepts_withConstraint {α : Type} (p : KernelPolicy α) (c : α → Bool) (a : α)
+    (h : kernelAccepts (p.withConstraint c) a = true) : kernelAccepts p a = true := by
+  simp only [kernelAccepts, KernelPolicy.withConstraint, List.all_append, Bool.and_eq_true] at h ⊢
+  exact ⟨h.1, h.2.1⟩
+
+/-- Constraint tightening shrinks: if `accept₂ a → accept₁ a`, then `K₂ S ⊆ K₁ S`. -/
+theorem kernelFilter_tighten {α : Type} (p₁ p₂ : KernelPolicy α) (S : List α) (a : α)
+    (hstrict : ∀ x, kernelAccepts p₂ x = true → kernelAccepts p₁ x = true)
+    (h : a ∈ kernelFilter p₂ S) : a ∈ kernelFilter p₁ S := by
+  rw [kernelFilter_mem_iff] at h ⊢
+  exact ⟨h.1, hstrict a h.2⟩
+
+theorem kernelFilter_withConstraint_subset {α : Type} (p : KernelPolicy α) (c : α → Bool)
+    (S : List α) (a : α) (h : a ∈ kernelFilter (p.withConstraint c) S) : a ∈ kernelFilter p S :=
+  kernelFilter_tighten p (p.withConstraint c) S a (kernelAccepts_withConstraint p c) h
+
+/-- The all-or-nothing hardware gate returns either `[]` or `S` with every action accepted,
+    so it is contained in `K S`. -/
+theorem kernelAuthorize_sound {α : Type} (p : KernelPolicy α) (S : List α) :
+    (kernelAuthorize p S = [] ∨ (kernelAuthorize p S = S ∧ kernelFilter p S = S)) ∧
+    (∀ a, a ∈ kernelAuthorize p S → a ∈ kernelFilter p S) := by
+  unfold kernelAuthorize
+  split
+  · rename_i hall
+    have hfs : kernelFilter p S = S := by
+      simp only [kernelFilter]
+      exact List.filter_eq_self.mpr (fun a ha => List.all_eq_true.mp hall a ha)
+    exact ⟨Or.inr ⟨rfl, hfs⟩, fun a ha => by rw [hfs]; exact ha⟩
+  · exact ⟨Or.inl rfl, fun a ha => by simp at ha⟩
+
+/-! ### P7: certificate authenticity is an external assumption
+
+Two inputs of this model are bits whose truth Lean cannot establish:
+
+* `EmpiricalReadoutCertificate.hmacAuthentic`: authenticity of the instrument readout. It is
+  discharged outside Lean by an HMAC-SHA256 check in `autolab/prehardware_safety_decoder.py`
+  (`verify_empirical_readout_hmac`, keyed by `PreHardwareSafetyDecoder(readout_hmac_key=...)`).
+  Without a key, without a tag, or on a tag mismatch the readout is not authentic and
+  stratum-3 loop closure holds (`SAFE_HOLD`, `missingOrFailedEmpiricalReadout`).
+* "kernel verified": that this file was actually checked by a live Lean kernel for the deck
+  schedule being dispatched. It is discharged outside Lean by running the Lean toolchain
+  (`LeanProofReceipt.kernel_invoked` and `kernel_verified`) and, for MCP envelopes, by the
+  HMAC or Ed25519 envelope check and live kernel receipt in
+  `autolab/rehearsal/gate/mcp_gate.py`. Any missing receipt is `SAFE_HOLD`
+  (`leanKernelNotVerified`) or an MCP denial.
+
+The theorems below make the dependence explicit: a certificate whose authenticity bit is false
+never closes the loop, whatever its measured controls say. -/
+
+theorem unauthenticated_readout_invalid (c : EmpiricalReadoutCertificate)
+    (h : c.hmacAuthentic = false) : validEmpiricalReadout c = false := by
+  simp [validEmpiricalReadout, h]
+
+theorem unauthenticated_readout_never_closes_loop
+    (packet : PreHardwareDispatchPacket) (ro : EmpiricalReadoutCertificate)
+    (hs3 : .stratum3EmpiricalWetLabOracle ∈ packet.conformalSet)
+    (hloop : packet.requireLoopClosure = true)
+    (hro : packet.empiricalReadout = some ro) (hfake : ro.hmacAuthentic = false) :
+    ∀ cert, authorizeHardwareDispatch packet ≠ .authorized cert := by
+  intro cert hauth
+  rcases (empirical_stratum3_requires_wetlab_readout_before_continuation packet cert hs3 hauth).2.2
+      hloop with ⟨ro', hsome, _, _, _, hmac, _⟩
+  rw [hro] at hsome
+  cases hsome
+  rw [hfake] at hmac
+  cases hmac
+
+/-! ### P8: verified envelope -> dispatch soundness (model level)
+
+`SafeRobotExecutionSession.dispatch_authorized` binds an authorized decision to the SHA-256 of
+its verified command list and of the physical envelope, rechecks both against the live HAL,
+and checks every command against the envelope (`command_within_envelope`). This is modelled
+with an abstract protocol hash `H`; collision resistance of SHA-256 is an external
+cryptographic assumption, stated as the hypothesis `hInj` and never as an axiom. -/
+
+/-- Integer physical envelope (nL for volumes, 0.1 C for temperature, um for coordinates). -/
+structure PhysicalEnvelope where
+  pipMinNl : Nat
+  pipMaxNl : Nat
+  minTempDeciC : Nat
+  maxTempDeciC : Nat
+  xMaxUm : Nat
+  yMaxUm : Nat
+  zMaxUm : Nat
+  deriving DecidableEq, Repr
+
+inductive HalDispatchCmd where
+  | home
+  | moveTo (xUm yUm zUm : Nat)
+  | pickUpTip
+  | dropTip
+  | aspirate (vNl : Nat)
+  | dispense (vNl : Nat)
+  | mix (vNl reps : Nat)
+  | setHeater (tDeciC : Nat)
+  deriving DecidableEq, Repr
+
+/-- State-independent part of the HAL gate (`validate_and_commit_raw`). -/
+def halEnvelopeCheck (e : PhysicalEnvelope) : HalDispatchCmd → Bool
+  | .home => true
+  | .moveTo x y z => decide (x ≤ e.xMaxUm ∧ y ≤ e.yMaxUm ∧ z ≤ e.zMaxUm)
+  | .pickUpTip => true
+  | .dropTip => true
+  | .aspirate v => decide (e.pipMinNl ≤ v ∧ v ≤ e.pipMaxNl)
+  | .dispense v => decide (e.pipMinNl ≤ v ∧ v ≤ e.pipMaxNl)
+  | .mix v _ => decide (e.pipMinNl ≤ v ∧ v ≤ e.pipMaxNl)
+  | .setHeater t => decide (e.minTempDeciC ≤ t ∧ t ≤ e.maxTempDeciC)
+
+/-- What verification produced: the bound protocol hash, the envelope, and the commands. -/
+structure VerifiedEnvelope where
+  protocolHash : Nat
+  envelope     : PhysicalEnvelope
+  commands     : List HalDispatchCmd
+  deriving DecidableEq, Repr
+
+def envelopeVerified (H : List HalDispatchCmd → Nat) (v : VerifiedEnvelope) : Bool :=
+  decide (H v.commands = v.protocolHash) && v.commands.all (halEnvelopeCheck v.envelope)
+
+inductive DispatchDenial where
+  | envelopeNotVerified
+  | dispatchBindingMismatch
+  | commandOutsideEnvelope
+  deriving DecidableEq, Repr
+
+inductive DispatchOutcome where
+  | dispatched (cmds : List HalDispatchCmd)
+  | denied (reason : DispatchDenial)
+  deriving DecidableEq, Repr
+
+/-- Runtime dispatch with the fail-closed binding check (`check_dispatch_binding`). -/
+def dispatchWithBinding (H : List HalDispatchCmd → Nat) (v : VerifiedEnvelope)
+    (live : PhysicalEnvelope) (cmds : List HalDispatchCmd) : DispatchOutcome :=
+  if envelopeVerified H v = false then .denied .envelopeNotVerified
+  else if !(decide (H cmds = v.protocolHash) && decide (live = v.envelope)) then
+    .denied .dispatchBindingMismatch
+  else if !(cmds.all (halEnvelopeCheck live)) then .denied .commandOutsideEnvelope
+  else .dispatched cmds
+
+/-- Unconditional: whatever reaches the HAL passes the live HAL envelope check. -/
+theorem dispatchWithBinding_within_live_envelope (H : List HalDispatchCmd → Nat)
+    (v : VerifiedEnvelope) (live : PhysicalEnvelope) (cmds out : List HalDispatchCmd)
+    (h : dispatchWithBinding H v live cmds = .dispatched out) :
+    out = cmds ∧ H cmds = v.protocolHash ∧ live = v.envelope ∧
+    ∀ c ∈ out, halEnvelopeCheck live c = true := by
+  unfold dispatchWithBinding at h
+  by_cases hv : envelopeVerified H v = false
+  · simp [hv] at h
+  · by_cases hb : (decide (H cmds = v.protocolHash) && decide (live = v.envelope)) = true
+    · by_cases hc : cmds.all (halEnvelopeCheck live) = true
+      · simp [hv, hb, hc] at h
+        subst h
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at hb
+        exact ⟨rfl, hb.1, hb.2, fun c hcm => List.all_eq_true.mp hc c hcm⟩
+      · simp [hv, hb, hc] at h
+    · simp [hv, hb] at h
+
+/-- Envelope -> dispatch soundness: if the protocol hash is collision resistant on the
+    relevant inputs (`hInj`, external), every dispatched command is a verified command and
+    passes the HAL envelope check. -/
+theorem verified_envelope_dispatch_sound (H : List HalDispatchCmd → Nat)
+    (hInj : ∀ a b, H a = H b → a = b)
+    (v : VerifiedEnvelope) (live : PhysicalEnvelope) (cmds out : List HalDispatchCmd)
+    (h : dispatchWithBinding H v live cmds = .dispatched out) :
+    out = v.commands ∧ ∀ c ∈ out, halEnvelopeCheck live c = true := by
+  have ⟨hout, hhash, _, hall⟩ := dispatchWithBinding_within_live_envelope H v live cmds out h
+  have hver : envelopeVerified H v = true := by
+    unfold dispatchWithBinding at h
+    cases hv : envelopeVerified H v
+    · simp [hv] at h
+    · rfl
+  simp only [envelopeVerified, Bool.and_eq_true, decide_eq_true_eq] at hver
+  refine ⟨?_, hall⟩
+  rw [hout]
+  exact hInj _ _ (hhash.trans hver.1.symm)
+
+/-- Fail-closed binding: a hash or envelope mismatch never dispatches anything. -/
+theorem binding_mismatch_never_dispatches (H : List HalDispatchCmd → Nat)
+    (v : VerifiedEnvelope) (live : PhysicalEnvelope) (cmds : List HalDispatchCmd)
+    (hmis : H cmds ≠ v.protocolHash ∨ live ≠ v.envelope) :
+    ∀ out, dispatchWithBinding H v live cmds ≠ .dispatched out := by
+  intro out h
+  have ⟨_, hhash, henv, _⟩ := dispatchWithBinding_within_live_envelope H v live cmds out h
+  rcases hmis with hm | hm
+  · exact hm hhash
+  · exact hm henv
+
+/-! ### P9: router conditioning
+
+Split-conformal coverage `P(s* ∈ C_alpha(x)) ≥ 1 - alpha` is a statistical statement about
+exchangeable calibration and test data. Lean does not assume it: it appears only as the
+explicit hypothesis `ConformalCoverage`, in its empirical-frequency form over a finite sample
+(`alpha` in permille). The router (`MatSciBertConformalObstructionRouter.route`) replaces an
+empty `C_alpha` by the set of all strata. The fallback needs no coverage assumption: it always
+contains the true stratum and always forces `SafeHold`. -/
+
+def allStrata : List ConformalStratum :=
+  [.stratum0Deductive, .stratum1TacitPrecondition, .stratum2QuarantinedMegatheorem,
+   .stratum3EmpiricalWetLabOracle]
+
+/-- The set the router hands to the gate: `C_alpha`, or all strata when `C_alpha` is empty. -/
+def routedConformalSet : List ConformalStratum → List ConformalStratum
+  | [] => allStrata
+  | c => c
+
+/-- Empirical coverage of a set-valued router `C` on labelled samples `(x, s*)` at level
+    `alphaPermille`: at least `(1000 - alphaPermille) / 1000` of the samples are covered,
+    stated without truncating subtraction as `1000 n ≤ 1000 covered + alpha n`. -/
+def ConformalCoverage {X : Type} (C : X → List ConformalStratum)
+    (samples : List (X × ConformalStratum)) (alphaPermille : Nat) : Prop :=
+  1000 * samples.length ≤
+    1000 * (samples.filter (fun p => decide (p.2 ∈ C p.1))).length + alphaPermille * samples.length
+
+theorem mem_allStrata (s : ConformalStratum) : s ∈ allStrata := by
+  cases s <;> simp [allStrata]
+
+/-- The empty-set fallback contains the true stratum, with no coverage assumption. -/
+theorem empty_fallback_contains_true_stratum (sTrue : ConformalStratum) :
+    sTrue ∈ routedConformalSet [] :=
+  mem_allStrata sTrue
+
+theorem routedConformalSet_superset (c : List ConformalStratum) (s : ConformalStratum)
+    (h : s ∈ c) : s ∈ routedConformalSet c := by
+  cases c with
+  | nil => cases h
+  | cons _ _ => exact h
+
+theorem filter_length_le_of_imp {β : Type} (p q : β → Bool) :
+    ∀ (l : List β), (∀ a, p a = true → q a = true) →
+      (l.filter p).length ≤ (l.filter q).length
+  | [], _ => Nat.le_refl 0
+  | a :: l, h => by
+    have ih := filter_length_le_of_imp p q l h
+    cases hp : p a with
+    | true =>
+      have hq := h a hp
+      simp only [List.filter_cons, hp, hq, ↓reduceIte, List.length_cons]
+      omega
+    | false =>
+      cases hq : q a with
+      | true =>
+        simp only [List.filter_cons, hp, hq, ↓reduceIte, List.length_cons, Bool.false_eq_true]
+        omega
+      | false =>
+        simp only [List.filter_cons, hp, hq, Bool.false_eq_true, ↓reduceIte]
+        exact ih
+
+/-- Routing never loses coverage: if `C` has coverage `1 - alpha`, so does the routed set. -/
+theorem routed_coverage_of_coverage {X : Type} (C : X → List ConformalStratum)
+    (samples : List (X × ConformalStratum)) (alphaPermille : Nat)
+    (hcov : ConformalCoverage C samples alphaPermille) :
+    ConformalCoverage (fun x => routedConformalSet (C x)) samples alphaPermille := by
+  unfold ConformalCoverage at hcov ⊢
+  have hmono : (samples.filter (fun p => decide (p.2 ∈ C p.1))).length ≤
+      (samples.filter (fun p => decide (p.2 ∈ routedConformalSet (C p.1)))).length :=
+    filter_length_le_of_imp _ _ samples (fun p hp => by
+      simp only [decide_eq_true_eq] at hp ⊢
+      exact routedConformalSet_superset _ _ hp)
+  exact Nat.le_trans hcov (Nat.add_le_add_right (Nat.mul_le_mul_left 1000 hmono) _)
+
+/-- The empty-set fallback always holds dispatch, even when coverage fails: the routed set
+    contains `stratum2QuarantinedMegatheorem`. -/
+theorem empty_conformal_set_fallback_forces_safeHold
+    (packet : PreHardwareDispatchPacket) (sTrue : ConformalStratum)
+    (hempty : packet.conformalSet = []) :
+    sTrue ∈ routedConformalSet packet.conformalSet ∧
+    authorizeHardwareDispatch { packet with conformalSet := routedConformalSet packet.conformalSet }
+      = .safeHold .quarantinedMegatheoremStratum2 ∧
+    ∀ cert, authorizeHardwareDispatch
+      { packet with conformalSet := routedConformalSet packet.conformalSet } ≠ .authorized cert := by
+  rw [hempty]
+  have hq : ConformalStratum.stratum2QuarantinedMegatheorem ∈
+      ({ packet with conformalSet := routedConformalSet [] } : PreHardwareDispatchPacket).conformalSet :=
+    mem_allStrata _
+  have ⟨h1, h2⟩ := quarantined_in_conformal_set_always_blocks
+    { packet with conformalSet := routedConformalSet [] } hq
+  exact ⟨empty_fallback_contains_true_stratum sTrue, h1, h2⟩
+
+/-- Without routing the raw empty set also holds (`emptyConformalPredictionSet`). -/
+theorem empty_conformal_set_never_dispatches (packet : PreHardwareDispatchPacket)
+    (hempty : packet.conformalSet = []) :
+    authorizeHardwareDispatch packet = .safeHold .emptyConformalPredictionSet := by
+  unfold authorizeHardwareDispatch
+  rw [hempty]
+  rfl
+
+#guard kernelFilter
+  { reagentCompatibility := (fun (n : Nat) => n != 3), thermalPressure := (fun n => decide (n < 10)),
+    containment := (fun _ => true), quantitative := (fun n => n != 5),
+    irreversibility := (fun _ => true), extraConstraints := [] } [1, 3, 5, 7, 11] == [1, 7]
+#guard routedConformalSet [] == allStrata
+def p300Envelope : PhysicalEnvelope :=
+  { pipMinNl := 20000, pipMaxNl := 300000, minTempDeciC := 40, maxTempDeciC := 1050,
+    xMaxUm := 477200, yMaxUm := 353000, zMaxUm := 248000 }
+
+def p20Envelope : PhysicalEnvelope := { p300Envelope with pipMinNl := 1000, pipMaxNl := 20000 }
+
+def demoVerifiedEnvelope : VerifiedEnvelope :=
+  { protocolHash := 2, envelope := p300Envelope, commands := [.pickUpTip, .aspirate 50000] }
+
+-- Matching hash and envelope dispatches; a swapped pipette or a changed protocol is denied.
+#guard dispatchWithBinding (fun cs => cs.length) demoVerifiedEnvelope p300Envelope
+  [.pickUpTip, .aspirate 50000] == .dispatched [.pickUpTip, .aspirate 50000]
+#guard dispatchWithBinding (fun cs => cs.length) demoVerifiedEnvelope p20Envelope
+  [.pickUpTip, .aspirate 50000] == .denied .dispatchBindingMismatch
+#guard dispatchWithBinding (fun cs => cs.length) demoVerifiedEnvelope p300Envelope
+  [.pickUpTip, .aspirate 50000, .dropTip] == .denied .dispatchBindingMismatch
 
 end PreHardwareSafety
