@@ -48,6 +48,7 @@ from autolab.cross_memory._canonical import (
     digest,
     hmac_hex,
     json_copy,
+    sha256_hex,
 )
 from autolab.cross_memory.audit import ALLOW, DENY, AuditLog
 from autolab.cross_memory.crypto import PayloadCipher, derive_key
@@ -80,6 +81,11 @@ KIND_SEMANTIC = "semantic_invariant"
 GATE_WRITTEN_KINDS = frozenset({KIND_GATE_EVALUATION, KIND_SEMANTIC})
 
 SEMANTIC_PAYLOAD_FIELDS = frozenset({"invariant", "causal_validity", "gate_hash", "evidence_summary"})
+
+
+def member_digest(identity: str) -> str:
+    """Opaque digest of a reagent identity used only for k-anonymity counting."""
+    return sha256_hex("autolab-memory/v2|member|" + " ".join(identity.lower().split()))
 
 
 def _coerce_tier(tier: Any) -> Tier | None:
@@ -535,6 +541,47 @@ class PartitionedMemoryStore:
         binding, rec = self._own_candidate(handle, candidate_id)
         return self.gate.prepare(rec, self._source_identities(binding.partition))
 
+    def _cross_partition_context(self, source: PartitionKey, candidate: MemoryRecord) -> Any:
+        """Identity-free counts the gate needs from other partitions (G8 and G9).
+
+        Computed here, from the store's own verified records, so callers cannot assert them:
+        the number of other tenants whose gate evaluations for the same concept passed G1-G7,
+        and, per disclosed reagent class, the number of distinct members and partitions across
+        every staged candidate. Only counts leave this method.
+        """
+        from autolab.cross_memory.gate import WITHIN_PARTITION_CLAUSES, CrossPartitionContext
+
+        concept = candidate.payload.get("concept_id")
+        classes = {r.get("reagent_class") for r in candidate.payload.get("reagents") or [] if isinstance(r, Mapping)}
+        tenants: set[str] = set()
+        members: dict[str, set[str]] = {}
+        parts: dict[str, set[PartitionKey]] = {}
+        with self._lock:
+            for key, chain in self._chains.items():
+                if key.is_reserved:
+                    continue
+                for i, r in enumerate(chain.records()):
+                    if r.tier is not Tier.REFLECTION or not chain.verify_record(i)[0]:
+                        continue
+                    if r.kind == KIND_GATE_EVALUATION and key.tenant_id != source.tenant_id \
+                            and r.payload.get("concept_id") == concept:
+                        clauses = r.payload.get("clauses") or {}
+                        if all((clauses.get(c) or {}).get("pass") is True for c in WITHIN_PARTITION_CLAUSES):
+                            tenants.add(key.tenant_id)
+                    elif r.kind == KIND_CANDIDATE:
+                        for reagent in r.payload.get("reagents") or []:
+                            if not isinstance(reagent, Mapping):
+                                continue
+                            cls, ident = reagent.get("reagent_class"), reagent.get("identity")
+                            if cls in classes and isinstance(ident, str) and ident.strip():
+                                members.setdefault(cls, set()).add(member_digest(ident))
+                                parts.setdefault(cls, set()).add(key)
+        return CrossPartitionContext(
+            replicating_tenants=len(tenants),
+            class_members={c: len(v) for c, v in members.items()},
+            class_partitions={c: len(v) for c, v in parts.items()},
+        )
+
     def _promote(self, handle: PartitionHandle, candidate_id: str, evidence: Any, signatures: tuple) -> Any:
         from autolab.cross_memory.gate import PromotionOutcome
 
@@ -545,6 +592,7 @@ class PartitionedMemoryStore:
         evaluation = self.gate.evaluate(
             rec, evidence, signatures,
             source_identities=self._source_identities(binding.partition),
+            cross_partition=self._cross_partition_context(binding.partition, rec),
             dp_epsilon_spent=spent,
         )
         eval_id = self._append(binding.partition, Tier.REFLECTION, KIND_GATE_EVALUATION, evaluation.to_dict(),
