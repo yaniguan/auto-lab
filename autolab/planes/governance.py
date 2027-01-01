@@ -1,0 +1,589 @@
+"""Governance Plane: deterministic, fail-closed evaluation of ProposalPackets.
+
+``GovernancePlane.evaluate(packet)`` returns ``(SafetyVerdict, CapabilityEnvelope | None)``.
+An envelope is minted only when every configured check passes and every required
+layer is present. Anything else is a denial:
+
+- the input is not an exact ``ProposalPacket`` or fails contract re-validation;
+- a required checker is missing, or no checker is configured;
+- a checker raises, returns a malformed result, or reports failure;
+- a checker would repair the protocol (the pre-hardware decoder's Try-Again stage).
+  Governance never rewrites a proposal; a repair suggestion is returned as a
+  denial with a witness so the Proposal Plane can resubmit a new packet.
+
+Checks wrap the existing gates on ``main``:
+
+==================== ======================================================
+layer                existing gate
+==================== ======================================================
+protocol_gate        ``autolab.rehearsal.gate.protocol_gate.verify_protocol``
+rehearsal_twin       ``autolab.rehearsal.core.rehearse`` + ``verify``
+trust_regime         ``autolab.rehearsal.gate.trust_regime.py_check_rehearsal``
+                     (plus the compiled Lean checker when it is built)
+hal_dry_run          ``autolab.hardware.hal.PreExecutionSafetyGate`` on a fresh deck
+prehardware_decoder  ``autolab.prehardware_safety_decoder.PreHardwareSafetyDecoder``
+critic (opt-in)      ``autolab.world_model.critic.evaluate_protocol_critic``
+==================== ======================================================
+
+PR #52 adapter point: the Safety Kernel from PR #52 is not on ``main``. Any object
+that satisfies ``SafetyKernelProtocol`` (a ``name`` and a ``check(packet, protocol)``
+returning ``CheckResult``) can be passed in ``checks=`` and listed in
+``required_layers=``. ``SafetyKernelAdapter`` wraps a plain callable for that purpose.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import secrets
+import time
+from typing import Any, Callable, Iterable, Mapping, Protocol, Sequence, runtime_checkable
+
+from .contracts import (
+    ENVELOPE_SCHEMA_VERSION,
+    CapabilityEnvelope,
+    ContractViolation,
+    ProposalPacket,
+    SafetyVerdict,
+    envelope_signing_message,
+    sha256_hex,
+)
+from .signing import EnvelopeSigningKey, EnvelopeVerifyKey
+
+DEFAULT_ENVELOPE_TTL_S = 60.0
+MAX_ENVELOPE_TTL_S = 3600.0
+
+
+# ---------------------------------------------------------------------------
+# Check interface
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class CheckResult:
+    """Outcome of one deterministic check."""
+
+    layer: str
+    passed: bool
+    violation_codes: tuple[str, ...] = ()
+    witness: str | None = None
+
+    @classmethod
+    def ok(cls, layer: str) -> "CheckResult":
+        return cls(layer, True)
+
+    @classmethod
+    def fail(cls, layer: str, codes: Iterable[str], witness: str | None) -> "CheckResult":
+        return cls(layer, False, tuple(codes) or (f"{layer}.failed",), witness)
+
+
+@runtime_checkable
+class SafetyKernelProtocol(Protocol):
+    """Interface every Governance check implements (and the PR #52 kernel must satisfy).
+
+    ``check`` receives a validated, governance-owned packet and a fresh parsed copy
+    of its protocol. It must not mutate either; the result must name the same
+    ``layer`` as ``name``.
+    """
+
+    name: str
+
+    def check(self, packet: ProposalPacket, protocol: Any) -> CheckResult: ...
+
+
+class SafetyKernelAdapter:
+    """Wrap a callable ``(packet, protocol) -> CheckResult | Mapping`` as a Governance check.
+
+    A Mapping result must be exactly ``{"passed": bool, "violation_codes": [...], "witness": str|None}``.
+    Intended as the plug-in point for the PR #52 Safety Kernel once it lands on ``main``.
+    """
+
+    def __init__(self, name: str, evaluate: Callable[[ProposalPacket, Any], Any]) -> None:
+        self.name = name
+        self._evaluate = evaluate
+
+    def check(self, packet: ProposalPacket, protocol: Any) -> CheckResult:
+        out = self._evaluate(packet, protocol)
+        if type(out) is CheckResult:
+            return out
+        if isinstance(out, Mapping) and set(out) == {"passed", "violation_codes", "witness"}:
+            if type(out["passed"]) is not bool:
+                raise TypeError("adapter result 'passed' must be bool")
+            if out["passed"]:
+                return CheckResult.ok(self.name)
+            return CheckResult.fail(self.name, tuple(str(c) for c in out["violation_codes"]), out["witness"])
+        raise TypeError(f"adapter {self.name!r} returned unsupported result {type(out).__name__}")
+
+
+# ---------------------------------------------------------------------------
+# Built-in checks over existing gates
+# ---------------------------------------------------------------------------
+
+
+class ProtocolGateCheck:
+    """``verify_protocol`` schema, tip, and volume rules."""
+
+    name = "protocol_gate"
+
+    def __init__(self, *, pip_min: float = 20.0, pip_max: float = 300.0, well_max: float = 300.0) -> None:
+        self._kw = {"pip_min": pip_min, "pip_max": pip_max, "well_max": well_max}
+
+    def check(self, packet: ProposalPacket, protocol: Any) -> CheckResult:
+        from autolab.rehearsal.gate.protocol_gate import verify_protocol
+
+        if type(protocol) is not list:
+            return CheckResult.fail(self.name, ("protocol_gate.schema",), "oplist/v1 protocol must be a JSON list")
+        v = verify_protocol(protocol, **self._kw)
+        if v.passed:
+            return CheckResult.ok(self.name)
+        witness = "; ".join(v.diagnostics) if v.diagnostics else v.reason
+        return CheckResult.fail(self.name, (f"protocol_gate.{v.layer or 'rejected'}",), witness)
+
+
+class RehearsalTwinCheck:
+    """Symbolic lab-rehearsal digital twin (``rehearse`` + default-deny ``verify``)."""
+
+    name = "rehearsal_twin"
+
+    def check(self, packet: ProposalPacket, protocol: Any) -> CheckResult:
+        from autolab.rehearsal.core import rehearse, verify
+
+        trace, end = rehearse(protocol)
+        ok, violations = verify(trace, end)
+        if ok and not violations:
+            return CheckResult.ok(self.name)
+        codes = []
+        for v in violations:
+            c = f"rehearsal_twin.{v.get('rule', 'violation')}"
+            if c not in codes:
+                codes.append(c)
+        witness = "; ".join(f"step {v.get('step')}: {v.get('message')}" for v in violations[:8])
+        return CheckResult.fail(self.name, codes or ("rehearsal_twin.denied",), witness or "rehearsal denied")
+
+
+_TR_PLATE_IDS = {f"plate:{r}{c}": i * 12 + (c - 1) for i, r in enumerate("ABCDEFGH") for c in range(1, 13)}
+_TR_RES_IDS = {f"res:{c}": 100 + c for c in range(1, 13)}
+
+
+class _NotExpressible(ValueError):
+    pass
+
+
+def _tenths(value: Any) -> int:
+    if type(value) not in (int, float):
+        raise _NotExpressible(f"volume {value!r} is not numeric")
+    t = round(float(value) * 10.0)
+    if abs(t - float(value) * 10.0) > 1e-6 or t <= 0:
+        raise _NotExpressible(f"volume {value!r} is not a positive multiple of 0.1 uL")
+    return int(t)
+
+
+def oplist_to_trust_regime(protocol: Any) -> tuple[list[dict[str, Any]], list[tuple[Any, ...]]]:
+    """Lower an oplist/v1 protocol to ``py_check_rehearsal`` wells and steps (volumes in 0.1 uL).
+
+    Only aspirate-then-dispense pairs with equal volume are expressible as ``xfer``;
+    anything else raises ``_NotExpressible`` (and Governance denies).
+    """
+    from autolab.rehearsal.core import PLATE_DEAD_VOL, RES_DEAD_VOL, RES_MAX, START, WELL_MAX
+
+    wells: list[dict[str, Any]] = []
+    flags = {"hasBuffer": False, "hasSample": False, "frozen": False, "sealed": False}
+    for loc, wid in _TR_PLATE_IDS.items():
+        wells.append({"wellId": wid, "vol": 0, "cap": _tenths(WELL_MAX), "deadVol": _tenths(PLATE_DEAD_VOL),
+                      "soluteAmt": 0, **flags})
+    for loc, wid in _TR_RES_IDS.items():
+        init = START.get(loc)
+        vol = _tenths(init[0]) if init else 0
+        tag = str(init[1]) if init else ""
+        wells.append({
+            "wellId": wid, "vol": vol, "cap": _tenths(RES_MAX),
+            "deadVol": _tenths(RES_DEAD_VOL) if vol else 0,
+            "soluteAmt": vol if tag == "sample" else 0,
+            **flags, "hasBuffer": tag == "buffer", "hasSample": tag == "sample",
+        })
+    ids = {**_TR_PLATE_IDS, **_TR_RES_IDS}
+
+    def wid(loc: Any) -> int:
+        if type(loc) is not str or loc not in ids:
+            raise _NotExpressible(f"unknown location {loc!r}")
+        return ids[loc]
+
+    if type(protocol) is not list or not protocol:
+        raise _NotExpressible("protocol must be a non-empty list")
+    steps: list[tuple[Any, ...]] = []
+    pending: tuple[int, int] | None = None
+    for i, st in enumerate(protocol, 1):
+        if type(st) is not dict:
+            raise _NotExpressible(f"step {i} is not an object")
+        op = st.get("op")
+        if op == "pick_up_tip":
+            if pending:
+                raise _NotExpressible(f"step {i}: pick_up_tip with liquid in tip")
+            steps.append(("pick",))
+        elif op == "drop_tip":
+            if pending:
+                raise _NotExpressible(f"step {i}: drop_tip with liquid in tip")
+            steps.append(("drop",))
+        elif op == "aspirate":
+            if pending:
+                raise _NotExpressible(f"step {i}: multi-aspirate is not expressible as xfer")
+            pending = (wid(st.get("loc")), _tenths(st.get("vol")))
+        elif op == "dispense":
+            if not pending:
+                raise _NotExpressible(f"step {i}: dispense without preceding aspirate")
+            dst, v = wid(st.get("loc")), _tenths(st.get("vol"))
+            if v != pending[1]:
+                raise _NotExpressible(f"step {i}: partial dispense is not expressible as xfer")
+            steps.append(("xfer", pending[0], dst, v))
+            pending = None
+        elif op == "mix":
+            if pending:
+                raise _NotExpressible(f"step {i}: mix with liquid in tip")
+            reps = st.get("reps", 1)
+            if type(reps) is not int:
+                raise _NotExpressible(f"step {i}: reps {reps!r}")
+            steps.append(("mix", wid(st.get("loc")), _tenths(st.get("vol")), reps))
+        else:
+            raise _NotExpressible(f"step {i}: unknown op {op!r}")
+    if pending:
+        raise _NotExpressible("protocol ends with liquid in tip")
+    return wells, steps
+
+
+class TrustRegimeCheck:
+    """``trust_regime`` rehearsal rule set (Python mirror; Lean binary when built, and both must agree)."""
+
+    name = "trust_regime"
+
+    def __init__(self, *, use_lean_binary: bool | None = None, pip_min_ul: float = 20.0, pip_max_ul: float = 300.0) -> None:
+        self._use_lean = use_lean_binary
+        self._pip = (_tenths(pip_min_ul), _tenths(pip_max_ul))
+
+    def check(self, packet: ProposalPacket, protocol: Any) -> CheckResult:
+        from autolab.rehearsal.gate.trust_regime import LeanBatchKernel, format_rehearsal_tsv, py_check_rehearsal
+
+        try:
+            wells, steps = oplist_to_trust_regime(protocol)
+        except _NotExpressible as exc:
+            return CheckResult.fail(self.name, ("trust_regime.not_expressible",), str(exc))
+        proto_hash = int(packet.protocol_sha256[:15], 16)
+        py = py_check_rehearsal(self._pip[0], self._pip[1], proto_hash, [], wells, steps)
+        kernel = LeanBatchKernel()
+        use_lean = kernel.available if self._use_lean is None else self._use_lean
+        if use_lean:
+            line = format_rehearsal_tsv(self._pip[0], self._pip[1], proto_hash, [], wells, steps)
+            (lean,) = kernel.eval_lines([line])
+            if (lean.allowed, lean.rule) != (py.allowed, py.rule):
+                return CheckResult.fail(
+                    self.name,
+                    ("trust_regime.mirror_disagreement",),
+                    f"python={py.allowed}/{py.rule} lean={lean.allowed}/{lean.rule}",
+                )
+        if py.allowed:
+            return CheckResult.ok(self.name)
+        return CheckResult.fail(self.name, (f"trust_regime.{py.rule}",), py.detail)
+
+
+class HalDryRunCheck:
+    """Compile to HAL commands and replay them through ``PreExecutionSafetyGate`` on a fresh deck."""
+
+    name = "hal_dry_run"
+
+    def check(self, packet: ProposalPacket, protocol: Any) -> CheckResult:
+        from autolab.hardware.hal import HardwareSafetyError, PreExecutionSafetyGate
+
+        from .hal_binding import ProtocolCompileError, build_planes_deck, compile_oplist, default_pipette
+
+        try:
+            cmds = compile_oplist(protocol)
+        except ProtocolCompileError as exc:
+            return CheckResult.fail(self.name, (f"hal_binding.{exc.code}",), str(exc))
+        gate = PreExecutionSafetyGate(build_planes_deck(), pipette=default_pipette())
+        for i, c in enumerate(cmds):
+            c = gate.compile_command(c)
+            try:
+                gate.validate_and_commit_raw(
+                    int(c.opcode), c.well_idx, c.well_id, c.x_mm, c.y_mm, c.z_mm, c.volume_ul, c.repetitions, c.temp_c
+                )
+            except HardwareSafetyError as exc:
+                return CheckResult.fail(self.name, (f"hal_dry_run.{exc.rule}",), f"command {i}: {exc.detail}")
+        if gate.tip_mounted:
+            return CheckResult.fail(self.name, ("hal_dry_run.tip_mounted_at_end",), "tip still mounted at end")
+        return CheckResult.ok(self.name)
+
+
+class PreHardwareDecoderCheck:
+    """``PreHardwareSafetyDecoder.decode_and_verify`` with repair treated as denial."""
+
+    name = "prehardware_decoder"
+
+    def __init__(self, decoder: Any | None = None) -> None:
+        self._decoder = decoder
+
+    def check(self, packet: ProposalPacket, protocol: Any) -> CheckResult:
+        from autolab.prehardware_safety_decoder import PreHardwareProtocolSpec, PreHardwareSafetyDecoder
+
+        from .hal_binding import ProtocolCompileError, build_planes_deck, compile_oplist, default_pipette
+
+        try:
+            cmds = compile_oplist(protocol)
+        except ProtocolCompileError as exc:
+            return CheckResult.fail(self.name, (f"hal_binding.{exc.code}",), str(exc))
+        spec = PreHardwareProtocolSpec(
+            protocol_id=packet.proposal_id,
+            description=packet.stated_mechanism[:512],
+            commands=cmds,
+        )
+        decoder = self._decoder if self._decoder is not None else PreHardwareSafetyDecoder()
+        decision = decoder.decode_and_verify(spec, build_planes_deck(), pipette=default_pipette())
+        if not decision.authorized:
+            reason = decision.safe_hold_reason.value if decision.safe_hold_reason is not None else "safe_hold"
+            return CheckResult.fail(self.name, (f"prehardware_decoder.{reason}",), decision.detail)
+        repaired = decision.try_again is not None or tuple(decision.verified_protocol.commands) != cmds
+        if repaired:
+            tags = ()
+            if decision.try_again is not None and decision.try_again.winning_attempt is not None:
+                tags = tuple(getattr(decision.try_again.winning_attempt, "patch_tags", ()) or ())
+            return CheckResult.fail(
+                self.name,
+                ("prehardware_decoder.repair_required",),
+                "decoder authorized only a repaired protocol; governance does not apply repairs"
+                + (f" (suggested patches: {', '.join(map(str, tags))})" if tags else ""),
+            )
+        return CheckResult.ok(self.name)
+
+
+def oplist_to_critic_protocol(protocol: Any, proposal_id: str) -> dict[str, Any]:
+    """Lower aspirate/dispense pairs and mixes to the critic's canonical step form."""
+    steps: list[dict[str, Any]] = []
+    pending: dict[str, Any] | None = None
+    new_tip = False
+    for st in protocol:
+        op = st.get("op")
+        if op == "pick_up_tip":
+            new_tip = True
+        elif op == "aspirate":
+            pending = st
+        elif op == "dispense" and pending is not None:
+            steps.append({"op": "transfer", "source": pending["loc"], "dest": st["loc"],
+                          "volume_ul": float(st["vol"]), "new_tip": new_tip})
+            new_tip, pending = False, None
+        elif op == "mix":
+            steps.append({"op": "mix", "source": st["loc"], "dest": st["loc"], "volume_ul": float(st["vol"]),
+                          "mix_cycles": int(st.get("reps", 1)), "new_tip": False})
+    return {"protocol_id": proposal_id, "steps": steps,
+            "initial_reservoirs_ul": {"res:1": 10000.0, "res:2": 2000.0}}
+
+
+class CriticCheck:
+    """Opt-in ``evaluate_protocol_critic`` gate.
+
+    Not in the default set: the critic flags any tip reuse across transfers as
+    ``TIP_REUSE_UNSAFE``, including same-reagent serial dilutions that the rehearsal
+    twin, trust regime, and HAL all accept. When enabled it is a hard gate.
+    """
+
+    name = "critic"
+
+    def __init__(self, **critic_kwargs: Any) -> None:
+        self._kw = critic_kwargs
+
+    def check(self, packet: ProposalPacket, protocol: Any) -> CheckResult:
+        from autolab.world_model.critic import evaluate_protocol_critic
+
+        report = evaluate_protocol_critic(oplist_to_critic_protocol(protocol, packet.proposal_id), **self._kw)
+        if report.passed:
+            return CheckResult.ok(self.name)
+        codes = []
+        for v in report.violations:
+            c = f"critic.{v.get('code', 'violation')}"
+            if c not in codes:
+                codes.append(c)
+        return CheckResult.fail(self.name, codes or (f"critic.{report.gate_decision}",),
+                                report.feedback_for_brain or None)
+
+
+DEFAULT_REQUIRED_LAYERS: tuple[str, ...] = (
+    "protocol_gate",
+    "rehearsal_twin",
+    "trust_regime",
+    "hal_dry_run",
+    "prehardware_decoder",
+)
+
+
+def default_checks() -> list[SafetyKernelProtocol]:
+    """Default ordered check list (cheap and purely symbolic first)."""
+    return [ProtocolGateCheck(), RehearsalTwinCheck(), TrustRegimeCheck(), HalDryRunCheck(), PreHardwareDecoderCheck()]
+
+
+# ---------------------------------------------------------------------------
+# Governance Plane
+# ---------------------------------------------------------------------------
+
+
+class GovernancePlane:
+    """Holds the envelope signing key; evaluates packets; mints envelopes on unanimous pass."""
+
+    __slots__ = ("__signing_key", "__checks", "__required", "__ttl_s", "__clock", "__minted", "__audit")
+
+    def __init__(
+        self,
+        *,
+        checks: Sequence[Any] | None = None,
+        required_layers: Sequence[str] | None = None,
+        signing_key: EnvelopeSigningKey | None = None,
+        envelope_ttl_s: float = DEFAULT_ENVELOPE_TTL_S,
+        clock: Callable[[], float] = time.time,
+    ) -> None:
+        if not (0.0 < float(envelope_ttl_s) <= MAX_ENVELOPE_TTL_S):
+            raise ValueError(f"envelope_ttl_s must be in (0, {MAX_ENVELOPE_TTL_S}]")
+        self.__signing_key = signing_key if signing_key is not None else EnvelopeSigningKey()
+        self.__checks = tuple(default_checks() if checks is None else checks)
+        self.__required = tuple(DEFAULT_REQUIRED_LAYERS if required_layers is None else required_layers)
+        self.__ttl_s = float(envelope_ttl_s)
+        self.__clock = clock
+        self.__minted: set[str] = set()
+        self.__audit: list[dict[str, Any]] = []
+
+    @property
+    def verify_key(self) -> EnvelopeVerifyKey:
+        """Public verifying key to hand to the Actuation Plane."""
+        return self.__signing_key.verify_key()
+
+    @property
+    def layers(self) -> tuple[str, ...]:
+        return tuple(str(getattr(c, "name", "?")) for c in self.__checks)
+
+    @property
+    def required_layers(self) -> tuple[str, ...]:
+        return self.__required
+
+    @property
+    def audit_log(self) -> tuple[dict[str, Any], ...]:
+        return tuple(dict(e) for e in self.__audit)
+
+    def evaluate(self, packet: Any) -> tuple[SafetyVerdict, CapabilityEnvelope | None]:
+        """Evaluate one packet. Never raises; every failure path is a denial without an envelope."""
+        try:
+            verdict, envelope = self._evaluate(packet)
+        except Exception as exc:  # fail closed on any internal error
+            pid = getattr(packet, "proposal_id", "")
+            sha = getattr(packet, "protocol_sha256", "")
+            verdict, envelope = (
+                SafetyVerdict.deny(pid, sha, "governance", ("governance.internal_error",),
+                                   f"{type(exc).__name__}: {exc}"),
+                None,
+            )
+        self.__audit.append({
+            "proposal_id": verdict.proposal_id,
+            "protocol_sha256": verdict.protocol_sha256,
+            "decision": verdict.decision,
+            "failed_layer": verdict.failed_layer,
+            "violation_codes": list(verdict.violation_codes),
+            "envelope_id": envelope.envelope_id if envelope is not None else None,
+        })
+        return verdict, envelope
+
+    def _evaluate(self, packet: Any) -> tuple[SafetyVerdict, CapabilityEnvelope | None]:
+        if type(packet) is not ProposalPacket:
+            return SafetyVerdict.deny(
+                getattr(packet, "proposal_id", "") if not isinstance(packet, Mapping) else str(packet.get("proposal_id", "")),
+                "", "contract", ("contract.not_a_proposal_packet",),
+                f"expected ProposalPacket, got {type(packet).__name__}",
+            ), None
+        # Re-validate into a governance-owned copy so later mutation of the caller's
+        # object (for example via object.__setattr__) cannot change what is checked.
+        try:
+            pkt = ProposalPacket.from_dict(packet.to_dict())
+        except ContractViolation as exc:
+            return SafetyVerdict.deny(
+                str(packet.proposal_id), str(packet.protocol_sha256), "contract", (f"contract.{exc.code}",), exc.detail
+            ), None
+        except Exception as exc:
+            return SafetyVerdict.deny(
+                "", "", "contract", ("contract.invalid_packet",), f"{type(exc).__name__}: {exc}"
+            ), None
+        pid, sha = pkt.proposal_id, pkt.protocol_sha256
+
+        if pid in self.__minted:
+            return SafetyVerdict.deny(pid, sha, "governance", ("governance.duplicate_proposal_id",),
+                                      "an envelope was already minted for this proposal_id"), None
+        if not self.__checks:
+            return SafetyVerdict.deny(pid, sha, "governance", ("governance.no_checkers_configured",), None), None
+        names = [getattr(c, "name", None) for c in self.__checks]
+        if any(type(n) is not str or not n for n in names) or len(set(names)) != len(names):
+            return SafetyVerdict.deny(pid, sha, "governance", ("governance.invalid_checker_configuration",),
+                                      f"checker names {names!r}"), None
+        missing = [layer for layer in self.__required if layer not in names]
+        if missing:
+            return SafetyVerdict.deny(pid, sha, "governance", ("governance.missing_required_checker",),
+                                      f"missing required layers: {', '.join(missing)}"), None
+
+        passed: list[str] = []
+        for chk in self.__checks:
+            layer = chk.name
+            try:
+                result = chk.check(pkt, pkt.protocol())
+            except Exception as exc:
+                return SafetyVerdict.deny(pid, sha, layer, (f"{layer}.checker_exception",),
+                                          f"{type(exc).__name__}: {exc}", tuple(passed)), None
+            if type(result) is not CheckResult or result.layer != layer or type(result.passed) is not bool:
+                return SafetyVerdict.deny(pid, sha, layer, (f"{layer}.malformed_result",),
+                                          f"checker returned {result!r}"[:512], tuple(passed)), None
+            if not result.passed:
+                return SafetyVerdict.deny(pid, sha, layer, result.violation_codes, result.witness, tuple(passed)), None
+            if result.violation_codes or result.witness:
+                # A pass that also reports violations is uncertain, and uncertainty is a denial.
+                return SafetyVerdict.deny(pid, sha, layer, (f"{layer}.uncertain_result",),
+                                          result.witness, tuple(passed)), None
+            passed.append(layer)
+
+        # No silent repair: the payload that was checked is byte-identical to the one submitted.
+        if sha256_hex(pkt.protocol_json) != packet.protocol_sha256 or pkt.protocol_json != packet.protocol_json:
+            return SafetyVerdict.deny(pid, sha, "governance", ("governance.payload_changed_during_evaluation",),
+                                      None, tuple(passed)), None
+
+        envelope = self._mint(pkt)
+        self.__minted.add(pid)
+        return SafetyVerdict.allow(pid, sha, tuple(passed)), envelope
+
+    def _mint(self, pkt: ProposalPacket) -> CapabilityEnvelope:
+        from .hal_binding import compile_oplist, derive_bounds
+
+        bounds = derive_bounds(compile_oplist(pkt.protocol()))
+        issued = float(self.__clock())
+        unsigned = {
+            "schema_version": ENVELOPE_SCHEMA_VERSION,
+            "envelope_id": f"env-{secrets.token_hex(12)}",
+            "proposal_id": pkt.proposal_id,
+            "partition_key": pkt.partition_key,
+            "protocol_sha256": pkt.protocol_sha256,
+            "bounds": bounds.to_dict(),
+            "nonce": secrets.token_hex(16),
+            "issued_at": issued,
+            "expires_at": issued + self.__ttl_s,
+            "issuer_key_id": self.__signing_key.key_id,
+        }
+        signature = self.__signing_key.sign(envelope_signing_message(unsigned))
+        return CapabilityEnvelope.from_dict({**unsigned, "signature": signature})
+
+    def __repr__(self) -> str:
+        return f"GovernancePlane(layers={self.layers!r}, key_id={self.__signing_key.key_id!r})"
+
+
+__all__ = [
+    "DEFAULT_REQUIRED_LAYERS",
+    "CheckResult",
+    "CriticCheck",
+    "GovernancePlane",
+    "HalDryRunCheck",
+    "PreHardwareDecoderCheck",
+    "ProtocolGateCheck",
+    "RehearsalTwinCheck",
+    "SafetyKernelAdapter",
+    "SafetyKernelProtocol",
+    "TrustRegimeCheck",
+    "default_checks",
+    "oplist_to_critic_protocol",
+    "oplist_to_trust_regime",
+]
