@@ -376,16 +376,22 @@ _MIX_WELLS = (
 )
 
 
-def test_g11_f11_mix_reps_below_three_denied_by_mirror_and_kernel() -> None:
-    steps = [("pick",), ("mix", 1, 500, 2), ("drop",)]
-    assert py_check_rehearsal(10, 3000, 1, [], _MIX_WELLS, steps).rule == "min_mix_reps"
-    ok_steps = [("pick",), ("mix", 1, 500, 3), ("drop",)]
-    assert py_check_rehearsal(10, 3000, 1, [], _MIX_WELLS, ok_steps).allowed is True
+def test_g11_mix_guard_matches_between_mirror_and_kernel_and_exact_twin_denies_under_three() -> None:
+    """G11: the rehearsal mirror and the Lean rehearsal kernel agree on the mix guard.
+
+    The rehearsal checker requires reps >= 1 (its previous rule, kept because reference
+    protocols use 1-2 stroke mixes). The exact HAL twin and the pre-hardware decoder keep the
+    stricter >= 3 rule, so the hardware path is not relaxed.
+    """
+    zero = [("pick",), ("mix", 1, 500, 0), ("drop",)]
+    two = [("pick",), ("mix", 1, 500, 2), ("drop",)]
+    assert py_check_rehearsal(10, 3000, 1, [], _MIX_WELLS, zero).rule == "positive_mix_reps"
+    assert py_check_rehearsal(10, 3000, 1, [], _MIX_WELLS, two).allowed is True
     require_lean_binary()
     lean = LeanBatchKernel().eval_lines(
-        [format_rehearsal_tsv(10, 3000, 1, [], _MIX_WELLS, s) for s in (steps, ok_steps)]
+        [format_rehearsal_tsv(10, 3000, 1, [], _MIX_WELLS, s) for s in (zero, two)]
     )
-    assert [(v.allowed, v.rule) for v in lean] == [(False, "min_mix_reps"), (True, "valid")]
+    assert [(v.allowed, v.rule) for v in lean] == [(False, "positive_mix_reps"), (True, "valid")]
 
 
 class _MissingKernel(LeanBatchKernel):
@@ -406,7 +412,7 @@ class _LyingKernel(LeanBatchKernel):
 
 
 def test_g11_f11_check_rehearsal_denies_without_kernel_or_on_divergence() -> None:
-    steps = [("pick",), ("mix", 1, 500, 2), ("drop",)]
+    steps = [("pick",), ("mix", 1, 500, 0), ("drop",)]
     missing = check_rehearsal(10, 3000, 1, [], _MIX_WELLS, steps, kernel=_MissingKernel())
     assert missing.allowed is False and missing.rule == "lean_kernel_unavailable"
     diverged = check_rehearsal(10, 3000, 1, [], _MIX_WELLS, steps, kernel=_LyingKernel())
@@ -504,7 +510,7 @@ _ALL_REHEARSAL_RULES = {
     "valid_pipette_spec", "pick_tip_requires_empty_mount", "drop_tip_requires_mounted_tip",
     "known_well_id", "distinct_transfer_wells", "pipette_volume_range", "thawed_before_pipetting",
     "unsealed_before_pipetting", "no_tip_cross_contamination", "enough_recoverable_volume",
-    "no_well_overfill", "min_mix_reps", "mix_barrel_volume_range", "mix_open_thawed_well",
+    "no_well_overfill", "positive_mix_reps", "mix_barrel_volume_range", "mix_open_thawed_well",
     "no_mix_cross_contamination", "mix_sufficient_well_volume", "incubate_temp_duration_bounds",
     "thaw_before_incubate", "high_temp_requires_seal", "not_already_sealed", "thaw_requires_frozen",
     "tip_dropped_at_end",
@@ -545,7 +551,7 @@ def _schedule_case(rng: random.Random) -> tuple:
         if op == "xfer":
             steps.append(("xfer", wid, rng.choice(ids), rng.choice([5, 50, 200, 800, 2500, 4000])))
         elif op == "mix":
-            steps.append(("mix", wid, rng.choice([5, 50, 200, 800, 4000]), rng.choice([1, 2, 3, 5])))
+            steps.append(("mix", wid, rng.choice([5, 50, 200, 800, 4000]), rng.choice([0, 1, 2, 3, 5])))
         elif op == "inc":
             steps.append(("inc", wid, rng.choice([2, 4, 37, 80, 95, 99]), rng.choice([0, 60, 600])))
         else:

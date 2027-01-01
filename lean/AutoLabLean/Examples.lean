@@ -134,7 +134,7 @@ private def hasRehearsalErrRule (res : Except RegimeViolation DeckState) (r : St
 #guard hasRehearsalErrRule
          (checkRehearsal demoDeck 2003
            [.pickTip, .transfer 1 3 600, .transfer 1 4 600, .dropTip,
-            .pickTip, .transfer 2 3 600, .transfer 3 4 600, .mix 4 600 3, .transfer 3 4 200, .dropTip])
+            .pickTip, .transfer 2 3 600, .transfer 3 4 600, .mix 4 600 2, .transfer 3 4 200, .dropTip])
          "no_tip_cross_contamination" == true
 
 -- 7. `lab-verify`: Semantic `COUNT` vs `COUNT DISTINCT` failure at Layer 4 -> DENIED

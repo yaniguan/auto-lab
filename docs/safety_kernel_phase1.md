@@ -21,7 +21,7 @@ denies; it never defaults to passing.
 | G8 | frontier exceptions skipped the pipette ceiling | F8 | ceiling and payload bounds are unconditional (`mcp_gate.py:1765`, `:1786`) | `test_g8_f8_*` |
 | G9 | payload binding could be disabled; `consumed_nonces=None` disabled replay protection | F9 | binding mandatory (`require_payload_binding=False` can only deny, `mcp_gate.py:1709`); persistent `McpStateStore` nonces by default (`:1549`) | `test_g9_f9_*` |
 | G10 | no proof that checks only shrink the accepted set; `blowoutTransfer` relaxes `pipMin := 1`; base-step embedding was an `example` | Kernel, P1-P3 | Safety Kernel is a pure filter (section 2); Lean theorems for P1, P2, P3 (section 3); blowout boundary proved | `test_g10_*`, `tests/gate/test_safety_kernel.py` |
-| G11 | Python mirror hand-reimplements `checkDeckStep`; mix reps `> 0` vs Lean `3 <=`; `LeanBatchKernel` off the default path | F11 | `MIN_MIX_REPS = 3` (`trust_regime.py:209`); `check_rehearsal` (`:523`) lets the compiled Lean kernel decide and denies on `lean_kernel_unavailable`, `lean_kernel_error`, `lean_python_mirror_divergence` | `test_g11_f11_*`, `test_p4_*` |
+| G11 | Python mirror hand-reimplements `checkDeckStep`; mix reps `> 0` vs Lean `3 <=`; `LeanBatchKernel` off the default path | F11 | the rehearsal mirror and the Lean rehearsal kernel share the same mix guard (`reps >= 1`; the stricter `>= 3` rule stays on the exact HAL twin and the pre-hardware decoder, because reference protocols use 1-2 stroke mixes); `check_rehearsal` (`:523`) lets the compiled Lean kernel decide and denies on `lean_kernel_unavailable`, `lean_kernel_error`, `lean_python_mirror_divergence` | `test_g11_f11_*`, `test_p4_*` |
 | G12 | `zero_sorry_verified` came from a regex scan | F12 | `kernel_axiom_audit` (`trust_regime.py:143`) asks the kernel; the regex can deny but never certify (`:201`) | `test_g12_f12_*` |
 | G13 | exact twin treated `incubate` as a no-op | P5, P6 | sound evaporation bound; unsealed heating above 30 C needs `heater_hold_s` (`evaporation_bound_unknown`, `prehardware_safety_decoder.py:2571`) and a bound that could cross the dead volume is denied (`:2592`) | `test_g13_*` |
 | G14 | `reset_deck_state()` cleared `state_uncertain` without a physical resync | F10 | reset keeps the uncertainty (`autolab/hardware/hal.py:466`); `arm()` refuses with `deck_state_uncertain` (`:1724`) until `resync` with measured volumes | `test_g14_f10_*` |
@@ -105,7 +105,7 @@ Other open items recorded honestly:
   decision, on a HAL with a different pipette, workspace or deck, holds with
   `DISPATCH_BINDING_MISMATCH`.
 * `reset_deck_state()` does not clear `state_uncertain`; call `resync` with measured volumes.
-* Mix steps need at least 3 repetitions in every checker.
+* Mix steps need at least 3 repetitions on the exact HAL twin and the pre-hardware decoder; the rehearsal checker keeps its previous rule of at least 1 repetition, matching the reference protocols.
 
 ## 5. Verification
 

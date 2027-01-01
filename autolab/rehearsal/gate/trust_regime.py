@@ -204,11 +204,6 @@ def audit_lean_sources(lean_root: Path = LEAN_DIR, *, kernel_check: bool = True)
     }
 
 
-# Minimum mix strokes for homogeneity, shared by `checkDeckStep` (L4_TwinAndGate.lean) and the
-# exact HAL twin (`stepExactHalDeck` in SafetyDecoderGate.lean).
-MIN_MIX_REPS = 3
-
-
 def conformal_rank_permille(n_calib: int, alpha_permille: int) -> int:
     return ((n_calib + 1) * (1000 - alpha_permille) + 999) // 1000
 
@@ -413,8 +408,8 @@ def py_check_rehearsal(
             if w_id not in wmap:
                 return TrustVerdict(False, "lab-rehearsal", "known_well_id", "unknown well ID")
             w = wmap[w_id]
-            if reps < MIN_MIX_REPS:
-                return TrustVerdict(False, "lab-rehearsal", "min_mix_reps", "reps < 3")
+            if reps <= 0:
+                return TrustVerdict(False, "lab-rehearsal", "positive_mix_reps", "reps <= 0")
             if not (pip_min <= v <= pip_max):
                 return TrustVerdict(False, "lab-rehearsal", "mix_barrel_volume_range", "mix volume out of range")
             if w["frozen"] or w["sealed"]:

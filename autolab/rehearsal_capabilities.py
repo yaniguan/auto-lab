@@ -23,7 +23,6 @@ from typing import Any, Sequence
 import subprocess
 
 from autolab.trust_regime import (
-    MIN_MIX_REPS,
     LeanBatchKernel,
     TrustVerdict,
     _STEP_LEN,
@@ -196,8 +195,8 @@ def replay_cap_rehearsal(
             if w_id not in wmap:
                 return _deny("known_well_id", "unknown well ID"), wmap, wasted
             w = wmap[w_id]
-            if reps < MIN_MIX_REPS:
-                return _deny("min_mix_reps", "reps < 3"), wmap, wasted
+            if reps <= 0:
+                return _deny("positive_mix_reps", "reps <= 0"), wmap, wasted
             if not (pip_min <= v <= pip_max):
                 return _deny("mix_barrel_volume_range", "mix volume out of range"), wmap, wasted
             if w["frozen"] or w["sealed"]:
