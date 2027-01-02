@@ -28,6 +28,8 @@ evaluates the trained model and profiles SFT and GRPO.
 | `recorded/` | Environment report, installed packages, and the base-model vLLM check from this run |
 | `results/` | Run status, analysis report, evaluation summaries, sanitized stage logs, training summaries (`results/training/`), swimlane PNGs, and `restore_results.py` |
 | `SOLVER_RESULTS.md` | Current design and recovery solver results, measured separately from the original GPU run |
+| `RECOVERY_V2_RESULTS.md` | Recovery benchmark v2 design and separate v1 and v2 results |
+| `RECOVERY_V2_MEASUREMENTS.md` | Frozen hashes and exact v1/v2 recovery evaluation table |
 | `supervision/` | Optional cloud supervision helpers (env-configured; not needed to run the job locally) |
 
 Large binary artifacts and raw `.jsonl` datasets are hosted on GitHub Release
