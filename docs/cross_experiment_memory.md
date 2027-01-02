@@ -168,6 +168,41 @@ to the candidate id, the invariant hash, the gate hash, and the tag, and it is s
 Tier 3 payloads are exactly `{invariant, causal_validity, gate_hash, evidence_summary}`. The
 evidence summary holds coarse counts only.
 
+## Evidence provenance
+
+A promotion request carries only the candidate id and the sign-off signatures. Evidence comes
+from Tier 2 records of kind promotion_evidence in the candidate's own partition, written only
+through an EvidenceRecorder issued by the store to the data-acquisition side. Partition
+handles cannot write that kind, and a recorder is bound to one partition and accepts only that
+partition's staged candidates. The latest verified evidence record for the candidate is used;
+a candidate with no recorded evidence is denied.
+
+From the recorded inputs the store recomputes:
+
+- G1, G2, G3: attribute_assay_outcome and effective_attribution from each run's
+  AssayTelemetry and optional OrthogonalAssayReadout. The weakest run decides.
+- G5: distinct run ids, deck epochs, and operators from the recorded runs.
+- G7: exact 1-D Wasserstein-2 distances between the recorded effect, inert-null, and
+  permutation-null samples and the baseline samples.
+- G8 derivation: residual = |predicted - simulated|, reproduced when residual <= calibrated
+  residual band. A claimed reproduced flag is ignored.
+
+Malformed evidence is refused at recording time.
+
+## Durability
+
+A store opened with a root directory persists:
+
+- one hash-chained JSONL file per partition, the Tier 3 chain, the Tier M chain, and the audit
+  chain, each append fsync-ed;
+- control/journal.jsonl, a hash-chained, fsync-ed journal of partition registrations, Tier 1
+  grants and revocations, and differential-privacy spend per (tenant, project).
+
+On open the store replays the journal, so grants, revocations, the privacy budget, and the
+partition registry survive a process restart. It refuses to open if the journal is edited,
+reordered, has entries deleted or an unknown type, ends in a torn line, or if a partition
+chain exists without a registration. An exclusive file lock allows one process per root.
+
 ## Tier M
 
 `MachineStateStore` accepts only these fields: `deck_epoch`, `tip_inventory` (slot → count),
@@ -213,10 +248,18 @@ merge, the intended connections are:
   service.
 - `crypto.py` is an HMAC-SHA256 counter-mode stream cipher with encrypt-then-MAC. It relies on
   the standard PRF assumption but is not a vetted AEAD; swap in AES-GCM for production.
-- Caller-supplied evidence (hygiene, statistics, Sliced-W2 distances, simulator derivation) is
-  trusted as given. It should come from the attribution ledger and the simulator, not from the
-  requester. G8 replication counts other tenants' *gate evaluations*, which also rest on those
-  tenants' evidence.
+- Evidence is recorded by an EvidenceRecorder, which is a trusted data-acquisition capability.
+  The store recomputes attribution, hygiene, replication, confounder distances, and the
+  derivation residual from the recorded inputs, but it trusts that the recorder wrote the
+  instrument's real telemetry and samples. Binding recorder writes to signed instrument logs
+  is future work. G8 replication counts other tenants' gate evaluations, which rest on their
+  recorded evidence.
+- Statistics (calibration scores, Bayes factor) and causal-graph edges are recorded inputs
+  that the gate checks but does not recompute from raw data.
+- Deleting the tail of the control journal, or deleting a whole partition file together with
+  its registration, is not detectable from the files alone. Detecting truncation needs an
+  external anchor, such as the sealed head commitment used by the certified ledger.
+- A store without a root directory is in-memory only and is meant for tests.
 - k-anonymity counts distinct normalized identity strings. Two names for the same compound
   count twice, and canonical structure keys (RDKit) would be stricter.
 - The SMILES heuristic misses short bare strings such as `CCO`. Registered identities are the
