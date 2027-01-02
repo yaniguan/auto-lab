@@ -1,0 +1,122 @@
+{
+  "v1_dev_v5": {
+    "benchmark": "v1",
+    "split": "dev",
+    "solver": "v5",
+    "n": 500,
+    "strict": 462,
+    "diag_exact": 473
+  },
+  "v1_test_id_v5": {
+    "benchmark": "v1",
+    "split": "test_id",
+    "solver": "v5",
+    "n": 1000,
+    "strict": 921,
+    "diag_exact": 940
+  },
+  "v1_test_ood_v5": {
+    "benchmark": "v1",
+    "split": "test_ood",
+    "solver": "v5",
+    "n": 1000,
+    "strict": 849,
+    "diag_exact": 886
+  },
+  "v2_dev_teacher_search": {
+    "benchmark": "v2",
+    "split": "dev",
+    "solver": "teacher_search",
+    "n": 500,
+    "strict": 323,
+    "diag_exact": 382
+  },
+  "v2_dev_v5": {
+    "benchmark": "v2",
+    "split": "dev",
+    "solver": "v5",
+    "n": 500,
+    "strict": 499,
+    "diag_exact": 499
+  },
+  "v2_test_id_teacher_search": {
+    "benchmark": "v2",
+    "split": "test_id",
+    "solver": "teacher_search",
+    "n": 1000,
+    "strict": 657,
+    "diag_exact": 768
+  },
+  "v2_test_id_v5": {
+    "benchmark": "v2",
+    "split": "test_id",
+    "solver": "v5",
+    "n": 1000,
+    "strict": 982,
+    "diag_exact": 990
+  },
+  "v2_test_ood_teacher_search": {
+    "benchmark": "v2",
+    "split": "test_ood",
+    "solver": "teacher_search",
+    "n": 1000,
+    "strict": 444,
+    "diag_exact": 517
+  },
+  "v2_test_ood_v5": {
+    "benchmark": "v2",
+    "split": "test_ood",
+    "solver": "v5",
+    "n": 1000,
+    "strict": 974,
+    "diag_exact": 987
+  },
+  "v1_dev_baseline": {
+    "benchmark": "v1",
+    "split": "dev",
+    "solver": "baseline",
+    "n": 500,
+    "strict": 421,
+    "diag_exact": null
+  },
+  "v1_test_id_baseline": {
+    "benchmark": "v1",
+    "split": "test_id",
+    "solver": "baseline",
+    "n": 1000,
+    "strict": 828,
+    "diag_exact": null
+  },
+  "v1_test_ood_baseline": {
+    "benchmark": "v1",
+    "split": "test_ood",
+    "solver": "baseline",
+    "n": 1000,
+    "strict": 722,
+    "diag_exact": 773
+  },
+  "v1_dev_v4": {
+    "benchmark": "v1",
+    "split": "dev",
+    "solver": "v4",
+    "n": 500,
+    "strict": 450,
+    "diag_exact": 463
+  },
+  "v1_test_id_v4": {
+    "benchmark": "v1",
+    "split": "test_id",
+    "solver": "v4",
+    "n": 1000,
+    "strict": 884,
+    "diag_exact": 910
+  },
+  "v1_test_ood_v4": {
+    "benchmark": "v1",
+    "split": "test_ood",
+    "solver": "v4",
+    "n": 1000,
+    "strict": 822,
+    "diag_exact": 874
+  }
+}
