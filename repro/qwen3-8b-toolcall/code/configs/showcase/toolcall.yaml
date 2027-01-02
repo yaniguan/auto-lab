@@ -1,0 +1,56 @@
+# Tool-calling round: SFT cold start on tool-call targets, then GRPO with the
+# tool result scored by the unchanged verifier.
+#
+# Base model. Qwen/Qwen3-14B is the largest dense Qwen3 model near 20B that is
+# in the same family as the previous Qwen3-4B runs. It does not fit one 80 GB
+# H100 for GRPO with the current trainer, which keeps the policy, a frozen
+# reference copy, and a vLLM copy in bf16 (see docs/showcase/toolcall.md).
+# The prepared default is therefore Qwen/Qwen3-8B, the largest dense Qwen3
+# model that fits that layout. Change base_model only after a memory check.
+base_model: Qwen/Qwen3-8B
+requested_base_model: Qwen/Qwen3-14B
+
+data: data/showcase
+tool_data: data/showcase/toolcall
+skills: [design, recovery]
+
+sft:
+  steps: 300
+  batch_size: 16
+  micro_batch_size: 1
+  lr: 2.0e-4
+  max_length: 8192
+  lora: true
+  lora_r: 32
+  lora_alpha: 64
+  save_every: 25
+  gradient_checkpointing: true
+
+grpo:
+  steps: 100
+  seeds: [0, 1]
+  prompts_per_step: 8
+  group_size: 8
+  max_new_tokens: 96
+  lr: 1.0e-5
+  kl_coef: 0.01
+  micro_batch_size: 1
+  engine: vllm
+  vllm_gpu_mem: 0.30
+  rollout_max_context: 8192
+  save_every: 25
+  gradient_checkpointing: true
+
+eval:
+  splits: [dev, test_id]
+  engine: vllm
+  max_new_tokens: 96
+
+profile:
+  sft_steps: 6
+  grpo_steps: 4
+
+budget:
+  price_per_hour: 4.89
+  hard_cap_usd: 58
+  stop_usd: 55

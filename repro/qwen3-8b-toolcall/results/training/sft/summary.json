@@ -1,0 +1,86 @@
+{
+ "stage": "tool_sft",
+ "model": "Qwen/Qwen3-8B",
+ "data": "data/showcase/toolcall",
+ "skills": [
+  "design",
+  "recovery"
+ ],
+ "n_examples": 12000,
+ "steps": 300,
+ "batch_size": 16,
+ "micro_batch_size": 1,
+ "lr": 0.0002,
+ "max_length": 8192,
+ "lora": true,
+ "lora_r": 32,
+ "lora_alpha": 64,
+ "save_every": 25,
+ "seed": 0,
+ "final_loss": 3.5960692912340164e-07,
+ "first_loss": 2.046875,
+ "wall_s": 2966.0,
+ "hf_dir": "runs/showcase/toolcall/sft/hf",
+ "checkpoints": [
+  {
+   "step": 25,
+   "path": "runs/showcase/toolcall/sft/checkpoints/step_000025",
+   "save_s": 17.86
+  },
+  {
+   "step": 50,
+   "path": "runs/showcase/toolcall/sft/checkpoints/step_000050",
+   "save_s": 17.18
+  },
+  {
+   "step": 75,
+   "path": "runs/showcase/toolcall/sft/checkpoints/step_000075",
+   "save_s": 16.5
+  },
+  {
+   "step": 100,
+   "path": "runs/showcase/toolcall/sft/checkpoints/step_000100",
+   "save_s": 17.34
+  },
+  {
+   "step": 125,
+   "path": "runs/showcase/toolcall/sft/checkpoints/step_000125",
+   "save_s": 16.64
+  },
+  {
+   "step": 150,
+   "path": "runs/showcase/toolcall/sft/checkpoints/step_000150",
+   "save_s": 16.62
+  },
+  {
+   "step": 175,
+   "path": "runs/showcase/toolcall/sft/checkpoints/step_000175",
+   "save_s": 17.6
+  },
+  {
+   "step": 200,
+   "path": "runs/showcase/toolcall/sft/checkpoints/step_000200",
+   "save_s": 17.18
+  },
+  {
+   "step": 225,
+   "path": "runs/showcase/toolcall/sft/checkpoints/step_000225",
+   "save_s": 17.37
+  },
+  {
+   "step": 250,
+   "path": "runs/showcase/toolcall/sft/checkpoints/step_000250",
+   "save_s": 16.81
+  },
+  {
+   "step": 275,
+   "path": "runs/showcase/toolcall/sft/checkpoints/step_000275",
+   "save_s": 18.77
+  },
+  {
+   "step": 300,
+   "path": "runs/showcase/toolcall/sft/checkpoints/step_000300",
+   "save_s": 18.58
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+
+NOTICE: Existing SQLite export found: results/showcase/toolcall/profile/nsys_grpo/showcase.sqlite
+        It is assumed file was previously exported from: results/showcase/toolcall/profile/nsys_grpo/showcase.nsys-rep
+        Consider using --force-export=true if needed.
+
+Processing [results/showcase/toolcall/profile/nsys_grpo/showcase.sqlite] with [/opt/nvidia/nsight-systems/2025.3.2/host-linux-x64/reports/nvtx_sum.py]... 
+
+ ** NVTX Range Summary (nvtx_sum):
+
+ Time (%)  Total Time (ns)  Instances    Avg (ns)       Med (ns)      Min (ns)     Max (ns)    StdDev (ns)    Style                    Range                 
+ --------  ---------------  ---------  -------------  -------------  -----------  -----------  ------------  -------  ---------------------------------------
+     70.8      93938370140          4  23484592535.0  23072405374.0  21783481024  26010078368  1891081861.9  PushPop  :fwd_bwd                               
+     26.8      35604061086         12   2967005090.5    841696682.5    694842349  26801418538  7506156303.1  PushPop  :rollout                               
+      2.3       3087091542        768      4019650.4      4266498.0      1578018     14059917     1471790.6  PushPop  :score                                 
+      0.0         23143920        512        45203.0        44274.5        21102        97049       11947.2  PushPop  CCCL:cub::DeviceSelect::Flagged        
+      0.0         13480841        512        26329.8        25313.5        12583        93076        8055.8  PushPop  CCCL:cub::DeviceReduce::Sum            
+      0.0          5927414          1      5927414.0      5927414.0      5927414      5927414           0.0  PushPop  cuBLAS:cublasCreate_v2                 
+      0.0          4986413        157        31760.6        30389.0        28007        98795        6698.4  PushPop  CCCL:cub::DeviceScan::InclusiveScan    
+      0.0           724340         34        21304.1        15804.0        13378       119833       18136.3  PushPop  CCCL:cub::DeviceScan::InclusiveSumByKey
+

@@ -21,3 +21,8 @@ repro/**/runs/
 repro/**/work/
 repro/**/downloads/
 repro/**/.cache/
+
+# Restored Qwen3-8B tool-calling datasets (fetched from GitHub Release repro-qwen3-8b-toolcall-v1)
+repro/qwen3-8b-toolcall/code/data/showcase/*/*.jsonl
+repro/qwen3-8b-toolcall/code/data/showcase/protocol/latent_novel.json
+repro/qwen3-8b-toolcall/code/data/showcase/toolcall/*/*.jsonl

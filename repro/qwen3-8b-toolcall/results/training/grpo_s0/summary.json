@@ -1,0 +1,38 @@
+{
+ "stage": "tool_grpo",
+ "sft": "runs/showcase/toolcall/sft/hf",
+ "reward": "true",
+ "skills": [
+  "design",
+  "recovery"
+ ],
+ "n_prompts": 11999,
+ "steps": 100,
+ "prompts_per_step": 8,
+ "group_size": 8,
+ "max_new_tokens": 96,
+ "lr": 1e-05,
+ "kl_coef": 0.01,
+ "lora": true,
+ "init_adapter": "runs/showcase/toolcall/sft/adapter",
+ "save_every": 25,
+ "seed": 0,
+ "engine": "vllm",
+ "status": "aborted: zero-variance fraction above 0.3 for 20 consecutive steps",
+ "wall_s": 744.7,
+ "hf_dir": "runs/showcase/toolcall/grpo_s0/adapter",
+ "tool_call_stats": {
+  "tool_calls": 3840,
+  "completions": 3840
+ },
+ "checkpoints": [],
+ "engine_status": {
+  "requested": "vllm",
+  "active": "vllm",
+  "used": "vllm",
+  "calls": {
+   "vllm": 60
+  },
+  "fallbacks": []
+ }
+}

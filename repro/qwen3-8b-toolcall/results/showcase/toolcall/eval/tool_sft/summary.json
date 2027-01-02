@@ -1,0 +1,47 @@
+{
+ "tag": "tool_sft",
+ "model": "runs/showcase/toolcall/sft/hf",
+ "results": {
+  "design/dev": {
+   "n": 500,
+   "strict": 0.894,
+   "tool_call_rate": 1.0,
+   "mean_total": 0.8391038472997866,
+   "wall_s": 160.7,
+   "path": "results/showcase/toolcall/eval/tool_sft/design/dev.jsonl"
+  },
+  "recovery/dev": {
+   "n": 500,
+   "strict": 0.842,
+   "tool_call_rate": 1.0,
+   "mean_total": 0.8971056448012354,
+   "wall_s": 282.5,
+   "path": "results/showcase/toolcall/eval/tool_sft/recovery/dev.jsonl"
+  },
+  "design/test_id": {
+   "n": 1000,
+   "strict": 0.896,
+   "tool_call_rate": 1.0,
+   "mean_total": 0.8420157907713911,
+   "wall_s": 182.7,
+   "path": "results/showcase/toolcall/eval/tool_sft/design/test_id.jsonl"
+  },
+  "recovery/test_id": {
+   "n": 1000,
+   "strict": 0.828,
+   "tool_call_rate": 1.0,
+   "mean_total": 0.8815613996853404,
+   "wall_s": 480.2,
+   "path": "results/showcase/toolcall/eval/tool_sft/recovery/test_id.jsonl"
+  }
+ },
+ "engine_status": {
+  "requested": "vllm",
+  "active": "vllm",
+  "used": "vllm",
+  "calls": {
+   "vllm": 4
+  },
+  "fallbacks": []
+ }
+}

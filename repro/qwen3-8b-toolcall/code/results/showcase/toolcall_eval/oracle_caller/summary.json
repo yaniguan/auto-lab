@@ -1,0 +1,38 @@
+{
+ "tag": "oracle_caller",
+ "model": null,
+ "results": {
+  "design/dev": {
+   "n": 500,
+   "strict": 0.894,
+   "tool_call_rate": 1.0,
+   "mean_total": 0.8390609297764146,
+   "wall_s": 145.0,
+   "path": "results/showcase/toolcall_eval/oracle_caller/design/dev.jsonl"
+  },
+  "recovery/dev": {
+   "n": 500,
+   "strict": 0.842,
+   "tool_call_rate": 1.0,
+   "mean_total": 0.8971056448012354,
+   "wall_s": 439.0,
+   "path": "results/showcase/toolcall_eval/oracle_caller/recovery/dev.jsonl"
+  },
+  "design/test_id": {
+   "n": 1000,
+   "strict": 0.896,
+   "tool_call_rate": 1.0,
+   "mean_total": 0.8417906724857585,
+   "wall_s": 282.2,
+   "path": "results/showcase/toolcall_eval/oracle_caller/design/test_id.jsonl"
+  },
+  "recovery/test_id": {
+   "n": 1000,
+   "strict": 0.828,
+   "tool_call_rate": 1.0,
+   "mean_total": 0.8815613996853404,
+   "wall_s": 766.6,
+   "path": "results/showcase/toolcall_eval/oracle_caller/recovery/test_id.jsonl"
+  }
+ }
+}
