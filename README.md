@@ -19,24 +19,26 @@
   <img src="assets/sim2real_3d_studio_55_protocols.png" alt="Auto-Lab WebGL2 Cook-Torrance GGX PBR 3D Sim-to-Real Digital Twin Studio across all 55 protocols" width="100%">
 </a>
 
-<sub><b>Interactive WebGL2 GGX-PBR 3D Sim-to-Real Digital Twin Studio</b> — click the preview above to explore all <b>55 / 55 protocols</b> across <b>7 families</b> (<code>1,760</code> Monte-Carlo hardware rollouts, Omniverse Replicator RGB-D/COCO sensor PIP, 96/384-well spatial tensor heatmaps, coupled ODE + 90% conformal bands, Lean 4 <code>FuzzyLabIR</code> + <code>TwinJEPA</code> fault repair, and 1-click OpenUSD <code>#usda 1.0</code> export).</sub>
+<sub><b>Interactive WebGL2 GGX-PBR 3D Sim-to-Real Digital Twin Studio</b> — click the preview above to explore all <b>55 / 55 protocols</b> across <b>7 families</b> (<code>1,760</code> Monte-Carlo hardware rollouts, Omniverse Replicator RGB-D/COCO sensor PIP, 96/384-well spatial tensor heatmaps, coupled ODE + 90% conformal bands, deterministic Python safety rule audit + opt-in <code>TwinJEPA</code> fault repair, and 1-click OpenUSD <code>#usda 1.0</code> export).</sub>
 
 </div>
 
 ## 3D Sim-to-Real Digital Twin Studio (All 55 Protocols)
 
-[`autolab.virtual_world`](autolab/virtual_world/) simulates **100% of the Auto-Lab protocol catalog (`55` protocols $\times$ `32` stochastic hardware Monte-Carlo trials = `1,760` continuous-time trajectories)** by coupling tapered-nozzle Hagen-Poiseuille air-cushion fluidics, Peclet convective-jet homogenization, A-stable Peltier/sample lumped thermodynamics, Fickian-Antoine cylindrical-headspace evaporation, Arrhenius/Hill/qPCR/Monod reaction kinetics, meniscus Beer-Lambert/Mie optical readouts, 10-substep symplectic cylindrical Bessel `(1,1)` free-surface slosh under `ZVD` input shaping, `14-DoF` Microduck wet-floor `LIPM-ZMP` locomotion (`ONNX W8A8` `0.075 ms` + `STS3215` `120 B` `SYNC_WRITE`), and pre-hardware Lean 4 / `FuzzyLabIR` verification + `TwinJEPA` repair:
+[`autolab.virtual_world`](autolab/virtual_world/) simulates **100% of the Auto-Lab protocol catalog (`55` protocols $\times$ `32` stochastic hardware Monte-Carlo trials = `1,760` continuous-time trajectories)** by coupling tapered-nozzle Hagen-Poiseuille air-cushion fluidics, Peclet convective-jet homogenization, A-stable Peltier/sample lumped thermodynamics, Fickian-Antoine cylindrical-headspace evaporation, Arrhenius/Hill/qPCR/Monod reaction kinetics, meniscus Beer-Lambert/Mie optical readouts, 10-substep symplectic cylindrical Bessel `(1,1)` free-surface slosh under `ZVD` input shaping, `14-DoF` Microduck wet-floor `LIPM-ZMP` locomotion (`ONNX W8A8` `0.075 ms` + `STS3215` `120 B` `SYNC_WRITE`), and deterministic Python safety rule auditing (`audit_protocol`, `audit_backend="python_rule_check"`) + opt-in `TwinJEPA` repair:
 
-| Protocol Family | Count | MC Rollouts | Mean Assay $Z'$ | Mean $\%CV$ | Max Bessel $\eta / h$ | Lean 4 / `TwinJEPA` Outcome |
+| Protocol Family | Count | MC Rollouts | Mean Assay $Z'$ (unclipped) | Mean $\%CV$ | Max Bessel $\eta / h$ | Python Rule Audit / `TwinJEPA` Outcome |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **I. Biochemical Twins** (`examples/twins/*.json`) | `24` | `768` | `0.931` | `1.34%` | `0.068` | `24 / 24` VERIFIED GO |
-| **II. Opentrons OT-2 & Flex** (`YAML` + JSON `v6/v7/v8`) | `9` | `288` | `0.906` | `1.65%` | `0.063` | `9 / 9` VERIFIED GO |
-| **III. Fault Rehearsal** (`examples/rehearsal/*.json`) | `6` | `192` | `0.882` | `1.35%` | `0.068` | `5 / 5` Faults Repaired (`1 / 1` Valid GO) |
-| **IV. Multi-Instrument Workcell Campaigns** (`labshift`) | `11` | `352` | `0.930` | `1.60%` | `0.174` | `11 / 11` VERIFIED GO |
-| **V. Protein Purification Bioprocess** (`Ni-NTA IMAC`, `mAb Protein-A`) | `2` | `64` | `0.938` | `1.55%` | `0.181` | `2 / 2` VERIFIED GO |
-| **VI. Chemputer XDL & Materials SDL** (`Suzuki`, `AuNP LSPR`) | `2` | `64` | `0.928` | `1.64%` | `0.091` | `2 / 2` VERIFIED GO |
-| **VII. Embodied Full-Loop Sim-to-Real** (`OT-Flex -> Microduck -> Dual-UR5e`) | `1` | `32` | `0.947` | `1.14%` | `0.193` | `1 / 1` VERIFIED GO (`ZMP >= 22.4 mm`) |
-| **Total / Catalog Aggregate** | **`55`** | **`1,760`** | **`0.9206`** | **`1.457%`** | **`0.1932` (`< 1.0`)** | **`55 / 55` Safe (`0` Post-Shield Violations)** |
+| **I. Biochemical Twins** (`examples/twins/*.json`) | `24` | `768` | `0.929` | `1.34%` | `0.068` | `24 / 24` RULE GO |
+| **II. Opentrons OT-2 & Flex** (`YAML` + JSON `v6/v7/v8`) | `9` | `288` | `0.906` | `1.65%` | `0.063` | `9 / 9` RULE GO |
+| **III. Fault Rehearsal** (`examples/rehearsal/*.json`) | `6` | `192` | `0.830` (`1` `< 0.5`) | `1.35%` | `0.068` | `5 / 5` Faults Repaired (`1 / 1` Valid GO) |
+| **IV. Multi-Instrument Workcell Campaigns** (`labshift`) | `11` | `352` | `0.930` | `1.60%` | `0.174` | `11 / 11` RULE GO |
+| **V. Protein Purification Bioprocess** (`Ni-NTA IMAC`, `mAb Protein-A`) | `2` | `64` | `0.937` | `1.55%` | `0.181` | `2 / 2` RULE GO |
+| **VI. Chemputer XDL & Materials SDL** (`Suzuki`, `AuNP LSPR`) | `2` | `64` | `0.928` | `1.64%` | `0.091` | `2 / 2` RULE GO |
+| **VII. Embodied Full-Loop Sim-to-Real** (`OT-Flex -> Microduck -> Dual-UR5e`) | `1` | `32` | `0.947` | `1.14%` | `0.193` | `1 / 1` RULE GO (`ZMP >= 22.4 mm`) |
+| **Total / Catalog Aggregate** | **`55`** | **`1,760`** | **`0.9152`** | **`1.457%`** | **`0.1932` (`< 1.0`)** | **`55 / 55` Safe (`0` Post-Shield Violations, re-audited)** |
+
+> **Metric transparency note:** The former $Z'$-factor clipping bounds (`[0.64, 0.96]` and `[0.72, 0.95]`) and the literal `0.9912` dose-response $R^2$ fallback / `0.88` floor were removed. Unclipped $Z'$ exposes `1 / 55` protocol below `0.5` (`rehearsal/broken_out_of_range` at `Z' = 0.4123`, lowering the catalog mean from the clipped `0.9206` to `0.9152`), and dose-response $R^2$ is computed unclipped only for the `5 / 55` protocols spanning a concentration series (mean `0.9821`) and reported as `null` for the remaining `50 / 55`.
 
 - **Live WebGL2 3D Studio**: [`https://yaniguan.github.io/auto-lab/sim/`](https://yaniguan.github.io/auto-lab/sim/) (also embedded live on the [project homepage](https://yaniguan.github.io/auto-lab/))
 - **Rebuild locally**: `python scripts/build_protocol_sim_studio.py` -> writes [`docs/sim_studio/index.html`](docs/sim_studio/index.html) and [`site/sim/index.html`](site/sim/index.html)

@@ -5,7 +5,7 @@ Generates `docs/sim_studio/index.html` and `site/sim/index.html` embedding:
   2. In-browser real-time first-principles coupled multi-physics solver (Hagen-Poiseuille conical nozzle
      air-cushion shift, viscous tip-film retention, Peclet jet homogenization, A-stable exponential
      sample thermal lag, Fickian-Antoine evaporation, Arrhenius/van 't Hoff denaturation, Beer-Lambert/
-     Hill/qPCR/Mie readouts, symplectic Bessel (1,1) slosh, and live Lean 4 FuzzyLabIR verification).
+     Hill/qPCR/Mie readouts, symplectic Bessel (1,1) slosh, and deterministic Python rule audit).
   3. Exact 3D well-coordinate gantry trajectories, continuous single-plate world pose tracking,
      distance-locked 14-DoF Microduck bipedal walking kinematics, and closed-form 6-DoF Dual-UR5e
      inverse kinematics (`solveUR5eIK`) with motorized incubator door, centrifuge lid/rotor, 8-ch washer
@@ -586,7 +586,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
         </div>
 
-        <!-- TAB 3: Multi-Instrument Gantt & Lean 4 Verification -->
+        <!-- TAB 3: Multi-Instrument Gantt & Safety Rule Audit -->
         <div id="tab-timeline" class="hidden p-4 space-y-4">
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs">
@@ -598,8 +598,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
           <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-slate-600 font-medium">Lean 4 FuzzyLabIR: <strong id="leanVerdictTxt" class="text-emerald-700">VERIFIED GO (0 violations)</strong></span>
-              <span class="text-slate-400 mono text-[11px]">0 sorry</span>
+              <span class="text-slate-600 font-medium">Python Rule Audit: <strong id="leanVerdictTxt" class="text-emerald-700">VERIFIED GO (0 violations)</strong></span>
+              <span class="text-slate-400 mono text-[11px]">python_rule_check</span>
             </div>
             <div id="leanSummaryTxt" class="text-slate-600 text-[11.5px] leading-relaxed">All mass, tip-hygiene, thermal-material, and volume invariants satisfied.</div>
             <div class="pt-1.5 border-t border-slate-200 text-[11px] mono text-slate-500 truncate">
@@ -667,7 +667,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <th class="p-2.5">Makespan</th>
               <th class="p-2.5">Assay Z'</th>
               <th class="p-2.5">%CV</th>
-              <th class="p-2.5">Lean 4 Audit</th>
+              <th class="p-2.5">Rule Audit</th>
             </tr>
           </thead>
           <tbody id="ledgerTableBody" class="divide-y divide-slate-100"></tbody>
@@ -1020,7 +1020,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         return { concNorm, optical };
       }
 
-      // Main Live Coupled Physics & Lean 4 Invariant Solver (< 3 ms per run!)
+      // Main Live Coupled Physics & Python Rule Invariant Solver (< 3 ms per run!)
       function simulateLiveProtocol() {
         const fmt = activeProto.plate_format;
         const maxCap = fmt === 96 ? 360.0 : 112.0;
@@ -1061,7 +1061,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           const curGroup = stationGroupOf(st.instrument);
           const needsInterStationTransfer = (curGroup !== prevStationGroup) || st.instrument === 'microduck' || st.instrument === 'ur5e_bimanual';
 
-          // Formal Lean 4 / FuzzyLabIR checks on this step
+          // Deterministic rule checks on this step
           if (st.target_temp_c > pMat.tMax + 0.1 && ['incubate', 'spin', 'mix'].includes(st.op)) {
             violations.push(`STEP_${idx + 1}_MATERIAL_THERMAL_WARP: ${pMat.label} warps at ${st.target_temp_c}°C > ${pMat.tMax}°C max`);
           }
@@ -1305,7 +1305,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const baseCv = activeProto.replicate_cv_pct * tipM.cvMult * (1.0 + Math.max(0, Math.abs(meanBias) - 0.8) * 0.18 + (evapPct > 4 ? evapPct * 0.06 : 0));
         const faultPenalty = violations.length ? Math.min(0.55, violations.length * 0.18) : 0.0;
         const cvPct = violations.length ? Math.min(34.0, baseCv + violations.length * 4.8) : baseCv;
-        const zPrime = Math.max(0.08, Math.min(0.965, activeProto.assay_z_prime * (0.72 + 0.28 * convProg / Math.max(0.25, activeProto.conversion_mean_trace.slice(-1)[0] || 0.8)) - faultPenalty - (pMat.adsLoss - 0.015) * 1.4));
+        const zPrime = Math.min(1.0, activeProto.assay_z_prime * (0.72 + 0.28 * convProg / Math.max(0.25, activeProto.conversion_mean_trace.slice(-1)[0] || 0.8)) - faultPenalty - (pMat.adsLoss - 0.015) * 1.4);
 
         // Calibrated AC-JEPA Sim-to-Real Rollout & 90% Conformal Band
         const wmCal = LEDGER.world_model_calibration || {
@@ -1568,7 +1568,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         } else if (p.lean_audit.repaired_by_twinjepa || isUserModified) {
           vpBadge.textContent = isUserModified ? 'VERIFIED' : 'REPAIRED';
           vpBadge.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-sky-50 text-sky-700 border border-sky-200';
-          leanV.textContent = isUserModified ? 'LIVE COUNTERFACTUAL GO (0 sorry)' : 'REPAIRED GO';
+          leanV.textContent = isUserModified ? 'LIVE RULE CHECK GO' : 'REPAIRED GO';
           leanV.className = 'text-sky-700';
           leanS.textContent = isUserModified
             ? ('Verified ' + workingSteps.length + ' edited steps (' + REAGENTS[reagentId].label + ', ' + PLATE_MATS[plateMatId].label + ').')
@@ -1576,9 +1576,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         } else {
           vpBadge.textContent = 'GO';
           vpBadge.className = 'px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-          leanV.textContent = 'VERIFIED GO (N=' + p.lean_audit.necessity_degree + ', P=' + p.lean_audit.possibility_degree + ')';
+          leanV.textContent = 'VERIFIED GO (' + (p.lean_audit.audit_backend || 'python_rule_check') + ')';
           leanV.className = 'text-emerald-700';
-          leanS.textContent = 'All mass, tip-hygiene, thermal-material, and volume invariants satisfied (0 sorry).';
+          leanS.textContent = p.lean_audit.repair_summary || 'All deterministic Python rule checks satisfied.';
         }
 
         renderStepListDOM();
@@ -1975,16 +1975,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       protocols.forEach((p, i) => {
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-800/50 cursor-pointer';
-        const vTxt = p.lean_audit.repaired_by_twinjepa ? '<span class="text-amber-300">TWIN-JEPA REPAIRED</span>' : '<span class="text-emerald-400">LEAN GO</span>';
+        const vTxt = p.lean_audit.repaired_by_twinjepa ? '<span class="text-amber-300">TWIN-JEPA REPAIRED</span>' : '<span class="text-emerald-400">RULE GO</span>';
+        const zCls = p.assay_z_prime < 0.5 ? 'text-rose-400' : 'text-emerald-400';
+        const r2Cell = (p.dose_response_r2 === null || p.dose_response_r2 === undefined)
+          ? `<span class="text-slate-500" title="${p.dose_response_r2_reason || 'No concentration series'}">null</span>`
+          : p.dose_response_r2.toFixed(3);
         tr.innerHTML = `
           <td class="p-2 text-slate-500">${i + 1}</td>
           <td class="p-2 text-slate-100 font-sans font-medium">${p.title} <span class="text-slate-500 text-[11px] mono">(${p.protocol_id})</span></td>
           <td class="p-2 text-slate-400">${p.family}</td>
           <td class="p-2">${p.plate_format}w</td>
           <td class="p-2">${p.num_steps}</td>
-          <td class="p-2 text-emerald-400">${p.assay_z_prime.toFixed(3)}</td>
+          <td class="p-2 ${zCls}">${p.assay_z_prime.toFixed(3)}</td>
           <td class="p-2 text-sky-300">${p.replicate_cv_pct.toFixed(2)}%</td>
-          <td class="p-2 text-purple-300">${p.dose_response_r2.toFixed(3)}</td>
+          <td class="p-2 text-purple-300">${r2Cell}</td>
           <td class="p-2 text-amber-300">${p.total_evap_loss_pct.toFixed(2)}%</td>
           <td class="p-2">${p.peak_slosh_eta_over_headspace.toFixed(3)}</td>
           <td class="p-2">${vTxt}</td>

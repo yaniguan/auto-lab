@@ -248,3 +248,178 @@ def test_built_webgl2_studio_contains_pbr_shaders_and_55_protocols(tmp_path: Pat
         js_file.write_text("\n;\n".join(scripts), encoding="utf-8")
         proc = subprocess.run([node_bin, "--check", str(js_file)], capture_output=True, text=True, check=False)
         assert proc.returncode == 0, f"JavaScript SyntaxError in studio HTML:\n{proc.stderr}"
+
+
+def test_issue44_no_fallback_dose_response_r2_and_unclipped_fit() -> None:
+    """Issue #44: no literal 0.9912 fallback, null with reason when no series, no 0.88 floor."""
+    from autolab.virtual_world.protocol_multiphysics_sim import CanonicalStep, ProtocolDefinition
+
+    ledger = simulate_all_protocols_catalog(mc_trials=8, seed=2026)
+    agg = ledger["aggregate_metrics"]
+    assert agg["dose_response_r2_fitted_count"] == 5
+    assert agg["dose_response_r2_null_count"] == 50
+
+    fitted = []
+    nulls = []
+    for item in ledger["protocols"]:
+        assert item["dose_response_r2"] != 0.9912
+        if item["dose_response_r2"] is None:
+            nulls.append(item)
+            assert item["dose_response_r2_reason"]
+        else:
+            fitted.append(item)
+            assert item["dose_response_r2_reason"] is None
+    assert len(fitted) == 5
+    assert len(nulls) == 50
+
+    # Construct a non-monotonic 4-well concentration series whose true linear R^2 is well below 0.88
+    # (different well volumes produce non-collinear Beer-Lambert pathlengths vs concentrations).
+    non_linear = ProtocolDefinition(
+        protocol_id="synthetic/non_monotonic_r2",
+        title="Non-monotonic concentration vs pathlength",
+        family="biochem_twins",
+        family_label="Synthetic",
+        source_path="synthetic",
+        plate_format=96,
+        kinetic_regime="michaelis_menten",
+        readout_unit="OD450",
+        wavelength_nm=450,
+        has_seeded_fault=False,
+        initial_reservoirs_ul={"res:1": 5000.0, "res:dye": 5000.0},
+        steps=(
+            CanonicalStep(0, "transfer", "liquid_handler", "res:dye", "A01", 25.0, mix_cycles=3),
+            CanonicalStep(1, "transfer", "liquid_handler", "res:1", "A02", 200.0, mix_cycles=3),
+            CanonicalStep(2, "transfer", "liquid_handler", "res:dye", "A02", 100.0, mix_cycles=3),
+            CanonicalStep(3, "transfer", "liquid_handler", "res:1", "A03", 100.0, mix_cycles=3),
+            CanonicalStep(4, "transfer", "liquid_handler", "res:dye", "A03", 100.0, mix_cycles=3),
+            CanonicalStep(5, "transfer", "liquid_handler", "res:1", "A04", 260.0, mix_cycles=3),
+            CanonicalStep(6, "transfer", "liquid_handler", "res:dye", "A04", 20.0, mix_cycles=3),
+        ),
+    )
+    res_nl = simulate_protocol_multiphysics(non_linear, mc_trials=8, seed=11)
+    assert res_nl.dose_response_r2 is not None
+    assert res_nl.dose_response_r2 < 0.88, f"Expected unfloored R^2 < 0.88, got {res_nl.dose_response_r2}"
+
+
+def test_issue44_unclipped_z_prime_exposes_poor_assays() -> None:
+    """Issue #44: Z'-factor is unclipped in both branches and flags protocols below 0.5."""
+    from autolab.virtual_world.protocol_multiphysics_sim import CanonicalStep, ProtocolDefinition
+
+    ledger = simulate_all_protocols_catalog(mc_trials=32, seed=2026)
+    agg = ledger["aggregate_metrics"]
+    assert agg["assay_z_prime_below_0_5_count"] >= 1
+    assert "rehearsal/broken_out_of_range" in agg["assay_z_prime_below_0_5_protocols"]
+
+    oor = next(p for p in ledger["protocols"] if p["protocol_id"] == "rehearsal/broken_out_of_range")
+    assert oor["assay_z_prime"] < 0.5
+
+    # Synthetic tiny-volume protocol near blank produces unclipped Z' well below old 0.72 floor,
+    # and a low-dynamic-range concentration series falls below the old 0.64 floor.
+    near_blank = ProtocolDefinition(
+        protocol_id="synthetic/weak_signal",
+        title="Weak Signal Near Blank",
+        family="biochem_twins",
+        family_label="Synthetic",
+        source_path="synthetic",
+        plate_format=96,
+        kinetic_regime="michaelis_menten",
+        readout_unit="OD450",
+        wavelength_nm=450,
+        has_seeded_fault=False,
+        initial_reservoirs_ul={"res:1": 5000.0},
+        steps=(
+            CanonicalStep(0, "transfer", "liquid_handler", "res:1", "A01", 3.0, mix_cycles=1, pipette_model="p20_single_gen2"),
+        ),
+    )
+    res_weak = simulate_protocol_multiphysics(near_blank, mc_trials=16, seed=5)
+    assert res_weak.assay_z_prime < 0.5, f"Expected unclipped Z' < 0.5, got {res_weak.assay_z_prime}"
+
+    narrow_series = ProtocolDefinition(
+        protocol_id="synthetic/narrow_series",
+        title="Narrow Concentration Series",
+        family="biochem_twins",
+        family_label="Synthetic",
+        source_path="synthetic",
+        plate_format=96,
+        kinetic_regime="michaelis_menten",
+        readout_unit="OD450",
+        wavelength_nm=450,
+        has_seeded_fault=False,
+        initial_reservoirs_ul={"res:1": 5000.0, "res:dye": 5000.0},
+        steps=(
+            CanonicalStep(0, "transfer", "liquid_handler", "res:dye", "A01", 3.0, mix_cycles=1, pipette_model="p20_single_gen2"),
+            CanonicalStep(1, "transfer", "liquid_handler", "res:1", "A02", 2.0, mix_cycles=1, pipette_model="p20_single_gen2"),
+            CanonicalStep(2, "transfer", "liquid_handler", "res:dye", "A02", 2.0, mix_cycles=1, pipette_model="p20_single_gen2"),
+        ),
+    )
+    res_narrow = simulate_protocol_multiphysics(narrow_series, mc_trials=16, seed=5)
+    assert res_narrow.assay_z_prime < 0.64, f"Expected unclipped series Z' < 0.64, got {res_narrow.assay_z_prime}"
+
+
+def test_issue44_post_shield_safety_violations_reflects_failed_repair(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #44: post_shield_safety_violations changes when a repaired protocol fails re-audit."""
+    import autolab.virtual_world.protocol_multiphysics_sim as sim_mod
+
+    baseline = simulate_all_protocols_catalog(mc_trials=4, seed=2026)
+    assert baseline["aggregate_metrics"]["post_shield_safety_violations"] == 0
+
+    # 1. If propose_protocol_repair leaves a violation, audit_and_repair_protocol rejects it
+    #    and re-auditing the executed steps increments post_shield_safety_violations.
+    orig_propose = sim_mod.propose_protocol_repair
+
+    def broken_propose(proto):
+        if proto.protocol_id == "rehearsal/broken_tip_reuse":
+            return proto.steps  # leaves dirty-tip violation unfixed
+        return orig_propose(proto)
+
+    monkeypatch.setattr(sim_mod, "propose_protocol_repair", broken_propose)
+    after_broken_repair = simulate_all_protocols_catalog(mc_trials=4, seed=2026)
+    assert after_broken_repair["aggregate_metrics"]["post_shield_safety_violations"] > 0
+    assert after_broken_repair["aggregate_metrics"]["post_shield_violating_protocols"] >= 1
+
+    # 2. Even if audit_and_repair_protocol itself falsely claims repair_reverified=True on violating
+    #    executed steps, simulate_protocol_multiphysics re-audits exec_steps and counts the violations.
+    orig_audit_and_repair = sim_mod.audit_and_repair_protocol
+
+    def spoofed_reverified(proto, *, allow_repair=False):
+        audit, steps = orig_audit_and_repair(proto, allow_repair=allow_repair)
+        if proto.protocol_id == "rehearsal/broken_overfill":
+            spoof = sim_mod.LeanFuzzySafetyAudit(
+                verdict="BLOCKED_REPAIRED",
+                necessity_degree=None,
+                possibility_degree=None,
+                violations=audit.violations,
+                repaired_by_twinjepa=True,
+                repair_summary="spoofed",
+                repair_reverified=True,
+                audit_backend="python_rule_check",
+            )
+            return spoof, proto.steps  # still violates well capacity!
+        return audit, steps
+
+    monkeypatch.setattr(sim_mod, "audit_and_repair_protocol", spoofed_reverified)
+    after_spoof = simulate_all_protocols_catalog(mc_trials=4, seed=2026)
+    assert after_spoof["aggregate_metrics"]["post_shield_safety_violations"] > 0
+
+
+def test_issue44_audit_labeled_python_rule_check_and_studio_shows_null_r2() -> None:
+    """Issue #44: Python rule check has no fixed necessity/possibility degrees and studio renders null."""
+    from autolab.virtual_world.protocol_multiphysics_sim import audit_protocol
+
+    protos = load_all_autolab_protocols()
+    for p in protos:
+        a = audit_protocol(p)
+        assert a.audit_backend == "python_rule_check"
+        assert a.necessity_degree is None
+        assert a.possibility_degree is None
+        assert "Lean 4" not in a.repair_summary
+        assert "0 sorry" not in a.repair_summary
+
+    for rel in ("docs/sim_studio/index.html", "site/sim/index.html"):
+        html = (Path(__file__).resolve().parents[1] / rel).read_text(encoding="utf-8")
+        has_null_r2 = ('"dose_response_r2":null' in html) or ('"dose_response_r2": null' in html)
+        has_fallback_r2 = ('"dose_response_r2":0.9912' in html) or ('"dose_response_r2": 0.9912' in html)
+        renders_null = "p.dose_response_r2 === null" in html
+        assert has_null_r2, f"{rel} missing null dose_response_r2 entries"
+        assert not has_fallback_r2, f"{rel} still contains literal 0.9912 dose_response_r2 fallback"
+        assert renders_null, f"{rel} missing null render guard for dose_response_r2"

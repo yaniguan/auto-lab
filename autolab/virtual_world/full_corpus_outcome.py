@@ -1,15 +1,13 @@
-"""Full 339-Protocol Corpus Loader, Quantum Molecule Registry & Scientific Outcome Evaluator.
+"""Full 339-Protocol Corpus JSON Loader & Rule-Based Scientific Outcome Evaluator.
 
-Provides programmatic Python access to:
-  1. All 339 protocols across 6 domains (`cell_culture`, `md_formulation`, `organic_ord`,
-     `protein_bioassay`, `wetlab_corpus`, `robot_workcell`) stored in
-     `autolab/virtual_world/data/autolab_full_corpus_v2.json`.
-  2. 28 RDKit + DFT/GFN2-xTB calibrated molecular descriptors and 2D structure SVGs.
-  3. Real OpenMM 8.2 (UCLA Hoffman2), WignerFlow (`equitraj`), and LAMMPS reactive MD
-     formulation comparison trajectories.
-  4. Quantitative biological / chemical / formulation outcome simulator (`evaluate_scientific_outcome`)
-     evaluating cell culture feasibility & target product titer, organic synthesis yield,
-     and formulation stability under user-adjusted reagent, time, solvent, vessel, and temperature.
+This stdlib-only module (`dataclasses`, `json`, `pathlib`, `typing`) does NOT execute live
+OpenMM, WignerFlow, or LAMMPS simulations at runtime. It provides:
+  1. `load_full_protocol_corpus_v2()`: loads precomputed JSON records stored in
+     `autolab/virtual_world/data/autolab_full_corpus_v2.json` (339 protocols across 6 domains,
+     28 precomputed molecular descriptor/SVG entries, and archived MD benchmark summary records).
+  2. `evaluate_scientific_outcome()`: a deterministic rule-based threshold evaluator that checks
+     vessel, solvent, temperature, reagent, and duration branches and returns fixed/interpolated
+     domain-specific outcome strings (`FEASIBLE`, `SUB_OPTIMAL`, `INFEASIBLE`) for UI previews.
 """
 
 from __future__ import annotations
@@ -46,7 +44,7 @@ class ScientificOutcomeReport:
 
 
 def load_full_protocol_corpus_v2() -> dict[str, Any]:
-    """Load the 339-protocol full corpus, 28 quantum molecules, and OpenMM/WignerFlow/LAMMPS MD bank."""
+    """Load the precomputed 339-protocol JSON corpus, molecule registry, and archived MD summaries."""
     return json.loads(DATA_PATH.read_text(encoding="utf-8"))
 
 
@@ -59,7 +57,7 @@ def evaluate_scientific_outcome(
     duration_s: float | None = None,
     temp_c: float | None = None,
 ) -> ScientificOutcomeReport:
-    """Evaluate concrete biological, synthetic, or formulation feasibility and predicted yield."""
+    """Return rule-based feasibility status and outcome strings from domain threshold checks."""
     dom = protocol["domain"]
     reag = reagent or protocol.get("reagent_default", "aqueous_buffer")
     solv = solvent or protocol.get("solvent_default", "aqueous_buffer")

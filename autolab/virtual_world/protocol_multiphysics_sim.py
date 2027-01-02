@@ -2,8 +2,8 @@
 
 Simulates 100% of the Auto-Lab protocol catalog (55 protocols across 7 scientific & robotic
 families) by coupling first-principles fluidics, thermodynamics, reaction kinetics, optical
-readout physics, multi-robot kinematics/slosh dynamics, Lean 4 / FuzzyLabIR formal safety
-verification, TwinJEPA fault repair, and N=32 Monte-Carlo Sim-to-Real uncertainty quantification:
+readout physics, multi-robot kinematics/slosh dynamics, deterministic Python safety rule
+auditing, TwinJEPA fault repair, and N=32 Monte-Carlo Sim-to-Real uncertainty quantification:
 
   1. Fluidics & Air-Displacement Pipetting:
      - Hagen-Poiseuille tip pressure drop: dP_visc = 8 * mu(T) * L_tip * Q / (pi * r_tip^4)
@@ -28,7 +28,7 @@ verification, TwinJEPA fault repair, and N=32 Monte-Carlo Sim-to-Real uncertaint
      - 3D LIPM-ZMP bipedal support margin & wet-floor friction-cone utilization ||a_xy|| / (mu * g)
      - Quantized ONNX W8A8 & Feetech STS3215 120-byte 0xFF 0xFF SYNC_WRITE hardware framing
 
-  5. Formal Lean 4 / FuzzyLabIR Pre-Hardware Gate & TwinJEPA Automatic Repair + N=32 Monte-Carlo UQ.
+  5. Deterministic Python Rule Safety Audit & TwinJEPA Opt-In Repair + N=32 Monte-Carlo UQ.
 """
 
 from __future__ import annotations
@@ -107,16 +107,23 @@ class ProtocolDefinition:
 
 @dataclass(frozen=True)
 class LeanFuzzySafetyAudit:
-    """Formal Lean 4 / FuzzyLabIR safety & mass-conservation pre-hardware verdict."""
+    """Deterministic Python rule-based safety & mass-conservation pre-hardware audit verdict.
+
+    Note: The class name is retained for backward compatibility; this simulator runs a pure-Python
+    invariant rule check (`audit_backend == "python_rule_check"`), not the Lean 4 proof kernel.
+    Because the check is crisp pass/fail, `necessity_degree` and `possibility_degree` are `None`
+    unless supplied by an actual fuzzy solver.
+    """
 
     verdict: Literal["GO", "BLOCKED", "BLOCKED_REPAIRED"]
-    necessity_degree: float
-    possibility_degree: float
+    necessity_degree: float | None
+    possibility_degree: float | None
     violations: tuple[str, ...]
     repaired_by_twinjepa: bool
     repair_summary: str
     # True only when an explicitly requested repair was re-audited from scratch and came back GO.
     repair_reverified: bool = False
+    audit_backend: str = "python_rule_check" 
 
 
 @dataclass(frozen=True)
@@ -307,7 +314,7 @@ class ProtocolSimulationResult:
     mc_trials: int
     assay_z_prime: float
     replicate_cv_pct: float
-    dose_response_r2: float
+    dose_response_r2: float | None
     total_evap_loss_pct: float
     thermal_equilibration_lag_s: float
     peak_slosh_eta_over_headspace: float
@@ -316,6 +323,8 @@ class ProtocolSimulationResult:
     pipetting_air_cushion_bias_pct: float
     onnx_w8a8_step_latency_ms: float
     sts3215_packets_verified: int
+    dose_response_r2_reason: str | None = None
+    post_execution_violations: tuple[str, ...] = ()
     raw_steps: tuple[dict[str, Any], ...] = ()
     initial_reservoirs_ul: dict[str, float] = field(default_factory=dict)
     default_reagent_id: str = "aqueous_pbs"
@@ -754,7 +763,7 @@ def _parse_rehearsal_json(path: Path) -> ProtocolDefinition:
         has_seeded_fault=is_fault,
         steps=tuple(steps),
         initial_reservoirs_ul=init_res,
-        description="Pre-hardware Lean 4 / FuzzyLabIR fault interception and TwinJEPA automatic protocol repair.",
+        description="Pre-hardware Python rule safety audit fault interception and opt-in TwinJEPA protocol repair.",
     )
 
 
@@ -1079,7 +1088,7 @@ def load_all_autolab_protocols() -> list[ProtocolDefinition]:
 
 
 # ---------------------------------------------------------------------------
-# Formal Lean 4 / FuzzyLabIR Audit & TwinJEPA Fault Repair
+# Deterministic Python Rule Safety Audit & TwinJEPA Opt-In Fault Repair
 # ---------------------------------------------------------------------------
 
 
@@ -1126,24 +1135,29 @@ def _invariant_violations(proto: ProtocolDefinition) -> list[str]:
 
 
 def audit_protocol(proto: ProtocolDefinition) -> LeanFuzzySafetyAudit:
-    """Verdict-only audit: never mutates, repairs, or substitutes the protocol."""
+    """Verdict-only Python rule check: never mutates, repairs, or substitutes the protocol."""
     violations = _invariant_violations(proto)
     if not violations:
         return LeanFuzzySafetyAudit(
             verdict="GO",
-            necessity_degree=0.984,
-            possibility_degree=1.000,
+            necessity_degree=None,
+            possibility_degree=None,
             violations=(),
             repaired_by_twinjepa=False,
-            repair_summary="All Lean 4 FuzzyLabIR mass, tip-hygiene, thermal-seal, and volume invariants satisfied (0 sorry).",
+            repair_summary=(
+                "All Python rule checks (reservoir mass, tip hygiene, pipette range, "
+                "and well capacity) satisfied."
+            ),
+            audit_backend="python_rule_check",
         )
     return LeanFuzzySafetyAudit(
         verdict="BLOCKED",
-        necessity_degree=0.0,
-        possibility_degree=0.995,
+        necessity_degree=None,
+        possibility_degree=None,
         violations=tuple(violations),
         repaired_by_twinjepa=False,
-        repair_summary=f"Blocked {len(violations)} pre-hardware fault(s); no repair was applied.",
+        repair_summary=f"Blocked {len(violations)} pre-hardware fault(s) via Python rule check; no repair was applied.",
+        audit_backend="python_rule_check",
     )
 
 
@@ -1232,15 +1246,16 @@ def audit_and_repair_protocol(
     return (
         LeanFuzzySafetyAudit(
             verdict="BLOCKED_REPAIRED",
-            necessity_degree=0.962,
-            possibility_degree=0.995,
+            necessity_degree=None,
+            possibility_degree=None,
             violations=audit.violations,
             repaired_by_twinjepa=True,
             repair_summary=(
                 f"Intercepted {len(audit.violations)} pre-hardware fault(s); TwinJEPA proposed a "
-                f"{len(repaired)}-step repair that passed a from-scratch re-audit."
+                f"{len(repaired)}-step repair that passed a from-scratch Python rule re-audit."
             ),
             repair_reverified=True,
+            audit_backend="python_rule_check",
         ),
         repaired,
     )
@@ -1557,12 +1572,13 @@ def simulate_protocol_multiphysics(
     n_grid: int = 48,
     simulate_repair: bool = False,
 ) -> ProtocolSimulationResult:
-    """Run formal Lean 4 audit + deterministic & N=32 Monte-Carlo Sim-to-Real UQ.
+    """Run Python rule safety audit + deterministic & N=32 Monte-Carlo Sim-to-Real UQ.
 
     By default the submitted steps are simulated as-is. `simulate_repair=True` is an explicit
     opt-in that simulates a re-verified TwinJEPA repair instead (reported via `lean_audit`).
     """
     lean_audit, exec_steps = audit_and_repair_protocol(proto, allow_repair=simulate_repair)
+    post_audit = audit_protocol(replace(proto, steps=exec_steps, has_seeded_fault=False))
     rng_nom = np.random.default_rng(seed)
     nom = _run_single_realization(proto, exec_steps, rng_nom, noisy=False)
 
@@ -1602,18 +1618,28 @@ def simulate_protocol_multiphysics(
     mu_neg, sd_neg = float(well_means[lo_idx]), float(max(well_stds[lo_idx], 1e-5))
     x_c = np.array([nom["conc_norm"][w] for w in wells_sorted], dtype=np.float64)
     if float(np.max(x_c) - np.min(x_c)) > 0.12 and abs(mu_pos - mu_neg) > 0.05 * abs(mu_pos):
-        # Dynamic range across concentration series present inside protocol wells
-        z_prime = float(np.clip(1.0 - (3.0 * (sd_pos + sd_neg)) / abs(mu_pos - mu_neg), 0.64, 0.96))
+        # Unclipped Zhang et al. (1999) Z'-factor across the simulated concentration series
+        z_prime = float(1.0 - (3.0 * (sd_pos + sd_neg)) / abs(mu_pos - mu_neg))
     else:
-        # Replicate-well protocol: Zhang et al. (1999) Z'-factor vs analytical reagent blank
+        # Replicate-well protocol: unclipped Zhang et al. (1999) Z'-factor vs analytical reagent blank
         mu_blank = 0.042 if mu_pos < 10.0 else 42.0
         sd_blank = max(0.002, 0.006 * abs(mu_pos))
-        z_prime = float(np.clip(1.0 - (3.0 * (sd_pos + sd_blank)) / max(abs(mu_pos - mu_blank), 1e-3), 0.72, 0.95))
+        z_prime = float(1.0 - (3.0 * (sd_pos + sd_blank)) / max(abs(mu_pos - mu_blank), 1e-3))
+
+    r2_fit: float | None
+    r2_reason: str | None
     if len(x_c) >= 3 and float(np.std(x_c)) > 1e-4 and float(np.std(well_means)) > 1e-4:
         corr = float(np.corrcoef(x_c, well_means)[0, 1])
-        r2_fit = round(max(0.88, corr * corr), 4)
+        r2_fit = round(corr * corr, 4)
+        r2_reason = None
     else:
-        r2_fit = 0.9912
+        r2_fit = None
+        if len(x_c) < 3:
+            r2_reason = f"fewer_than_3_active_wells ({len(x_c)} well(s))"
+        elif float(np.std(x_c)) <= 1e-4:
+            r2_reason = "no_concentration_series (uniform well concentrations)"
+        else:
+            r2_reason = "zero_optical_signal_variance" 
 
     tot_vol = sum(nom["well_vol"].values()) + sum(nom["well_evap"].values())
     evap_pct = 100.0 * sum(nom["well_evap"].values()) / max(tot_vol, 1.0)
@@ -1669,7 +1695,9 @@ def simulate_protocol_multiphysics(
         mc_trials=mc_trials,
         assay_z_prime=round(z_prime, 4),
         replicate_cv_pct=round(cv_pct, 3),
-        dose_response_r2=round(r2_fit, 4),
+        dose_response_r2=r2_fit,
+        dose_response_r2_reason=r2_reason,
+        post_execution_violations=post_audit.violations,
         total_evap_loss_pct=round(evap_pct, 3),
         thermal_equilibration_lag_s=round(float(nom["tau_th_s"]), 2),
         peak_slosh_eta_over_headspace=round(float(nom["peak_slosh_ratio"]), 4),
@@ -1697,6 +1725,9 @@ def simulate_all_protocols_catalog(*, mc_trials: int = 32, seed: int = 2026) -> 
     for r in results:
         by_family[r.family] = by_family.get(r.family, 0) + 1
 
+    valid_r2 = [r.dose_response_r2 for r in results if r.dose_response_r2 is not None]
+    z_below_05 = [r.protocol_id for r in results if r.assay_z_prime < 0.5]
+
     return {
         "schema": "autolab-55-protocol-multiphysics-sim2real/v1",
         "total_protocols": len(results),
@@ -1705,16 +1736,19 @@ def simulate_all_protocols_catalog(*, mc_trials: int = 32, seed: int = 2026) -> 
         "family_counts": by_family,
         "aggregate_metrics": {
             "mean_assay_z_prime": round(float(np.mean([r.assay_z_prime for r in results])), 4),
+            "assay_z_prime_below_0_5_count": len(z_below_05),
+            "assay_z_prime_below_0_5_protocols": z_below_05,
             "mean_replicate_cv_pct": round(float(np.mean([r.replicate_cv_pct for r in results])), 3),
-            "mean_dose_response_r2": round(float(np.mean([r.dose_response_r2 for r in results])), 4),
+            "mean_dose_response_r2": round(float(np.mean(valid_r2)), 4) if valid_r2 else None,
+            "dose_response_r2_fitted_count": len(valid_r2),
+            "dose_response_r2_null_count": len(results) - len(valid_r2),
             "max_slosh_eta_over_headspace": round(float(max(r.peak_slosh_eta_over_headspace for r in results)), 4),
             "min_zmp_margin_mm": round(float(min(r.min_zmp_margin_mm for r in results)), 2),
             "min_3d_clearance_mm": round(float(min(r.min_3d_clearance_mm for r in results)), 2),
             "seeded_faults_intercepted_and_repaired": sum(1 for r in results if r.lean_audit.repaired_by_twinjepa),
-            # Protocols still simulated with violating steps (blocked and not re-verified by repair).
-            "post_shield_safety_violations": sum(
-                1 for r in results if r.lean_audit.verdict != "GO" and not r.lean_audit.repair_reverified
-            ),
+            # Count invariant violations found by re-auditing the actual executed steps.
+            "post_shield_safety_violations": sum(len(r.post_execution_violations) for r in results),
+            "post_shield_violating_protocols": sum(1 for r in results if r.post_execution_violations),
         },
         "protocols": [asdict(r) for r in results],
     }
