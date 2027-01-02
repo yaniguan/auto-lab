@@ -40,7 +40,9 @@ from dataclasses import dataclass, field
 import hashlib
 import json
 import math
+from pathlib import Path
 import re
+import shutil
 import time
 from typing import Any, Callable, Mapping, Sequence
 
@@ -825,10 +827,16 @@ def run_l1_deterministic_gate(
                 if "\n" in candidate.lean_source
                 else f"{candidate.lean_source}\n"
             )
+            _default_lean_dir = Path(__file__).resolve().parents[1] / "lean"
+            _lean_proj_dir = (
+                _default_lean_dir
+                if (_default_lean_dir / "lean-toolchain").is_file() and shutil.which("lake") is not None
+                else None
+            )
             verdict = (
                 lean_verifier(candidate.lean_source)
                 if lean_verifier is not None
-                else verify_lean(inline_src, static_only=False)
+                else verify_lean(inline_src, static_only=False, project_dir=_lean_proj_dir)
             )
             if _is_lean_kernel_verified(verdict):
                 lean_kernel_verified = True
