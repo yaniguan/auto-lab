@@ -13,6 +13,7 @@ interlock, the proposer receives a deny verdict with ``failed_layer="actuation"`
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 from autolab.hardware.hal import HalTransport
@@ -34,10 +35,11 @@ class ThreePlaneRuntime:
         governance: GovernancePlane | None = None,
         transport: HalTransport | None = None,
         actuation: ActuationPlane | None = None,
+        nonce_store_path: str | Path | None = None,
     ) -> None:
-        gov = governance if governance is not None else GovernancePlane()
+        gov = governance if governance is not None else GovernancePlane(nonce_store_path=nonce_store_path)
         if actuation is None:
-            actuation = ActuationPlane(gov.verify_key, transport=transport)
+            actuation = ActuationPlane(gov.verify_key, transport=transport, nonce_store_path=nonce_store_path)
         elif transport is not None:
             raise ValueError("pass either transport or actuation, not both")
         self.__governance = gov

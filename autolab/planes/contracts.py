@@ -46,12 +46,12 @@ MAX_WITNESS_CHARS = 4096
 
 ENVELOPE_SIGNING_DOMAIN = b"autolab.capability_envelope/v1\n"
 
-_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:\-]{0,127}$")
-_CODE_RE = re.compile(r"^[a-z0-9][a-z0-9_.:\-]{0,127}$")
-_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-_NONCE_RE = re.compile(r"^[0-9a-f]{32}$")
-_KEY_ID_RE = re.compile(r"^[0-9a-f]{16}$")
-_SIG_RE = re.compile(r"^[0-9a-f]{128}$")
+_ID_RE = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9._:\-]{0,127}\Z")
+_CODE_RE = re.compile(r"\A[a-z0-9][a-z0-9_.:\-]{0,127}\Z")
+_SHA256_RE = re.compile(r"\A[0-9a-f]{64}\Z")
+_NONCE_RE = re.compile(r"\A[0-9a-f]{32}\Z")
+_KEY_ID_RE = re.compile(r"\A[0-9a-f]{16}\Z")
+_SIG_RE = re.compile(r"\A[0-9a-f]{128}\Z")
 
 
 class ContractViolation(ValueError):
@@ -68,10 +68,20 @@ class ContractViolation(ValueError):
 # ---------------------------------------------------------------------------
 
 
+def _check_utf8_str(value: str, path: str) -> None:
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ContractViolation("invalid_unicode", f"{path} contains lone UTF-16 surrogate") from None
+
+
 def _check_json_value(value: Any, path: str) -> None:
     """Accept only plain JSON values: dict with str keys, list, str, int, finite float, bool, None."""
     t = type(value)
-    if value is None or t is bool or t is str or t is int:
+    if value is None or t is bool or t is int:
+        return
+    if t is str:
+        _check_utf8_str(value, path)
         return
     if t is float:
         if not math.isfinite(value):
@@ -85,6 +95,7 @@ def _check_json_value(value: Any, path: str) -> None:
         for k, v in value.items():
             if type(k) is not str:
                 raise ContractViolation("non_string_key", f"{path} has key {k!r}")
+            _check_utf8_str(k, f"{path}.<key>")
             _check_json_value(v, f"{path}.{k}")
         return
     raise ContractViolation("non_json_value", f"{path} has type {t.__name__}")
@@ -142,13 +153,13 @@ def _require_type(name: str, value: Any, *types: type) -> None:
 
 def _require_id(name: str, value: Any) -> None:
     _require_type(name, value, str)
-    if not _ID_RE.match(value):
+    if not _ID_RE.fullmatch(value):
         raise ContractViolation("invalid_identifier", f"{name}={value!r}")
 
 
 def _require_re(name: str, value: Any, pattern: re.Pattern[str], code: str) -> None:
     _require_type(name, value, str)
-    if not pattern.match(value):
+    if not pattern.fullmatch(value):
         raise ContractViolation(code, f"{name}={value!r}")
 
 
@@ -214,6 +225,7 @@ class ProposalPacket:
         if self.protocol_format not in SUPPORTED_PROTOCOL_FORMATS:
             raise ContractViolation("unsupported_protocol_format", f"protocol_format={self.protocol_format!r}")
         _require_type("protocol_json", self.protocol_json, str)
+        _check_utf8_str(self.protocol_json, "protocol_json")
         if len(self.protocol_json.encode("utf-8")) > MAX_PROTOCOL_JSON_BYTES:
             raise ContractViolation("payload_too_large", "protocol_json exceeds size limit")
         parse_canonical_json(self.protocol_json, what="protocol_json")
@@ -225,6 +237,7 @@ class ProposalPacket:
                 f"declared {self.protocol_sha256} but payload hashes to {actual}",
             )
         _require_type("stated_mechanism", self.stated_mechanism, str)
+        _check_utf8_str(self.stated_mechanism, "stated_mechanism")
         if len(self.stated_mechanism) > MAX_MECHANISM_CHARS:
             raise ContractViolation("mechanism_too_long", "stated_mechanism exceeds size limit")
         _require_type("solver_receipts", self.solver_receipts, tuple)
@@ -232,6 +245,7 @@ class ProposalPacket:
             raise ContractViolation("too_many_receipts", f"{len(self.solver_receipts)} solver receipts")
         for i, receipt in enumerate(self.solver_receipts):
             _require_type(f"solver_receipts[{i}]", receipt, str)
+            _check_utf8_str(receipt, f"solver_receipts[{i}]")
             if len(receipt.encode("utf-8")) > MAX_RECEIPT_JSON_BYTES:
                 raise ContractViolation("receipt_too_large", f"solver_receipts[{i}] exceeds size limit")
             if type(parse_canonical_json(receipt, what=f"solver_receipts[{i}]")) is not dict:
@@ -342,10 +356,13 @@ class SafetyVerdict:
                 raise ContractViolation("inconsistent_verdict", "an allow verdict cannot carry a failure")
         else:
             _require_type("failed_layer", self.failed_layer, str)
+            if not self.failed_layer.strip() or "\n" in self.failed_layer or "\r" in self.failed_layer:
+                raise ContractViolation("inconsistent_verdict", "a deny verdict needs a non-empty failed_layer")
             if not self.violation_codes:
                 raise ContractViolation("inconsistent_verdict", "a deny verdict needs at least one violation code")
             if self.counterexample_witness is not None:
                 _require_type("counterexample_witness", self.counterexample_witness, str)
+                _check_utf8_str(self.counterexample_witness, "counterexample_witness")
 
     @property
     def allowed(self) -> bool:
@@ -365,9 +382,23 @@ class SafetyVerdict:
         witness: str | None,
         checks_passed: tuple[str, ...] = (),
     ) -> "SafetyVerdict":
+        _require_type("failed_layer", failed_layer, str)
+        if not failed_layer.strip() or "\n" in failed_layer or "\r" in failed_layer:
+            raise ContractViolation("inconsistent_verdict", "a deny verdict needs a non-empty failed_layer")
+        if isinstance(violation_codes, (str, bytes)):
+            raise ContractViolation(
+                "wrong_type",
+                "violation_codes must be a sequence of codes, not a bare string",
+            )
         codes = tuple(_sanitize_code(c) for c in violation_codes) or ("denied",)
-        if witness is not None and len(witness) > MAX_WITNESS_CHARS:
-            witness = witness[: MAX_WITNESS_CHARS - 3] + "..."
+        if witness is not None:
+            _require_type("counterexample_witness", witness, str)
+            if len(witness) > MAX_WITNESS_CHARS:
+                witness = witness[: MAX_WITNESS_CHARS - 3] + "..."
+            try:
+                witness.encode("utf-8")
+            except UnicodeEncodeError:
+                witness = witness.encode("utf-8", errors="replace").decode("utf-8")
         return cls(
             VERDICT_SCHEMA_VERSION,
             proposal_id if type(proposal_id) is str else "",

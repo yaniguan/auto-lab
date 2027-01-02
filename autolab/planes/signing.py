@@ -18,11 +18,14 @@ from autolab.rehearsal.gate.mcp_gate import (
     generate_ed25519_keypair,
 )
 
-_PUB_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+_PUB_HEX_RE = re.compile(r"\A[0-9a-f]{64}\Z")
+_SIG_HEX_RE = re.compile(r"\A[0-9a-f]{128}\Z")
 
 
 def key_id_for_public_key(public_key_hex: str) -> str:
     """Short, stable identifier of a verifying key (first 16 hex chars of its SHA-256)."""
+    if type(public_key_hex) is not str or not _PUB_HEX_RE.fullmatch(public_key_hex):
+        raise ValueError("public key must be 64 lowercase hex characters")
     return hashlib.sha256(bytes.fromhex(public_key_hex)).hexdigest()[:16]
 
 
@@ -66,7 +69,7 @@ class EnvelopeVerifyKey:
     __slots__ = ("__public_key_hex",)
 
     def __init__(self, public_key_hex: str) -> None:
-        if type(public_key_hex) is not str or not _PUB_HEX_RE.match(public_key_hex):
+        if type(public_key_hex) is not str or not _PUB_HEX_RE.fullmatch(public_key_hex):
             raise ValueError("public key must be 64 lowercase hex characters")
         self.__public_key_hex = public_key_hex
 
@@ -79,6 +82,8 @@ class EnvelopeVerifyKey:
         return key_id_for_public_key(self.__public_key_hex)
 
     def verify(self, message: bytes, signature_hex: str) -> bool:
+        if type(signature_hex) is not str or not _SIG_HEX_RE.fullmatch(signature_hex):
+            return False
         try:
             return bool(ed25519_verify(self.__public_key_hex, message, signature_hex))
         except Exception:

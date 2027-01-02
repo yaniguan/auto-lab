@@ -34,10 +34,13 @@ returning ``CheckResult``) can be passed in ``checks=`` and listed in
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
+from pathlib import Path
 import secrets
 import time
 from typing import Any, Callable, Iterable, Mapping, Protocol, Sequence, runtime_checkable
 
+from ._replay_store import PersistentTokenStore
 from .contracts import (
     ENVELOPE_SCHEMA_VERSION,
     CapabilityEnvelope,
@@ -73,16 +76,19 @@ class CheckResult:
 
     @classmethod
     def fail(cls, layer: str, codes: Iterable[str], witness: str | None) -> "CheckResult":
+        if isinstance(codes, (str, bytes)):
+            raise TypeError("CheckResult.fail codes must be an iterable of strings, not a bare str/bytes")
         return cls(layer, False, tuple(codes) or (f"{layer}.failed",), witness)
 
 
 @runtime_checkable
 class SafetyKernelProtocol(Protocol):
-    """Interface every Governance check implements (and the PR #52 kernel must satisfy).
+    """Interface every Governance check implements.
 
     ``check`` receives a validated, governance-owned packet and a fresh parsed copy
     of its protocol. It must not mutate either; the result must name the same
-    ``layer`` as ``name``.
+    ``layer`` as ``name``. To adapt PR #52's ``SafetyKernel.authorize(actions) -> KernelVerdict``,
+    use ``SafetyKernelAdapter.from_authorize(...)``.
     """
 
     name: str
@@ -94,12 +100,62 @@ class SafetyKernelAdapter:
     """Wrap a callable ``(packet, protocol) -> CheckResult | Mapping`` as a Governance check.
 
     A Mapping result must be exactly ``{"passed": bool, "violation_codes": [...], "witness": str|None}``.
-    Intended as the plug-in point for the PR #52 Safety Kernel once it lands on ``main``.
+    Use ``SafetyKernelAdapter.from_authorize(...)`` to wrap PR #52's
+    ``SafetyKernel.authorize(actions) -> KernelVerdict`` directly.
     """
 
     def __init__(self, name: str, evaluate: Callable[[ProposalPacket, Any], Any]) -> None:
         self.name = name
         self._evaluate = evaluate
+
+    @classmethod
+    def from_authorize(
+        cls,
+        name: str,
+        kernel: Any,
+        build_actions: Callable[[ProposalPacket, Any], Sequence[Any]],
+    ) -> "SafetyKernelAdapter":
+        """Adapt a PR #52 ``SafetyKernel`` (``authorize(actions) -> KernelVerdict``) as a Governance check."""
+        if not callable(getattr(kernel, "authorize", None)):
+            raise TypeError("kernel must expose an authorize(actions) method")
+        if not callable(build_actions):
+            raise TypeError("build_actions must be callable")
+
+        def _evaluate(packet: ProposalPacket, protocol: Any) -> CheckResult:
+            actions = tuple(build_actions(packet, protocol))
+            verdict = kernel.authorize(actions)
+            all_accepted = getattr(verdict, "all_accepted", None)
+            denied = getattr(verdict, "denied", None)
+            decisions = getattr(verdict, "decisions", None)
+            if (
+                type(all_accepted) is not bool
+                or not isinstance(denied, (tuple, list))
+                or not isinstance(decisions, (tuple, list))
+            ):
+                raise TypeError(f"kernel.authorize returned malformed verdict {type(verdict).__name__}")
+            if all_accepted and not denied:
+                if any(not getattr(d, "accepted", False) for d in decisions):
+                    raise TypeError("kernel verdict reports all_accepted=True with a denied decision")
+                return CheckResult.ok(name)
+            codes: list[str] = []
+            witness_parts: list[str] = []
+            for d in decisions:
+                if not getattr(d, "accepted", True):
+                    fam = str(getattr(d, "family", "kernel"))
+                    rule = str(getattr(d, "rule", "denied"))
+                    code = f"{name}.{fam}.{rule}"
+                    if code not in codes:
+                        codes.append(code)
+                    aid = str(getattr(d, "action_id", ""))
+                    detail = str(getattr(d, "detail", ""))
+                    witness_parts.append(f"{aid} [{fam}/{rule}]: {detail}" if aid else f"[{fam}/{rule}]: {detail}")
+            return CheckResult.fail(
+                name,
+                codes or (f"{name}.denied",),
+                "; ".join(witness_parts[:8]) or "safety kernel denied proposal",
+            )
+
+        return cls(name, _evaluate)
 
     def check(self, packet: ProposalPacket, protocol: Any) -> CheckResult:
         out = self._evaluate(packet, protocol)
@@ -110,6 +166,8 @@ class SafetyKernelAdapter:
                 raise TypeError("adapter result 'passed' must be bool")
             if out["passed"]:
                 return CheckResult.ok(self.name)
+            if isinstance(out["violation_codes"], (str, bytes)):
+                raise TypeError("adapter result 'violation_codes' must be a sequence, not a bare string")
             return CheckResult.fail(self.name, tuple(str(c) for c in out["violation_codes"]), out["witness"])
         raise TypeError(f"adapter {self.name!r} returned unsupported result {type(out).__name__}")
 
@@ -250,15 +308,36 @@ def oplist_to_trust_regime(protocol: Any) -> tuple[list[dict[str, Any]], list[tu
 
 
 class TrustRegimeCheck:
-    """``trust_regime`` rehearsal rule set (Python mirror; Lean binary when built, and both must agree)."""
+    """``trust_regime`` rehearsal rule set (compiled Lean binary required by default; Python mirror cross-checks)."""
 
     name = "trust_regime"
 
-    def __init__(self, *, use_lean_binary: bool | None = None, pip_min_ul: float = 20.0, pip_max_ul: float = 300.0) -> None:
+    def __init__(
+        self,
+        *,
+        use_lean_binary: bool = True,
+        allow_python_mirror_only: bool = False,
+        pip_min_ul: float = 20.0,
+        pip_max_ul: float = 300.0,
+        kernel: Any | None = None,
+    ) -> None:
+        if type(use_lean_binary) is not bool:
+            raise TypeError("use_lean_binary must be a bool")
+        if type(allow_python_mirror_only) is not bool:
+            raise TypeError("allow_python_mirror_only must be a bool")
+        if not use_lean_binary and not allow_python_mirror_only:
+            raise ValueError(
+                "TrustRegimeCheck cannot disable the compiled Lean binary without explicit "
+                "allow_python_mirror_only=True (dev/test mode only)"
+            )
         self._use_lean = use_lean_binary
+        self._allow_python_mirror_only = allow_python_mirror_only
         self._pip = (_tenths(pip_min_ul), _tenths(pip_max_ul))
+        self._kernel = kernel
 
     def check(self, packet: ProposalPacket, protocol: Any) -> CheckResult:
+        import subprocess
+
         from autolab.rehearsal.gate.trust_regime import LeanBatchKernel, format_rehearsal_tsv, py_check_rehearsal
 
         try:
@@ -267,17 +346,30 @@ class TrustRegimeCheck:
             return CheckResult.fail(self.name, ("trust_regime.not_expressible",), str(exc))
         proto_hash = int(packet.protocol_sha256[:15], 16)
         py = py_check_rehearsal(self._pip[0], self._pip[1], proto_hash, [], wells, steps)
-        kernel = LeanBatchKernel()
-        use_lean = kernel.available if self._use_lean is None else self._use_lean
-        if use_lean:
-            line = format_rehearsal_tsv(self._pip[0], self._pip[1], proto_hash, [], wells, steps)
-            (lean,) = kernel.eval_lines([line])
-            if (lean.allowed, lean.rule) != (py.allowed, py.rule):
-                return CheckResult.fail(
-                    self.name,
-                    ("trust_regime.mirror_disagreement",),
-                    f"python={py.allowed}/{py.rule} lean={lean.allowed}/{lean.rule}",
-                )
+        kernel = self._kernel if self._kernel is not None else LeanBatchKernel()
+        if self._use_lean:
+            if not kernel.available:
+                if not self._allow_python_mirror_only:
+                    return CheckResult.fail(
+                        self.name,
+                        ("trust_regime.lean_kernel_unavailable",),
+                        "compiled autolab-lean binary not found; failing closed",
+                    )
+            else:
+                line = format_rehearsal_tsv(self._pip[0], self._pip[1], proto_hash, [], wells, steps)
+                try:
+                    (lean,) = kernel.eval_lines([line])
+                except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+                    return CheckResult.fail(self.name, ("trust_regime.lean_kernel_error",), str(exc))
+                if (lean.allowed, lean.rule) != (py.allowed, py.rule):
+                    return CheckResult.fail(
+                        self.name,
+                        ("trust_regime.mirror_disagreement",),
+                        f"python={py.allowed}/{py.rule} lean={lean.allowed}/{lean.rule}",
+                    )
+                if lean.allowed:
+                    return CheckResult.ok(self.name)
+                return CheckResult.fail(self.name, (f"trust_regime.{lean.rule}",), lean.detail)
         if py.allowed:
             return CheckResult.ok(self.name)
         return CheckResult.fail(self.name, (f"trust_regime.{py.rule}",), py.detail)
@@ -316,8 +408,16 @@ class PreHardwareDecoderCheck:
 
     name = "prehardware_decoder"
 
-    def __init__(self, decoder: Any | None = None) -> None:
+    def __init__(
+        self,
+        decoder: Any | None = None,
+        *,
+        verify_with_lean_kernel: bool | None = None,
+    ) -> None:
+        if verify_with_lean_kernel is not None and type(verify_with_lean_kernel) is not bool:
+            raise TypeError("verify_with_lean_kernel must be a bool or None")
         self._decoder = decoder
+        self._verify_with_lean_kernel = verify_with_lean_kernel
 
     def check(self, packet: ProposalPacket, protocol: Any) -> CheckResult:
         from autolab.prehardware_safety_decoder import PreHardwareProtocolSpec, PreHardwareSafetyDecoder
@@ -334,7 +434,10 @@ class PreHardwareDecoderCheck:
             commands=cmds,
         )
         decoder = self._decoder if self._decoder is not None else PreHardwareSafetyDecoder()
-        decision = decoder.decode_and_verify(spec, build_planes_deck(), pipette=default_pipette())
+        decode_kwargs: dict[str, Any] = {"pipette": default_pipette()}
+        if self._verify_with_lean_kernel is not None:
+            decode_kwargs["verify_with_lean_kernel"] = self._verify_with_lean_kernel
+        decision = decoder.decode_and_verify(spec, build_planes_deck(), **decode_kwargs)
         if not decision.authorized:
             reason = decision.safe_hold_reason.value if decision.safe_hold_reason is not None else "safe_hold"
             return CheckResult.fail(self.name, (f"prehardware_decoder.{reason}",), decision.detail)
@@ -352,24 +455,102 @@ class PreHardwareDecoderCheck:
         return CheckResult.ok(self.name)
 
 
+def _strict_positive_volume(value: Any, *, step: int) -> float:
+    if type(value) not in (int, float) or not math.isfinite(float(value)) or float(value) <= 0.0:
+        raise _NotExpressible(f"step {step}: invalid volume {value!r}")
+    return float(value)
+
+
 def oplist_to_critic_protocol(protocol: Any, proposal_id: str) -> dict[str, Any]:
-    """Lower aspirate/dispense pairs and mixes to the critic's canonical step form."""
+    """Strictly lower aspirate/dispense pairs and mixes to the critic's canonical step form.
+
+    Fails closed (raises ``ValueError``) on consecutive unpaired aspirates, unpaired
+    dispenses, mismatched aspirate/dispense volumes, liquid remaining in tip on tip or
+    mix ops or at end of protocol, unknown opcodes, unexpected keys, or invalid operands.
+    """
+    if type(protocol) is not list or not protocol:
+        raise _NotExpressible("protocol must be a non-empty list")
+    if type(proposal_id) is not str or not proposal_id:
+        raise _NotExpressible("proposal_id must be a non-empty string")
     steps: list[dict[str, Any]] = []
-    pending: dict[str, Any] | None = None
+    pending: tuple[str, float] | None = None
     new_tip = False
-    for st in protocol:
+    for idx, st in enumerate(protocol, 1):
+        if type(st) is not dict:
+            raise _NotExpressible(f"step {idx}: step must be an object")
         op = st.get("op")
         if op == "pick_up_tip":
+            if set(st) != {"op"}:
+                raise _NotExpressible(f"step {idx}: pick_up_tip has unexpected keys {sorted(st)}")
+            if pending is not None:
+                raise _NotExpressible(f"step {idx}: pick_up_tip with unpaired aspirate still in tip")
             new_tip = True
+        elif op == "drop_tip":
+            if set(st) != {"op"}:
+                raise _NotExpressible(f"step {idx}: drop_tip has unexpected keys {sorted(st)}")
+            if pending is not None:
+                raise _NotExpressible(f"step {idx}: drop_tip with unpaired aspirate still in tip")
+            new_tip = False
         elif op == "aspirate":
-            pending = st
-        elif op == "dispense" and pending is not None:
-            steps.append({"op": "transfer", "source": pending["loc"], "dest": st["loc"],
-                          "volume_ul": float(st["vol"]), "new_tip": new_tip})
+            if set(st) != {"op", "loc", "vol"}:
+                raise _NotExpressible(f"step {idx}: aspirate has unexpected keys {sorted(st)}")
+            if pending is not None:
+                raise _NotExpressible(f"step {idx}: consecutive aspirate without intervening dispense")
+            loc = st["loc"]
+            if type(loc) is not str or not loc:
+                raise _NotExpressible(f"step {idx}: invalid aspirate loc {loc!r}")
+            vol = _strict_positive_volume(st["vol"], step=idx)
+            pending = (loc, vol)
+        elif op == "dispense":
+            if set(st) != {"op", "loc", "vol"}:
+                raise _NotExpressible(f"step {idx}: dispense has unexpected keys {sorted(st)}")
+            if pending is None:
+                raise _NotExpressible(f"step {idx}: unpaired dispense without preceding aspirate")
+            loc = st["loc"]
+            if type(loc) is not str or not loc:
+                raise _NotExpressible(f"step {idx}: invalid dispense loc {loc!r}")
+            vol = _strict_positive_volume(st["vol"], step=idx)
+            src_loc, asp_vol = pending
+            if abs(vol - asp_vol) > 1e-9:
+                raise _NotExpressible(
+                    f"step {idx}: mismatched aspirate ({asp_vol:g} uL) and dispense ({vol:g} uL) volumes"
+                )
+            steps.append({
+                "op": "transfer",
+                "source": src_loc,
+                "dest": loc,
+                "volume_ul": vol,
+                "new_tip": new_tip,
+            })
             new_tip, pending = False, None
         elif op == "mix":
-            steps.append({"op": "mix", "source": st["loc"], "dest": st["loc"], "volume_ul": float(st["vol"]),
-                          "mix_cycles": int(st.get("reps", 1)), "new_tip": False})
+            keys = set(st)
+            if not {"op", "loc", "vol"} <= keys or not keys <= {"op", "loc", "vol", "reps"}:
+                raise _NotExpressible(f"step {idx}: mix has unexpected keys {sorted(st)}")
+            if pending is not None:
+                raise _NotExpressible(f"step {idx}: mix with unpaired aspirate still in tip")
+            loc = st["loc"]
+            if type(loc) is not str or not loc:
+                raise _NotExpressible(f"step {idx}: invalid mix loc {loc!r}")
+            vol = _strict_positive_volume(st["vol"], step=idx)
+            reps = st.get("reps", 1)
+            if type(reps) is not int or reps < 1:
+                raise _NotExpressible(f"step {idx}: invalid mix reps {reps!r}")
+            steps.append({
+                "op": "mix",
+                "source": loc,
+                "dest": loc,
+                "volume_ul": vol,
+                "mix_cycles": reps,
+                "new_tip": new_tip,
+            })
+            new_tip = False
+        else:
+            raise _NotExpressible(f"step {idx}: unknown op {op!r}")
+    if pending is not None:
+        raise _NotExpressible("protocol ends with unpaired aspirate still in tip")
+    if not steps:
+        raise _NotExpressible("protocol contains no transfer or mix steps")
     return {"protocol_id": proposal_id, "steps": steps,
             "initial_reservoirs_ul": {"res:1": 10000.0, "res:2": 2000.0}}
 
@@ -390,7 +571,11 @@ class CriticCheck:
     def check(self, packet: ProposalPacket, protocol: Any) -> CheckResult:
         from autolab.world_model.critic import evaluate_protocol_critic
 
-        report = evaluate_protocol_critic(oplist_to_critic_protocol(protocol, packet.proposal_id), **self._kw)
+        try:
+            critic_proto = oplist_to_critic_protocol(protocol, packet.proposal_id)
+        except _NotExpressible as exc:
+            return CheckResult.fail(self.name, ("critic.not_expressible",), str(exc))
+        report = evaluate_protocol_critic(critic_proto, **self._kw)
         if report.passed:
             return CheckResult.ok(self.name)
         codes = []
@@ -424,7 +609,16 @@ def default_checks() -> list[SafetyKernelProtocol]:
 class GovernancePlane:
     """Holds the envelope signing key; evaluates packets; mints envelopes on unanimous pass."""
 
-    __slots__ = ("__signing_key", "__checks", "__required", "__ttl_s", "__clock", "__minted", "__audit")
+    __slots__ = (
+        "__signing_key",
+        "__checks",
+        "__required",
+        "__ttl_s",
+        "__clock",
+        "__minted",
+        "__minted_store",
+        "__audit",
+    )
 
     def __init__(
         self,
@@ -434,15 +628,25 @@ class GovernancePlane:
         signing_key: EnvelopeSigningKey | None = None,
         envelope_ttl_s: float = DEFAULT_ENVELOPE_TTL_S,
         clock: Callable[[], float] = time.time,
+        nonce_store_path: str | Path | None = None,
+        minted_store_path: str | Path | None = None,
     ) -> None:
         if not (0.0 < float(envelope_ttl_s) <= MAX_ENVELOPE_TTL_S):
             raise ValueError(f"envelope_ttl_s must be in (0, {MAX_ENVELOPE_TTL_S}]")
+        if nonce_store_path is not None and minted_store_path is not None:
+            raise ValueError("pass either nonce_store_path or minted_store_path, not both")
+        store_path = nonce_store_path if nonce_store_path is not None else minted_store_path
         self.__signing_key = signing_key if signing_key is not None else EnvelopeSigningKey()
         self.__checks = tuple(default_checks() if checks is None else checks)
         self.__required = tuple(DEFAULT_REQUIRED_LAYERS if required_layers is None else required_layers)
         self.__ttl_s = float(envelope_ttl_s)
         self.__clock = clock
         self.__minted: set[str] = set()
+        self.__minted_store: PersistentTokenStore | None = (
+            PersistentTokenStore(store_path, namespace="governance_minted")
+            if store_path is not None
+            else None
+        )
         self.__audit: list[dict[str, Any]] = []
 
     @property
@@ -505,7 +709,13 @@ class GovernancePlane:
             ), None
         pid, sha = pkt.proposal_id, pkt.protocol_sha256
 
-        if pid in self.__minted:
+        try:
+            already_minted = pid in self.__minted or (
+                self.__minted_store is not None and self.__minted_store.contains(pid)
+            )
+        except (OSError, TimeoutError, ValueError) as exc:
+            return SafetyVerdict.deny(pid, sha, "governance", ("governance.minted_store_error",), str(exc)), None
+        if already_minted:
             return SafetyVerdict.deny(pid, sha, "governance", ("governance.duplicate_proposal_id",),
                                       "an envelope was already minted for this proposal_id"), None
         if not self.__checks:
@@ -546,6 +756,16 @@ class GovernancePlane:
                                       None, tuple(passed)), None
 
         envelope = self._mint(pkt)
+        if self.__minted_store is not None:
+            try:
+                claimed = self.__minted_store.claim(pid)
+            except (OSError, TimeoutError, ValueError) as exc:
+                return SafetyVerdict.deny(pid, sha, "governance", ("governance.minted_store_error",),
+                                          str(exc), tuple(passed)), None
+            if not claimed:
+                self.__minted.add(pid)
+                return SafetyVerdict.deny(pid, sha, "governance", ("governance.duplicate_proposal_id",),
+                                          "an envelope was already minted for this proposal_id", tuple(passed)), None
         self.__minted.add(pid)
         return SafetyVerdict.allow(pid, sha, tuple(passed)), envelope
 

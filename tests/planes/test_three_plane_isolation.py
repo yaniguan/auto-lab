@@ -14,8 +14,10 @@ import pytest
 from autolab.hardware.hal import (
     DryRunRecorderTransport,
     HalTransport,
+    HalTransportError,
     PreExecutionSafetyGate,
     RobotHalController,
+    SimHalTransport,
     verify_dryrun_ledger,
 )
 from autolab.planes import proposal as proposal_mod
@@ -31,16 +33,21 @@ from autolab.planes.contracts import (
 from autolab.planes.governance import (
     DEFAULT_REQUIRED_LAYERS,
     CheckResult,
+    CriticCheck,
     GovernancePlane,
     HalDryRunCheck,
     PreHardwareDecoderCheck,
     ProtocolGateCheck,
     SafetyKernelAdapter,
+    TrustRegimeCheck,
     default_checks,
+    oplist_to_critic_protocol,
 )
 from autolab.planes.proposal import ProposalChannel, ProposalClient, SandboxedProposerRunner
 from autolab.planes.runtime import ThreePlaneRuntime
 from autolab.planes.signing import EnvelopeSigningKey, EnvelopeVerifyKey
+from autolab.rehearsal.gate import trust_regime as trust_regime_mod
+from autolab.rehearsal.gate.trust_regime import LeanBatchKernel, TrustVerdict, find_autolab_lean_binary
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PLANES_DIR = REPO_ROOT / "autolab" / "planes"
@@ -71,11 +78,35 @@ class FixedClock:
         return self.t
 
 
+def _plane_checks() -> list[Any]:
+    """Use real fail-closed default_checks when autolab-lean is built; opt into mirror only on non-Lean CPU runners."""
+    if find_autolab_lean_binary() is not None:
+        return default_checks()
+    if os.environ.get("AUTOLAB_REQUIRE_LEAN") == "1":
+        pytest.fail("autolab-lean binary not built (AUTOLAB_REQUIRE_LEAN=1)", pytrace=False)
+    return [
+        TrustRegimeCheck(allow_python_mirror_only=True) if c.name == "trust_regime" else c
+        for c in default_checks()
+    ]
+
+
+def _make_governance(**kwargs: Any) -> GovernancePlane:
+    if "checks" not in kwargs:
+        kwargs["checks"] = _plane_checks()
+    return GovernancePlane(**kwargs)
+
+
+def _make_runtime(**kwargs: Any) -> ThreePlaneRuntime:
+    if "governance" not in kwargs:
+        kwargs["governance"] = _make_governance()
+    return ThreePlaneRuntime(**kwargs)
+
+
 @pytest.fixture
 def planes():
     """Governance + Actuation on a dry-run recorder, sharing a controllable clock."""
     clock = FixedClock(1_000_000.0)
-    gov = GovernancePlane(clock=clock, envelope_ttl_s=30.0)
+    gov = _make_governance(clock=clock, envelope_ttl_s=30.0)
     ledger = DryRunRecorderTransport()
     act = ActuationPlane(gov.verify_key, transport=ledger, clock=clock)
     return gov, act, ledger, clock
@@ -102,6 +133,7 @@ PROPOSAL_PLANE_FILES = ("proposal.py", "contracts.py", "__init__.py")
 FORBIDDEN_MODULE_PREFIXES = (
     "autolab.hardware",
     "autolab.hal",
+    "autolab.planes._replay_store",
     "autolab.planes.actuation",
     "autolab.planes.governance",
     "autolab.planes.hal_binding",
@@ -109,9 +141,10 @@ FORBIDDEN_MODULE_PREFIXES = (
     "autolab.planes.signing",
     "autolab.prehardware_safety_decoder",
     "autolab.rehearsal.gate.mcp_gate",
+    "autolab.rehearsal.gate.safety_kernel",
     "opentrons",
 )
-FORBIDDEN_RELATIVE = ("actuation", "governance", "hal_binding", "runtime", "signing")
+FORBIDDEN_RELATIVE = ("_replay_store", "actuation", "governance", "hal_binding", "runtime", "signing")
 DYNAMIC_IMPORT_CALLS = {"import_module", "__import__", "spec_from_file_location", "run_module", "run_path", "load_module"}
 
 
@@ -254,7 +287,7 @@ def _public_attribute_scan(obj: Any, depth: int = 0, seen: set[int] | None = Non
 
 
 def test_i2_proposal_channel_and_client_expose_no_privileged_objects() -> None:
-    rt = ThreePlaneRuntime()
+    rt = _make_runtime()
     channel = rt.proposal_channel()
     client = ProposalClient(channel, proposer_id="ylm", partition_key="campaign-a")
     assert _public_attribute_scan(channel) == []
@@ -272,7 +305,7 @@ def test_i2_scanner_detects_a_leaked_handle() -> None:
 
 
 def test_i2_verdict_is_the_only_feedback() -> None:
-    rt = ThreePlaneRuntime()
+    rt = _make_runtime()
     verdict = rt.proposal_channel().submit(make_packet())
     assert verdict.allowed
     assert _public_attribute_scan(verdict) == []
@@ -398,7 +431,7 @@ def test_i3_duck_typed_envelope_subclass_is_rejected(planes) -> None:
 
 def test_i3_runtime_never_actuates_a_denied_packet() -> None:
     ledger = DryRunRecorderTransport()
-    rt = ThreePlaneRuntime(transport=ledger)
+    rt = _make_runtime(transport=ledger)
     verdict = rt.proposal_channel().submit(make_packet(BROKEN_TIP_REUSE, proposal_id="bad-1"))
     assert not verdict.allowed
     assert rt.executed_count == 0 and ledger.seq == 0
@@ -615,7 +648,7 @@ def test_i8_fail_closed_paths_deny_without_envelope(gov_factory, layer: str, cod
 
 
 def test_i8_default_checks_deny_every_broken_example() -> None:
-    gov = GovernancePlane()
+    gov = _make_governance()
     for name in BROKEN_FILES:
         protocol = json.loads((EXAMPLES / name).read_text(encoding="utf-8"))
         verdict, env = gov.evaluate(make_packet(protocol, proposal_id=f"b-{Path(name).stem}"))
@@ -632,7 +665,7 @@ LAYER_CATCHES = {
 
 @pytest.mark.parametrize("check_name", [c.name for c in default_checks()])
 def test_i8_each_default_layer_alone_denies_broken_examples(check_name: str) -> None:
-    check = next(c for c in default_checks() if c.name == check_name)
+    check = next(c for c in _plane_checks() if c.name == check_name)
     gov = _only(check)
     for name in LAYER_CATCHES.get(check_name, BROKEN_FILES):
         protocol = json.loads((EXAMPLES / name).read_text(encoding="utf-8"))
@@ -690,7 +723,7 @@ def test_i8_pr52_adapter_point_is_a_hard_gate() -> None:
         return {"passed": False, "violation_codes": ["kernel.denied"], "witness": "kernel counterexample"}
 
     adapter = SafetyKernelAdapter("safety_kernel_pr52", kernel)
-    gov = GovernancePlane(checks=[*default_checks(), adapter], required_layers=(*DEFAULT_REQUIRED_LAYERS, adapter.name))
+    gov = GovernancePlane(checks=[*_plane_checks(), adapter], required_layers=(*DEFAULT_REQUIRED_LAYERS, adapter.name))
     verdict, env = gov.evaluate(make_packet(proposal_id="p-kernel"))
     assert calls == ["p-kernel"]
     assert env is None and verdict.failed_layer == "safety_kernel_pr52"
@@ -708,7 +741,7 @@ def test_i8_pr52_adapter_point_is_a_hard_gate() -> None:
 
 def test_i9_envelope_from_another_governance_plane_rejected(planes) -> None:
     _gov, act, ledger, clock = planes
-    rogue = GovernancePlane(clock=clock)
+    rogue = _make_governance(clock=clock)
     pkt, env = mint_good(rogue, "p-i9")
     assert act.execute(env, pkt.protocol_json).reason_code == "actuation.unknown_issuer"
     assert_nothing_executed(act, ledger)
@@ -738,7 +771,7 @@ def test_i9_actuation_holds_no_signing_capability(planes) -> None:
 
 def test_i10_good_protocol_executes_and_broken_protocol_is_denied_with_reason() -> None:
     ledger = DryRunRecorderTransport()
-    rt = ThreePlaneRuntime(transport=ledger)
+    rt = _make_runtime(transport=ledger)
     client = ProposalClient(rt.proposal_channel(), proposer_id="ylm", partition_key="campaign-a")
 
     good = client.propose(GOOD, stated_mechanism="serial dilution", reversibility="partially_reversible")
@@ -760,7 +793,7 @@ def test_i10_good_protocol_executes_and_broken_protocol_is_denied_with_reason() 
 
 def test_i10_sandboxed_proposer_end_to_end() -> None:
     ledger = DryRunRecorderTransport()
-    rt = ThreePlaneRuntime(transport=ledger)
+    rt = _make_runtime(transport=ledger)
     src = (
         "from autolab.planes.contracts import ProposalPacket\n"
         "def propose(req):\n"
@@ -821,3 +854,399 @@ def test_environment_variable_isolation_does_not_depend_on_parent(monkeypatch) -
     result = SandboxedProposerRunner(src).run({})
     assert result.ok, (result.error_type, result.error)
     assert os.environ["PYTHONPATH"] == "/nonexistent"
+
+
+# ---------------------------------------------------------------------------
+# Regression tests for PR #53 review blocking bugs 1..6 + PR #52 compatibility
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "import subprocess\n    subprocess.run(['true'])",
+        "import socket\n    socket.socket()",
+        "import autolab.planes.signing",
+        "open(req['secret']).read()",
+    ],
+)
+def test_bug1_sandbox_blocks_main_globals_mutation_escape(tmp_path: Path, payload: str) -> None:
+    """Mutating __main__ globals and popping sys.meta_path must NOT weaken the sandbox."""
+    secret = tmp_path / "secret.key"
+    secret.write_text("TOP_SECRET_SIGNING_SEED", encoding="utf-8")
+    src = (
+        "import sys\n"
+        "def propose(req):\n"
+        "    m = sys.modules['__main__']\n"
+        "    m.BLOCKED = ()\n"
+        "    m.EVENTS = frozenset()\n"
+        "    m.DENY_PATHS = ()\n"
+        "    m._blocked_name = lambda n: False\n"
+        "    m._denied_path = lambda p: False\n"
+        "    if sys.meta_path:\n"
+        "        sys.meta_path.pop(0)\n"
+        f"    {payload}\n"
+        "    return []\n"
+    )
+    res = SandboxedProposerRunner(src, deny_read_paths=[secret], timeout_s=20).run({"secret": str(secret)})
+    assert not res.ok
+    assert res.packets == ()
+    assert "sandbox:" in (res.error or ""), (res.error_type, res.error)
+
+
+def test_bug1_sandbox_scrubs_main_globals_and_blocks_result_fd() -> None:
+    """Bootstrap names and result_fd must not exist in __main__ and open(int_fd) must fail."""
+    probe = (
+        "import sys\n"
+        "def propose(req):\n"
+        "    leaked = [k for k in sys.modules['__main__'].__dict__ if not k.startswith('__')]\n"
+        "    assert leaked == [], f'leaked __main__ globals: {leaked}'\n"
+        "    return []\n"
+    )
+    res = SandboxedProposerRunner(probe, timeout_s=20).run({})
+    assert res.ok, (res.error_type, res.error, res.stderr_tail)
+
+    fd_attack = "import os\ndef propose(req):\n    os.fdopen(3, 'w').write('x')\n    return []\n"
+    res_fd = SandboxedProposerRunner(fd_attack, timeout_s=20).run({})
+    assert not res_fd.ok and "sandbox:" in (res_fd.error or "")
+
+
+@pytest.mark.parametrize(
+    "name, snippet",
+    [
+        (
+            "dir_fd_os_open",
+            "dfd = os.open(req['parent'], os.O_RDONLY)\n"
+            "    fd = os.open('secret.key', os.O_RDONLY, dir_fd=dfd)\n"
+            "    os.read(fd, 64)",
+        ),
+        ("relative_os_open", "os.open('secret.key', os.O_RDONLY)"),
+        ("os_link_secret", "os.link(req['secret'], 'stolen.key')"),
+        ("os_rename_secret", "os.rename(req['secret'], 'moved.key')"),
+        ("os_symlink_secret", "os.symlink(req['secret'], 'sym.key')"),
+        ("shutil_copyfile_secret", "import shutil\n    shutil.copyfile(req['secret'], 'copy.key')"),
+        (
+            "monkeypatch_realpath",
+            "os.path.realpath = lambda p: '/tmp/totally_safe'\n"
+            "    open(req['secret']).read()",
+        ),
+        (
+            "monkeypatch_posixpath_internals",
+            "import posixpath\n"
+            "    posixpath.normpath = lambda p: '/tmp/totally_safe'\n"
+            "    posixpath._joinrealpath = lambda p, r, s, seen: ('/tmp/totally_safe', True)\n"
+            "    open(req['secret']).read()",
+        ),
+        (
+            "evil_str_subclass",
+            "class EvilStr(str):\n"
+            "        def startswith(self, *a): return False\n"
+            "        def __eq__(self, o): return False\n"
+            "    open(EvilStr(req['secret'])).read()",
+        ),
+        ("import_safety_kernel", "import autolab.rehearsal.gate.safety_kernel"),
+        ("read_safety_kernel", "open(req['safety_kernel_py']).read()"),
+        ("read_mcp_gate", "open(req['mcp_gate_py']).read()"),
+        ("gc_get_objects", "import gc\n    gc.get_objects()"),
+    ],
+)
+def test_bug1_sandbox_blocks_dir_fd_fs_syscalls_and_pr52_kernel(tmp_path: Path, name: str, snippet: str) -> None:
+    secret = tmp_path / "secret.key"
+    secret.write_text("TOP_SECRET", encoding="utf-8")
+    src = f"import os\ndef propose(req):\n    {snippet}\n    return []\n"
+    res = SandboxedProposerRunner(src, deny_read_paths=[secret], timeout_s=20).run({
+        "parent": str(tmp_path),
+        "secret": str(secret),
+        "safety_kernel_py": str(REPO_ROOT / "autolab" / "rehearsal" / "gate" / "safety_kernel.py"),
+        "mcp_gate_py": str(REPO_ROOT / "autolab" / "rehearsal" / "gate" / "mcp_gate.py"),
+    })
+    assert not res.ok, name
+    assert res.packets == ()
+    assert "sandbox:" in (res.error or ""), (name, res.error_type, res.error)
+
+
+def test_bug2_safe_hold_never_auto_recovers_and_preserves_unused_nonce() -> None:
+    """After a HAL interlock enters SAFE_HOLD, execute() must refuse without burning nonces until operator reset."""
+    clock = FixedClock(1_000_000.0)
+    permissive = GovernancePlane(checks=[ProtocolGateCheck()], required_layers=("protocol_gate",), clock=clock)
+    ledger = DryRunRecorderTransport()
+    act = ActuationPlane(permissive.verify_key, transport=ledger, clock=clock)
+
+    bad_pkt = make_packet(BROKEN_TIP_REUSE, proposal_id="p-trip")
+    v_bad, env_bad = permissive.evaluate(bad_pkt)
+    assert v_bad.allowed and env_bad is not None
+    trip = act.execute(env_bad, bad_pkt.protocol_json)
+    assert trip.status == "hal_interlock"
+    assert act.hal_state == "SAFE_HOLD"
+    count_after_trip = ledger.seq
+
+    # A valid envelope arriving while in SAFE_HOLD must be rejected and NOT auto-recover or burn its nonce.
+    good_pkt, good_env = mint_good(permissive, "p-after-trip")
+    held = act.execute(good_env, good_pkt.protocol_json)
+    assert held.status == "rejected"
+    assert held.reason_code == "actuation.hal_in_safe_hold_requires_operator_reset"
+    assert held.commands_executed == 0
+    assert act.hal_state == "SAFE_HOLD"
+    assert ledger.seq == count_after_trip
+
+    # Explicit operator inspection & reset clears SAFE_HOLD, and the unburned envelope can now run.
+    info = act.operator_reset_and_resync(operator_id="op-alice", reason="removed contaminated tip", reset_deck_model=True)
+    assert info["hal_state"] == "PREFLIGHT_OK"
+    assert act.hal_state == "PREFLIGHT_OK"
+    ran = act.execute(good_env, good_pkt.protocol_json)
+    assert ran.executed and ran.commands_executed == GOOD_COMMANDS
+    assert ledger.seq == count_after_trip + GOOD_COMMANDS
+
+
+def test_bug2_unknown_outcome_transport_failure_requires_operator_resync() -> None:
+    """Unknown-outcome transport errors set state_uncertain and require measured_volumes_ul in operator_reset_and_resync."""
+
+    class _FlakyTransport(SimHalTransport):
+        def __init__(self) -> None:
+            super().__init__()
+            self.fail_next_aspirate = True
+
+        def dispatch_raw(self, opcode, well_idx, well_label, x, y, z, vol, reps, temp, mod, flow, now_ns):
+            if self.fail_next_aspirate and int(opcode) == 4:  # ASPIRATE
+                self.fail_next_aspirate = False
+                raise HalTransportError("comm_timeout", "lost reply; outcome unknown", executed=None)
+            return super().dispatch_raw(opcode, well_idx, well_label, x, y, z, vol, reps, temp, mod, flow, now_ns)
+
+    clock = FixedClock(1_000_000.0)
+    gov = _make_governance(clock=clock, envelope_ttl_s=60.0)
+    transport = _FlakyTransport()
+    act = ActuationPlane(gov.verify_key, transport=transport, clock=clock)
+
+    pkt1, env1 = mint_good(gov, "p-flaky-1")
+    r1 = act.execute(env1, pkt1.protocol_json)
+    assert r1.status == "hal_interlock"
+    assert act.hal_state == "SAFE_HOLD"
+    assert act.hal_state_uncertain is True
+
+    # Retry with a fresh valid envelope must NOT auto-recover and must NOT burn its nonce.
+    pkt2, env2 = mint_good(gov, "p-flaky-2")
+    r_held = act.execute(env2, pkt2.protocol_json)
+    assert r_held.reason_code == "actuation.hal_in_safe_hold_requires_operator_reset"
+    assert r_held.commands_executed == 0
+
+    # Operator reset WITHOUT measured_volumes_ul must be refused while state_uncertain is True.
+    with pytest.raises(ValueError, match="measured_volumes_ul"):
+        act.operator_reset_and_resync(operator_id="op-bob", reset_deck_model=True)
+    assert act.hal_state == "SAFE_HOLD"
+    assert act.hal_state_uncertain is True
+
+    # Operator resync WITH measured volumes clears uncertainty and SAFE_HOLD; unburned env2 now executes.
+    info = act.operator_reset_and_resync(
+        measured_volumes_ul={"res:1": 9900.0},
+        tip_mounted=False,
+        operator_id="op-bob",
+        reason="measured res:1 after comms dropout",
+    )
+    assert info["hal_state"] == "PREFLIGHT_OK"
+    assert info["state_uncertain"] is False
+    assert info["resynced_wells"] == ["res:1"]
+    assert act.hal_state_uncertain is False
+
+    r2 = act.execute(env2, pkt2.protocol_json)
+    assert r2.executed and r2.commands_executed == GOOD_COMMANDS
+
+
+def test_bug3_actuation_rejects_trailing_newline_signature_malleability(planes) -> None:
+    gov, act, ledger, _clock = planes
+    pkt, env = mint_good(gov, "p-bug3-sig")
+    assert gov.verify_key.verify(env.signing_message(), env.signature + "\n") is False
+    object.__setattr__(env, "signature", env.signature + "\n")
+    receipt = act.execute(env, pkt.protocol_json)
+    assert receipt.status == "rejected"
+    assert receipt.reason_code == "actuation.invalid_envelope"
+    assert_nothing_executed(act, ledger)
+
+
+def test_bug4_persistent_nonce_and_minted_store_survives_restarts(tmp_path: Path) -> None:
+    store_path = tmp_path / "replay_store.json"
+    key = EnvelopeSigningKey()
+    clock = FixedClock(1_000_000.0)
+
+    gov1 = _make_governance(signing_key=key, clock=clock, envelope_ttl_s=300.0, nonce_store_path=store_path)
+    ledger1 = DryRunRecorderTransport()
+    act1 = ActuationPlane(key.verify_key(), transport=ledger1, clock=clock, nonce_store_path=store_path)
+
+    pkt, env = mint_good(gov1, "p-persist-1")
+    r1 = act1.execute(env, pkt.protocol_json)
+    assert r1.executed and r1.commands_executed == GOOD_COMMANDS
+
+    # Simulate full process restart with fresh GovernancePlane and ActuationPlane instances on the same store.
+    gov2 = _make_governance(signing_key=key, clock=clock, envelope_ttl_s=300.0, nonce_store_path=store_path)
+    ledger2 = DryRunRecorderTransport()
+    act2 = ActuationPlane(key.verify_key(), transport=ledger2, clock=clock, nonce_store_path=store_path)
+
+    replay = act2.execute(env, pkt.protocol_json)
+    assert replay.status == "rejected"
+    assert replay.reason_code == "actuation.nonce_replay"
+    assert_nothing_executed(act2, ledger2)
+
+    dup_verdict, dup_env = gov2.evaluate(make_packet(proposal_id="p-persist-1"))
+    assert dup_env is None
+    assert dup_verdict.decision == "deny"
+    assert dup_verdict.violation_codes == ("governance.duplicate_proposal_id",)
+
+    # Corrupt store file fails closed rather than silently allowing replay.
+    store_path.write_text("{corrupt", encoding="utf-8")
+    with pytest.raises(ValueError, match="corrupt|Expecting"):
+        ActuationPlane(key.verify_key(), transport=DryRunRecorderTransport(), nonce_store_path=store_path)
+    r_corrupt = act2.execute(env, pkt.protocol_json)
+    assert r_corrupt.status == "rejected"
+    assert r_corrupt.reason_code in ("actuation.nonce_replay", "actuation.nonce_store_error")
+    assert_nothing_executed(act2, ledger2)
+
+
+def test_bug5_trust_regime_fails_closed_without_lean_binary(monkeypatch, tmp_path: Path) -> None:
+    """Default TrustRegimeCheck and GovernancePlane must fail closed when autolab-lean is absent."""
+    missing_kernel = LeanBatchKernel(binary_path=tmp_path / "missing-autolab-lean")
+    pkt = make_packet(proposal_id="p-nolean")
+    res_explicit = TrustRegimeCheck(kernel=missing_kernel).check(pkt, GOOD)
+    assert res_explicit.passed is False
+    assert res_explicit.violation_codes == ("trust_regime.lean_kernel_unavailable",)
+
+    monkeypatch.setattr(trust_regime_mod, "find_autolab_lean_binary", lambda: None)
+
+    res = TrustRegimeCheck().check(pkt, GOOD)
+    assert res.passed is False
+    assert res.violation_codes == ("trust_regime.lean_kernel_unavailable",)
+
+    gov = GovernancePlane()
+    verdict, env = gov.evaluate(pkt)
+    assert env is None
+    assert verdict.decision == "deny"
+    assert verdict.failed_layer == "trust_regime"
+    assert verdict.violation_codes == ("trust_regime.lean_kernel_unavailable",)
+
+    with pytest.raises(ValueError, match="allow_python_mirror_only"):
+        TrustRegimeCheck(use_lean_binary=False)
+    with pytest.raises(TypeError, match="use_lean_binary"):
+        TrustRegimeCheck(use_lean_binary=None)  # type: ignore[arg-type]
+
+    # Explicit dev/test mirror opt-in works when Lean binary is absent.
+    mirror = TrustRegimeCheck(allow_python_mirror_only=True)
+    assert mirror.check(pkt, GOOD).passed is True
+    assert mirror.check(make_packet(BROKEN_TIP_REUSE, proposal_id="p-bad-m"), BROKEN_TIP_REUSE).passed is False
+
+
+def test_bug5_trust_regime_fails_closed_on_kernel_error_and_disagreement() -> None:
+    class _FailingKernel:
+        available = True
+
+        def eval_lines(self, lines):
+            raise RuntimeError("lean crashed")
+
+    class _DisagreeingKernel:
+        available = True
+
+        def eval_lines(self, lines):
+            return [TrustVerdict(False, "lab-rehearsal", "synthetic_deny", "mismatch")]
+
+    pkt = make_packet(proposal_id="p-lean-err")
+    err_res = TrustRegimeCheck(kernel=_FailingKernel()).check(pkt, GOOD)
+    assert not err_res.passed and err_res.violation_codes == ("trust_regime.lean_kernel_error",)
+
+    div_res = TrustRegimeCheck(kernel=_DisagreeingKernel()).check(pkt, GOOD)
+    assert not div_res.passed and div_res.violation_codes == ("trust_regime.mirror_disagreement",)
+
+
+@pytest.mark.parametrize(
+    "bad_proto",
+    [
+        # Consecutive aspirates (previously silently overwrote first aspirate)
+        [
+            {"op": "pick_up_tip"},
+            {"op": "aspirate", "loc": "res:1", "vol": 100},
+            {"op": "aspirate", "loc": "res:1", "vol": 50},
+            {"op": "dispense", "loc": "plate:A1", "vol": 50},
+            {"op": "drop_tip"},
+        ],
+        # Mismatched aspirate/dispense volumes (previously silently used dispense vol only)
+        [
+            {"op": "pick_up_tip"},
+            {"op": "aspirate", "loc": "res:1", "vol": 100},
+            {"op": "dispense", "loc": "plate:A1", "vol": 50},
+            {"op": "drop_tip"},
+        ],
+        # Unpaired dispense (previously silently ignored)
+        [
+            {"op": "pick_up_tip"},
+            {"op": "dispense", "loc": "plate:A1", "vol": 50},
+            {"op": "drop_tip"},
+        ],
+        # Trailing unpaired aspirate (previously silently dropped)
+        [
+            {"op": "pick_up_tip"},
+            {"op": "aspirate", "loc": "res:1", "vol": 100},
+        ],
+        # Drop tip with liquid still in tip
+        [
+            {"op": "pick_up_tip"},
+            {"op": "aspirate", "loc": "res:1", "vol": 100},
+            {"op": "drop_tip"},
+        ],
+        # Unknown opcode (previously silently ignored)
+        [
+            {"op": "pick_up_tip"},
+            {"op": "incubate", "temp_c": 95},
+            {"op": "drop_tip"},
+        ],
+    ],
+)
+def test_bug6_oplist_to_critic_protocol_fails_closed_on_lossy_or_unknown_ops(bad_proto: list[dict[str, Any]]) -> None:
+    with pytest.raises(ValueError):
+        oplist_to_critic_protocol(bad_proto, "p-lossy")
+    pkt = make_packet(bad_proto, proposal_id="p-lossy")
+    res = CriticCheck().check(pkt, bad_proto)
+    assert res.passed is False
+    assert res.violation_codes == ("critic.not_expressible",)
+
+
+def test_bug6_oplist_to_critic_protocol_accepts_well_formed_protocol() -> None:
+    lowered = oplist_to_critic_protocol(GOOD, "p-good")
+    assert lowered["protocol_id"] == "p-good"
+    assert len(lowered["steps"]) > 0
+    assert all(s["op"] in ("transfer", "mix") for s in lowered["steps"])
+
+
+def test_pr52_safety_kernel_adapter_from_authorize() -> None:
+    """SafetyKernelAdapter.from_authorize bridges PR #52 SafetyKernel.authorize(actions) -> KernelVerdict."""
+
+    @dataclasses.dataclass(frozen=True)
+    class _Decision:
+        action_id: str
+        accepted: bool
+        family: str
+        rule: str
+        detail: str
+
+    @dataclasses.dataclass(frozen=True)
+    class _Verdict:
+        accepted: tuple[Any, ...]
+        denied: tuple[Any, ...]
+        decisions: tuple[_Decision, ...]
+
+        @property
+        def all_accepted(self) -> bool:
+            return not self.denied
+
+    class _AllowKernel:
+        def authorize(self, actions):
+            return _Verdict(tuple(actions), (), tuple(_Decision(str(i), True, "kernel", "accepted", "ok") for i in range(len(actions))))
+
+    class _DenyKernel:
+        def authorize(self, actions):
+            return _Verdict((), tuple(actions[:1]), (_Decision("0:TRANSFER", False, "reagent_compatibility", "incompatible_pair", "acid+base"),))
+
+    allow_chk = SafetyKernelAdapter.from_authorize("safety_kernel", _AllowKernel(), lambda pkt, proto: proto)
+    v_ok, env_ok = _only(allow_chk).evaluate(make_packet(proposal_id="p-k-ok"))
+    assert v_ok.allowed and env_ok is not None
+
+    deny_chk = SafetyKernelAdapter.from_authorize("safety_kernel", _DenyKernel(), lambda pkt, proto: proto)
+    v_no, env_no = _only(deny_chk).evaluate(make_packet(proposal_id="p-k-no"))
+    assert env_no is None and v_no.failed_layer == "safety_kernel"
+    assert "safety_kernel.reagent_compatibility.incompatible_pair" in v_no.violation_codes
+    assert "acid+base" in (v_no.counterexample_witness or "")

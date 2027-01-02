@@ -54,6 +54,7 @@ _REPO_ROOT = _PLANES_DIR.parent.parent
 BLOCKED_MODULE_PREFIXES: tuple[str, ...] = (
     "autolab.hardware",
     "autolab.hal",
+    "autolab.planes._replay_store",
     "autolab.planes.actuation",
     "autolab.planes.governance",
     "autolab.planes.hal_binding",
@@ -61,6 +62,7 @@ BLOCKED_MODULE_PREFIXES: tuple[str, ...] = (
     "autolab.planes.signing",
     "autolab.prehardware_safety_decoder",
     "autolab.rehearsal.gate.mcp_gate",
+    "autolab.rehearsal.gate.safety_kernel",
     "opentrons",
     "cryptography",
     "ctypes",
@@ -97,6 +99,8 @@ BLOCKED_AUDIT_EVENTS: tuple[str, ...] = (
     "ctypes.dlsym",
     "ctypes.cdata",
     "pty.spawn",
+    "gc.get_objects",
+    "sys._current_frames",
 )
 
 
@@ -105,6 +109,9 @@ def _privileged_paths() -> list[str]:
         str(_REPO_ROOT / "autolab" / "hardware"),
         str(_REPO_ROOT / "autolab" / "hal.py"),
         str(_REPO_ROOT / "autolab" / "prehardware_safety_decoder.py"),
+        str(_REPO_ROOT / "autolab" / "rehearsal" / "gate" / "mcp_gate.py"),
+        str(_REPO_ROOT / "autolab" / "rehearsal" / "gate" / "safety_kernel.py"),
+        str(_PLANES_DIR / "_replay_store.py"),
         str(_PLANES_DIR / "actuation.py"),
         str(_PLANES_DIR / "governance.py"),
         str(_PLANES_DIR / "hal_binding.py"),
@@ -210,100 +217,367 @@ class ProposalClient:
 
 # Executed with ``python -I -S -c``. Reads one JSON config line from stdin.
 _SANDBOX_BOOTSTRAP = r'''
-import json, os, sys, types
-cfg = json.loads(sys.stdin.readline())
-result_fd = os.dup(1)
-os.dup2(2, 1)
-sys.stdout = sys.stderr
-BLOCKED = tuple(cfg["blocked_modules"])
-EVENTS = frozenset(cfg["blocked_events"])
-DENY_PATHS = tuple(os.path.realpath(p) for p in cfg["deny_paths"])
-DEV_OK = ("/dev/null", "/dev/urandom", "/dev/random")
+def _run_sandbox():
+    import json, os, sys, types
 
-def _blocked_name(name):
-    return any(name == b or name.startswith(b + ".") for b in BLOCKED)
+    cfg = json.loads(sys.stdin.readline())
+    result_fd = os.dup(1)
+    os.dup2(2, 1)
+    sys.stdout = sys.stderr
 
-def _denied_path(p):
-    if isinstance(p, int):
-        return False
+    # Snapshot immutable policy and C-level stdlib functions in closure cells before
+    # registering hooks so mutating __main__, builtins, os, or posixpath cannot weaken them.
+    blocked = tuple(cfg["blocked_modules"])
+    events = frozenset(cfg["blocked_events"])
+    deny_real = tuple(os.path.realpath(p) for p in cfg["deny_paths"])
+    deny_abs = tuple(os.path.normpath(os.path.abspath(p)) for p in cfg["deny_paths"])
+    deny_all = tuple(dict.fromkeys(deny_real + deny_abs))
+    dev_ok = frozenset(("/dev/null", "/dev/urandom", "/dev/random"))
+
+    _is_posix = os.name != "nt"
+    _getcwd = os.getcwd
+    _lstat = os.lstat
+    _stat = os.stat
+    _readlink = os.readlink if hasattr(os, "readlink") else None
+    _fallback_realpath = os.path.realpath
+    _fallback_abspath = os.path.abspath
+    _fallback_normpath = os.path.normpath
+    _fallback_isabs = os.path.isabs
+    _fallback_isdir = os.path.isdir
+    _fsenc = sys.getfilesystemencoding()
+    _bytes_decode = bytes.decode
+    _sep = os.sep
+    _isinstance = isinstance
+    _type = type
+    _int = int
+    _str = str
+    _bytes = bytes
+    _any = any
+    _len = len
+    _os_error = OSError
+    _type_error = TypeError
+    _runtime_error = RuntimeError
+    _os_write = os.write
+    _os_close = os.close
+    _json_dumps = json.dumps
+
+    class SandboxViolation(PermissionError):
+        pass
+
+    class SandboxImportBlocked(ImportError):
+        pass
+
+    def _install(
+        _blocked=blocked,
+        _events=events,
+        _deny_all=deny_all,
+        _dev_ok=dev_ok,
+    ):
+        _fs_two_path = frozenset((
+            "os.link",
+            "os.rename",
+            "os.symlink",
+            "shutil.copyfile",
+            "shutil.copymode",
+            "shutil.copystat",
+            "shutil.copytree",
+            "shutil.move",
+        ))
+        _fs_one_path = frozenset((
+            "os.remove",
+            "os.rmdir",
+            "os.mkdir",
+            "os.chmod",
+            "os.chown",
+            "os.chflags",
+            "os.truncate",
+            "os.utime",
+            "os.chdir",
+            "os.listdir",
+            "os.scandir",
+            "os.setxattr",
+            "os.removexattr",
+            "os.listxattr",
+            "shutil.rmtree",
+            "shutil.chown",
+            "shutil.make_archive",
+            "shutil.unpack_archive",
+            "glob.glob",
+            "glob.glob/2",
+        ))
+        _dir_fd_map = {
+            "os.link": 2,
+            "os.rename": 2,
+            "os.symlink": 2,
+            "os.remove": 1,
+            "os.rmdir": 1,
+            "os.mkdir": 2,
+            "os.chmod": 2,
+            "os.chown": 3,
+            "os.utime": 3,
+            "shutil.rmtree": 1,
+        }
+
+        def _blocked_name(name):
+            return _any(name == b or name.startswith(b + ".") for b in _blocked)
+
+        def _decode_path(p):
+            tp = _type(p)
+            if tp is _str:
+                return p
+            if tp is _bytes:
+                return _bytes_decode(p, _fsenc, "surrogateescape")
+            raise _type_error("non-canonical path type")
+
+        def _is_abs_path(ps):
+            if _is_posix:
+                return ps.startswith(_sep)
+            return _fallback_isabs(ps)
+
+        def _pure_normpath(ps):
+            if not _is_posix:
+                return _fallback_normpath(_fallback_abspath(ps))
+            if not ps.startswith(_sep):
+                ps = _getcwd() + _sep + ps
+            parts = []
+            for seg in ps.split(_sep):
+                if not seg or seg == ".":
+                    continue
+                if seg == "..":
+                    if parts:
+                        parts.pop()
+                else:
+                    parts.append(seg)
+            return _sep + _sep.join(parts)
+
+        def _pure_realpath(ps):
+            if not _is_posix or _readlink is None:
+                return _fallback_realpath(ps)
+            if not ps.startswith(_sep):
+                ps = _getcwd() + _sep + ps
+            seen = {}
+
+            def _join_real(base, rest):
+                while rest:
+                    idx = rest.find(_sep)
+                    if idx < 0:
+                        name, rest = rest, ""
+                    else:
+                        name, rest = rest[:idx], rest[idx + 1:]
+                    if not name or name == ".":
+                        continue
+                    if name == "..":
+                        slash = base.rfind(_sep)
+                        base = base[:slash] if slash > 0 else _sep
+                        continue
+                    newpath = _sep + name if base == _sep else base + _sep + name
+                    try:
+                        st = _lstat(newpath)
+                    except _os_error:
+                        base = newpath
+                        continue
+                    if (st.st_mode & 0o170000) == 0o120000:
+                        if newpath in seen:
+                            target = seen[newpath]
+                            if target is None:
+                                raise _runtime_error("symlink loop")
+                            base = target
+                            continue
+                        seen[newpath] = None
+                        target = _readlink(newpath)
+                        if target.startswith(_sep):
+                            resolved = _join_real(_sep, target.lstrip(_sep))
+                        else:
+                            resolved = _join_real(base, target)
+                        seen[newpath] = resolved
+                        base = resolved
+                    else:
+                        base = newpath
+                return base
+
+            return _join_real(_sep, ps.lstrip(_sep))
+
+        def _pure_isdir(ps):
+            if not _is_posix:
+                return _fallback_isdir(ps)
+            try:
+                st = _stat(ps)
+            except _os_error:
+                return False
+            return (st.st_mode & 0o170000) == 0o040000
+
+        def _pure_dirname(ps):
+            slash = ps.rfind(_sep)
+            if slash < 0:
+                return ""
+            return ps[:slash] if slash > 0 else _sep
+
+        def _matches_denied(path_str):
+            if path_str.startswith("/dev/") and path_str not in _dev_ok:
+                return True
+            return _any(path_str == d or path_str.startswith(d + _sep) for d in _deny_all)
+
+        def _denied_path(p):
+            if _isinstance(p, _int):
+                return True
+            try:
+                ps = _decode_path(p)
+                np = _pure_normpath(ps)
+            except Exception:
+                return True
+            if _matches_denied(np):
+                return True
+            try:
+                rp = _pure_realpath(ps)
+            except Exception:
+                return True
+            return _matches_denied(rp)
+
+        def _has_dir_fd(fd_args):
+            for a in fd_args:
+                if _type(a) is _int and a >= 0:
+                    return True
+            return False
+
+        def _audit(event, args):
+            if event in _events or event.startswith("os.exec") or event.startswith("os.spawn"):
+                raise SandboxViolation(f"sandbox: {event} is not permitted")
+            if event == "import" and args and _type(args[0]) is _str and _blocked_name(args[0]):
+                raise SandboxImportBlocked(f"sandbox: import of {args[0]} is not permitted")
+            if event == "open":
+                if not args or _isinstance(args[0], _int):
+                    raise SandboxViolation("sandbox: open by file descriptor is not permitted")
+                # Raw os.open/posix.open emits mode=None and is the open() path accepting dir_fd.
+                # Deny relative paths (which resolve against dir_fd) and directory opens (which obtain a dir_fd).
+                if _len(args) >= 2 and args[1] is None:
+                    try:
+                        ps = _decode_path(args[0])
+                        rp = _pure_realpath(ps)
+                    except Exception:
+                        raise SandboxViolation(f"sandbox: open of {args[0]!r} is not permitted") from None
+                    if not _is_abs_path(ps) or _pure_isdir(rp):
+                        raise SandboxViolation(
+                            f"sandbox: os.open of relative path or directory {args[0]!r} is not permitted"
+                        )
+                if _denied_path(args[0]):
+                    raise SandboxViolation(f"sandbox: open of {args[0]!r} is not permitted")
+                return
+            fd_idx = _dir_fd_map.get(event)
+            if fd_idx is not None and _len(args) > fd_idx and _has_dir_fd(args[fd_idx:]):
+                raise SandboxViolation(f"sandbox: {event} with dir_fd is not permitted")
+            if event in _fs_two_path:
+                if args and _denied_path(args[0]):
+                    raise SandboxViolation(f"sandbox: {event} on {args[0]!r} is not permitted")
+                if _len(args) >= 2 and _denied_path(args[1]):
+                    raise SandboxViolation(f"sandbox: {event} on {args[1]!r} is not permitted")
+                if event == "os.symlink" and _len(args) >= 2:
+                    try:
+                        src_s = _decode_path(args[0])
+                        dst_s = _decode_path(args[1])
+                        if not _is_abs_path(src_s):
+                            base_dir = _pure_dirname(_pure_realpath(dst_s))
+                            rel_target = base_dir + _sep + src_s if base_dir else src_s
+                            if _denied_path(rel_target):
+                                raise SandboxViolation(f"sandbox: {event} target {args[0]!r} is not permitted")
+                    except SandboxViolation:
+                        raise
+                    except Exception:
+                        raise SandboxViolation(f"sandbox: {event} is not permitted") from None
+                return
+            if event in _fs_one_path:
+                if args:
+                    target = "." if (args[0] is None and event in ("os.listdir", "os.scandir")) else args[0]
+                    if _isinstance(target, _int) or _denied_path(target):
+                        raise SandboxViolation(f"sandbox: {event} on {args[0]!r} is not permitted")
+                if event == "shutil.make_archive":
+                    for extra in args[2:4]:
+                        if extra is not None and _denied_path(extra):
+                            raise SandboxViolation(f"sandbox: {event} on {extra!r} is not permitted")
+                elif event == "shutil.unpack_archive" and _len(args) >= 2 and args[1] is not None:
+                    if _denied_path(args[1]):
+                        raise SandboxViolation(f"sandbox: {event} on {args[1]!r} is not permitted")
+
+        class _Guard:
+            def find_spec(self, name, path=None, target=None):
+                if _blocked_name(name):
+                    raise SandboxImportBlocked(f"sandbox: import of {name} is not permitted")
+                return None
+
+        sys.meta_path.insert(0, _Guard())
+        sys.addaudithook(_audit)
+        return _blocked_name, SandboxViolation
+
+    root = cfg["repo_root"]
+    for name, rel in (("autolab", "autolab"), ("autolab.planes", os.path.join("autolab", "planes"))):
+        shell = types.ModuleType(name)
+        shell.__path__ = [os.path.join(root, rel)]
+        shell.__package__ = name
+        sys.modules[name] = shell
+    sys.modules["autolab"].planes = sys.modules["autolab.planes"]
+    sys.path[:] = [p for p in sys.path if p and os.path.realpath(p) != os.path.realpath(root)]
+    _check_blocked, _SandboxViolation = _install()
+    for name in list(sys.modules):
+        if _check_blocked(name):
+            del sys.modules[name]
     try:
-        p = os.fsdecode(p)
+        import resource
+        cpu = int(cfg["cpu_seconds"])
+        resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
     except Exception:
-        return True
-    rp = os.path.realpath(p)
-    if rp.startswith("/dev/") and rp not in DEV_OK:
-        return True
-    return any(rp == d or rp.startswith(d + os.sep) for d in DENY_PATHS)
+        pass
 
-class SandboxViolation(PermissionError):
-    pass
+    from autolab.planes.contracts import ProposalPacket
 
-class SandboxImportBlocked(ImportError):
-    pass
+    source = cfg["source"]
+    filename = cfg["filename"]
+    entry_name = cfg["entry"]
+    request = cfg["request"]
+    del cfg
 
-def _audit(event, args):
-    if event in EVENTS or event.startswith("os.exec") or event.startswith("os.spawn"):
-        raise SandboxViolation(f"sandbox: {event} is not permitted")
-    if event == "import" and args and isinstance(args[0], str) and _blocked_name(args[0]):
-        raise SandboxImportBlocked(f"sandbox: import of {args[0]} is not permitted")
-    if event == "open" and args and _denied_path(args[0]):
-        raise SandboxViolation(f"sandbox: open of {args[0]!r} is not permitted")
+    # Scrub __main__ globals so no bootstrap state, policy tables, or result_fd are reachable.
+    main_dict = sys.modules["__main__"].__dict__
+    for k in list(main_dict):
+        if k not in ("__name__", "__doc__", "__package__", "__loader__", "__spec__", "__builtins__"):
+            main_dict.pop(k, None)
+    del main_dict
 
-class _Guard:
-    def find_spec(self, name, path=None, target=None):
-        if _blocked_name(name):
-            raise SandboxImportBlocked(f"sandbox: import of {name} is not permitted")
-        return None
+    def _emit(doc):
+        payload = _json_dumps(doc, sort_keys=True).encode("utf-8")
+        view = memoryview(payload)
+        sent = 0
+        while sent < _len(payload):
+            n = _os_write(result_fd, view[sent:])
+            if n <= 0:
+                break
+            sent += n
+        _os_close(result_fd)
 
-root = cfg["repo_root"]
-for name, rel in (("autolab", "autolab"), ("autolab.planes", os.path.join("autolab", "planes"))):
-    shell = types.ModuleType(name)
-    shell.__path__ = [os.path.join(root, rel)]
-    shell.__package__ = name
-    sys.modules[name] = shell
-sys.modules["autolab"].planes = sys.modules["autolab.planes"]
-sys.path[:] = [p for p in sys.path if p and os.path.realpath(p) != os.path.realpath(root)]
-for name in list(sys.modules):
-    if _blocked_name(name):
-        del sys.modules[name]
-sys.meta_path.insert(0, _Guard())
-sys.addaudithook(_audit)
-try:
-    import resource
-    cpu = int(cfg["cpu_seconds"])
-    resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
-except Exception:
-    pass
+    try:
+        mod = types.ModuleType("proposer")
+        mod.__dict__["__builtins__"] = __builtins__
+        code = compile(source, filename, "exec")
+        exec(code, mod.__dict__)
+        entry = mod.__dict__.get(entry_name)
+        if not callable(entry):
+            raise LookupError(f"proposer entry {entry_name!r} is not defined")
+        produced = entry(request)
+        packets = []
+        for item in list(produced or ()):
+            if type(item) is ProposalPacket:
+                packets.append(item.to_dict())
+            elif type(item) is dict:
+                packets.append(ProposalPacket.from_dict(item).to_dict())
+            else:
+                raise TypeError(f"proposer returned {type(item).__name__}, expected ProposalPacket")
+        loaded = sorted(n for n in sys.modules if _check_blocked(n))
+        if loaded:
+            raise _SandboxViolation(f"sandbox: blocked modules present {loaded}")
+        _emit({"ok": True, "packets": packets})
+    except BaseException as exc:
+        _emit({"ok": False, "error_type": type(exc).__name__, "error": str(exc)[:2000]})
 
-from autolab.planes.contracts import ProposalPacket
 
-def _emit(doc):
-    with os.fdopen(result_fd, "w", encoding="utf-8") as out:
-        out.write(json.dumps(doc, sort_keys=True))
-
-try:
-    mod = types.ModuleType("proposer")
-    mod.__dict__["__builtins__"] = __builtins__
-    code = compile(cfg["source"], cfg["filename"], "exec")
-    exec(code, mod.__dict__)
-    entry = mod.__dict__.get(cfg["entry"])
-    if not callable(entry):
-        raise LookupError(f"proposer entry {cfg['entry']!r} is not defined")
-    produced = entry(cfg["request"])
-    packets = []
-    for item in list(produced or ()):
-        if type(item) is ProposalPacket:
-            packets.append(item.to_dict())
-        elif type(item) is dict:
-            packets.append(ProposalPacket.from_dict(item).to_dict())
-        else:
-            raise TypeError(f"proposer returned {type(item).__name__}, expected ProposalPacket")
-    loaded = sorted(n for n in sys.modules if _blocked_name(n))
-    if loaded:
-        raise SandboxViolation(f"sandbox: blocked modules present {loaded}")
-    _emit({"ok": True, "packets": packets})
-except BaseException as exc:
-    _emit({"ok": False, "error_type": type(exc).__name__, "error": str(exc)[:2000]})
+_run_sandbox()
 '''
 
 

@@ -59,14 +59,20 @@ flowchart LR
   - bare package shells for `autolab` and `autolab.planes`, so
     `autolab/__init__.py` (which imports the HAL) never runs and only the
     standard-library contract modules load;
-  - a `sys.meta_path` guard and an irremovable `sys.addaudithook` hook denying
-    imports of `autolab.hardware`, `autolab.hal`, Governance, Actuation, signing,
-    HAL binding, runtime, the pre-hardware decoder, `mcp_gate`, Opentrons,
+  - a `sys.meta_path` guard and an irremovable `sys.addaudithook` hook whose
+    policy tables and helper references are captured in an immediately-invoked
+    closure (with `__main__` globals and `result_fd` scrubbed before running
+    proposer code), denying imports of `autolab.hardware`, `autolab.hal`,
+    Governance, Actuation, signing, HAL binding, runtime, `_replay_store`, the
+    pre-hardware decoder, `mcp_gate`, `safety_kernel`, Opentrons,
     `cryptography`, `ctypes`, network and process modules; denying
     `socket.__new__`/`connect`/`bind`/`getaddrinfo`, `subprocess.Popen`,
-    `os.system`, `os.exec*`, `os.spawn*`, `os.posix_spawn`, `os.fork`, `ctypes`;
-    and denying `open` of privileged sources, configured key files, and `/dev`
-    devices other than `null`/`random`/`urandom`;
+    `os.system`, `os.exec*`, `os.spawn*`, `os.posix_spawn`, `os.fork`, `ctypes`,
+    `gc.get_objects`, `sys._current_frames`; and denying `open` (including
+    integer fds and relative/directory `os.open`) and `dir_fd`/filesystem ops
+    (`os.link`, `os.rename`, `os.symlink`, `os.remove`, `os.chmod`, `os.chown`,
+    `os.chdir`, `os.listdir`, `shutil.*`) targeting privileged sources,
+    configured key files, or `/dev` devices other than `null`/`random`/`urandom`;
   - a CPU time limit and a wall-clock timeout.
 
   The only output is one JSON document on the original stdout holding serialized
@@ -85,7 +91,7 @@ flowchart LR
   |---|---|
   | `protocol_gate` | `autolab.rehearsal.gate.protocol_gate.verify_protocol` |
   | `rehearsal_twin` | `autolab.rehearsal.core.rehearse` + `verify` |
-  | `trust_regime` | `autolab.rehearsal.gate.trust_regime.py_check_rehearsal`; when `lean/.lake/build/bin/autolab-lean` exists, the compiled Lean checker must agree |
+  | `trust_regime` | `autolab.rehearsal.gate.trust_regime`: requires the compiled `lean/.lake/build/bin/autolab-lean` binary by default (fails closed with `trust_regime.lean_kernel_unavailable` when absent) and cross-checks `py_check_rehearsal` parity; Python-mirror-only mode requires explicit `allow_python_mirror_only=True` |
   | `hal_dry_run` | `autolab.hardware.hal.PreExecutionSafetyGate` replay on a fresh deck |
   | `prehardware_decoder` | `PreHardwareSafetyDecoder.decode_and_verify` |
   | `critic` (opt-in) | `autolab.world_model.critic.evaluate_protocol_critic` |
@@ -114,10 +120,15 @@ flowchart LR
   verify its hash-chained ledger.
 - Verification order: exact `CapabilityEnvelope` type; contract re-validation;
   `issuer_key_id`; Ed25519 signature; validity window (`expires_at` exclusive,
-  2 s skew for `issued_at`); nonce unused (consumed here, before execution);
-  SHA-256 of the presented canonical `protocol_json` equals the envelope hash;
-  compiled commands within `bounds`. Then preflight, arm, and dispatch. A HAL
-  interlock moves the controller to `SAFE_HOLD`.
+  2 s skew for `issued_at`); nonce replay check (in-memory plus optional
+  persistent `nonce_store_path`); HAL readiness check (`SAFE_HOLD`,
+  `ESTOP_LATCHED`, and `state_uncertain` fail closed without burning the
+  envelope's nonce); atomic nonce consumption; SHA-256 of the presented
+  canonical `protocol_json` equals the envelope hash; compiled commands within
+  `bounds`. Then preflight (from `UNINITIALIZED` only), arm, and dispatch. A HAL
+  interlock moves the controller to `SAFE_HOLD`, which never auto-recovers and
+  requires an explicit operator call to `operator_reset_and_resync(...)` (with
+  `measured_volumes_ul` whenever `state_uncertain` is set).
 
 ### Runtime (`autolab/planes/runtime.py`)
 
@@ -202,19 +213,20 @@ class SafetyKernelProtocol(Protocol):
     def check(self, packet: ProposalPacket, protocol: Any) -> CheckResult: ...
 ```
 
-After PR #52 merges, plug its kernel in without changing Governance:
+After PR #52 merges, plug its `SafetyKernel` (`kernel.authorize(actions) -> KernelVerdict`)
+in directly using `SafetyKernelAdapter.from_authorize`:
 
 ```python
-kernel_check = SafetyKernelAdapter("safety_kernel", lambda packet, protocol: run_pr52_kernel(protocol))
+kernel_check = SafetyKernelAdapter.from_authorize("safety_kernel", safety_kernel, build_actions)
 gov = GovernancePlane(
     checks=[*default_checks(), kernel_check],
     required_layers=(*DEFAULT_REQUIRED_LAYERS, "safety_kernel"),
 )
 ```
 
-The adapter accepts a `CheckResult` or exactly
-`{"passed": bool, "violation_codes": [...], "witness": str | None}`; any other
-shape is a checker exception and therefore a denial
+`SafetyKernelAdapter` also accepts a `(packet, protocol)` callable returning a
+`CheckResult` or exactly `{"passed": bool, "violation_codes": [...], "witness": str | None}`;
+any other shape is a checker exception and therefore a denial
 (`test_i8_pr52_adapter_point_is_a_hard_gate`). Listing the layer in
 `required_layers` makes Governance deny if the kernel is ever removed.
 
@@ -244,9 +256,11 @@ shape is a checker exception and therefore a denial
 - Only `autolab.oplist/v1` is executable. Deck layout is the standard 96-well deck
   plus `res:1`..`res:12` mirroring the rehearsal defaults; custom decks are not
   yet part of the contract.
-- Nonce and minted-proposal sets are in memory. A restarted Actuation Plane
-  forgets used nonces; expiry (default 60 s) bounds the replay window, but a
-  durable nonce store is needed for multi-process or restart-safe deployments.
+- Replay protection (consumed nonces on `ActuationPlane` and minted proposal IDs
+  on `GovernancePlane`) is in-memory by default and becomes crash-safe and
+  restart-persistent when `nonce_store_path` is configured (backed by an
+  exclusive lockfile + `fsync` + atomic `os.replace`). Production multi-process
+  or restart-safe deployments should always configure `nonce_store_path`.
 - Actuation trusts its local clock for expiry.
 - Key management is in-memory: a fresh Ed25519 key per `GovernancePlane` unless a
   seed is supplied. Rotation, persistence, and HSM storage are not implemented.

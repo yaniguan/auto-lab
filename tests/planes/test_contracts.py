@@ -18,6 +18,7 @@ from autolab.planes.contracts import (
     protocol_sha256_of_text,
 )
 from autolab.planes.hal_binding import ProtocolCompileError, bounds_violation, compile_oplist, derive_bounds
+from autolab.planes.signing import EnvelopeSigningKey, EnvelopeVerifyKey, key_id_for_public_key
 
 PROTOCOL = [
     {"op": "pick_up_tip"},
@@ -164,3 +165,90 @@ def test_canonical_json_rejects_tuples_and_non_string_keys() -> None:
         canonical_json({"a": (1, 2)})
     with pytest.raises(ContractViolation):
         canonical_json({1: "a"})
+
+
+def test_bug3_regex_rejects_trailing_newlines_everywhere() -> None:
+    """Regexes must use \\Z/fullmatch so trailing newlines are never accepted."""
+    pkt_dict = packet().to_dict()
+    for field, code in [
+        ("proposal_id", "invalid_identifier"),
+        ("partition_key", "invalid_identifier"),
+        ("proposer_id", "invalid_identifier"),
+        ("protocol_sha256", "invalid_sha256"),
+    ]:
+        bad = {**pkt_dict, field: pkt_dict[field] + "\n"}
+        with pytest.raises(ContractViolation) as err:
+            ProposalPacket.from_dict(bad)
+        assert err.value.code == code, field
+
+    bounds = ExecutionBounds(5, ("aspirate", "home"), 100.0, 20.0, 300.0)
+    with pytest.raises(ContractViolation):
+        ExecutionBounds(5, ("aspirate\n",), 100.0, 20.0, 300.0)
+
+    env_dict = CapabilityEnvelope(
+        schema_version="autolab.capability_envelope/v1",
+        envelope_id="env-1",
+        proposal_id="p-1",
+        partition_key="campaign-a",
+        protocol_sha256="a" * 64,
+        bounds=bounds,
+        nonce="b" * 32,
+        issued_at=10.0,
+        expires_at=20.0,
+        issuer_key_id="c" * 16,
+        signature="d" * 128,
+    ).to_dict()
+    for field in ("envelope_id", "proposal_id", "partition_key", "protocol_sha256", "nonce", "issuer_key_id", "signature"):
+        with pytest.raises(ContractViolation):
+            CapabilityEnvelope.from_dict({**env_dict, field: env_dict[field] + "\n"})
+
+    key = EnvelopeSigningKey()
+    with pytest.raises(ValueError):
+        EnvelopeVerifyKey(key.public_key_hex + "\n")
+    with pytest.raises(ValueError):
+        key_id_for_public_key(key.public_key_hex + "\n")
+    msg = b"hello"
+    sig = key.sign(msg)
+    vk = key.verify_key()
+    assert vk.verify(msg, sig) is True
+    assert vk.verify(msg, sig + "\n") is False
+    assert vk.verify(msg, " " + sig) is False
+
+
+def test_canonical_json_and_packet_reject_lone_utf16_surrogates() -> None:
+    with pytest.raises(ContractViolation) as err1:
+        canonical_json({"k": "\ud800"})
+    assert err1.value.code == "invalid_unicode"
+    with pytest.raises(ContractViolation) as err2:
+        canonical_json({"\ud800": "v"})
+    assert err2.value.code == "invalid_unicode"
+    with pytest.raises(ContractViolation) as err3:
+        packet(stated_mechanism="bad\ud800")
+    assert err3.value.code == "invalid_unicode"
+    d = packet().to_dict()
+    with pytest.raises(ContractViolation) as err4:
+        ProposalPacket.from_dict({**d, "protocol_json": '"\ud800"'})
+    assert err4.value.code == "invalid_unicode"
+
+
+def test_safety_verdict_deny_guards_failed_layer_and_bare_string_codes() -> None:
+    with pytest.raises(ContractViolation) as err1:
+        SafetyVerdict.deny("p-1", "a" * 64, "", ["code"], "w")
+    assert err1.value.code == "inconsistent_verdict"
+    with pytest.raises(ContractViolation) as err2:
+        SafetyVerdict.deny("p-1", "a" * 64, "   ", ["code"], "w")
+    assert err2.value.code == "inconsistent_verdict"
+    with pytest.raises(ContractViolation) as err3:
+        SafetyVerdict.deny("p-1", "a" * 64, "layer\n", ["code"], "w")
+    assert err3.value.code == "inconsistent_verdict"
+    with pytest.raises(ContractViolation) as err4:
+        SafetyVerdict.deny("p-1", "a" * 64, "layer", "bare_code", "w")  # type: ignore[arg-type]
+    assert err4.value.code == "wrong_type"
+    with pytest.raises(ContractViolation) as err5:
+        SafetyVerdict.deny("p-1", "a" * 64, "layer", b"bytes", "w")  # type: ignore[arg-type]
+    assert err5.value.code == "wrong_type"
+    with pytest.raises(ContractViolation):
+        SafetyVerdict.from_dict({
+            **SafetyVerdict.deny("p-1", "a" * 64, "layer", ["code"], "w").to_dict(),
+            "violation_codes": ["code\n"],
+        })
