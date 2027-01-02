@@ -3,7 +3,7 @@
 Evaluates a draft protocol through three independent gates before hardware dispatch:
   1. Multiphysics & protocol safety checks (evaporation, mixing, volume conservation,
      tip hygiene, reagent/labware thermal & solvent compatibility, Z' proxy, slosh/ZMP).
-  2. Formal / Lean 4 invariant verification via audit_and_repair_protocol and FuzzyLabIR
+  2. Formal / Lean 4 invariant verification via the verdict-only audit_protocol and FuzzyLabIR
      (honestly reporting Lean 4 binary availability without fabricating proofs).
   3. LabWorldJEPA uncertainty & conformal out-of-distribution (OOD) gating.
 
@@ -17,6 +17,7 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field
 import json
+import subprocess
 from typing import Any, Callable, Literal, Mapping
 
 from autolab.protocol.fuzzy_lean_ir import (
@@ -29,7 +30,7 @@ from autolab.virtual_world.protocol_multiphysics_sim import (
     LABWARE_MATERIAL_CATALOG,
     ProtocolDefinition,
     REAGENT_CATALOG,
-    audit_and_repair_protocol,
+    audit_protocol,
     compute_evaporation_rate_ul_s,
     compute_mixing_homogeneity,
     simulate_protocol_multiphysics,
@@ -319,7 +320,8 @@ def evaluate_protocol_critic(
     # ------------------------------------------------------------------
     # Gate B1: Deterministic formal safety invariants (pre-repair!)
     # ------------------------------------------------------------------
-    lean_audit, _ = audit_and_repair_protocol(proto_def)
+    # Verdict-only audit: the critic judges the submitted protocol, never a silent repair of it.
+    lean_audit = audit_protocol(proto_def)
     for v_msg in lean_audit.violations:
         step_idx = None
         if v_msg.startswith("STEP_"):
@@ -402,12 +404,11 @@ def evaluate_protocol_critic(
     fuzzy_verdict_str = "UNKNOWN"
     fuzzy_alpha = 0
     fuzzy_reason = ""
-    formal_backend = "lean" if lean_bin is not None else "python_fuzzy_ir"
-    lean_obligation_status = (
-        "verified_by_lean4_binary"
-        if lean_bin is not None
-        else "verified_by_python_fuzzy_ir_lean_binary_absent"
-    )
+    # Only a verdict produced by the live Lean binary counts as formal evidence; the Python
+    # FuzzyLabIR mirror is advisory and can never lead to approve_for_wetlab.
+    formal_backend = "none"
+    lean_obligation_status = "not_verified"
+    fprog = None
     try:
         fuzzy_steps = [
             {
@@ -424,21 +425,46 @@ def evaluate_protocol_critic(
             {"name": proto_dict["protocol_id"], "steps": fuzzy_steps},
             fmt="auto",
         )
-        fres = compile_and_verify_fuzzy_ir(fprog, backend="auto")
-        fuzzy_verdict_str = str(getattr(fres.verdict, "name", fres.verdict))
-        fuzzy_alpha = int(getattr(fres, "alpha_star_permille", 0))
-        fuzzy_reason = str(getattr(fres, "reason", ""))
-        if not bool(getattr(fres, "is_executable", True)):
+    except (KeyError, TypeError, ValueError) as exc:
+        fuzzy_reason = f"FuzzyLabIR transpile failed: {exc}"
+        violations.append(
+            {
+                "gate": "formal_lean_ir",
+                "code": "FUZZY_IR_TRANSPILE_FAILED",
+                "step_index": None,
+                "message": f"Protocol could not be transpiled to FuzzyLabIR: {exc}",
+            }
+        )
+    if fprog is not None and lean_bin is None:
+        fuzzy_reason = "Lean binary absent; FuzzyLabIR obligations not kernel-checked"
+    elif fprog is not None:
+        try:
+            fres = compile_and_verify_fuzzy_ir(fprog, backend="lean")
+        except (AssertionError, OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+            fuzzy_reason = f"Lean FuzzyLabIR kernel error: {exc}"
             violations.append(
                 {
                     "gate": "formal_lean_ir",
-                    "code": "FUZZY_IR_NOT_EXECUTABLE",
+                    "code": "FUZZY_IR_KERNEL_ERROR",
                     "step_index": None,
-                    "message": f"FuzzyLabIR rejected protocol ({fuzzy_verdict_str}): {fuzzy_reason}",
+                    "message": f"Lean FuzzyLabIR kernel check crashed: {exc}",
                 }
             )
-    except Exception as exc:
-        fuzzy_reason = f"FuzzyLabIR transpile notice: {exc}"
+        else:
+            formal_backend = "lean"
+            lean_obligation_status = "verified_by_lean4_binary"
+            fuzzy_verdict_str = str(getattr(fres.verdict, "name", fres.verdict))
+            fuzzy_alpha = int(getattr(fres, "alpha_star_permille", 0))
+            fuzzy_reason = str(getattr(fres, "reason", ""))
+            if not bool(getattr(fres, "is_executable", True)):
+                violations.append(
+                    {
+                        "gate": "formal_lean_ir",
+                        "code": "FUZZY_IR_NOT_EXECUTABLE",
+                        "step_index": None,
+                        "message": f"FuzzyLabIR rejected protocol ({fuzzy_verdict_str}): {fuzzy_reason}",
+                    }
+                )
 
     formal_verification = {
         "lean_binary_available": lean_bin is not None,
@@ -756,6 +782,10 @@ def evaluate_protocol_critic(
     elif high_uncertainty_steps:
         gate_decision = "human_review_required"
         passed = False
+    elif formal_backend != "lean":
+        # Fail-closed: without a live Lean kernel verdict the protocol is not formally verified.
+        gate_decision = "human_review_required"
+        passed = False
     else:
         gate_decision = "approve_for_wetlab"
         passed = True
@@ -774,6 +804,8 @@ def evaluate_protocol_critic(
     }
 
     feedback_parts: list[str] = [f"Gate decision: {gate_decision}."]
+    if formal_backend != "lean":
+        feedback_parts.append(f"Formal verification missing (live Lean kernel required): {fuzzy_reason}")
     if violations:
         feedback_parts.append("Violations: " + "; ".join(v["message"] for v in violations[:5]))
     if bottlenecks:

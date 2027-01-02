@@ -3,16 +3,25 @@
 Connects Python autonomous research agents directly to the compiled Lean 4
 executable (`lean/.lake/build/bin/autolab-lean --batch-tsv`), providing a
 machine-checked hard boundary across all 14 Auto-Lab repositories (L6 -> L0),
-plus an exact pure-Python mirror verified for 100% parity against the Lean binary.
+plus a pure-Python mirror that is differentially tested against the Lean binary.
+
+The default rehearsal checks (`check_rehearsal`, `check_rehearsal_cap` in
+`autolab.rehearsal_capabilities`) run the compiled Lean kernel and deny when it is missing or
+when it disagrees with the Python mirror. The `py_check_*` mirrors are for screening and tests
+only; they never authorize on their own.
 """
 
 from __future__ import annotations
 
+import hashlib
 import numbers
+import os
 import re
 import subprocess
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
+import shutil
 from typing import Any, Sequence
 
 from autolab.catalog import REPO_ROOT
@@ -20,6 +29,35 @@ from autolab.catalog import REPO_ROOT
 LEAN_DIR = REPO_ROOT / "lean"
 
 FORBIDDEN_LEAN_TOKENS = re.compile(r"\b(?:sorry|admit|native_decide)\b|^\s*axiom\b", re.MULTILINE)
+
+# Axioms a kernel-checked AutoLabLean theorem may depend on. `sorryAx` (from `sorry`/`admit`),
+# `Lean.ofReduceBool` (from `native_decide`) and any custom `axiom` are outside this set.
+STANDARD_LEAN_AXIOMS: frozenset[str] = frozenset({"propext", "Classical.choice", "Quot.sound"})
+
+# Lean metaprogram: for every theorem and axiom declared in an `AutoLabLean.*` module (private
+# ones included), print the axioms the kernel says it depends on (`Lean.collectAxioms`).
+_KERNEL_AXIOM_AUDIT_SCRIPT = """import AutoLabLean
+import Lean
+open Lean Elab Command
+
+#eval show CommandElabM Unit from do
+  let env <- getEnv
+  let mut lines : Array String := #[]
+  for (n, ci) in env.constants.map₁.toList do
+    match env.getModuleIdxFor? n with
+    | none => pure ()
+    | some idx =>
+      let modName := env.header.moduleNames[idx.toNat]!
+      if (`AutoLabLean).isPrefixOf modName then
+        match ci with
+        | .thmInfo _ =>
+          let axs <- liftCoreM (Lean.collectAxioms n)
+          lines := lines.push s!"THM\t{n}\t{",".intercalate (axs.toList.map toString)}"
+        | .axiomInfo _ => lines := lines.push s!"AXIOM\t{n}"
+        | _ => pure ()
+  for l in lines.qsort (· < ·) do
+    IO.println l
+"""
 
 
 @dataclass(frozen=True)
@@ -42,8 +80,90 @@ def find_autolab_lean_binary() -> Path | None:
     return None
 
 
-def audit_lean_sources(lean_root: Path = LEAN_DIR) -> dict[str, Any]:
-    """Scan all `.lean` files in `lean/` to verify zero `sorry`, `admit`, `axiom`, or `native_decide`."""
+def _find_lake() -> str | None:
+    on_path = shutil.which("lake")
+    if on_path:
+        return on_path
+    home_lake = Path.home() / ".elan" / "bin" / ("lake.exe" if os.name == "nt" else "lake")
+    return str(home_lake) if home_lake.is_file() else None
+
+
+@lru_cache(maxsize=8)
+def _kernel_axiom_audit_cached(lean_root_str: str, sources_digest: str) -> dict[str, Any]:
+    del sources_digest  # cache key only: re-run whenever any Lean source changes
+    lean_root = Path(lean_root_str)
+    lake = _find_lake()
+    if lake is None:
+        return {"ran": False, "reason": "lake not found; kernel axiom audit cannot run"}
+    env = dict(os.environ)
+    env["PATH"] = f"{Path(lake).parent}{os.pathsep}{env.get('PATH', '')}"
+    try:
+        build = subprocess.run(
+            [lake, "build", "AutoLabLean"], cwd=lean_root, env=env, capture_output=True, text=True, timeout=900
+        )
+        if build.returncode != 0:
+            return {"ran": False, "reason": f"lake build AutoLabLean failed: {(build.stdout + build.stderr)[-2000:]}"}
+        proc = subprocess.run(
+            [lake, "env", "lean", "--stdin"],
+            input=_KERNEL_AXIOM_AUDIT_SCRIPT,
+            cwd=lean_root,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=600,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {"ran": False, "reason": f"kernel axiom audit failed to run: {exc}"}
+    if proc.returncode != 0:
+        return {"ran": False, "reason": f"kernel axiom audit exited {proc.returncode}: {(proc.stdout + proc.stderr)[-2000:]}"}
+    checked = 0
+    disallowed: list[str] = []
+    custom_axioms: list[str] = []
+    for line in proc.stdout.splitlines():
+        parts = line.rstrip("\n").split("\t")
+        if parts[0] == "THM" and len(parts) == 3:
+            checked += 1
+            axioms = [a for a in parts[2].split(",") if a]
+            bad = [a for a in axioms if a not in STANDARD_LEAN_AXIOMS]
+            if bad:
+                disallowed.append(f"{parts[1]} depends on {', '.join(bad)}")
+        elif parts[0] == "AXIOM" and len(parts) == 2:
+            custom_axioms.append(parts[1])
+    if checked == 0:
+        return {"ran": False, "reason": "kernel axiom audit reported no theorems"}
+    return {
+        "ran": True,
+        "reason": "",
+        "theorems_checked": checked,
+        "disallowed": disallowed,
+        "custom_axioms": custom_axioms,
+    }
+
+
+def kernel_axiom_audit(lean_root: Path = LEAN_DIR) -> dict[str, Any]:
+    """Ask the Lean kernel which axioms every `AutoLabLean` theorem depends on.
+
+    Passes (`ok=True`) only if the audit ran, found theorems, every theorem uses only
+    `STANDARD_LEAN_AXIOMS`, and no module declares its own `axiom`.
+    """
+    lean_root = Path(lean_root).resolve()
+    files = sorted(p for p in lean_root.rglob("*.lean") if ".lake" not in p.parts)
+    digest = hashlib.sha256()
+    for f in files:
+        digest.update(str(f.relative_to(lean_root)).encode() + b"\0" + f.read_bytes() + b"\0")
+    res = dict(_kernel_axiom_audit_cached(str(lean_root), digest.hexdigest()))
+    res["ok"] = bool(res.get("ran")) and not res.get("disallowed") and not res.get("custom_axioms")
+    return res
+
+
+def audit_lean_sources(lean_root: Path = LEAN_DIR, *, kernel_check: bool = True) -> dict[str, Any]:
+    """Audit `lean/`: theorem/guard statistics plus kernel-checked axiom hygiene.
+
+    `zero_sorry_verified` is True only when the Lean kernel itself confirms (via
+    `kernel_axiom_audit`) that every theorem depends on standard axioms only. The token scan
+    is kept as an extra hygiene report; it can deny but never certify. With
+    `kernel_check=False` (or no toolchain) `zero_sorry_verified` is False.
+    """
     files = sorted(p for p in lean_root.rglob("*.lean") if ".lake" not in p.parts and "ProtoIRInstances" not in p.parts)
     theorem_re = re.compile(r"^\s*(?:theorem|lemma)\s+([A-Za-z0-9_']+)", re.MULTILINE)
     guard_re = re.compile(r"^\s*#guard\b", re.MULTILINE)
@@ -63,13 +183,23 @@ def audit_lean_sources(lean_root: Path = LEAN_DIR) -> dict[str, Any]:
         theorems.extend(theorem_re.findall(code_only))
         guard_count += len(guard_re.findall(code_only))
 
+    kernel = (
+        kernel_axiom_audit(lean_root)
+        if kernel_check
+        else {"ran": False, "ok": False, "reason": "kernel_check=False"}
+    )
+    if kernel.get("ran"):
+        violations.extend(f"kernel: {d}" for d in kernel.get("disallowed", []))
+        violations.extend(f"kernel: custom axiom {a}" for a in kernel.get("custom_axioms", []))
+
     return {
         "lean_files": [str(f.relative_to(lean_root)).replace("\\", "/") for f in files],
         "file_count": len(files),
         "theorem_count": len(theorems),
         "theorems": theorems,
         "guard_count": guard_count,
-        "zero_sorry_verified": len(violations) == 0 and len(theorems) > 0,
+        "zero_sorry_verified": bool(kernel.get("ok")) and len(violations) == 0 and len(theorems) > 0,
+        "kernel_axiom_audit": kernel,
         "violations": violations,
     }
 
@@ -383,3 +513,40 @@ class LeanBatchKernel:
                 detail = parts[3] if len(parts) > 3 else ""
                 verdicts.append(TrustVerdict(False, parts[1], parts[2], detail))
         return verdicts
+
+
+def check_rehearsal(
+    pip_min: int,
+    pip_max: int,
+    proto_hash: int,
+    failed_hashes: Sequence[int],
+    wells: Sequence[dict[str, Any]],
+    steps: Sequence[tuple[Any, ...]],
+    *,
+    kernel: LeanBatchKernel | None = None,
+) -> TrustVerdict:
+    """Default rehearsal check: the compiled Lean kernel decides, the Python mirror cross-checks.
+
+    Denies (`lean_kernel_unavailable`, `lean_kernel_error`, `lean_python_mirror_divergence`)
+    whenever the kernel is missing, fails, or disagrees with `py_check_rehearsal`.
+    """
+    py_verdict = py_check_rehearsal(pip_min, pip_max, proto_hash, failed_hashes, wells, steps)
+    lean = kernel if kernel is not None else LeanBatchKernel()
+    if not lean.available:
+        return TrustVerdict(
+            False, "lab-rehearsal", "lean_kernel_unavailable", "compiled autolab-lean binary not found; denied"
+        )
+    try:
+        (lean_verdict,) = lean.eval_lines(
+            [format_rehearsal_tsv(pip_min, pip_max, proto_hash, failed_hashes, wells, steps)]
+        )
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+        return TrustVerdict(False, "lab-rehearsal", "lean_kernel_error", str(exc))
+    if (lean_verdict.allowed, lean_verdict.rule) != (py_verdict.allowed, py_verdict.rule):
+        return TrustVerdict(
+            False,
+            "lab-rehearsal",
+            "lean_python_mirror_divergence",
+            f"lean={lean_verdict.allowed}/{lean_verdict.rule} python={py_verdict.allowed}/{py_verdict.rule}",
+        )
+    return lean_verdict

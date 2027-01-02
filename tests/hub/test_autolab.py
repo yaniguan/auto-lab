@@ -296,6 +296,7 @@ def test_gate_opentrons_and_attrib_integration() -> None:
     2) attribution certifies clean negative runs and quarantines precursor-overlapped runs.
     """
     from autolab.rehearsal.gate.mcp_gate import LeanMcpGate
+    from tests._lean_receipts import kernel_receipt
     from autolab.hardware.opentrons.mcp_runtime import (
         McpSecurityViolation,
         StepbotMcpExecutor,
@@ -305,17 +306,21 @@ def test_gate_opentrons_and_attrib_integration() -> None:
     plate_yaml = REPO_ROOT / "examples" / "opentrons" / "plate_fill.yaml"
     bundle = compile_with_mcp_envelope(plate_yaml, secret_key="cross-repo-test-key", deck_epoch=1)
 
-    # Direction A: stepbot-minted envelope verified by lab-verify's stateful gate!
+    # Direction A: without a live Lean kernel receipt the stepbot compiler no longer claims a
+    # proof (Phase 1: a static check is not a proof), so lab-verify's gate denies it.
+    assert bundle.envelope["lean_proof_valid"] is False
     gate_a = LeanMcpGate(secret_key="cross-repo-test-key", initial_deck_epoch=1, check_lean_kernel=False)
     verdict_a = gate_a.verify(bundle.envelope, actual_protocol=bundle.python_code, mutates_deck_state=True)
-    assert verdict_a.passed is True
-    assert gate_a.current_deck_epoch == 2
+    assert verdict_a.passed is False
+    assert verdict_a.layer in {"mcp_lean_kernel_receipt", "mcp_proof_or_cosigned_exception"}
+    assert gate_a.current_deck_epoch == 1
 
-    # Direction B: lab-verify-minted envelope dispatched in stepbot's executor!
+    # Direction B: lab-verify-minted envelope (with a live Lean kernel receipt) dispatched in stepbot.
     gate_b = LeanMcpGate(secret_key="cross-repo-test-key", initial_deck_epoch=1, check_lean_kernel=False)
     minted = gate_b.mint(
         bundle.python_code,
         lean_proof_valid=True,
+        lean_kernel_receipt=kernel_receipt(bundle.python_code),
         envelope_bounds=bundle.envelope["envelope_bounds"],
     )
     verdict_b = gate_b.verify(minted, actual_protocol=bundle.python_code, mutates_deck_state=True)

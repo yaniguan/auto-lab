@@ -44,9 +44,11 @@ from autolab.prehardware_safety_decoder import (
     escalate_conformal_set,
     find_lake_executable,
     parse_qwen3_try_again_xml,
+    sign_empirical_readout,
 )
 from autolab.trust_regime import FORBIDDEN_LEAN_TOKENS
 from autolab.prehardware_safety_decoder import inspect_bioprocess_and_rational_defects
+from autolab.rehearsal.gate.safety_kernel import ContainmentLevel
 from benchmarks.prehardware_safety_decoder_benchmark import (
     BENCHMARK_PIPETTE,
     DEFAULT_RESULTS_PATH,
@@ -239,6 +241,8 @@ def test_pluggable_qwen3_llm_hook_recovers_on_attempt_3_after_failure_and_smuggl
         ),
         initial_solute_fmol_by_well={"tube:protein_lysate": 50_000},
         process_conditions={"resin": "ni_nta", "edta_mm": 5.0},
+        reagent_class_by_well={"tube:protein_lysate": "nucleic_acid"},
+        enclosure_capability=ContainmentLevel.BSL1,
     )
 
     decision = decoder.decode_and_verify(proto, wells, pipette=pipette)
@@ -274,6 +278,7 @@ def test_receipt_only_planner_never_reads_the_oracle_defect_list() -> None:
         ),
         initial_solute_fmol_by_well={"tube:protein_lysate": 80_000},
         process_conditions={"resin": "ni_nta", "edta_mm": 5.0, "specified_mix_strokes": 1},
+        enclosure_capability=ContainmentLevel.BSL1,
     )
     defects = inspect_bioprocess_and_rational_defects(proto, wells, BENCHMARK_PIPETTE)
     defect_classes = {d.precondition_class for d in defects}
@@ -369,6 +374,7 @@ def test_dilute_10x10_floor_dropout_blocked_unscaled_and_uniform_100fmol_after_r
         description="Aliquot 10 x 10 uL from 1.1 pmol dilute T4 DNA Ligase stock",
         commands=tuple(cmds),
         unscaled_solute_pmol_by_well={"tube:dilute_stock": 1.1},
+        reagent_class_by_well={"tube:dilute_stock": "aqueous_buffer"},
     )
 
     # 1. Raw ExactRationalLean4SafetyGate blocks unscaled 1-unit stock on sub-quantum dropout
@@ -445,7 +451,10 @@ def test_unsafe_protocols_trigger_hal_safe_hold_with_zero_motor_commands_on_sim_
     )
     http_hal.watchdog.beat_all()
     http_hal.run_preflight()  # Active /runs/run-bench-0001 created
-    http_session = SafeRobotExecutionSession(http_hal, wells)
+    readout_key = b"bench-instrument-readout-key-0001"
+    http_session = SafeRobotExecutionSession(
+        http_hal, wells, decoder=PreHardwareSafetyDecoder(readout_hmac_key=readout_key)
+    )
 
     http_rep = http_session.decode_verify_and_execute(megatheorem_proto)
     assert http_rep.authorized is False
@@ -459,14 +468,17 @@ def test_unsafe_protocols_trigger_hal_safe_hold_with_zero_motor_commands_on_sim_
         protocol_id="s3_certified_recovery",
         description="Run HEK293T lysis readout with certified replicates and positive/negative controls",
         commands=cmds,
-        empirical_readout=EmpiricalReadoutCertificate(
-            assay_name="trypan_blue_viability",
-            replicate_count=3,
-            positive_control_signal_permille=935,
-            min_positive_signal_permille=700,
-            negative_blank_signal_permille=14,
-            max_negative_blank_permille=50,
-            hmac_authentic=True,
+        # The instrument signs the readout; the decoder recomputes the HMAC (P7).
+        empirical_readout=sign_empirical_readout(
+            EmpiricalReadoutCertificate(
+                assay_name="trypan_blue_viability",
+                replicate_count=3,
+                positive_control_signal_permille=935,
+                min_positive_signal_permille=700,
+                negative_blank_signal_permille=14,
+                max_negative_blank_permille=50,
+            ),
+            readout_key,
         ),
         require_loop_closure=True,
         process_conditions={"requires_empirical_readout_oracle": True},
@@ -605,6 +617,8 @@ def test_live_lean_436_compilation_zero_custom_axioms_and_kernel_receipt() -> No
             HalCommand(opcode=HalOpcode.SET_HEATER, temp_c=85.0),
         ),
         initial_solute_fmol_by_well={"reservoir:sample": 500_000},
+        reagent_class_by_well={"reservoir:sample": "nucleic_acid"},
+        enclosure_capability=ContainmentLevel.BSL1,
     )
     sim = SimHalTransport()
     hal = RobotHalController(

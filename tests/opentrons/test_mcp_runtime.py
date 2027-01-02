@@ -12,8 +12,39 @@ import pytest
 
 from autolab.hardware.opentrons.mcp_runtime import LEAN_MCP_SCHEMA_VERSION, CompiledMcpBundle
 
-from autolab.hardware.opentrons.cli import McpSecurityViolation, StepbotMcpExecutor, ValidationError, compile_file, compile_with_mcp_envelope
+from autolab.hardware.opentrons.cli import McpSecurityViolation, StepbotMcpExecutor, ValidationError, compile_file
+from autolab.hardware.opentrons.cli import compile_with_mcp_envelope as _compile_with_mcp_envelope
 from autolab.hardware.opentrons.cli import main as cli_main
+from tests._lean_receipts import (
+    RECEIPT_PIP_MAX,
+    RECEIPT_PIP_MIN,
+    RECEIPT_STEPS,
+    RECEIPT_WELLS,
+    kernel_receipt,
+    receipt_factory,
+)
+
+
+def compile_with_mcp_envelope(*args: object, **kwargs: object) -> CompiledMcpBundle:
+    """Compile with a live Lean kernel receipt (Phase 1: a static check no longer sets
+    lean_proof_valid)."""
+    kwargs.setdefault("lean_kernel_receipt_factory", receipt_factory)
+    return _compile_with_mcp_envelope(*args, **kwargs)  # type: ignore[arg-type]
+
+
+def _write_rehearsal_json(path: Path) -> Path:
+    path.write_text(
+        json.dumps(
+            {
+                "pip_min": RECEIPT_PIP_MIN,
+                "pip_max": RECEIPT_PIP_MAX,
+                "wells": list(RECEIPT_WELLS),
+                "steps": [list(st) for st in RECEIPT_STEPS],
+            }
+        ),
+        encoding="utf-8",
+    )
+    return path
 
 ROOT = Path(__file__).resolve().parents[2]
 CJK_RE = re.compile(r"[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]")
@@ -142,7 +173,21 @@ def test_hmac_parameter_tampering_and_wrong_key_blocked() -> None:
 
 
 def test_frontier_exception_requires_human_supervisor_cosignature() -> None:
+    from autolab.rehearsal.gate.mcp_gate import (
+        ed25519_public_key_from_private,
+        generate_ed25519_keypair,
+    )
+
     secret = "frontier-cosign-secret"
+    sup_priv, _ = generate_ed25519_keypair()
+    sup_pub = ed25519_public_key_from_private(sup_priv)
+    executor = StepbotMcpExecutor(
+        secret_key=secret,
+        current_deck_epoch=1,
+        use_mock=True,
+        supervisor_public_keys={"dr_chen_2027": sup_pub},
+    )
+
     unsigned_bundle = compile_with_mcp_envelope(
         MINIMAL_PROTOCOL,
         deck_epoch=1,
@@ -151,14 +196,45 @@ def test_frontier_exception_requires_human_supervisor_cosignature() -> None:
         human_supervisor_signed=False,
         nonce="frontier-unsigned",
     )
-    executor = StepbotMcpExecutor(secret_key=secret, current_deck_epoch=1, use_mock=True)
-
     with pytest.raises(McpSecurityViolation) as exc_info:
         executor.dispatch(unsigned_bundle.python_code, unsigned_bundle.envelope)
     assert exc_info.value.rule == "mcp_proof_or_cosigned_exception"
     assert executor.current_deck_epoch == 1
 
-    # Human supervisor co-signs the frontier override -> executes cleanly and advances epoch
+    # Phase 1 (fail-closed): the self-declared `human_supervisor_signed` flag alone, even inside
+    # an HMAC-authentic envelope, no longer authorizes a frontier exception.
+    self_declared = compile_with_mcp_envelope(
+        MINIMAL_PROTOCOL,
+        deck_epoch=1,
+        secret_key=secret,
+        is_frontier_exception=True,
+        human_supervisor_signed=True,
+        human_supervisor_id="dr_chen",
+        nonce="frontier-self-declared",
+    )
+    with pytest.raises(McpSecurityViolation) as exc_decl:
+        executor.dispatch(self_declared.python_code, self_declared.envelope)
+    assert exc_decl.value.rule == "mcp_supervisor_signature_unverified"
+    assert executor.current_deck_epoch == 1
+
+    # A cosignature from an untrusted key is denied.
+    rogue_priv, _ = generate_ed25519_keypair()
+    rogue = compile_with_mcp_envelope(
+        MINIMAL_PROTOCOL,
+        deck_epoch=1,
+        secret_key=secret,
+        is_frontier_exception=True,
+        human_supervisor_signed=True,
+        human_supervisor_id="dr_chen",
+        nonce="frontier-rogue",
+        supervisor_private_key=rogue_priv,
+        supervisor_key_id="dr_chen_2027",
+    )
+    with pytest.raises(McpSecurityViolation) as exc_rogue:
+        executor.dispatch(rogue.python_code, rogue.envelope)
+    assert exc_rogue.value.rule == "mcp_supervisor_signature_unverified"
+
+    # A verified Ed25519 cosignature from a trusted supervisor key executes and advances epoch.
     signed_bundle = compile_with_mcp_envelope(
         MINIMAL_PROTOCOL,
         deck_epoch=1,
@@ -167,10 +243,68 @@ def test_frontier_exception_requires_human_supervisor_cosignature() -> None:
         human_supervisor_signed=True,
         human_supervisor_id="dr_chen",
         nonce="frontier-signed",
+        supervisor_private_key=sup_priv,
+        supervisor_key_id="dr_chen_2027",
     )
     receipt = executor.dispatch(signed_bundle.python_code, signed_bundle.envelope)
     assert receipt["ok"] is True
     assert executor.current_deck_epoch == 2
+
+
+def test_static_check_alone_never_sets_lean_proof_valid() -> None:
+    """Phase 1: without a live Lean kernel receipt the compiler does not claim a proof, and an
+    envelope that claims one without a receipt digest is denied."""
+    secret = "no-receipt-secret"
+    bundle = _compile_with_mcp_envelope(MINIMAL_PROTOCOL, deck_epoch=1, secret_key=secret, nonce="nr-1")
+    assert bundle.envelope["lean_proof_valid"] is False
+    assert "lean_kernel_receipt_sha256" not in bundle.envelope
+    assert bundle.lean_kernel_receipt is None
+    executor = StepbotMcpExecutor(secret_key=secret, current_deck_epoch=1, use_mock=True)
+    with pytest.raises(McpSecurityViolation) as exc_info:
+        executor.dispatch(bundle.python_code, bundle.envelope)
+    assert exc_info.value.rule == "mcp_proof_or_cosigned_exception"
+
+    # A minter that forges lean_proof_valid=True without a receipt digest is still denied.
+    from autolab.hardware.opentrons.mcp_runtime import compute_envelope_hmac
+
+    forged = {k: v for k, v in bundle.envelope.items() if k != "hmac_sha256"}
+    forged["lean_proof_valid"] = True
+    forged["hmac_sha256"] = compute_envelope_hmac(forged, secret)
+    with pytest.raises(McpSecurityViolation) as exc_forged:
+        executor.dispatch(bundle.python_code, forged)
+    assert exc_forged.value.rule == "mcp_lean_kernel_receipt"
+    assert executor.current_deck_epoch == 1
+
+
+def test_physical_dispatch_requires_the_live_receipt_object() -> None:
+    from autolab.hardware.opentrons.robot_http import DryRunAuditTransport
+    from autolab.hardware.opentrons.compiler import parse_and_validate
+
+    secret = "physical-receipt-secret"
+    spec = parse_and_validate(MINIMAL_PROTOCOL)
+    bundle = compile_with_mcp_envelope(MINIMAL_PROTOCOL, deck_epoch=1, secret_key=secret, nonce="pr-1")
+    assert bundle.lean_kernel_receipt is not None
+    with DryRunAuditTransport.from_protocol_spec(spec) as transport:
+        executor = StepbotMcpExecutor(
+            secret_key=secret,
+            current_deck_epoch=1,
+            use_mock=True,
+            hardware_adapter=transport.make_adapter(protocol_spec=spec),
+        )
+        # Receipt digest alone (no receipt object) is not enough for physical hardware.
+        with pytest.raises(McpSecurityViolation) as exc_missing:
+            executor.dispatch(bundle.python_code, bundle.envelope)
+        assert exc_missing.value.rule == "mcp_lean_kernel_receipt"
+        # A receipt bound to a different protocol is rejected.
+        other = kernel_receipt(protocol_sha256="0" * 64)
+        with pytest.raises(McpSecurityViolation) as exc_other:
+            executor.dispatch(bundle.python_code, bundle.envelope, lean_kernel_receipt=other)
+        assert exc_other.value.rule == "mcp_lean_kernel_receipt"
+        assert executor.current_deck_epoch == 1
+        out = executor.dispatch(
+            bundle.python_code, bundle.envelope, lean_kernel_receipt=bundle.lean_kernel_receipt
+        )
+        assert out["ok"] is True
 
 
 def test_canonical_wire_format_cross_repo_contract() -> None:
@@ -187,6 +321,8 @@ def test_canonical_wire_format_cross_repo_contract() -> None:
         "token_epoch": 1,
         "nonce": "lab-verify-minted-nonce-42",
         "lean_proof_valid": True,
+        # Phase 1: a proof claim must carry the live Lean kernel receipt digest.
+        "lean_kernel_receipt_sha256": kernel_receipt(protocol_sha256=code_sha256).digest(),
         "is_frontier_exception": False,
         "human_supervisor_signed": False,
         "human_supervisor_id": "",
@@ -227,25 +363,47 @@ def test_canonical_wire_format_cross_repo_contract() -> None:
 
 def test_gate_minted_envelope_roundtrip() -> None:
     from autolab.rehearsal.gate.mcp_gate import LeanMcpGate, verify_mcp_envelope
+    from tests._lean_receipts import kernel_receipt
 
     shared_secret = "live-lab-verify-stepbot-bridge"
     python_code = compile_file(ROOT / "examples" / "opentrons" / "reservoir_mix.yaml")
 
     # 1. Mint in lab-verify -> consume in stepbot
     lv_gate = LeanMcpGate(secret_key=shared_secret, initial_deck_epoch=1)
-    lv_env = lv_gate.mint(python_code, nonce="bridge-n1")
+    lv_env = lv_gate.mint(python_code, nonce="bridge-n1", lean_kernel_receipt=kernel_receipt(python_code))
     sb_exec = StepbotMcpExecutor(secret_key=shared_secret, current_deck_epoch=1, use_mock=True)
     receipt = sb_exec.dispatch(python_code, json.loads(lv_env.to_json()))
     assert receipt["ok"] is True
     assert sb_exec.current_deck_epoch == 2
 
-    # 2. Mint in stepbot at epoch 2 -> verify in lab-verify
+    # 2. Mint in stepbot at epoch 2 -> verify in lab-verify.
+    # Fail-closed (Phase 1 / G2): without a live Lean kernel receipt the stepbot compiler no
+    # longer claims a proof, so lab-verify denies the envelope.
+    unproved = _compile_with_mcp_envelope(
+        ROOT / "examples" / "opentrons" / "dilution_series.yaml",
+        deck_epoch=2,
+        secret_key=shared_secret,
+        nonce="bridge-n2-unproved",
+    )
+    assert unproved.envelope["lean_proof_valid"] is False
+    lv_deny = verify_mcp_envelope(
+        unproved.envelope,
+        secret_key=shared_secret,
+        current_deck_epoch=2,
+        actual_protocol=unproved.python_code,
+    )
+    assert lv_deny.passed is False
+
+    # With a live Lean kernel receipt the stepbot envelope carries the receipt digest and
+    # lab-verify accepts it.
     sb_bundle = compile_with_mcp_envelope(
         ROOT / "examples" / "opentrons" / "dilution_series.yaml",
         deck_epoch=2,
         secret_key=shared_secret,
         nonce="bridge-n2",
     )
+    assert sb_bundle.envelope["lean_proof_valid"] is True
+    assert sb_bundle.envelope["lean_kernel_receipt_sha256"] == sb_bundle.lean_kernel_receipt.digest()
     lv_verdict = verify_mcp_envelope(
         sb_bundle.envelope,
         secret_key=shared_secret,
@@ -303,6 +461,8 @@ def test_cli_mcp_compile_and_stateful_mcp_dispatch(
             "cli-e2e-secret",
             "--nonce",
             "cli-n1",
+            "--rehearsal",
+            str(_write_rehearsal_json(tmp_path / "rehearsal.json")),
         ]
     )
     assert rc_comp == 0
@@ -687,7 +847,7 @@ def test_opentrons_http_run_adapter_loopback_nominal_busy_default_secret_and_fau
             hardware_adapter=adapter,
         )
         with pytest.raises(McpSecurityViolation) as exc_busy:
-            hw_exec.dispatch(b1.python_code, b1.envelope)
+            hw_exec.dispatch(b1.python_code, b1.envelope, lean_kernel_receipt=b1.lean_kernel_receipt)
         assert exc_busy.value.rule == "mcp_hardware_busy"
         assert hw_exec.current_deck_epoch == 1
         assert "hil-n1" not in hw_exec.consumed_nonces
@@ -696,7 +856,7 @@ def test_opentrons_http_run_adapter_loopback_nominal_busy_default_secret_and_fau
         # 3. Nominal HTTP Run API v2 dispatch succeeds and verifies Opentrons-Version: 3
         server_state["existing_runs"] = []
         server_state["poll_count"] = 0
-        receipt = hw_exec.dispatch(b1.python_code, b1.envelope)
+        receipt = hw_exec.dispatch(b1.python_code, b1.envelope, lean_kernel_receipt=b1.lean_kernel_receipt)
         assert receipt["ok"] is True
         assert receipt["backend"] == "opentrons_http_v2"
         assert receipt["protocol_id"] == "proto-mock-1"
@@ -744,6 +904,8 @@ def test_opentrons_http_run_adapter_loopback_nominal_busy_default_secret_and_fau
                 hw_secret,
                 "--robot-url",
                 base_url,
+                "--rehearsal",
+                str(_write_rehearsal_json(tmp_path / "hil_rehearsal.json")),
                 "--poll-interval",
                 "0.01",
                 "--run-timeout",
@@ -774,6 +936,8 @@ def test_opentrons_http_run_adapter_loopback_nominal_busy_default_secret_and_fau
                 hw_secret,
                 "--robot-url",
                 base_url,
+                "--rehearsal",
+                str(_write_rehearsal_json(tmp_path / "hil_rehearsal.json")),
                 "--poll-interval",
                 "0.01",
                 "--mock",
@@ -799,6 +963,8 @@ def test_opentrons_http_run_adapter_loopback_nominal_busy_default_secret_and_fau
                 hw_secret,
                 "--robot-url",
                 base_url,
+                "--rehearsal",
+                str(_write_rehearsal_json(tmp_path / "hil_rehearsal.json")),
                 "--poll-interval",
                 "0.01",
                 "--clear-taint",

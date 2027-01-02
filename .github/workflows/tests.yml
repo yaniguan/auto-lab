@@ -33,12 +33,31 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
+      - name: Cache Lean 4 toolchain and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            lean/.lake
+          key: lean4-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml') }}
+      - name: Install elan and build AutoLabLean (required by the fail-closed gates)
+        run: |
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd lean
+          lake build
+          cd ../lean_safety_decoder
+          lake build
       - name: Run unit and catalog integrity tests
         env:
+          AUTOLAB_REQUIRE_LEAN: "1"
           OMP_NUM_THREADS: "1"
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
         run: |
+          export PATH="$HOME/.elan/bin:$PATH"
           python scripts/generate_fuzzy_lexicon.py --check
           python -m pytest -n auto --dist loadscope --timeout 600
 
@@ -58,13 +77,32 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev,opentrons]"
+      - name: Cache Lean 4 toolchain and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            lean/.lake
+          key: lean4-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml') }}
+      - name: Install elan and build AutoLabLean (required by the fail-closed gates)
+        run: |
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd lean
+          lake build
+          cd ../lean_safety_decoder
+          lake build
       - name: Run the Opentrons simulator differential and importer tests (no skips allowed)
         env:
           AUTOLAB_REQUIRE_OPENTRONS: "1"
+          AUTOLAB_REQUIRE_LEAN: "1"
           OMP_NUM_THREADS: "1"
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
         run: |
+          export PATH="$HOME/.elan/bin:$PATH"
           python -m pytest tests/opentrons tests/hub/test_opentrons_runlog.py \
             tests/motion/test_frontier_upgrades.py --timeout 900
 

@@ -27,3 +27,9 @@ def ot_simulate():
 def _llm_model_env(monkeypatch):
     """LLM backends need an explicit model; tests use a neutral placeholder name."""
     monkeypatch.setenv("LLM_MODEL", "test-model")
+
+
+@pytest.fixture(autouse=True)
+def _isolated_mcp_state(monkeypatch, tmp_path):
+    """The MCP gate persists consumed nonces by default; give every test its own state file."""
+    monkeypatch.setenv("AUTOLAB_MCP_STATE_PATH", str(tmp_path / "lean_mcp_state.json"))

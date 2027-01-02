@@ -20,7 +20,10 @@ from __future__ import annotations
 
 from typing import Any, Sequence
 
+import subprocess
+
 from autolab.trust_regime import (
+    LeanBatchKernel,
     TrustVerdict,
     _STEP_LEN,
     _WELL_FLAG_KEYS,
@@ -272,7 +275,48 @@ def imported_cap_tsv(imp: Any) -> str:
     return format_rehearsal_cap_tsv(imp.pip_min, imp.pip_max, imp.proto_hash, imp.failed_hashes, imp.wells, imp.steps)
 
 
-def check_imported_cap(imp: Any) -> TrustVerdict:
+def check_rehearsal_cap(
+    pip_min: int,
+    pip_max: int,
+    proto_hash: int,
+    failed_hashes: Sequence[int],
+    wells: Sequence[dict[str, Any]],
+    steps: Sequence[tuple[Any, ...]],
+    *,
+    kernel: LeanBatchKernel | None = None,
+) -> TrustVerdict:
+    """Default `REHEARSAL_CAP` check: the compiled Lean kernel decides, the mirror cross-checks.
+
+    Denies when the kernel is missing (`lean_kernel_unavailable`), fails (`lean_kernel_error`),
+    or disagrees with `py_check_rehearsal_cap` (`lean_python_mirror_divergence`).
+    """
+    py_verdict = py_check_rehearsal_cap(pip_min, pip_max, proto_hash, failed_hashes, wells, steps)
+    lean = kernel if kernel is not None else LeanBatchKernel()
+    if not lean.available:
+        return _deny("lean_kernel_unavailable", "compiled autolab-lean binary not found; denied")
+    try:
+        (lean_verdict,) = lean.eval_lines(
+            [format_rehearsal_cap_tsv(pip_min, pip_max, proto_hash, failed_hashes, wells, steps)]
+        )
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+        return _deny("lean_kernel_error", str(exc))
+    if (lean_verdict.allowed, lean_verdict.rule) != (py_verdict.allowed, py_verdict.rule):
+        return _deny(
+            "lean_python_mirror_divergence",
+            f"lean={lean_verdict.allowed}/{lean_verdict.rule} python={py_verdict.allowed}/{py_verdict.rule}",
+        )
+    return lean_verdict
+
+
+def check_imported_cap(imp: Any, *, kernel: LeanBatchKernel | None = None) -> TrustVerdict:
+    """Default (Lean-kernel) check of an `ImportedRehearsalProtocol`."""
+    return check_rehearsal_cap(
+        imp.pip_min, imp.pip_max, imp.proto_hash, imp.failed_hashes, imp.wells, imp.steps, kernel=kernel
+    )
+
+
+def py_check_imported_cap(imp: Any) -> TrustVerdict:
+    """Python-mirror check of an `ImportedRehearsalProtocol` (screening only)."""
     return py_check_rehearsal_cap(imp.pip_min, imp.pip_max, imp.proto_hash, imp.failed_hashes, imp.wells, imp.steps)
 
 

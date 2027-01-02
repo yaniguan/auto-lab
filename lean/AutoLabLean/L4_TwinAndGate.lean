@@ -568,8 +568,8 @@ can only reject or over-approximate:
 `base st` embeds every existing `RehearsalStep` with exactly the same checks and effects, so a
 `REHEARSAL_CAP` line that only uses base steps returns the same verdict as `REHEARSAL`.
 
-Kernel-checked facts below are stated as `example`s so the published theorem and `#guard`
-counts of the hub kernel stay unchanged.
+The conservative-extension and conservation facts are theorems (P2, P3 below); the concrete
+deck witnesses stay `example`s.
 -/
 
 inductive CapStep where
@@ -684,10 +684,29 @@ def capRule (s : DeckState) (protoHash : Nat) (steps : List CapStep) : String :=
   | .ok _    => "valid"
   | .error v => v.rule
 
-/-! ### Kernel-checked facts -/
+/-! ### Kernel-checked facts
+
+P2 (conservative extension): `runCapSteps_base_embedding`, `checkCapRehearsal_base_agrees`,
+`checkCapStep_base_eq`, `checkCapStep_airTransfer_eq`, and the explicit `blowoutTransfer`
+boundary `checkCapStep_blowout_eq_transfer_of_metered` / `blowout_only_relaxes_pipMin`.
+
+P3 (trash conservation): `capStep_conserves_total_with_waste` for one accepted step and
+`runCapSteps_conserves_total_with_waste` over arbitrary accepted `CapStep` lists; capacity is
+preserved by `runCapSteps_preserves_capacity`.
+
+Boundary of the `blowoutTransfer` relaxation (`pipMin := 1`). A blowout moves the
+`disposal_volume` residual that is expelled by the blowout stroke, not a metered aspirate and
+dispense, so the pipette lower bound does not apply to it. Every other transfer predicate
+(distinct wells, `v <= pipMax`, thawed, unsealed, tip lineage, dead volume, destination
+capacity) is checked unchanged, and the deck effect is exactly that of a transfer of `v`.
+The relaxation is therefore sound in the twin: volume is conserved and no well overflows
+(theorems below). What the twin cannot prove is that the physical residual equals the declared
+`v`; that is an external calibration assumption, and `v` must be declared as an upper bound on
+the residual for the capacity guarantee to carry over to hardware.
+-/
 
 /-- Base steps embed with identical verdicts and deck effects. -/
-example : ∀ (steps : List RehearsalStep) (s : DeckState) (w : Nat),
+theorem runCapSteps_base_embedding : ∀ (steps : List RehearsalStep) (s : DeckState) (w : Nat),
     runCapSteps { deck := s, wasted := w } (steps.map .base) =
       (runRehearsalSteps s steps).map (fun d => { deck := d, wasted := w }) := by
   intro steps
@@ -700,21 +719,161 @@ example : ∀ (steps : List RehearsalStep) (s : DeckState) (w : Nat),
     | some v => rfl
     | none => exact ih _ _
 
-/-- A certified trash disposal conserves `deck volume + wasted`. -/
-example (s : CapState) (srcId v : Nat) (hok : checkCapStep s.deck (.wasteToTrash srcId v) = none) :
-    totalWellsVol (applyCapStep s (.wasteToTrash srcId v)).deck.wells
-      + (applyCapStep s (.wasteToTrash srcId v)).wasted
+/-- A `REHEARSAL_CAP` protocol made only of base steps gets exactly the `REHEARSAL` verdict. -/
+theorem checkCapRehearsal_base_agrees (s : DeckState) (protoHash : Nat)
+    (steps : List RehearsalStep) :
+    checkCapRehearsal s protoHash (steps.map .base) =
+      (checkRehearsal s protoHash steps).map (fun d => { deck := d, wasted := 0 }) := by
+  unfold checkCapRehearsal checkRehearsal
+  cases initDeckOK s protoHash with
+  | some v => rfl
+  | none =>
+    simp only
+    rw [runCapSteps_base_embedding]
+    cases runRehearsalSteps s steps with
+    | error v => rfl
+    | ok d =>
+      by_cases h : d.tip == .noTip
+      · simp [h, Except.map]
+      · simp [h, Except.map]
+
+/-- On the shared fragment the capability checker is the rehearsal checker. -/
+theorem checkCapStep_base_eq (s : DeckState) (b : RehearsalStep) :
+    checkCapStep s (.base b) = checkDeckStep s b := rfl
+
+/-- An air transfer is checked with every predicate of an ordinary transfer. -/
+theorem checkCapStep_airTransfer_eq (s : DeckState) (srcId dstId v : Nat) :
+    checkCapStep s (.airTransfer srcId dstId v) = checkDeckStep s (.transfer srcId dstId v) := rfl
+
+/-- For a metered volume (`pipMin ≤ v`, with the valid pipette spec `1 ≤ pipMin`) a blowout is
+    checked exactly like a transfer: the relaxation only affects sub-`pipMin` residuals. -/
+theorem checkCapStep_blowout_eq_transfer_of_metered (s : DeckState) (srcId dstId v : Nat)
+    (hmin : 1 ≤ s.pipMin) (hv : s.pipMin ≤ v) :
+    checkCapStep s (.blowoutTransfer srcId dstId v) = checkDeckStep s (.transfer srcId dstId v) := by
+  have hrange : decide (1 ≤ v ∧ v ≤ s.pipMax) = decide (s.pipMin ≤ v ∧ v ≤ s.pipMax) :=
+    decide_eq_decide.mpr (by constructor <;> intro h <;> omega)
+  simp only [checkCapStep, checkDeckStep]
+  cases findWell srcId s.wells <;> cases findWell dstId s.wells <;> simp only [hrange]
+
+/-- The `blowoutTransfer` relaxation is exactly the pipette lower bound: an accepted blowout
+    is either a sub-`pipMin` residual or a step the ordinary transfer checker also accepts. -/
+theorem blowout_only_relaxes_pipMin (s : DeckState) (srcId dstId v : Nat) (hmin : 1 ≤ s.pipMin)
+    (hok : checkCapStep s (.blowoutTransfer srcId dstId v) = none) :
+    v < s.pipMin ∨ checkDeckStep s (.transfer srcId dstId v) = none := by
+  by_cases hv : s.pipMin ≤ v
+  · right
+    rw [← checkCapStep_blowout_eq_transfer_of_metered s srcId dstId v hmin hv]
+    exact hok
+  · left; omega
+
+theorem applyDeckStep_transfer_wells_pipMin (d : DeckState) (p srcId dstId v : Nat) :
+    (applyDeckStep { d with pipMin := p } (.transfer srcId dstId v)).wells =
+      (applyDeckStep d (.transfer srcId dstId v)).wells := by
+  simp only [applyDeckStep]
+  cases findWell srcId d.wells <;> cases findWell dstId d.wells <;> rfl
+
+theorem applyCapStep_air_wells (s : CapState) (srcId dstId v : Nat) :
+    (applyCapStep s (.airTransfer srcId dstId v)).deck.wells =
+      (applyDeckStep s.deck (.transfer srcId dstId v)).wells := by
+  simp only [applyCapStep, applyDeckStep]
+  cases findWell srcId s.deck.wells <;> cases findWell dstId s.deck.wells <;> rfl
+
+/-- Every accepted capability step conserves `deck volume + wasted` (trash is a sink well). -/
+theorem capStep_conserves_total_with_waste (s : CapState) (st : CapStep)
+    (hok : checkCapStep s.deck st = none) :
+    totalWellsVol (applyCapStep s st).deck.wells + (applyCapStep s st).wasted
       = totalWellsVol s.deck.wells + s.wasted := by
-  simp only [checkCapStep] at hok
-  cases hfw : findWell srcId s.deck.wells with
-  | none => simp [hfw] at hok
-  | some w =>
-    simp only [hfw, firstViolation_cons, firstViolation_nil, and_true, decide_eq_true_eq] at hok
-    rcases hok with ⟨_, _, _, hen⟩
-    have hup := totalWellsVol_update srcId (takeFromWell v) w s.deck.wells hfw
-    simp only [takeFromWell] at hup
-    simp only [applyCapStep, hfw]
-    omega
+  cases st with
+  | base b =>
+    simp only [applyCapStep]
+    rw [step_conserves_total_liquid s.deck b hok]
+  | airTransfer srcId dstId v =>
+    have hw := applyCapStep_air_wells s srcId dstId v
+    have hc := step_conserves_total_liquid s.deck (.transfer srcId dstId v) hok
+    have hwa : (applyCapStep s (.airTransfer srcId dstId v)).wasted = s.wasted := by
+      simp only [applyCapStep]
+      cases findWell srcId s.deck.wells <;> cases findWell dstId s.deck.wells <;> rfl
+    rw [hw, hc, hwa]
+  | blowoutTransfer srcId dstId v =>
+    have hc := step_conserves_total_liquid { s.deck with pipMin := 1 } (.transfer srcId dstId v) hok
+    rw [applyDeckStep_transfer_wells_pipMin] at hc
+    simp only [applyCapStep]
+    rw [hc]
+  | sameWellReturn wid v =>
+    simp only [applyCapStep]
+    cases findWell wid s.deck.wells <;> rfl
+  | wasteToTrash srcId v =>
+    simp only [checkCapStep] at hok
+    cases hfw : findWell srcId s.deck.wells with
+    | none => simp [hfw] at hok
+    | some w =>
+      simp only [hfw, firstViolation_cons, firstViolation_nil, and_true, decide_eq_true_eq] at hok
+      rcases hok with ⟨_, _, _, hen⟩
+      have hup := totalWellsVol_update srcId (takeFromWell v) w s.deck.wells hfw
+      simp only [takeFromWell] at hup
+      simp only [applyCapStep, hfw]
+      omega
+
+/-- P3: any accepted `REHEARSAL_CAP` step list conserves `deck volume + wasted`. -/
+theorem runCapSteps_conserves_total_with_waste (s sEnd : CapState) (steps : List CapStep)
+    (hrun : runCapSteps s steps = .ok sEnd) :
+    totalWellsVol sEnd.deck.wells + sEnd.wasted = totalWellsVol s.deck.wells + s.wasted := by
+  induction steps generalizing s with
+  | nil =>
+    simp [runCapSteps] at hrun
+    subst hrun
+    rfl
+  | cons st rest ih =>
+    simp only [runCapSteps] at hrun
+    cases hck : checkCapStep s.deck st with
+    | some v => simp [hck] at hrun
+    | none =>
+      simp only [hck] at hrun
+      rw [ih (applyCapStep s st) hrun, capStep_conserves_total_with_waste s st hck]
+
+/-- Every accepted capability step keeps every deck well within capacity. -/
+theorem capStep_preserves_capacity (s : CapState) (st : CapStep)
+    (hok : checkCapStep s.deck st = none) (hfit : AllWellsFit s.deck.wells) :
+    AllWellsFit (applyCapStep s st).deck.wells := by
+  cases st with
+  | base b => exact step_preserves_capacity s.deck b hok hfit
+  | airTransfer srcId dstId v =>
+    rw [applyCapStep_air_wells]
+    exact step_preserves_capacity s.deck (.transfer srcId dstId v) hok hfit
+  | blowoutTransfer srcId dstId v =>
+    have h := step_preserves_capacity { s.deck with pipMin := 1 } (.transfer srcId dstId v) hok hfit
+    rw [applyDeckStep_transfer_wells_pipMin] at h
+    exact h
+  | sameWellReturn wid v =>
+    simp only [applyCapStep]
+    cases findWell wid s.deck.wells <;> exact hfit
+  | wasteToTrash srcId v =>
+    simp only [applyCapStep]
+    cases hfw : findWell srcId s.deck.wells with
+    | none => exact hfit
+    | some w =>
+      intro x hx
+      rcases mem_updateWell srcId (takeFromWell v) x s.deck.wells hx with hx0 | ⟨w1, hfw1, rfl⟩
+      · exact hfit x hx0
+      · rw [hfw] at hfw1; cases hfw1
+        have hsfit := hfit w (findWell_mem hfw)
+        simp only [takeFromWell]; omega
+
+theorem runCapSteps_preserves_capacity (s sEnd : CapState) (steps : List CapStep)
+    (hfit : AllWellsFit s.deck.wells) (hrun : runCapSteps s steps = .ok sEnd) :
+    AllWellsFit sEnd.deck.wells := by
+  induction steps generalizing s with
+  | nil =>
+    simp [runCapSteps] at hrun
+    subst hrun
+    exact hfit
+  | cons st rest ih =>
+    simp only [runCapSteps] at hrun
+    cases hck : checkCapStep s.deck st with
+    | some v => simp [hck] at hrun
+    | none =>
+      simp only [hck] at hrun
+      exact ih (applyCapStep s st) (capStep_preserves_capacity s st hck hfit) hrun
 
 /-- The trash sink is unbounded: disposal never fails on the sink's own capacity. -/
 private def capDemoDeck : DeckState :=

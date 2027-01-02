@@ -56,6 +56,9 @@ MAX_ALLOWED_PIPETTE_VOLUME_UL = 1000.0
 AUTH_MODE_HMAC = "hmac-sha256"
 AUTH_MODE_ED25519 = "ed25519"
 SUPPORTED_AUTH_MODES = frozenset({AUTH_MODE_HMAC, AUTH_MODE_ED25519})
+# Environment variable naming the persistent nonce/epoch state file used when no explicit
+# `consumed_nonces` set or `state_path` is supplied.
+MCP_STATE_PATH_ENV = "AUTOLAB_MCP_STATE_PATH"
 
 _HEX64_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 _HEX128_RE = re.compile(r"^[0-9a-fA-F]{128}$")
@@ -89,6 +92,7 @@ _OPTIONAL_ENVELOPE_KEYS = frozenset(
         "ttl_seconds",
         "cosigned_expires_at_unix",
         "static_check_passed",
+        "lean_kernel_receipt_sha256",
     }
 )
 
@@ -870,6 +874,111 @@ def _cached_opentrons_script_bounds(
     return (has_run and volumes_valid), sorted_slots, reported_max_vol, api_level
 
 
+# ---- Live Lean kernel receipts (required before `lean_proof_valid=True` can be minted) ----
+
+# Per-process sealing key: a receipt is only accepted by `mint_mcp_envelope` if it was issued by
+# `issue_lean_kernel_receipt` in this process, i.e. after the compiled Lean kernel really ran.
+_RECEIPT_SEAL_KEY = secrets.token_bytes(32)
+LEAN_KERNEL_RECEIPT_CHECKER = "autolab-lean --batch-tsv REHEARSAL"
+
+
+@dataclass(frozen=True)
+class LeanKernelReceipt:
+    """Evidence that the compiled `autolab-lean` kernel accepted a rehearsal of one protocol."""
+
+    protocol_sha256: str
+    checker: str
+    kernel_verified: bool
+    rule: str
+    detail: str
+    seal: str = field(default="", repr=False)
+
+    def _fields(self) -> dict[str, Any]:
+        return {
+            "protocol_sha256": self.protocol_sha256,
+            "checker": self.checker,
+            "kernel_verified": self.kernel_verified,
+            "rule": self.rule,
+            "detail": self.detail,
+        }
+
+    def digest(self) -> str:
+        """SHA-256 of the receipt fields, embedded in the minted envelope."""
+        return hashlib.sha256(_canonical_json_bytes(self._fields())).hexdigest()
+
+
+def _seal_receipt_fields(fields: Mapping[str, Any]) -> str:
+    return hmac.new(_RECEIPT_SEAL_KEY, _canonical_json_bytes(dict(fields)), hashlib.sha256).hexdigest()
+
+
+def receipt_is_authentic(receipt: LeanKernelReceipt | None, protocol_sha256: str) -> bool:
+    """True only for a sealed, kernel-verified receipt bound to `protocol_sha256`."""
+    if not isinstance(receipt, LeanKernelReceipt):
+        return False
+    if not receipt.kernel_verified or receipt.checker != LEAN_KERNEL_RECEIPT_CHECKER:
+        return False
+    if receipt.protocol_sha256.lower() != protocol_sha256.lower():
+        return False
+    return hmac.compare_digest(receipt.seal, _seal_receipt_fields(receipt._fields()))
+
+
+def issue_lean_kernel_receipt(
+    protocol: str | bytes | Path | Mapping[str, Any] | Sequence[Any] | None = None,
+    *,
+    protocol_sha256: str | None = None,
+    pip_min: int,
+    pip_max: int,
+    wells: Sequence[Mapping[str, Any]],
+    steps: Sequence[tuple[Any, ...]],
+    failed_hashes: Sequence[int] = (),
+    kernel: Any | None = None,
+) -> LeanKernelReceipt:
+    """Rehearse `steps` in the compiled Lean kernel and return a receipt bound to the protocol hash.
+
+    Fails closed: a missing binary, a kernel error, or a rejected rehearsal yields a receipt
+    with `kernel_verified=False`, which `mint_mcp_envelope` will not accept.
+    """
+    from .trust_regime import LeanBatchKernel, format_rehearsal_tsv
+
+    if protocol_sha256 is not None:
+        if not isinstance(protocol_sha256, str) or not _HEX64_RE.match(protocol_sha256):
+            raise ValueError("protocol_sha256 must be a 64-character hex string")
+        sha = protocol_sha256.lower()
+    elif protocol is not None:
+        sha = compute_protocol_sha256(protocol).lower()
+    else:
+        raise ValueError("issue_lean_kernel_receipt requires `protocol` or `protocol_sha256`")
+
+    proto_hash = int(sha[:12], 16)
+    lean = kernel if kernel is not None else LeanBatchKernel()
+    verified = False
+    rule = "lean_kernel_unavailable"
+    detail = "compiled autolab-lean binary not found; receipt denied"
+    if getattr(lean, "available", False):
+        try:
+            line = format_rehearsal_tsv(pip_min, pip_max, proto_hash, failed_hashes, wells, steps)
+            (tv,) = lean.eval_lines([line])
+            verified, rule, detail = bool(tv.allowed), tv.rule, tv.detail
+        except (RuntimeError, OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+            verified, rule, detail = False, "lean_kernel_error", str(exc)
+    fields = {
+        "protocol_sha256": sha,
+        "checker": LEAN_KERNEL_RECEIPT_CHECKER,
+        "kernel_verified": verified,
+        "rule": rule,
+        "detail": detail,
+    }
+    return LeanKernelReceipt(**fields, seal=_seal_receipt_fields(fields))
+
+
+def default_mcp_state_path() -> Path:
+    """Persistent nonce/epoch store used by default (`$AUTOLAB_MCP_STATE_PATH` or `~/.autolab`)."""
+    env_path = os.environ.get(MCP_STATE_PATH_ENV, "").strip()
+    if env_path:
+        return Path(env_path)
+    return Path.home() / ".autolab" / "lean_mcp_state.json"
+
+
 @dataclass(frozen=True)
 class LeanMcpEnvelope:
     """Wire-compatible `lean-mcp/v1` zero-trust hardware capability envelope."""
@@ -896,6 +1005,7 @@ class LeanMcpEnvelope:
     ttl_seconds: int | None = None
     cosigned_expires_at_unix: int | None = None
     static_check_passed: bool = False
+    lean_kernel_receipt_sha256: str = ""
     _emit_static_check_field: bool = field(default=False, repr=False, compare=False)
     _emit_top_supervisor_hmac: bool = field(default=False, repr=False, compare=False)
 
@@ -934,6 +1044,8 @@ class LeanMcpEnvelope:
             out["cosigned_expires_at_unix"] = self.cosigned_expires_at_unix
         if self._emit_static_check_field:
             out["static_check_passed"] = self.static_check_passed
+        if self.lean_kernel_receipt_sha256:
+            out["lean_kernel_receipt_sha256"] = self.lean_kernel_receipt_sha256
         return out
 
     def to_dict(self) -> dict[str, Any]:
@@ -987,6 +1099,7 @@ class LeanMcpEnvelope:
         cosigned_expires_at_unix = raw.get("cosigned_expires_at_unix")
         has_static_field = "static_check_passed" in raw
         static_check_passed = raw.get("static_check_passed", lean_proof_valid)
+        lean_kernel_receipt_sha256 = raw.get("lean_kernel_receipt_sha256", "")
 
         if schema_version != LEAN_MCP_SCHEMA_VERSION:
             raise ValueError(
@@ -1004,6 +1117,10 @@ class LeanMcpEnvelope:
             raise ValueError("lean_proof_valid must be a boolean")
         if not isinstance(static_check_passed, bool):
             raise ValueError("static_check_passed must be a boolean")
+        if not isinstance(lean_kernel_receipt_sha256, str) or (
+            lean_kernel_receipt_sha256 and not _HEX64_RE.match(lean_kernel_receipt_sha256)
+        ):
+            raise ValueError("lean_kernel_receipt_sha256 must be a 64-character hex string when present")
         if not isinstance(is_frontier_exception, bool):
             raise ValueError("is_frontier_exception must be a boolean")
         if not isinstance(human_supervisor_signed, bool):
@@ -1068,6 +1185,7 @@ class LeanMcpEnvelope:
             ttl_seconds=ttl_seconds,
             cosigned_expires_at_unix=cosigned_expires_at_unix,
             static_check_passed=static_check_passed,
+            lean_kernel_receipt_sha256=lean_kernel_receipt_sha256.lower(),
             _emit_static_check_field=has_static_field,
             _emit_top_supervisor_hmac=has_top_sup_hmac,
         )
@@ -1097,6 +1215,7 @@ def mint_mcp_envelope(
     lean_proof_valid: bool | None = None,
     lean_proof_source: str | Path | None = None,
     rehearsal_passed: bool | None = None,
+    lean_kernel_receipt: LeanKernelReceipt | None = None,
     is_frontier_exception: bool = False,
     human_supervisor_signed: bool = False,
     human_supervisor_id: str = "",
@@ -1116,7 +1235,13 @@ def mint_mcp_envelope(
     require_explicit_key: bool = True,
     allow_insecure_dev_key: bool = False,
 ) -> LeanMcpEnvelope:
-    """Mint a canonical `lean-mcp/v1` capability envelope (`hmac-sha256` default or `ed25519`)."""
+    """Mint a canonical `lean-mcp/v1` capability envelope (`hmac-sha256` default or `ed25519`).
+
+    `lean_proof_valid` is True only with a live Lean kernel receipt: an authentic, kernel-verified
+    `lean_kernel_receipt` bound to this protocol hash (from `issue_lean_kernel_receipt`), a passing
+    static check, no failed rehearsal, and, when `lean_proof_source` is given, a kernel-checked
+    proof. Static AST inference alone never yields `lean_proof_valid=True`.
+    """
     if isinstance(token_epoch, bool) or not isinstance(token_epoch, int) or token_epoch < 0:
         raise ValueError("token_epoch must be a non-negative integer")
     if not isinstance(tool_name, str) or not tool_name.strip():
@@ -1160,16 +1285,18 @@ def mint_mcp_envelope(
     inferred_valid, inferred_bounds = _infer_static_proof_and_bounds(
         protocol, max_transfer_ul_limit=explicit_max_ul
     )
-    lean_source_ok = (
-        verify_lean(lean_proof_source, static_only=False).passed
-        if lean_proof_source is not None
-        else True
-    )
-    rehearsal_ok = True if rehearsal_passed is None else bool(rehearsal_passed)
-    ground_valid = bool(inferred_valid and lean_source_ok and rehearsal_ok)
+    if lean_proof_source is not None:
+        src_verdict = verify_lean(lean_proof_source, static_only=False)
+        lean_source_ok = bool(src_verdict.passed and src_verdict.kernel_verified)
+    else:
+        lean_source_ok = True
+    receipt_ok = receipt_is_authentic(lean_kernel_receipt, resolved_sha)
+    rehearsal_ok = rehearsal_passed is not False
+    ground_valid = bool(inferred_valid and receipt_ok and lean_source_ok and rehearsal_ok)
     if lean_proof_valid is True and not ground_valid:
         raise ValueError(
-            "cannot set lean_proof_valid=True when protocol static/volume/rehearsal/Lean verification failed"
+            "cannot set lean_proof_valid=True without a live Lean kernel receipt for this protocol "
+            "and passing static/volume/rehearsal/Lean verification"
         )
     resolved_proof = (
         ground_valid if lean_proof_valid is None else (ground_valid and bool(lean_proof_valid))
@@ -1276,6 +1403,11 @@ def mint_mcp_envelope(
         unsigned["ttl_seconds"] = ttl_seconds
     if cosigned_expires_at_unix is not None:
         unsigned["cosigned_expires_at_unix"] = cosigned_expires_at_unix
+    receipt_sha = ""
+    if resolved_proof:
+        assert lean_kernel_receipt is not None
+        receipt_sha = lean_kernel_receipt.digest()
+        unsigned["lean_kernel_receipt_sha256"] = receipt_sha
 
     if resolved_mode == AUTH_MODE_ED25519:
         minter_sig = ed25519_sign(minter_private_key, _minter_signing_message(unsigned))
@@ -1308,6 +1440,7 @@ def mint_mcp_envelope(
         ttl_seconds=ttl_seconds,
         cosigned_expires_at_unix=cosigned_expires_at_unix,
         static_check_passed=inferred_valid,
+        lean_kernel_receipt_sha256=receipt_sha,
     )
 
 
@@ -1319,15 +1452,17 @@ def _resolve_autolab_lean_bin(explicit_bin: str | Path | None = None) -> Path | 
     if env_bin:
         cand = Path(env_bin)
         return cand if cand.is_file() else None
-    repo_root = Path(__file__).resolve().parents[2]
+    from .trust_regime import find_autolab_lean_binary
+
+    repo_root = Path(__file__).resolve().parents[3]
     local_build = repo_root / "lean" / ".lake" / "build" / "bin"
-    sibling_build = repo_root.parent / "auto-lab" / "lean" / ".lake" / "build" / "bin"
     candidates = [
         local_build / "lab-verify-lean.exe",
         local_build / "lab-verify-lean",
-        sibling_build / "autolab-lean.exe",
-        sibling_build / "autolab-lean",
     ]
+    hub_bin = find_autolab_lean_binary()
+    if hub_bin is not None:
+        candidates.append(hub_bin)
     for cand in candidates:
         if cand.is_file():
             return cand
@@ -1393,7 +1528,7 @@ def verify_mcp_envelope(
     require_payload_binding: bool = True,
     consumed_nonces: set[str] | None = None,
     record_nonce: bool = True,
-    check_lean_kernel: bool = False,
+    check_lean_kernel: bool = True,
     lean_kernel_bin: str | Path | None = None,
     lean_kernel_timeout_s: float = 5.0,
     minter_public_key: Any | None = None,
@@ -1404,7 +1539,49 @@ def verify_mcp_envelope(
     require_explicit_key: bool = True,
     allow_insecure_dev_key: bool = False,
 ) -> Verdict:
-    """Verify a `lean-mcp/v1` capability envelope under all zero-trust cryptographic and epoch invariants."""
+    """Verify a `lean-mcp/v1` capability envelope under all zero-trust cryptographic and epoch invariants.
+
+    Fail-closed defaults: payload binding is mandatory (`require_payload_binding=False` can only
+    deny), the compiled Lean kernel cross-check runs (`check_lean_kernel=True`), and when no
+    `consumed_nonces` set is passed the single-use nonce check uses the persistent
+    `McpStateStore` at `default_mcp_state_path()` instead of being skipped.
+    """
+    if consumed_nonces is None:
+        store = McpStateStore(default_mcp_state_path())
+        try:
+            with store.transaction(write=True) as st:
+                persisted = set(st.consumed_nonces_order)
+                verdict = verify_mcp_envelope(
+                    envelope,
+                    secret_key=secret_key,
+                    current_deck_epoch=current_deck_epoch,
+                    actual_protocol=actual_protocol,
+                    actual_protocol_sha256=actual_protocol_sha256,
+                    require_payload_binding=require_payload_binding,
+                    consumed_nonces=persisted,
+                    record_nonce=record_nonce,
+                    check_lean_kernel=check_lean_kernel,
+                    lean_kernel_bin=lean_kernel_bin,
+                    lean_kernel_timeout_s=lean_kernel_timeout_s,
+                    minter_public_key=minter_public_key,
+                    supervisor_public_key=supervisor_public_key,
+                    supervisor_secret_key=supervisor_secret_key,
+                    min_active_key_epoch=min_active_key_epoch,
+                    now_unix=now_unix,
+                    require_explicit_key=require_explicit_key,
+                    allow_insecure_dev_key=allow_insecure_dev_key,
+                )
+                for nonce_seen in persisted - set(st.consumed_nonces_order):
+                    st.record_nonce(nonce_seen)
+        except (OSError, TimeoutError, ValueError) as exc:
+            return Verdict(
+                passed=False,
+                layer="mcp_nonce_single_use",
+                reason=f"persistent nonce store unavailable; replay check cannot run: {exc}",
+                diagnostics=[str(exc)],
+            )
+        return verdict
+
     raw_mapping: Mapping[str, Any] | None = None
     try:
         if isinstance(envelope, LeanMcpEnvelope):
@@ -1544,15 +1721,18 @@ def verify_mcp_envelope(
                 reason=f"unable to hash actual_protocol for payload binding: {exc}",
                 diagnostics=[str(exc)],
             )
-    elif require_payload_binding:
+    else:
         return Verdict(
             passed=False,
             layer="mcp_payload_binding",
             reason=(
                 "missing actual_protocol or actual_protocol_sha256 required for payload binding "
-                "(pass --protocol or --no-payload-binding)"
+                "(payload binding is mandatory; pass --protocol)"
             ),
-            diagnostics=["actual_protocol is None and actual_protocol_sha256 is None"],
+            diagnostics=[
+                "actual_protocol is None and actual_protocol_sha256 is None",
+                f"require_payload_binding={require_payload_binding}",
+            ],
         )
 
     if expected_sha is not None and parsed.protocol_sha256.lower() != expected_sha:
@@ -1582,7 +1762,8 @@ def verify_mcp_envelope(
                 diagnostics=[f"max_transfer_ul={bound_max_raw!r}"],
             )
         bound_max_ul = float(bound_max_raw)
-        if not parsed.is_frontier_exception and bound_max_ul > MAX_ALLOWED_PIPETTE_VOLUME_UL + 1e-9:
+        # Physical bound: a frontier exception changes authorization, never the pipette ceiling.
+        if bound_max_ul > MAX_ALLOWED_PIPETTE_VOLUME_UL + 1e-9:
             return Verdict(
                 passed=False,
                 layer="mcp_bounds_exceeded",
@@ -1593,7 +1774,7 @@ def verify_mcp_envelope(
                 diagnostics=[f"max_transfer_ul={bound_max_ul:g}"],
             )
 
-    if actual_protocol is not None and not parsed.is_frontier_exception:
+    if actual_protocol is not None:
         static_ok, _ = _infer_static_proof_and_bounds(
             actual_protocol,
             max_transfer_ul_limit=bound_max_ul,
@@ -1792,6 +1973,21 @@ def verify_mcp_envelope(
     certified_or_cosigned = (
         parsed.lean_proof_valid and not parsed.is_frontier_exception
     ) or (parsed.is_frontier_exception and supervisor_verified)
+
+    if (
+        certified_or_cosigned
+        and not parsed.is_frontier_exception
+        and not _HEX64_RE.match(parsed.lean_kernel_receipt_sha256 or "")
+    ):
+        return Verdict(
+            passed=False,
+            layer="mcp_lean_kernel_receipt",
+            reason=(
+                "lean_proof_valid=True without a bound live Lean kernel receipt "
+                "(static inference alone is not a proof)"
+            ),
+            diagnostics=["lean_kernel_receipt_sha256 missing from envelope"],
+        )
 
     if not certified_or_cosigned:
         return Verdict(
@@ -2030,9 +2226,10 @@ class LeanMcpGate:
         *,
         secret_key: str | bytes | None = None,
         initial_deck_epoch: int = 1,
-        check_lean_kernel: bool = False,
+        check_lean_kernel: bool = True,
         lean_kernel_bin: str | Path | None = None,
         state_path: str | Path | None = None,
+        ephemeral_state: bool = False,
         max_consumed_nonces: int = 4096,
         auth_mode: str | None = None,
         minter_private_key: Any | None = None,
@@ -2135,13 +2332,17 @@ class LeanMcpGate:
         self.deferred_wire_packets: dict[str, dict[str, Any]] = {}
         self.check_lean_kernel = check_lean_kernel
         self.lean_kernel_bin = lean_kernel_bin
+        # Nonces persist across restarts by default; `ephemeral_state=True` is an explicit opt-out.
+        resolved_state_path = (
+            state_path if state_path is not None else (None if ephemeral_state else default_mcp_state_path())
+        )
         self._state_store: McpStateStore | None = (
             McpStateStore(
-                state_path,
+                resolved_state_path,
                 initial_deck_epoch=initial_deck_epoch,
                 max_consumed_nonces=max_consumed_nonces,
             )
-            if state_path is not None
+            if resolved_state_path is not None
             else None
         )
         if self._state_store is not None:
@@ -2174,6 +2375,7 @@ class LeanMcpGate:
         lean_proof_valid: bool | None = None,
         lean_proof_source: str | Path | None = None,
         rehearsal_passed: bool | None = None,
+        lean_kernel_receipt: LeanKernelReceipt | None = None,
         is_frontier_exception: bool = False,
         human_supervisor_signed: bool = False,
         human_supervisor_id: str = "",
@@ -2213,6 +2415,7 @@ class LeanMcpGate:
             lean_proof_valid=lean_proof_valid,
             lean_proof_source=lean_proof_source,
             rehearsal_passed=rehearsal_passed,
+            lean_kernel_receipt=lean_kernel_receipt,
             is_frontier_exception=is_frontier_exception,
             human_supervisor_signed=human_supervisor_signed,
             human_supervisor_id=human_supervisor_id,

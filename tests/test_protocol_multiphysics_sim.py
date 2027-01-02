@@ -102,11 +102,19 @@ def test_lean_fuzzylabir_intercepts_exact_5_seeded_faults_and_50_valid_go() -> N
     repaired_ids = []
     go_ids = []
     for proto in protocols:
-        audit, repaired_steps = audit_and_repair_protocol(proto)
+        # Default audit is verdict-only: the submitted steps come back unchanged (F6).
+        plain_audit, plain_steps = audit_and_repair_protocol(proto)
+        assert plain_steps is proto.steps
+        assert plain_audit.repaired_by_twinjepa is False
+        assert plain_audit.verdict in ("GO", "BLOCKED")
+        # Repair is an explicit opt-in and is re-audited from scratch before it is returned.
+        audit, repaired_steps = audit_and_repair_protocol(proto, allow_repair=True)
         assert len(repaired_steps) >= len(proto.steps)
         if audit.repaired_by_twinjepa:
             repaired_ids.append(proto.protocol_id)
+            assert plain_audit.verdict == "BLOCKED"
             assert audit.verdict == "BLOCKED_REPAIRED"
+            assert audit.repair_reverified is True
             assert len(audit.violations) >= 1
         else:
             go_ids.append(proto.protocol_id)
