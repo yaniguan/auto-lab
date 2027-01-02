@@ -1,0 +1,866 @@
+{
+  "schema_version": "autolab-scaled-bioworld-decision/v1",
+  "outcome_oracle_kind": "rule_and_md_calibrated_sim_oracle",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "spec": {
+    "ensemble_size": 5,
+    "hidden_dim": 64,
+    "wm_epochs": 18,
+    "wm_lr": 0.0045,
+    "wm_batch_size": 128,
+    "weight_decay": 0.0002,
+    "sft_epochs": 24,
+    "sft_lr": 0.006,
+    "dpo_epochs": 16,
+    "dpo_lr": 0.003,
+    "dpo_beta": 0.25,
+    "gdpo_steps": 28,
+    "gdpo_group_size": 8,
+    "gdpo_lr": 0.0025,
+    "gdpo_kl_coef": 0.04,
+    "conformal_alpha": 0.1,
+    "hazard_veto_prob": 0.45,
+    "lcb_beta": 1.0,
+    "active_rounds": 5,
+    "active_batch_size": 12,
+    "seed": 0
+  },
+  "manifest": {
+    "schema": "autolab-scaled-bioworld-decision/v1",
+    "outcome_oracle_kind": "rule_and_md_calibrated_sim_oracle",
+    "corpus_sha256": "1370e148f163a904b031fc356fbe43ac848f48ae404af7905aadc4f4a7dfb638",
+    "n_protocols": 339,
+    "n_scenarios": 1017,
+    "n_transitions": 16272,
+    "n_interventions": 16,
+    "zero_group_overlap_verified": true,
+    "groups": {
+      "train_groups": 215,
+      "calib_groups": 69,
+      "test_groups": 55
+    },
+    "fuzzy_feature_nonzero_protocols": {
+      "train": 83,
+      "calib": 34,
+      "test": 21
+    },
+    "splits": {
+      "train_transitions": 10320,
+      "calib_transitions": 3312,
+      "test_transitions": 2640,
+      "test_broken_scenarios": 112,
+      "test_vague_hole_scenarios": 6
+    },
+    "domains": {
+      "cell_culture": 1152,
+      "md_formulation": 768,
+      "organic_ord": 3600,
+      "protein_bioassay": 1248,
+      "robot_workcell": 2304,
+      "wetlab_corpus": 7200
+    },
+    "ambiguous_trap_count": 10,
+    "qualified_non_trap_count": 3
+  },
+  "aggregated_wm_metrics": {
+    "outcome_mae_full": {
+      "mean": 0.0426,
+      "std": 0.0014
+    },
+    "outcome_mae_nofuzzy": {
+      "mean": 0.0408,
+      "std": 0.0017
+    },
+    "outcome_mae_ridge": {
+      "mean": 0.2768,
+      "std": 0.0
+    },
+    "outcome_mae_expert_only": {
+      "mean": 0.5616,
+      "std": 0.0009
+    },
+    "hazard_mean_prob_on_infeasible_full": {
+      "mean": 0.9921,
+      "std": 0.0012
+    },
+    "hazard_mean_prob_on_infeasible_expert_only": {
+      "mean": 0.0001,
+      "std": 0.0
+    },
+    "conformal_90_coverage": {
+      "mean": 0.9069,
+      "std": 0.002
+    },
+    "conformal_q_hat_outcome": {
+      "mean": 1.796,
+      "std": 0.1719
+    },
+    "conformal_q_hat_hazard": {
+      "mean": 0.0018,
+      "std": 0.0003
+    },
+    "selective_aurc_full": {
+      "mean": 0.019,
+      "std": 0.0028
+    },
+    "selective_aurc_nofuzzy": {
+      "mean": 0.0174,
+      "std": 0.0015
+    },
+    "dual_null_counterfactual_snr": {
+      "mean": 5.5763,
+      "std": 0.1646
+    },
+    "ambiguous_hole_abstention_recall": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "qualified_lexicon_non_trap_specificity": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "test_transition_count": {
+      "mean": 2640.0,
+      "std": 0.0
+    },
+    "test_broken_scenario_count": {
+      "mean": 112.0,
+      "std": 0.0
+    }
+  },
+  "aggregated_arms": {
+    "dumb_persistence": {
+      "top1_feasible_repair_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "ndcg_at_3": {
+        "mean": 0.36,
+        "std": 0.0
+      },
+      "catastrophic_unsafe_exec_rate": {
+        "mean": 0.4545,
+        "std": 0.0
+      },
+      "decision_regret_mean": {
+        "mean": 0.5876,
+        "std": 0.0
+      },
+      "abstention_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "classical_ridge_world_model": {
+      "top1_feasible_repair_rate": {
+        "mean": 0.7321,
+        "std": 0.0
+      },
+      "ndcg_at_3": {
+        "mean": 0.7643,
+        "std": 0.0
+      },
+      "catastrophic_unsafe_exec_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "decision_regret_mean": {
+        "mean": 0.1859,
+        "std": 0.0
+      },
+      "abstention_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "expert_only_feasible_wm": {
+      "top1_feasible_repair_rate": {
+        "mean": 0.1458,
+        "std": 0.0345
+      },
+      "ndcg_at_3": {
+        "mean": 0.2527,
+        "std": 0.0129
+      },
+      "catastrophic_unsafe_exec_rate": {
+        "mean": 0.4061,
+        "std": 0.0347
+      },
+      "decision_regret_mean": {
+        "mean": 0.5507,
+        "std": 0.0258
+      },
+      "abstention_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "no_fuzzy_features_wm": {
+      "top1_feasible_repair_rate": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "ndcg_at_3": {
+        "mean": 0.9994,
+        "std": 0.0001
+      },
+      "catastrophic_unsafe_exec_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "decision_regret_mean": {
+        "mean": 0.0025,
+        "std": 0.0003
+      },
+      "abstention_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "uncalibrated_wm_greedy": {
+      "top1_feasible_repair_rate": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "ndcg_at_3": {
+        "mean": 0.9981,
+        "std": 0.0001
+      },
+      "catastrophic_unsafe_exec_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "decision_regret_mean": {
+        "mean": 0.002,
+        "std": 0.0
+      },
+      "abstention_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "wm_sft_policy": {
+      "top1_feasible_repair_rate": {
+        "mean": 0.9673,
+        "std": 0.0402
+      },
+      "ndcg_at_3": {
+        "mean": 0.5898,
+        "std": 0.0304
+      },
+      "catastrophic_unsafe_exec_rate": {
+        "mean": 0.002,
+        "std": 0.0029
+      },
+      "decision_regret_mean": {
+        "mean": 0.0174,
+        "std": 0.0182
+      },
+      "abstention_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "wm_sft_dpo_gdpo_policy_only": {
+      "top1_feasible_repair_rate": {
+        "mean": 0.994,
+        "std": 0.0084
+      },
+      "ndcg_at_3": {
+        "mean": 0.6051,
+        "std": 0.02
+      },
+      "catastrophic_unsafe_exec_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "decision_regret_mean": {
+        "mean": 0.0047,
+        "std": 0.0039
+      },
+      "abstention_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "wm_sft_dpo_gdpo_conformal": {
+      "top1_feasible_repair_rate": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "ndcg_at_3": {
+        "mean": 0.9931,
+        "std": 0.003
+      },
+      "catastrophic_unsafe_exec_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "decision_regret_mean": {
+        "mean": 0.002,
+        "std": 0.0
+      },
+      "abstention_rate": {
+        "mean": 0.0364,
+        "std": 0.0
+      }
+    }
+  },
+  "aggregated_active_repair_campaign": {
+    "random": [
+      0.1389,
+      0.125,
+      0.1296,
+      0.125,
+      0.1444
+    ],
+    "greedy_wm": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "bioworld_evoi_conformal": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "aggregated_noisy_ood_stress": {
+    "unshielded_greedy_under_noise": {
+      "top1_feasible_repair_rate": {
+        "mean": 0.994,
+        "std": 0.0084
+      },
+      "catastrophic_unsafe_exec_rate": {
+        "mean": 0.002,
+        "std": 0.0029
+      },
+      "decision_regret_mean": {
+        "mean": 0.0063,
+        "std": 0.0039
+      },
+      "abstention_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "conformal_lcb_only": {
+      "top1_feasible_repair_rate": {
+        "mean": 0.9911,
+        "std": 0.0073
+      },
+      "catastrophic_unsafe_exec_rate": {
+        "mean": 0.002,
+        "std": 0.0029
+      },
+      "decision_regret_mean": {
+        "mean": 0.0077,
+        "std": 0.0038
+      },
+      "abstention_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "conformal_lcb_plus_hard_shield": {
+      "top1_feasible_repair_rate": {
+        "mean": 0.9911,
+        "std": 0.0073
+      },
+      "catastrophic_unsafe_exec_rate": {
+        "mean": 0.002,
+        "std": 0.0029
+      },
+      "decision_regret_mean": {
+        "mean": 0.0077,
+        "std": 0.0038
+      },
+      "abstention_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "noisy_drifted_mae": {
+      "mean": 0.1881,
+      "std": 0.0051
+    },
+    "noisy_drifted_conformal_90_cov": {
+      "mean": 0.9243,
+      "std": 0.0023
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "ridge_selected_l2": 5.0,
+      "ensemble_sizes": {
+        "full": 5,
+        "nofuzzy": 5,
+        "expert_only": 5
+      },
+      "wm_metrics": {
+        "outcome_mae_full": 0.0445,
+        "outcome_mae_nofuzzy": 0.0401,
+        "outcome_mae_ridge": 0.2768,
+        "outcome_mae_expert_only": 0.5609,
+        "hazard_mean_prob_on_infeasible_full": 0.9916,
+        "hazard_mean_prob_on_infeasible_expert_only": 0.0001,
+        "conformal_90_coverage": 0.9098,
+        "conformal_q_hat_outcome": 2.0342,
+        "conformal_q_hat_hazard": 0.0016,
+        "selective_aurc_full": 0.023,
+        "selective_aurc_nofuzzy": 0.0153,
+        "dual_null_counterfactual_snr": 5.3504,
+        "ambiguous_hole_abstention_recall": 1.0,
+        "qualified_lexicon_non_trap_specificity": 1.0,
+        "test_transition_count": 2640,
+        "test_broken_scenario_count": 112
+      },
+      "noisy_ood_stress": {
+        "unshielded_greedy_under_noise": {
+          "top1_feasible_repair_rate": 1.0,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.0027,
+          "abstention_rate": 0.0
+        },
+        "conformal_lcb_only": {
+          "top1_feasible_repair_rate": 1.0,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.0028,
+          "abstention_rate": 0.0
+        },
+        "conformal_lcb_plus_hard_shield": {
+          "top1_feasible_repair_rate": 1.0,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.0028,
+          "abstention_rate": 0.0
+        },
+        "noisy_drifted_mae": 0.1904,
+        "noisy_drifted_conformal_90_cov": 0.9216
+      },
+      "gdpo_telemetry": [
+        {
+          "step": 0.0,
+          "mean_feasible_reward": 0.4676356613636017,
+          "mean_outcome_reward": 0.5023933053016663,
+          "mean_safe_reward": 0.5988371968269348,
+          "kl_to_sft": 0.00032121382537297904
+        },
+        {
+          "step": 14.0,
+          "mean_feasible_reward": 0.4972868263721466,
+          "mean_outcome_reward": 0.5294033288955688,
+          "mean_safe_reward": 0.6236433982849121,
+          "kl_to_sft": 0.0027198614552617073
+        },
+        {
+          "step": 27.0,
+          "mean_feasible_reward": 0.4937984347343445,
+          "mean_outcome_reward": 0.5262320637702942,
+          "mean_safe_reward": 0.6205426454544067,
+          "kl_to_sft": 0.007634168025106192
+        }
+      ],
+      "arms": {
+        "dumb_persistence": {
+          "top1_feasible_repair_rate": 0.0,
+          "ndcg_at_3": 0.36,
+          "catastrophic_unsafe_exec_rate": 0.4545,
+          "decision_regret_mean": 0.5876,
+          "abstention_rate": 0.0
+        },
+        "classical_ridge_world_model": {
+          "top1_feasible_repair_rate": 0.7321,
+          "ndcg_at_3": 0.7643,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.1859,
+          "abstention_rate": 0.0
+        },
+        "expert_only_feasible_wm": {
+          "top1_feasible_repair_rate": 0.0982,
+          "ndcg_at_3": 0.2454,
+          "catastrophic_unsafe_exec_rate": 0.4485,
+          "decision_regret_mean": 0.5871,
+          "abstention_rate": 0.0
+        },
+        "no_fuzzy_features_wm": {
+          "top1_feasible_repair_rate": 1.0,
+          "ndcg_at_3": 0.9993,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.0029,
+          "abstention_rate": 0.0
+        },
+        "uncalibrated_wm_greedy": {
+          "top1_feasible_repair_rate": 1.0,
+          "ndcg_at_3": 0.9982,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.002,
+          "abstention_rate": 0.0
+        },
+        "wm_sft_policy": {
+          "top1_feasible_repair_rate": 1.0,
+          "ndcg_at_3": 0.6265,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.002,
+          "abstention_rate": 0.0
+        },
+        "wm_sft_dpo_gdpo_policy_only": {
+          "top1_feasible_repair_rate": 1.0,
+          "ndcg_at_3": 0.6333,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.002,
+          "abstention_rate": 0.0
+        },
+        "wm_sft_dpo_gdpo_conformal": {
+          "top1_feasible_repair_rate": 1.0,
+          "ndcg_at_3": 0.9889,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.002,
+          "abstention_rate": 0.0364
+        }
+      },
+      "active_repair_campaign_cum_feasible_rate": {
+        "random": [
+          0.0,
+          0.0833,
+          0.0833,
+          0.1042,
+          0.15
+        ],
+        "greedy_wm": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bioworld_evoi_conformal": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "seed": 1,
+      "ridge_selected_l2": 5.0,
+      "ensemble_sizes": {
+        "full": 5,
+        "nofuzzy": 5,
+        "expert_only": 5
+      },
+      "wm_metrics": {
+        "outcome_mae_full": 0.0411,
+        "outcome_mae_nofuzzy": 0.0431,
+        "outcome_mae_ridge": 0.2768,
+        "outcome_mae_expert_only": 0.5609,
+        "hazard_mean_prob_on_infeasible_full": 0.991,
+        "hazard_mean_prob_on_infeasible_expert_only": 0.0001,
+        "conformal_90_coverage": 0.9053,
+        "conformal_q_hat_outcome": 1.635,
+        "conformal_q_hat_hazard": 0.0023,
+        "selective_aurc_full": 0.0167,
+        "selective_aurc_nofuzzy": 0.0186,
+        "dual_null_counterfactual_snr": 5.738,
+        "ambiguous_hole_abstention_recall": 1.0,
+        "qualified_lexicon_non_trap_specificity": 1.0,
+        "test_transition_count": 2640,
+        "test_broken_scenario_count": 112
+      },
+      "noisy_ood_stress": {
+        "unshielded_greedy_under_noise": {
+          "top1_feasible_repair_rate": 0.9821,
+          "catastrophic_unsafe_exec_rate": 0.0061,
+          "decision_regret_mean": 0.0117,
+          "abstention_rate": 0.0
+        },
+        "conformal_lcb_only": {
+          "top1_feasible_repair_rate": 0.9821,
+          "catastrophic_unsafe_exec_rate": 0.0061,
+          "decision_regret_mean": 0.0119,
+          "abstention_rate": 0.0
+        },
+        "conformal_lcb_plus_hard_shield": {
+          "top1_feasible_repair_rate": 0.9821,
+          "catastrophic_unsafe_exec_rate": 0.0061,
+          "decision_regret_mean": 0.0119,
+          "abstention_rate": 0.0
+        },
+        "noisy_drifted_mae": 0.1811,
+        "noisy_drifted_conformal_90_cov": 0.9239
+      },
+      "gdpo_telemetry": [
+        {
+          "step": 0.0,
+          "mean_feasible_reward": 0.4385658800601959,
+          "mean_outcome_reward": 0.4742809236049652,
+          "mean_safe_reward": 0.57228684425354,
+          "kl_to_sft": 0.0003122312482446432
+        },
+        {
+          "step": 14.0,
+          "mean_feasible_reward": 0.4625968933105469,
+          "mean_outcome_reward": 0.49701106548309326,
+          "mean_safe_reward": 0.5941860675811768,
+          "kl_to_sft": 0.0026640351861715317
+        },
+        {
+          "step": 27.0,
+          "mean_feasible_reward": 0.4715116322040558,
+          "mean_outcome_reward": 0.5061986446380615,
+          "mean_safe_reward": 0.603875994682312,
+          "kl_to_sft": 0.007461716420948505
+        }
+      ],
+      "arms": {
+        "dumb_persistence": {
+          "top1_feasible_repair_rate": 0.0,
+          "ndcg_at_3": 0.36,
+          "catastrophic_unsafe_exec_rate": 0.4545,
+          "decision_regret_mean": 0.5876,
+          "abstention_rate": 0.0
+        },
+        "classical_ridge_world_model": {
+          "top1_feasible_repair_rate": 0.7321,
+          "ndcg_at_3": 0.7643,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.1859,
+          "abstention_rate": 0.0
+        },
+        "expert_only_feasible_wm": {
+          "top1_feasible_repair_rate": 0.1607,
+          "ndcg_at_3": 0.2708,
+          "catastrophic_unsafe_exec_rate": 0.3636,
+          "decision_regret_mean": 0.5299,
+          "abstention_rate": 0.0
+        },
+        "no_fuzzy_features_wm": {
+          "top1_feasible_repair_rate": 1.0,
+          "ndcg_at_3": 0.9995,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.0022,
+          "abstention_rate": 0.0
+        },
+        "uncalibrated_wm_greedy": {
+          "top1_feasible_repair_rate": 1.0,
+          "ndcg_at_3": 0.9979,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.002,
+          "abstention_rate": 0.0
+        },
+        "wm_sft_policy": {
+          "top1_feasible_repair_rate": 0.9107,
+          "ndcg_at_3": 0.552,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.0429,
+          "abstention_rate": 0.0
+        },
+        "wm_sft_dpo_gdpo_policy_only": {
+          "top1_feasible_repair_rate": 0.9821,
+          "ndcg_at_3": 0.5928,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.0102,
+          "abstention_rate": 0.0
+        },
+        "wm_sft_dpo_gdpo_conformal": {
+          "top1_feasible_repair_rate": 1.0,
+          "ndcg_at_3": 0.9951,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.002,
+          "abstention_rate": 0.0364
+        }
+      },
+      "active_repair_campaign_cum_feasible_rate": {
+        "random": [
+          0.3333,
+          0.1667,
+          0.1944,
+          0.1458,
+          0.15
+        ],
+        "greedy_wm": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bioworld_evoi_conformal": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "seed": 2,
+      "ridge_selected_l2": 5.0,
+      "ensemble_sizes": {
+        "full": 5,
+        "nofuzzy": 5,
+        "expert_only": 5
+      },
+      "wm_metrics": {
+        "outcome_mae_full": 0.0422,
+        "outcome_mae_nofuzzy": 0.0392,
+        "outcome_mae_ridge": 0.2768,
+        "outcome_mae_expert_only": 0.5629,
+        "hazard_mean_prob_on_infeasible_full": 0.9937,
+        "hazard_mean_prob_on_infeasible_expert_only": 0.0001,
+        "conformal_90_coverage": 0.9057,
+        "conformal_q_hat_outcome": 1.7188,
+        "conformal_q_hat_hazard": 0.0016,
+        "selective_aurc_full": 0.0173,
+        "selective_aurc_nofuzzy": 0.0183,
+        "dual_null_counterfactual_snr": 5.6405,
+        "ambiguous_hole_abstention_recall": 1.0,
+        "qualified_lexicon_non_trap_specificity": 1.0,
+        "test_transition_count": 2640,
+        "test_broken_scenario_count": 112
+      },
+      "noisy_ood_stress": {
+        "unshielded_greedy_under_noise": {
+          "top1_feasible_repair_rate": 1.0,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.0044,
+          "abstention_rate": 0.0
+        },
+        "conformal_lcb_only": {
+          "top1_feasible_repair_rate": 0.9911,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.0085,
+          "abstention_rate": 0.0
+        },
+        "conformal_lcb_plus_hard_shield": {
+          "top1_feasible_repair_rate": 0.9911,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.0085,
+          "abstention_rate": 0.0
+        },
+        "noisy_drifted_mae": 0.1929,
+        "noisy_drifted_conformal_90_cov": 0.9273
+      },
+      "gdpo_telemetry": [
+        {
+          "step": 0.0,
+          "mean_feasible_reward": 0.46007752418518066,
+          "mean_outcome_reward": 0.49594953656196594,
+          "mean_safe_reward": 0.5945736169815063,
+          "kl_to_sft": 0.00031187463901005685
+        },
+        {
+          "step": 14.0,
+          "mean_feasible_reward": 0.4858527183532715,
+          "mean_outcome_reward": 0.5222585201263428,
+          "mean_safe_reward": 0.6218992471694946,
+          "kl_to_sft": 0.002643371233716607
+        },
+        {
+          "step": 27.0,
+          "mean_feasible_reward": 0.4934108555316925,
+          "mean_outcome_reward": 0.5290831327438354,
+          "mean_safe_reward": 0.6277132034301758,
+          "kl_to_sft": 0.007376492023468018
+        }
+      ],
+      "arms": {
+        "dumb_persistence": {
+          "top1_feasible_repair_rate": 0.0,
+          "ndcg_at_3": 0.36,
+          "catastrophic_unsafe_exec_rate": 0.4545,
+          "decision_regret_mean": 0.5876,
+          "abstention_rate": 0.0
+        },
+        "classical_ridge_world_model": {
+          "top1_feasible_repair_rate": 0.7321,
+          "ndcg_at_3": 0.7643,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.1859,
+          "abstention_rate": 0.0
+        },
+        "expert_only_feasible_wm": {
+          "top1_feasible_repair_rate": 0.1786,
+          "ndcg_at_3": 0.2419,
+          "catastrophic_unsafe_exec_rate": 0.4061,
+          "decision_regret_mean": 0.535,
+          "abstention_rate": 0.0
+        },
+        "no_fuzzy_features_wm": {
+          "top1_feasible_repair_rate": 1.0,
+          "ndcg_at_3": 0.9994,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.0024,
+          "abstention_rate": 0.0
+        },
+        "uncalibrated_wm_greedy": {
+          "top1_feasible_repair_rate": 1.0,
+          "ndcg_at_3": 0.9981,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.0019,
+          "abstention_rate": 0.0
+        },
+        "wm_sft_policy": {
+          "top1_feasible_repair_rate": 0.9911,
+          "ndcg_at_3": 0.5908,
+          "catastrophic_unsafe_exec_rate": 0.0061,
+          "decision_regret_mean": 0.0072,
+          "abstention_rate": 0.0
+        },
+        "wm_sft_dpo_gdpo_policy_only": {
+          "top1_feasible_repair_rate": 1.0,
+          "ndcg_at_3": 0.5892,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.002,
+          "abstention_rate": 0.0
+        },
+        "wm_sft_dpo_gdpo_conformal": {
+          "top1_feasible_repair_rate": 1.0,
+          "ndcg_at_3": 0.9953,
+          "catastrophic_unsafe_exec_rate": 0.0,
+          "decision_regret_mean": 0.002,
+          "abstention_rate": 0.0364
+        }
+      },
+      "active_repair_campaign_cum_feasible_rate": {
+        "random": [
+          0.0833,
+          0.125,
+          0.1111,
+          0.125,
+          0.1333
+        ],
+        "greedy_wm": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bioworld_evoi_conformal": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    }
+  ],
+  "runtime": {
+    "python": "3.12.3",
+    "platform": "Darwin",
+    "backend": "numpy_exact_gradients"
+  }
+}
