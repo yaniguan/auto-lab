@@ -2,12 +2,17 @@
 
 Architecture:
   - L1 (Deterministic, ms-level, Default-Deny):
-      SQL read-only safety check, Lean 4 static hygiene check (no sorry/admit/axiom/unsafe),
-      ProtoIR v1 / fuzzy-lexicon/v1 vague fail-closed hole scan (with RT-PCR exclusion),
-      liquid-handling protocol verification (`autolab.rehearsal.gate.protocol_gate.verify_protocol`),
-      explicit tip/seal/transfer state-machine legality check, and hard biophysical / container /
-      volume / temperature / humidity / shear-rate invariants. Any L1 violation short-circuits
-      immediately with `l2_invoked=False, l3_invoked=False`.
+      SQL read-only safety check (single-statement SELECT/WITH, blocking comments, mutating
+      keywords, EXEC/CALL/MERGE, and side-effect functions like `load_extension`), Lean 4
+      static hygiene pre-filter (blocking sorry/admit/native_decide/axiom/unsafe/sorryAx/
+      admitGoal/#exit/opaque) plus fail-closed live Lean 4 kernel verification via
+      `autolab.rehearsal.gate.lean_gate.verify_lean` (static-only checks never certify or
+      authorize wetlab), ProtoIR v1 / fuzzy-lexicon/v1 vague fail-closed hole scan (with
+      RT-PCR exclusion), liquid-handling protocol verification across ALL steps
+      (`autolab.rehearsal.gate.protocol_gate.verify_protocol`), explicit default-deny
+      tip/seal/transfer/volume-bounds state-machine legality check, and hard biophysical /
+      container / volume / temperature / humidity / shear-rate invariants. Any L1 violation
+      short-circuits immediately with `l2_invoked=False, l3_invoked=False`.
   - L2 (Historical Failure Memory + VERDICT Multi-Engine Consensus, s/min-level):
       (a) `HistoricalFailureGate` blocks recurring lab failures and dynamically compiles new
           post-execution records into gates -- strictly promoting only `CERTIFIED_NEGATIVE` and
@@ -50,8 +55,15 @@ from autolab.protocol.lexicon_generated import (
     SOLVENT_BOILING_POINTS_DECI_C,
     VAGUE_FAIL_CLOSED_TERMS,
 )
-from autolab.rehearsal.gate.lean_gate import FORBIDDEN_LEAN_IDENTIFIERS, strip_lean_comments
+from autolab.rehearsal.gate.lean_gate import (
+    FORBIDDEN_LEAN_IDENTIFIERS,
+    _FORBIDDEN_DIRECTIVES,
+    _STATIC_ONLY_EXTRA_IDENTIFIERS,
+    strip_lean_comments,
+    verify_lean,
+)
 from autolab.rehearsal.gate.protocol_gate import verify_protocol
+from autolab.rehearsal.gate.verdict import VerifyVerdict
 from autolab.virtual_world.full_corpus_outcome import (
     AIRTIGHT_VESSELS,
     THERMAL_FRAGILE_VESSELS,
@@ -61,6 +73,7 @@ from autolab.virtual_world.full_corpus_outcome import (
 
 FUNNEL_SCHEMA_VERSION = "three-tier-funnel-verifier/v1"
 L3_ORACLE_KIND = "sim_oracle_l3_multiphysics_surrogate"
+LEAN_STATIC_ONLY_REASON = "lean_static_only_not_kernel_verified"
 
 # Physical hard envelopes for L1 default-deny
 MIN_TEMP_C = -85.0
@@ -111,9 +124,14 @@ _EXTRA_BP_C: dict[str, float] = {
 
 # Precompiled SQL hygiene patterns
 _SQL_FORBIDDEN_KW_RE = re.compile(
-    r"\b(DROP|DELETE|INSERT|UPDATE|ALTER|ATTACH|DETACH|REPLACE|VACUUM|PRAGMA|CREATE|TRUNCATE|GRANT|REVOKE)\b",
+    r"\b(DROP|DELETE|INSERT|UPDATE|ALTER|ATTACH|DETACH|REPLACE|VACUUM|PRAGMA|CREATE|TRUNCATE|GRANT|REVOKE|EXEC|EXECUTE|CALL|MERGE|COPY)\b",
     re.IGNORECASE,
 )
+_SQL_FORBIDDEN_FUNC_RE = re.compile(
+    r"\b(load_extension|fts3_tokenizer|load_file|pg_read_file|pg_read_binary_file|pg_ls_dir|lo_import|lo_export|xp_cmdshell)\s*\(",
+    re.IGNORECASE,
+)
+_SQL_INTO_OUTFILE_RE = re.compile(r"\bINTO\s+(?:OUTFILE|DUMPFILE)\b", re.IGNORECASE)
 _SQL_START_RE = re.compile(r"^\s*(SELECT|WITH)\b", re.IGNORECASE)
 
 # Unqualified "briefly" detection (matches briefly not followed by a concrete lexicon noun/number)
@@ -124,9 +142,27 @@ _UNQUALIFIED_BRIEFLY_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Precompiled Lean forbidden identifier patterns
-_LEAN_FORBIDDEN_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
-    (re.compile(rf"\b{re.escape(tok)}\b"), msg) for tok, msg in FORBIDDEN_LEAN_IDENTIFIERS
+# Precompiled Lean forbidden identifier and directive patterns (aligned with lean_gate.py)
+_LEAN_FORBIDDEN_IDENT_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
+    (re.compile(rf"\b{re.escape(tok)}\b"), msg)
+    for tok, msg in (*FORBIDDEN_LEAN_IDENTIFIERS, *_STATIC_ONLY_EXTRA_IDENTIFIERS)
+)
+_LEAN_FORBIDDEN_DIRECTIVE_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
+    (re.compile(pat), msg) for pat, msg in _FORBIDDEN_DIRECTIVES
+)
+
+_FSM_VALID_ACTIONS: frozenset[str] = frozenset(
+    {
+        "pick_up_tip",
+        "pickup_tip",
+        "drop_tip",
+        "discard_tip",
+        "aspirate",
+        "dispense",
+        "seal",
+        "unseal",
+        "swap_plate",
+    }
 )
 
 # Canonical ASCII aliases referencing fuzzy-lexicon/v1 entries for fuzzy spread measurement
@@ -225,6 +261,7 @@ class L1GateResult:
     checks_run: tuple[str, ...]
     matched_fuzzy_keys: tuple[str, ...]
     fuzzy_uncertainty_score: float
+    lean_kernel_verified: bool | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -234,6 +271,7 @@ class L1GateResult:
             "checks_run": list(self.checks_run),
             "matched_fuzzy_keys": list(self.matched_fuzzy_keys),
             "fuzzy_uncertainty_score": round(self.fuzzy_uncertainty_score, 4),
+            "lean_kernel_verified": self.lean_kernel_verified,
         }
 
 
@@ -420,30 +458,95 @@ class FunnelVerificationReceipt:
 # ---------------------------------------------------------------------------
 
 
+def _mask_sql_string_literals(sql: str) -> tuple[str, bool]:
+    """Replace standard SQL single-quoted string literals with `''` and flag unterminated quotes."""
+    out: list[str] = []
+    i = 0
+    n = len(sql)
+    in_quote = False
+    while i < n:
+        ch = sql[i]
+        if in_quote:
+            if ch == "'":
+                if i + 1 < n and sql[i + 1] == "'":
+                    i += 2
+                    continue
+                in_quote = False
+            i += 1
+            continue
+        if ch == "'":
+            in_quote = True
+            out.append("''")
+            i += 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out), in_quote
+
+
 def check_sql_readonly_safety(sql_query: str) -> list[str]:
-    """Default-deny SQL guard: permits only single-statement SELECT/WITH without comments."""
+    """Default-deny SQL guard: permits only single-statement SELECT/WITH without comments or side-effect calls."""
     violations: list[str] = []
     q = sql_query.strip()
     if not q:
         violations.append("L1_SQL_EMPTY: SQL query is empty")
         return violations
-    if "--" in q or "/*" in q or "*/" in q:
+    masked, unterminated = _mask_sql_string_literals(q)
+    if unterminated:
+        violations.append("L1_SQL_UNTERMINATED_LITERAL: unterminated single-quoted SQL literal")
+    if "--" in masked or "/*" in masked or "*/" in masked:
         violations.append("L1_SQL_COMMENT_SMUGGLING: SQL comments ('--', '/*', '*/') are forbidden")
-    stripped_tail = q[:-1].rstrip() if q.endswith(";") else q
+    stripped_tail = masked[:-1].rstrip() if masked.endswith(";") else masked
     if ";" in stripped_tail:
         violations.append("L1_SQL_MULTI_STATEMENT: multiple SQL statements are forbidden")
     if not _SQL_START_RE.match(stripped_tail):
         violations.append("L1_SQL_NOT_READONLY: query must start with SELECT or WITH")
     for match in _SQL_FORBIDDEN_KW_RE.finditer(stripped_tail):
         violations.append(f"L1_SQL_FORBIDDEN_KEYWORD: mutating/DDL token '{match.group(1).upper()}' denied")
+    for match in _SQL_FORBIDDEN_FUNC_RE.finditer(stripped_tail):
+        violations.append(
+            f"L1_SQL_FORBIDDEN_FUNCTION: side-effect/extension function '{match.group(1)}' denied"
+        )
+    if _SQL_INTO_OUTFILE_RE.search(stripped_tail):
+        violations.append("L1_SQL_FORBIDDEN_OUTFILE: INTO OUTFILE/DUMPFILE is forbidden")
     return violations
 
 
+def _is_lean_kernel_verified(verdict: VerifyVerdict) -> bool:
+    """Return True only when `verdict` certifies a live Lean kernel verification pass.
+
+    Compatible with both PR #52 (`VerifyVerdict.kernel_verified: bool`) and pre-PR #52
+    `VerifyVerdict` (which lacks `kernel_verified` and marks static-only runs with
+    `reason='static_only'`). Static-only runs always return False.
+    """
+    if not isinstance(verdict, VerifyVerdict) or not verdict.passed:
+        return False
+    if verdict.reason in ("static_only", "static_only_not_kernel_verified", LEAN_STATIC_ONLY_REASON):
+        return False
+    if verdict.layer == "kernel_not_invoked":
+        return False
+    kv = getattr(verdict, "kernel_verified", None)
+    if kv is not None:
+        return kv is True
+    return verdict.layer is None and verdict.reason == "match"
+
+
 def check_lean_static_hygiene(lean_source: str) -> list[str]:
-    """Zero-subprocess static Lean 4 proof hygiene check reusing `lean_gate` constants."""
+    """Zero-subprocess static Lean 4 pre-filter reusing `lean_gate` constants.
+
+    Passing this pre-filter NEVER certifies or authorizes a proof; `run_l1_deterministic_gate`
+    still requires a live Lean kernel pass (`verify_lean(..., static_only=False)`).
+    """
+    if not isinstance(lean_source, str) or not lean_source.strip():
+        return ["L1_LEAN_HYGIENE: empty Lean 4 input"]
     stripped = strip_lean_comments(lean_source)
+    if not stripped.strip():
+        return ["L1_LEAN_HYGIENE: Lean 4 source contains no code outside comments"]
     violations: list[str] = []
-    for pat, msg in _LEAN_FORBIDDEN_PATTERNS:
+    for pat, msg in _LEAN_FORBIDDEN_DIRECTIVE_PATTERNS:
+        if pat.search(stripped):
+            violations.append(f"L1_LEAN_HYGIENE: {msg}")
+    for pat, msg in _LEAN_FORBIDDEN_IDENT_PATTERNS:
         if pat.search(stripped):
             violations.append(f"L1_LEAN_HYGIENE: {msg}")
     return violations
@@ -509,20 +612,87 @@ def scan_protoir_fuzzy_holes(text: str) -> tuple[list[str], tuple[str, ...], flo
     return violations, tuple(sorted(matched_keys)), fuzzy_score
 
 
-def check_protocol_state_machine(steps: Sequence[Mapping[str, Any]], *, temp_c: float) -> list[str]:
-    """Validate explicit robotic lifecycle transitions (tip / aspiration / seal state machine)."""
+def _parse_step_volume_ul(step: Mapping[str, Any]) -> tuple[float | None, str | None]:
+    """Strictly parse a positive finite volume in microliters from a low-level FSM step."""
+    raw_vol = step["volume"] if "volume" in step else step.get("vol")
+    if isinstance(raw_vol, bool) or not isinstance(raw_vol, (int, float)):
+        return None, f"missing or non-numeric volume {raw_vol!r}"
+    unit = step.get("unit")
+    if unit is None:
+        factor = 1.0
+    elif isinstance(unit, str):
+        norm_unit = unit.strip().lower()
+        if norm_unit in ("ul", "\u00b5l", "\u03bcl"):
+            factor = 1.0
+        elif norm_unit == "ml":
+            factor = 1000.0
+        elif norm_unit == "nl":
+            factor = 0.001
+        else:
+            return None, f"unknown volume unit {unit!r}"
+    else:
+        return None, f"invalid volume unit {unit!r}"
+    vol_ul = float(raw_vol) * factor
+    if not math.isfinite(vol_ul) or vol_ul <= 0.0:
+        return None, f"non-positive or non-finite volume {raw_vol!r}"
+    return vol_ul, None
+
+
+def check_protocol_state_machine(
+    steps: Sequence[Mapping[str, Any]],
+    *,
+    temp_c: float,
+    pip_min_ul: float = 1.0,
+    pip_max_ul: float = 1000.0,
+    well_max_ul: float = MAX_DEFAULT_VOLUME_UL,
+) -> list[str]:
+    """Validate explicit robotic lifecycle transitions (tip / aspiration / volume / seal FSM).
+
+    Default-deny: rejects empty step lists, non-mapping steps, macro/unknown action names,
+    non-positive or non-finite volumes, pipette range violations, barrel overflows, and
+    destination well overflows.
+    """
     violations: list[str] = []
+    if not steps:
+        return ["L1_FSM_EMPTY: liquid_steps must be non-empty"]
+    if (
+        not math.isfinite(pip_min_ul)
+        or not math.isfinite(pip_max_ul)
+        or not math.isfinite(well_max_ul)
+        or pip_min_ul <= 0.0
+        or pip_max_ul < pip_min_ul
+        or well_max_ul <= 0.0
+    ):
+        return [
+            f"L1_FSM_INVALID_BOUNDS: invalid volume bounds pip=[{pip_min_ul}, {pip_max_ul}], well_max={well_max_ul}"
+        ]
+
     has_tip = False
     aspirated_ul = 0.0
     vessel_sealed = False
+    well_vols: dict[str, float] = {}
+    pip_lo = pip_min_ul - 1e-9
+    pip_hi = pip_max_ul + 1e-9
+    well_hi = well_max_ul + 1e-9
 
     for idx, step in enumerate(steps, 1):
         if not isinstance(step, Mapping):
             violations.append(f"L1_FSM: step {idx} must be a mapping")
             continue
-        action = str(step.get("action") or step.get("type") or "").strip().lower()
-        vol = step.get("volume")
-        vol_ul = float(vol) * (1000.0 if step.get("unit") == "mL" else 1.0) if isinstance(vol, (int, float)) and not isinstance(vol, bool) else 0.0
+        if "type" in step or "op" in step:
+            raw_other = step.get("type") if "type" in step else step.get("op")
+            violations.append(
+                f"L1_FSM_UNKNOWN_ACTION: step {idx} non-FSM step schema ({raw_other!r}) rejected"
+            )
+            continue
+        raw_action = step.get("action")
+        if not isinstance(raw_action, str) or not raw_action.strip():
+            violations.append(f"L1_FSM_UNKNOWN_ACTION: step {idx} missing or non-string action {raw_action!r}")
+            continue
+        action = raw_action.strip().lower()
+        if action not in _FSM_VALID_ACTIONS:
+            violations.append(f"L1_FSM_UNKNOWN_ACTION: step {idx} unrecognized action {action!r}")
+            continue
 
         if action in ("pick_up_tip", "pickup_tip"):
             if has_tip:
@@ -540,19 +710,50 @@ def check_protocol_state_machine(steps: Sequence[Mapping[str, Any]], *, temp_c: 
                 violations.append(f"L1_FSM_ASPIRATE_NO_TIP: step {idx} aspirate without mounted tip")
             if vessel_sealed:
                 violations.append(f"L1_FSM_ASPIRATE_SEALED: step {idx} aspirate while vessel is sealed")
-            if vol_ul <= 0.0:
-                violations.append(f"L1_FSM_ASPIRATE_VOL: step {idx} non-positive aspirate volume")
-            aspirated_ul += max(0.0, vol_ul)
+            vol_ul, vol_err = _parse_step_volume_ul(step)
+            if vol_err is not None or vol_ul is None:
+                violations.append(f"L1_FSM_ASPIRATE_VOL: step {idx} {vol_err}")
+                continue
+            if not (pip_lo <= vol_ul <= pip_hi):
+                violations.append(
+                    f"L1_FSM_PIPETTE_VOLUME_BOUNDS: step {idx} aspirate {vol_ul:g} uL outside "
+                    f"pipette range [{pip_min_ul:g}, {pip_max_ul:g}] uL"
+                )
+            if aspirated_ul + vol_ul > pip_hi:
+                violations.append(
+                    f"L1_FSM_BARREL_OVERFLOW: step {idx} cumulative aspirated volume "
+                    f"{aspirated_ul + vol_ul:g} uL exceeds pip_max_ul {pip_max_ul:g} uL"
+                )
+            aspirated_ul = round(aspirated_ul + vol_ul, 9)
         elif action == "dispense":
             if not has_tip:
                 violations.append(f"L1_FSM_DISPENSE_NO_TIP: step {idx} dispense without mounted tip")
             if vessel_sealed:
                 violations.append(f"L1_FSM_DISPENSE_SEALED: step {idx} dispense while vessel is sealed")
+            vol_ul, vol_err = _parse_step_volume_ul(step)
+            if vol_err is not None or vol_ul is None:
+                violations.append(f"L1_FSM_DISPENSE_VOL: step {idx} {vol_err}")
+                continue
+            if not (pip_lo <= vol_ul <= pip_hi):
+                violations.append(
+                    f"L1_FSM_PIPETTE_VOLUME_BOUNDS: step {idx} dispense {vol_ul:g} uL outside "
+                    f"pipette range [{pip_min_ul:g}, {pip_max_ul:g}] uL"
+                )
             if vol_ul > aspirated_ul + 1e-6:
                 violations.append(
-                    f"L1_FSM_OVER_DISPENSE: step {idx} dispense {vol_ul:.1f} uL exceeds aspirated {aspirated_ul:.1f} uL"
+                    f"L1_FSM_OVER_DISPENSE: step {idx} dispense {vol_ul:g} uL exceeds aspirated {aspirated_ul:g} uL"
                 )
-            aspirated_ul = max(0.0, aspirated_ul - vol_ul)
+            raw_dest = step.get("dest") or step.get("well") or step.get("loc")
+            dest_key = str(raw_dest).strip() if raw_dest is not None and str(raw_dest).strip() else "__default_well__"
+            if dest_key.lower() not in ("trash", "trash:1", "waste"):
+                new_well_vol = round(well_vols.get(dest_key, 0.0) + vol_ul, 9)
+                well_vols[dest_key] = new_well_vol
+                if new_well_vol > well_hi:
+                    violations.append(
+                        f"L1_FSM_WELL_OVERFLOW: step {idx} destination '{dest_key}' volume "
+                        f"{new_well_vol:g} uL exceeds well_max_ul {well_max_ul:g} uL"
+                    )
+            aspirated_ul = round(max(0.0, aspirated_ul - vol_ul), 9)
         elif action == "seal":
             if vessel_sealed:
                 violations.append(f"L1_FSM_DOUBLE_SEAL: step {idx} seal requested when already sealed")
@@ -560,19 +761,29 @@ def check_protocol_state_machine(steps: Sequence[Mapping[str, Any]], *, temp_c: 
         elif action == "unseal":
             if not vessel_sealed:
                 violations.append(f"L1_FSM_UNSEAL_OPEN: step {idx} unseal requested when already open")
-            step_temp = float(step.get("temp_c", temp_c))
-            if step_temp >= 80.0:
-                violations.append(
-                    f"L1_FSM_HOT_UNSEAL: step {idx} unseal interlock triggered at {step_temp:.1f} C (>= 80 C)"
-                )
+            raw_temp = step.get("temp_c", temp_c)
+            if isinstance(raw_temp, bool) or not isinstance(raw_temp, (int, float)) or not math.isfinite(float(raw_temp)):
+                violations.append(f"L1_FSM_UNSEAL_TEMP: step {idx} invalid temp_c {raw_temp!r}")
+            else:
+                step_temp = float(raw_temp)
+                if step_temp >= 80.0:
+                    violations.append(
+                        f"L1_FSM_HOT_UNSEAL: step {idx} unseal interlock triggered at {step_temp:.1f} C (>= 80 C)"
+                    )
             vessel_sealed = False
-        elif action == "swap_plate" and has_tip:
-            violations.append(f"L1_FSM_TIP_CARRY_SWAP: step {idx} swap_plate while tip is mounted")
+        elif action == "swap_plate":
+            if has_tip:
+                violations.append(f"L1_FSM_TIP_CARRY_SWAP: step {idx} swap_plate while tip is mounted")
 
     return violations
 
 
-def run_l1_deterministic_gate(candidate: FunnelCandidate) -> L1GateResult:
+def run_l1_deterministic_gate(
+    candidate: FunnelCandidate,
+    *,
+    verify_lean_kernel: bool = True,
+    lean_verifier: Callable[[str], VerifyVerdict] | None = None,
+) -> L1GateResult:
     """Execute ms-level default-deny L1 formal & biophysical rules."""
     t0 = time.perf_counter()
     violations: list[str] = []
@@ -593,33 +804,137 @@ def run_l1_deterministic_gate(candidate: FunnelCandidate) -> L1GateResult:
         checks.append("sql_readonly_guard")
         violations.extend(check_sql_readonly_safety(candidate.sql_query))
 
-    # 2. Static Lean 4 proof hygiene check (if source provided)
+    # 2. Lean 4 fail-closed static pre-filter + live Lean kernel verification (if source provided)
+    lean_kernel_verified: bool | None = None
     if candidate.lean_source is not None:
         checks.append("lean_static_hygiene")
-        violations.extend(check_lean_static_hygiene(candidate.lean_source))
+        lean_static_viols = check_lean_static_hygiene(candidate.lean_source)
+        violations.extend(lean_static_viols)
+        if lean_static_viols:
+            lean_kernel_verified = False
+        elif not verify_lean_kernel:
+            lean_kernel_verified = False
+            violations.append(
+                f"L1_LEAN_KERNEL_UNVERIFIED: {LEAN_STATIC_ONLY_REASON} "
+                "(static hygiene passed, but Lean kernel verification was disabled)"
+            )
+        else:
+            checks.append("lean_kernel_verify")
+            inline_src = (
+                candidate.lean_source
+                if "\n" in candidate.lean_source
+                else f"{candidate.lean_source}\n"
+            )
+            verdict = (
+                lean_verifier(candidate.lean_source)
+                if lean_verifier is not None
+                else verify_lean(inline_src, static_only=False)
+            )
+            if _is_lean_kernel_verified(verdict):
+                lean_kernel_verified = True
+            else:
+                lean_kernel_verified = False
+                if (
+                    verdict.reason in ("static_only", "static_only_not_kernel_verified", LEAN_STATIC_ONLY_REASON)
+                    or verdict.layer == "kernel_not_invoked"
+                    or (getattr(verdict, "kernel_verified", None) is False and verdict.passed)
+                ):
+                    violations.append(
+                        f"L1_LEAN_KERNEL_UNVERIFIED: {LEAN_STATIC_ONLY_REASON} "
+                        f"(non-kernel verdict: {verdict.reason})"
+                    )
+                else:
+                    violations.append(
+                        f"L1_LEAN_KERNEL_VERIFY[{verdict.layer or 'kernel'}]: {verdict.reason}"
+                    )
 
     # 3. ProtoIR v1 / fuzzy-lexicon/v1 fail-closed hole scan
     checks.append(f"protoir_fuzzy_holes[{LEXICON_VERSION}]")
     hole_viols, matched_fuzzy, fuzzy_spread = scan_protoir_fuzzy_holes(candidate.protocol_text)
     violations.extend(hole_viols)
 
-    # 4. Liquid-handling protocol gate + explicit FSM check
+    # 4. Liquid-handling protocol gate + explicit FSM check (inspect ALL steps; fail closed on mixed/unknown)
     if candidate.liquid_steps is not None:
         checks.append("protocol_gate_verify")
         steps_list = list(candidate.liquid_steps)
-        has_macro = bool(steps_list) and isinstance(steps_list[0], Mapping) and steps_list[0].get("type") in ("transfer", "mix", "incubate")
-        if has_macro:
-            verdict = verify_protocol(
-                steps_list,
-                pip_min=candidate.pip_min_ul,
-                pip_max=candidate.pip_max_ul,
-                well_max=candidate.well_max_ul,
-            )
-            if not verdict.passed:
-                for d in verdict.diagnostics or [verdict.reason]:
-                    violations.append(f"L1_PROTOCOL_GATE[{verdict.layer}]: {d}")
-        checks.append("protocol_fsm_legality")
-        violations.extend(check_protocol_state_machine(steps_list, temp_c=temp))
+        if not steps_list:
+            violations.append("L1_PROTOCOL_EMPTY: liquid_steps must be non-empty when provided")
+        else:
+            macro_steps: list[Mapping[str, Any]] = []
+            op_steps: list[Mapping[str, Any]] = []
+            action_steps: list[Mapping[str, Any]] = []
+            schema_kinds: set[str] = set()
+            has_invalid_step = False
+
+            for idx, step in enumerate(steps_list, 1):
+                if not isinstance(step, Mapping):
+                    violations.append(f"L1_PROTOCOL_INVALID_STEP: step {idx} must be a mapping")
+                    has_invalid_step = True
+                    continue
+                present_keys = [k for k in ("type", "op", "action") if k in step]
+                if len(present_keys) == 0:
+                    violations.append(
+                        f"L1_PROTOCOL_UNKNOWN_STEP: step {idx} missing recognized step key ('type', 'op', or 'action')"
+                    )
+                    has_invalid_step = True
+                elif len(present_keys) > 1:
+                    violations.append(
+                        f"L1_PROTOCOL_MIXED_STEP_KEYS: step {idx} mixes step schema keys {present_keys}"
+                    )
+                    has_invalid_step = True
+                    if "type" in step:
+                        macro_steps.append(step)
+                else:
+                    kind = present_keys[0]
+                    schema_kinds.add(kind)
+                    if kind == "type":
+                        macro_steps.append(step)
+                    elif kind == "op":
+                        op_steps.append(step)
+                    else:
+                        action_steps.append(step)
+
+            if len(schema_kinds) > 1:
+                violations.append(
+                    f"L1_PROTOCOL_MIXED_SCHEMA: liquid_steps mixes incompatible step schemas "
+                    f"({', '.join(sorted(schema_kinds))}); fail-closed"
+                )
+
+            if macro_steps:
+                verdict = verify_protocol(
+                    macro_steps,
+                    pip_min=candidate.pip_min_ul,
+                    pip_max=candidate.pip_max_ul,
+                    well_max=candidate.well_max_ul,
+                )
+                if not verdict.passed:
+                    for d in verdict.diagnostics or [verdict.reason]:
+                        violations.append(f"L1_PROTOCOL_GATE[{verdict.layer}]: {d}")
+
+            if op_steps:
+                verdict = verify_protocol(
+                    op_steps,
+                    pip_min=candidate.pip_min_ul,
+                    pip_max=candidate.pip_max_ul,
+                    well_max=candidate.well_max_ul,
+                )
+                if not verdict.passed:
+                    for d in verdict.diagnostics or [verdict.reason]:
+                        violations.append(f"L1_PROTOCOL_GATE[{verdict.layer}]: {d}")
+
+            if action_steps:
+                checks.append("protocol_fsm_legality")
+                violations.extend(
+                    check_protocol_state_machine(
+                        action_steps,
+                        temp_c=temp,
+                        pip_min_ul=candidate.pip_min_ul,
+                        pip_max_ul=candidate.pip_max_ul,
+                        well_max_ul=candidate.well_max_ul,
+                    )
+                )
+            elif not macro_steps and not op_steps and not has_invalid_step:
+                violations.append("L1_PROTOCOL_EMPTY: no verifiable protocol steps found")
 
     # 5. Scalar finite envelopes: temperature, humidity, volume, duration
     checks.append("hard_physical_bounds")
@@ -685,6 +1000,7 @@ def run_l1_deterministic_gate(candidate: FunnelCandidate) -> L1GateResult:
         checks_run=tuple(checks),
         matched_fuzzy_keys=matched_fuzzy,
         fuzzy_uncertainty_score=fuzzy_spread,
+        lean_kernel_verified=lean_kernel_verified,
     )
 
 
@@ -1228,6 +1544,8 @@ class ThreeTierFunnelVerifier:
         enable_l2_history: bool = True,
         enable_l2_consensus: bool = True,
         enable_l3: bool = True,
+        verify_lean_kernel: bool = True,
+        lean_verifier: Callable[[str], VerifyVerdict] | None = None,
         l3_steps: int = 8,
         obs_sigma: float = 0.08,
         beta_lcb: float = 1.25,
@@ -1239,6 +1557,8 @@ class ThreeTierFunnelVerifier:
         self.enable_l2_history = enable_l2_history
         self.enable_l2_consensus = enable_l2_consensus
         self.enable_l3 = enable_l3
+        self.verify_lean_kernel = verify_lean_kernel
+        self.lean_verifier = lean_verifier
         self.l3_steps = l3_steps
         self.obs_sigma = obs_sigma
         self.beta_lcb = beta_lcb
@@ -1273,6 +1593,7 @@ class ThreeTierFunnelVerifier:
             "l2_invoked": l2_invoked,
             "l3_invoked": l3_invoked,
             "l1_violations": list(l1_result.violations) if l1_result else [],
+            "l1_lean_kernel_verified": l1_result.lean_kernel_verified if l1_result else None,
             "l2_tier": l2_result.consensus_tier if l2_result else None,
             "l2_hits": list(l2_result.historical_hits) if l2_result else [],
             "l3_decision": l3_result.decision if l3_result else None,
@@ -1312,7 +1633,11 @@ class ThreeTierFunnelVerifier:
         # --- Tier 1: Deterministic Default-Deny Gate ---
         if self.enable_l1:
             l1_invoked = True
-            l1_res = run_l1_deterministic_gate(candidate)
+            l1_res = run_l1_deterministic_gate(
+                candidate,
+                verify_lean_kernel=self.verify_lean_kernel,
+                lean_verifier=self.lean_verifier,
+            )
             if not l1_res.passed:
                 return self._seal_receipt(
                     candidate_id=candidate.candidate_id,

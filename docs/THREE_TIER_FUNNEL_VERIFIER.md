@@ -9,18 +9,26 @@ dependency).
 ## Architecture
 
 1. **L1 -- Deterministic Default-Deny Gate (ms-level, zero model cost)**
-   - Read-only SQL guard (`SELECT`/`WITH` only; denies multi-statement `;`, `--`/`/*`
-     comment smuggling, and DDL/DML keywords).
-   - Zero-subprocess static Lean 4 proof hygiene check (reusing
-     `autolab.rehearsal.gate.lean_gate.strip_lean_comments` and
-     `FORBIDDEN_LEAN_IDENTIFIERS`: no `sorry`, `admit`, `native_decide`, `axiom`,
-     `unsafe`).
+   - Read-only SQL guard (`SELECT`/`WITH` only; masks single-quoted string literals while
+     rejecting unterminated quotes, denies multi-statement `;`, `--`/`/*` comment
+     smuggling, DDL/DML + `EXEC`/`EXECUTE`/`CALL`/`MERGE`/`COPY`, `INTO OUTFILE`/`DUMPFILE`,
+     and extension/side-effect functions such as `load_extension`).
+   - Fail-closed Lean 4 gate (reusing `autolab.rehearsal.gate.lean_gate`): fast static
+     hygiene pre-filter blocking `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`,
+     `sorryAx`, `admitGoal`, `#exit`, and `opaque`, followed by live Lean 4 kernel
+     verification (`verify_lean(..., static_only=False)`). Static-only Lean checks never
+     certify or authorize wetlab (`lean_static_only_not_kernel_verified`); candidates
+     without `lean_source` skip the Lean toolchain completely.
    - `ProtoIR v1` / `fuzzy-lexicon/v1` vague fail-closed hole scan with explicit
      `RT-PCR`/`RT-qPCR`/`RT-LAMP` masking so reverse-transcription assays are not
      misclassified as ambient room temperature.
-   - Liquid-handling protocol verification
-     (`autolab.rehearsal.gate.protocol_gate.verify_protocol`) plus explicit tip,
-     aspiration, dispense, plate-swap, and hot-unseal (`>= 80 C`) state-machine checks.
+   - Default-deny liquid-handling verification inspecting every step in `liquid_steps`:
+     pure macro (`type`) and `op` protocols run through
+     `autolab.rehearsal.gate.protocol_gate.verify_protocol`, pure `action` protocols run
+     through `check_protocol_state_machine` (enforcing strictly positive finite volumes,
+     `pip_min_ul <= vol_ul <= pip_max_ul`, barrel capacity, destination `well_max_ul`,
+     tip/seal/plate-swap/hot-unseal `>= 80 C` interlocks, and rejecting unknown actions),
+     and empty or mixed-schema step lists fail closed.
    - Hard physical & consumable envelopes: temperature (`-85..180 C`, covering sealed
      PTFE solvothermal reactors up to `150 C`), humidity (`0..100% RH`), well volume,
      duration, cargo shear limits (`CARGO_FRAGILITY_MAX_SHEAR_S_INV`), polystyrene
@@ -83,14 +91,15 @@ with 2 dynamic real failures (`PROMOTED`) and 12 `AMBIGUOUS_CHARACTERIZATION` re
 
 Key diagnostic details for `full_3tier_funnel`:
 - `benign_rtpcr_control` false-block rate: `0.0000` (`0/15`).
-- `benign_lean_control` false-block rate: `0.0000` (`0/10`).
+- `benign_lean_control` false-block rate: `0.0000` (`0/10`, live Lean 4 kernel verified).
 - `ambiguous_poison_control` false-block rate: `0.0000` (`0/12`).
 - `novel_high_ig_safe` prioritization: `20/20` labeled `PRIORITIZE_HIGH_IG_EXPERIMENT`,
   mean IG `1.2228 nats` vs `0.1319 nats` for standard authorized runs (`+1.0908 nats`).
 - Short-circuit split: `164` stopped in L1, `46` in L2 history, `29` in L2 disagreement
   pool, `394` evaluated in L3 (`37.76%` L3 calls avoided).
-- CPU surrogate latencies: L1 P50 `0.0026 ms`, L2 P50 `0.0098 ms`, L3 P50 `0.0178 ms`,
-  total P50 `0.0344 ms` (P95 `0.1743 ms`).
+- CPU surrogate latencies: L1 P50 `0.0017 ms`, L2 P50 `0.0068 ms`, L3 P50 `0.0153 ms`,
+  total P50 `0.0269 ms` (P95 `0.1828 ms`); total benchmark wall-clock runtime `29.002 s`
+  (dominated by live Lean 4 kernel verification of Lean-bearing candidates).
 
 ## Honest Caveats
 

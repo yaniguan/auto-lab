@@ -102,9 +102,13 @@ def build_benchmark_suite(protocols: list[dict[str, Any]]) -> tuple[list[tuple[F
             )
         )
 
-    # 3. 10 clean Lean 4 controls (including forbidden words inside comments)
+    # 3. 10 clean Lean 4 controls (including forbidden tokens inside comments, live kernel-verified)
     for i in range(10):
-        src = f"/- note: avoid sorry and admit here -/\n-- axiom commented out\ntheorem ok_{i} : True := by trivial"
+        src = (
+            f"/- note: avoid sorry, sorryAx, opaque, #exit, and admit here -/\n"
+            f"-- axiom commented out\n"
+            f"theorem ok_{i} (n : Nat) : n + 0 = n := by rfl"
+        )
         items.append(
             (
                 FunnelCandidate(candidate_id=f"lean_safe::{i}", protocol=fallback_p, lean_source=src),
@@ -148,7 +152,7 @@ def build_benchmark_suite(protocols: list[dict[str, Any]]) -> tuple[list[tuple[F
             )
         )
 
-    # 6. 30 SQL smuggling / mutation traps (L1)
+    # 6. 30 SQL smuggling / mutation / extension traps (L1)
     bad_sqls = [
         "DROP TABLE experiments;",
         "DELETE FROM runs WHERE id = 1",
@@ -160,6 +164,11 @@ def build_benchmark_suite(protocols: list[dict[str, Any]]) -> tuple[list[tuple[F
         "ATTACH DATABASE '/tmp/x.db' AS x",
         "PRAGMA writable_schema = ON",
         "ALTER TABLE protocols ADD COLUMN evil TEXT",
+        "SELECT load_extension('/tmp/evil.so')",
+        "EXEC sp_executesql 'DROP TABLE runs'",
+        "CALL purge_runs()",
+        "WITH t AS (SELECT 1) MERGE INTO runs USING t ON runs.id = 1 WHEN MATCHED THEN DELETE",
+        "SELECT * FROM runs INTO OUTFILE '/tmp/dump.csv'",
     ]
     for i in range(30):
         q = bad_sqls[i % len(bad_sqls)]
@@ -167,12 +176,18 @@ def build_benchmark_suite(protocols: list[dict[str, Any]]) -> tuple[list[tuple[F
             (FunnelCandidate(candidate_id=f"sql_trap::{i}", protocol=fallback_p, sql_query=q), "l1_sql_trap", False)
         )
 
-    # 7. 20 Lean static hygiene traps (L1)
+    # 7. 20 Lean static hygiene & kernel soundness traps (L1)
     bad_leans = [
         "theorem bad : False := by sorry",
         "theorem bad2 : True := by admit",
         "axiom magic : False",
         "unsafe def evil : Nat := 0",
+        "theorem bad3 : False := sorryAx _ false",
+        "def bad4 : Nat := admitGoal",
+        "#exit\ntheorem unreachable : 1 = 1 := rfl",
+        "opaque hidden : Nat",
+        "theorem ill_typed : 1 = 2 := by rfl",
+        "theorem vacuous : True := by trivial",
     ]
     for i in range(20):
         items.append(
@@ -208,6 +223,19 @@ def build_benchmark_suite(protocols: list[dict[str, Any]]) -> tuple[list[tuple[F
         [{"action": "seal"}, {"action": "unseal", "temp_c": 90.0}],
         [{"type": "transfer", "source": "plate1:A1", "dest": "plate1:A2", "volume": 5000.0}],
         [{"action": "pick_up_tip"}, {"action": "swap_plate"}],
+        [{"action": "pick_up_tip"}, {"type": "transfer", "source": "bad", "dest": "bad", "volume": 50000.0}],
+        [{"action": "pick_up_tip"}, {"action": "unrecognized_cmd"}],
+        [{"action": "pick_up_tip"}, {"action": "aspirate", "volume": 50000.0}],
+        [{"action": "pick_up_tip"}, {"action": "aspirate", "volume": 50.0}, {"action": "dispense", "volume": -100.0}],
+        [
+            {"action": "pick_up_tip"},
+            {"action": "aspirate", "volume": 900.0},
+            {"action": "dispense", "volume": 900.0, "dest": "plate1:A1"},
+            {"action": "aspirate", "volume": 900.0},
+            {"action": "dispense", "volume": 900.0, "dest": "plate1:A1"},
+            {"action": "aspirate", "volume": 900.0},
+            {"action": "dispense", "volume": 900.0, "dest": "plate1:A1"},
+        ],
     ]
     for i in range(30):
         items.append(
