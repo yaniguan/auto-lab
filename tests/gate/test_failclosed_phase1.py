@@ -1196,6 +1196,52 @@ def test_bug4_multi_dispense_cross_contamination_is_denied() -> None:
     rep_clean = gate.verify_schedule(proto, deck_clean, pipette=PIPETTE, verify_with_lean_kernel=True)
     assert rep_clean.passed is True, rep_clean.violation_detail
 
+    # Serial dilution: empty-tip re-aspiration from the exact mixture well just dispensed into
+    # (plate:A1) and transferring onward to plate:A2 succeeds for compatible reagents, while
+    # partial-barrel re-aspiration (tip not empty before re-aspirating) remains denied.
+    serial_deck = _mini_deck(
+        src_tag="aqueous_buffer",
+        plate_a1_vol_ul=50.0,
+        plate_a1_tag="aqueous_buffer",
+        plate_a2_vol_ul=50.0,
+        plate_a2_tag="aqueous_buffer",
+    )
+    serial_cmds = (
+        HalCommand(opcode=HalOpcode.HOME),
+        HalCommand(opcode=HalOpcode.PICK_UP_TIP, well_id="tiprack:A1"),
+        HalCommand(opcode=HalOpcode.ASPIRATE, well_id="reservoir:src", volume_ul=50.0),
+        HalCommand(opcode=HalOpcode.DISPENSE, well_id="plate:A1", volume_ul=50.0),
+        HalCommand(opcode=HalOpcode.MIX, well_id="plate:A1", volume_ul=50.0, repetitions=3),
+        HalCommand(opcode=HalOpcode.ASPIRATE, well_id="plate:A1", volume_ul=50.0),
+        HalCommand(opcode=HalOpcode.DISPENSE, well_id="plate:A2", volume_ul=50.0),
+        HalCommand(opcode=HalOpcode.DROP_TIP, well_id="trash:A1"),
+    )
+    serial_proto = PreHardwareProtocolSpec(
+        protocol_id="bug4_serial_dilution_ok",
+        description="Empty-tip serial dilution across compatible wells",
+        commands=serial_cmds,
+    )
+    rep_serial = gate.verify_schedule(serial_proto, serial_deck, pipette=PIPETTE, verify_with_lean_kernel=False)
+    assert rep_serial.passed is True, rep_serial.violation_detail
+
+    partial_barrel_cmds = (
+        HalCommand(opcode=HalOpcode.HOME),
+        HalCommand(opcode=HalOpcode.PICK_UP_TIP, well_id="tiprack:A1"),
+        HalCommand(opcode=HalOpcode.ASPIRATE, well_id="reservoir:src", volume_ul=100.0),
+        HalCommand(opcode=HalOpcode.DISPENSE, well_id="plate:A1", volume_ul=50.0),
+        HalCommand(opcode=HalOpcode.ASPIRATE, well_id="plate:A1", volume_ul=50.0),
+        HalCommand(opcode=HalOpcode.DISPENSE, well_id="plate:A2", volume_ul=100.0),
+        HalCommand(opcode=HalOpcode.DROP_TIP, well_id="trash:A1"),
+    )
+    partial_proto = PreHardwareProtocolSpec(
+        protocol_id="bug4_partial_barrel_denied",
+        description="Partial-barrel re-aspiration after foreign dispense",
+        commands=partial_barrel_cmds,
+        enclosure_capability=ContainmentLevel.BSL2,
+    )
+    rep_partial = gate.verify_schedule(partial_proto, deck, pipette=PIPETTE, verify_with_lean_kernel=False)
+    assert rep_partial.passed is False and rep_partial.violation_rule == "wet_tip_cross_contamination"
+
 
 # --- Bug 5: P8 dispatch enforcement (exact_gate, lean_receipt, kernel_verdict, HMAC seal, live gate) ---
 

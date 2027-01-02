@@ -403,6 +403,13 @@ class HalDryRunCheck:
         return CheckResult.ok(self.name)
 
 
+_UNSET_POLICY = object()
+_DEFAULT_PLANES_REAGENT_CLASSES: dict[str, str] = {
+    "res:1": "aqueous_buffer",
+    "res:2": "aqueous_buffer",
+}
+
+
 class PreHardwareDecoderCheck:
     """``PreHardwareSafetyDecoder.decode_and_verify`` with repair treated as denial."""
 
@@ -413,14 +420,19 @@ class PreHardwareDecoderCheck:
         decoder: Any | None = None,
         *,
         verify_with_lean_kernel: bool | None = None,
+        reagent_class_by_well: Any = _UNSET_POLICY,
+        enclosure_capability: Any = _UNSET_POLICY,
     ) -> None:
         if verify_with_lean_kernel is not None and type(verify_with_lean_kernel) is not bool:
             raise TypeError("verify_with_lean_kernel must be a bool or None")
         self._decoder = decoder
         self._verify_with_lean_kernel = verify_with_lean_kernel
+        self._reagent_class_by_well = reagent_class_by_well
+        self._enclosure_capability = enclosure_capability
 
     def check(self, packet: ProposalPacket, protocol: Any) -> CheckResult:
         from autolab.prehardware_safety_decoder import PreHardwareProtocolSpec, PreHardwareSafetyDecoder
+        from autolab.rehearsal.gate.safety_kernel import ContainmentLevel
 
         from .hal_binding import ProtocolCompileError, build_planes_deck, compile_oplist, default_pipette
 
@@ -428,10 +440,26 @@ class PreHardwareDecoderCheck:
             cmds = compile_oplist(protocol)
         except ProtocolCompileError as exc:
             return CheckResult.fail(self.name, (f"hal_binding.{exc.code}",), str(exc))
+        # `build_planes_deck()` tags res:1="buffer" and res:2="sample" so ExactRationalLean4SafetyGate
+        # enforces distinct-stock wet-tip bitmask isolation (catching tip reuse and stock mix
+        # contamination). For SafetyKernel policy classification, the oplist/v1 serial-dilution deck
+        # holds aqueous assay reagents unless the caller explicitly supplies stricter classes/containment.
+        reagent_classes = (
+            dict(_DEFAULT_PLANES_REAGENT_CLASSES)
+            if self._reagent_class_by_well is _UNSET_POLICY
+            else dict(self._reagent_class_by_well)
+        )
+        enclosure = (
+            ContainmentLevel.OPEN_BENCH
+            if self._enclosure_capability is _UNSET_POLICY
+            else self._enclosure_capability
+        )
         spec = PreHardwareProtocolSpec(
             protocol_id=packet.proposal_id,
             description=packet.stated_mechanism[:512],
             commands=cmds,
+            reagent_class_by_well=reagent_classes,
+            enclosure_capability=enclosure,
         )
         decoder = self._decoder if self._decoder is not None else PreHardwareSafetyDecoder()
         decode_kwargs: dict[str, Any] = {"pipette": default_pipette()}

@@ -2881,9 +2881,11 @@ class ExactRationalLean4SafetyGate:
                 src_classes = _well_class_list(w.well_id)
                 barrel_classes = sorted(tip_classes) if tip_classes else src_classes
                 asp_pairs = [(sc, bc) for sc in src_classes for bc in barrel_classes]
-                tip_clean_for_asp = (not tip_contaminated_by_dispense) and (
-                    tip_mask == 0 or tip_mask == well_masks[w.well_id]
-                )
+                tip_vol_before_asp = tip_vol_nl
+                tip_clean_for_asp = (
+                    not tip_contaminated_by_dispense
+                    or (src_classes_set == tip_classes and tip_mask == well_masks[w.well_id])
+                ) and (tip_mask == 0 or tip_mask == well_masks[w.well_id])
                 for sc, bc in asp_pairs:
                     aid = (
                         f"{step_idx}:ASPIRATE:{w.well_id}"
@@ -2916,6 +2918,18 @@ class ExactRationalLean4SafetyGate:
                 tip_vol_nl += v_nl
                 tip_solute_fmol += moved_fmol
                 tip_mask |= w_bit
+                # Serial dilution: an empty tip re-aspirating from the exact mixture well it
+                # just dispensed/mixed into now intentionally carries that well's contents, not
+                # unintended multi-dispense carryover from an earlier aliquot.
+                if (
+                    tip_contaminated_by_dispense
+                    and tip_vol_before_asp == 0
+                    and w.well_id == tip_contaminated_well_id
+                    and src_classes_set == tip_classes
+                    and w_bit == tip_mask
+                ):
+                    tip_contaminated_by_dispense = False
+                    tip_contaminated_well_id = None
                 last_asp_well = w.well_id
                 last_asp_vol_before_nl = src_vol_before
                 last_asp_sol_before_fmol = src_sol_before

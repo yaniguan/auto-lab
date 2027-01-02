@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from concurrent.futures import ProcessPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -350,18 +349,6 @@ def test_cli_flag_mode_and_subprocess_invocation(tmp_path: Path) -> None:
     assert json.loads(verify_proc.stdout)["passed"] is True
 
 
-def _race_verify_worker(args: tuple[str, str, str]) -> tuple[bool, str | None]:
-    env_path_str, state_path_str, secret = args
-    gate = LeanMcpGate(
-        secret_key=secret,
-        initial_deck_epoch=1,
-        check_lean_kernel=False,
-        state_path=Path(state_path_str),
-    )
-    v = gate.verify(Path(env_path_str), actual_protocol=SAMPLE_OPENTRONS_PY, mutates_deck_state=True)
-    return v.passed, v.layer
-
-
 def test_issue_24_ed25519_pure_python_and_backend_bit_parity() -> None:
     seed = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
     # RFC 8032 Section 7.1 Test Vector 1 (empty message)
@@ -524,6 +511,7 @@ def test_issue_24_require_explicit_key_policy_and_default_wire_keys() -> None:
 def test_issue_25_multiprocess_race_and_bounded_nonces(tmp_path: Path) -> None:
     state_file = tmp_path / "race_state.json"
     env_file = tmp_path / "race_env.json"
+    proto_file = tmp_path / "race_proto.py"
     secret = "multiprocess-lock-secret"
 
     init_gate = LeanMcpGate(
@@ -537,10 +525,37 @@ def test_issue_25_multiprocess_race_and_bounded_nonces(tmp_path: Path) -> None:
         SAMPLE_OPENTRONS_PY, nonce="race-nonce-001", lean_kernel_receipt=kernel_receipt(SAMPLE_OPENTRONS_PY)
     )
     env_file.write_text(env.to_json(), encoding="utf-8")
+    proto_file.write_text(SAMPLE_OPENTRONS_PY, encoding="utf-8")
 
-    tasks = [(str(env_file), str(state_file), secret) for _ in range(8)]
-    with ProcessPoolExecutor(max_workers=4) as pool:
-        outcomes = list(pool.map(_race_verify_worker, tasks))
+    # Spawn 8 real concurrent Python processes without importing `tests.*` so macOS spawn
+    # mode is immune to any unrelated `tests` package in site-packages.
+    worker_code = (
+        "import json, sys; from pathlib import Path; "
+        "from autolab.rehearsal.gate.cli import LeanMcpGate; "
+        "env_p, state_p, proto_p, secret = sys.argv[1:5]; "
+        "gate = LeanMcpGate(secret_key=secret, initial_deck_epoch=1, check_lean_kernel=False, state_path=Path(state_p)); "
+        "v = gate.verify(Path(env_p), actual_protocol=Path(proto_p).read_text(encoding='utf-8'), mutates_deck_state=True); "
+        "print(json.dumps([v.passed, v.layer]))"
+    )
+    child_env = dict(os.environ)
+    existing_pp = child_env.get("PYTHONPATH", "")
+    child_env["PYTHONPATH"] = os.pathsep.join([str(REPO_ROOT)] + ([existing_pp] if existing_pp else []))
+    procs = [
+        subprocess.Popen(
+            [sys.executable, "-c", worker_code, str(env_file), str(state_file), str(proto_file), secret],
+            env=child_env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        for _ in range(8)
+    ]
+    outcomes: list[tuple[bool, str | None]] = []
+    for proc in procs:
+        stdout, stderr = proc.communicate(timeout=30)
+        assert proc.returncode == 0, stderr
+        passed, layer = json.loads(stdout.strip().splitlines()[-1])
+        outcomes.append((bool(passed), layer))
 
     wins = [ok for ok, _ in outcomes if ok]
     losses = [layer for ok, layer in outcomes if not ok]

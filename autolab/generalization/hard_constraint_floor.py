@@ -694,6 +694,7 @@ def lower_ir_to_hardware_spec(
     hardware_wells: Sequence[Any] | None = None,
     well_map: Mapping[int, str] | None = None,
     description: str | None = None,
+    reagent_class_by_well: Mapping[str, str] | None = None,
 ) -> tuple[Any, tuple[Any, ...]]:
     """Faithfully lower a ProtoIRv1 schedule to a bound PreHardwareProtocolSpec and deck wells.
 
@@ -701,7 +702,8 @@ def lower_ir_to_hardware_spec(
     unsealed high-temperature incubations are preserved verbatim so F6 can audit them.
     """
     from autolab.hardware.hal import HalCommand, HalOpcode, WellSpec
-    from autolab.prehardware_safety_decoder import PreHardwareProtocolSpec
+    from autolab.prehardware_safety_decoder import REAGENT_TAG_TO_CLASS, PreHardwareProtocolSpec
+    from autolab.rehearsal.gate.safety_kernel import UNDECLARED_REAGENT_CLASS
 
     wmap: dict[int, str] = {w.well_id: (well_map.get(w.well_id, w.name) if well_map else w.name) for w in ir.wells}
 
@@ -857,10 +859,25 @@ def lower_ir_to_hardware_spec(
         "seal_before_heater_wells": frozenset(seal_before_heater),
         "thaw_before_pipette_wells": frozenset(thaw_before_pipette),
     }
-    # PR #52 compatibility: populate heater_hold_s automatically when PreHardwareProtocolSpec supports it.
+    # PR #52 compatibility: populate heater_hold_s and reagent_class_by_well when supported.
+    # For synthesized IR decks, each filled well keeps `reagent_tag=hw_id` for distinct-stock
+    # tip-mask isolation while mapping generic IR well names (not in REAGENT_TAG_TO_CLASS) to
+    # UNDECLARED_REAGENT_CLASS so SafetyKernel enforces thermal/seal bounds without rejecting
+    # arbitrary IR stock labels like "stock_a" or "stock_b".
     spec_field_names = {f.name for f in dataclass_fields(PreHardwareProtocolSpec)}
     if "heater_hold_s" in spec_field_names and max_heater_hold_s > 0:
         spec_kwargs["heater_hold_s"] = max_heater_hold_s
+    if "reagent_class_by_well" in spec_field_names:
+        resolved_classes: dict[str, str] = {}
+        if hardware_wells is None:
+            for w in ir.wells:
+                if w.init_vol_nl > 0:
+                    hw_id = wmap[w.well_id]
+                    resolved_classes[hw_id] = REAGENT_TAG_TO_CLASS.get(hw_id, UNDECLARED_REAGENT_CLASS)
+        if reagent_class_by_well:
+            resolved_classes.update(reagent_class_by_well)
+        if resolved_classes:
+            spec_kwargs["reagent_class_by_well"] = resolved_classes
 
     return PreHardwareProtocolSpec(**spec_kwargs), hw_wells
 

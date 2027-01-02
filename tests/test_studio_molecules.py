@@ -9,7 +9,6 @@ import shutil
 import subprocess
 import tempfile
 
-import pytest
 from rdkit import Chem
 
 from autolab.virtual_world.protocol_multiphysics_sim import simulate_all_protocols_catalog
