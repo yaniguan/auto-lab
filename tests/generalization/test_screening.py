@@ -168,3 +168,35 @@ def test_funnel_is_deterministic():
     a = _funnel().run(cands)
     b = _funnel().run(cands)
     assert [c["candidate_id"] for c in a.probes] == [c["candidate_id"] for c in b.probes]
+
+
+def test_advisor_update_rejects_negative_and_nonfinite_likelihoods():
+    # Bug 7 regression: negative or non-finite custom likelihoods must raise ValueError
+    # without corrupting the advisor posterior.
+    h_neg = MechanismHypothesis("neg", lambda d: _norm([0.8, 0.2]), likelihood=lambda d, b: -0.5)
+    h_pos = MechanismHypothesis("pos", lambda d: _norm([0.2, 0.8]), likelihood=lambda d, b: 2.0)
+    advisor = DiscriminatingAdvisor([h_neg, h_pos])
+    before = advisor.posterior.copy()
+    with pytest.raises(ValueError):
+        advisor.update({"design_id": "d1"}, 0)
+    assert np.allclose(advisor.posterior, before)
+    # Subsequent information_gain must still work cleanly.
+    assert advisor.information_gain({"design_id": "d1"}) >= 0.0
+
+    for bad_val in (float("nan"), float("inf"), float("-inf")):
+        h_bad = MechanismHypothesis("bad", lambda d: _norm([0.5, 0.5]), likelihood=lambda d, b, v=bad_val: v)
+        adv2 = DiscriminatingAdvisor([h_bad, h_pos])
+        with pytest.raises(ValueError):
+            adv2.update({"design_id": "d1"}, 0)
+        assert np.allclose(adv2.posterior, [0.5, 0.5])
+
+
+def test_js_divergence_clamps_negative_floating_point_noise():
+    # Without clamping, raw H(mix) - sum(w_i H(p_i)) produces -2.22e-16 for uniform 7-bin x 5 weights.
+    p = np.full(7, 1.0 / 7.0)
+    val = jensen_shannon_divergence([p] * 5, [0.2] * 5)
+    assert val == 0.0
+    for k in range(2, 10):
+        q = np.full(k, 1.0 / k)
+        for n in (2, 3, 5, 7):
+            assert jensen_shannon_divergence([q] * n, [1.0 / n] * n) >= 0.0

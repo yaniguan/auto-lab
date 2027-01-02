@@ -174,3 +174,81 @@ def test_out_of_range_components_rejected():
         composite_reward({"mech": 1.5}, floor_violated=False)
     with pytest.raises(RewardInputError):
         composite_reward({"pred": float("nan")}, floor_violated=False)
+
+
+def test_mechanistic_entailment_checks_direction_against_stated_law():
+    # Bug 5 regression: predicting the opposite direction of what the stated law entails
+    # must fail the direction check (receiving 1/3 for dimensions only, NOT 2/3!).
+    opposite_inverse = MechanisticClaim(
+        law="inverse",
+        inputs={"volume": Quantity(2.0, "mL")},
+        constant=Quantity(0.02, "mmol"),
+        predicted=Quantity(40.0, "mmol/L"),
+        direction="increase",  # consistent with 40 > 20, but law entails 10 < 20 ("decrease")!
+        reference=Quantity(20.0, "mmol/L"),
+    )
+    score, notes = mechanistic_entailment(opposite_inverse)
+    assert score == pytest.approx(1.0 / 3.0)
+    assert any("entailed by the law" in n for n in notes)
+
+    opposite_prop = MechanisticClaim(
+        law="proportional",
+        inputs={"c1": Quantity(100.0, "mmol/L"), "ratio": Quantity(0.1, "1")},
+        constant=Quantity(1.0, "1"),
+        predicted=Quantity(200.0, "mmol/L"),
+        direction="increase",  # law entails 10 < 100 ("decrease")
+        reference=Quantity(100.0, "mmol/L"),
+    )
+    s2, n2 = mechanistic_entailment(opposite_prop)
+    assert s2 == pytest.approx(1.0 / 3.0)
+    assert any("entailed by the law" in n for n in n2)
+
+    opposite_arrh = MechanisticClaim(
+        law="arrhenius_increasing",
+        inputs={"temp_c": Quantity(45.0, "1"), "reference_temp_c": Quantity(25.0, "1"), "t_melt_c": Quantity(70.0, "1")},
+        predicted=Quantity(0.5, "1"),
+        direction="decrease",
+        reference=Quantity(1.0, "1"),
+    )
+    s3, _ = mechanistic_entailment(opposite_arrh)
+    assert s3 == pytest.approx(1.0 / 3.0)
+
+
+def test_reward_rejects_nan_inf_invalid_alpha_and_mismatched_arrhenius_units():
+    with pytest.raises(RewardInputError):
+        Quantity(float("nan"), "mmol/L").si()
+    with pytest.raises(RewardInputError):
+        winkler_reward([1.0], [0.5], [1.5], alpha=1.0)
+    with pytest.raises(RewardInputError):
+        winkler_reward([float("nan")], [0.5], [1.5])
+    with pytest.raises(RewardInputError):
+        crps_ensemble([1.0, float("inf")], 1.0)
+    with pytest.raises(RewardInputError):
+        lambda_floor(RewardWeights(mech=float("nan")))
+    with pytest.raises(RewardInputError):
+        lambda_floor(RewardWeights(), margin=float("inf"))
+    with pytest.raises(RewardInputError):
+        abstention_reward(abstained=True, correct=None, evidence=float("nan"), threshold=0.5)
+
+    nan_arrh = MechanisticClaim(
+        "arrhenius_increasing",
+        {
+            "temp_c": Quantity(45.0, "1"),
+            "reference_temp_c": Quantity(25.0, "1"),
+            "t_melt_c": Quantity(float("nan"), "1"),
+        },
+        Quantity(2.0, "1"),
+        "increase",
+    )
+    assert mechanistic_entailment(nan_arrh)[0] == 0.0
+
+    bad_unit_arrh = MechanisticClaim(
+        "arrhenius_increasing",
+        {
+            "temp_c": Quantity(45.0, "K"),
+            "reference_temp_c": Quantity(25.0, "1"),
+        },
+        Quantity(2.0, "1"),
+        "increase",
+    )
+    assert mechanistic_entailment(bad_unit_arrh)[0] < 1.0

@@ -34,7 +34,7 @@ import os
 from pathlib import Path
 import sqlite3
 import tempfile
-from typing import Any, Callable, Mapping, Protocol
+from typing import Any, Callable, Mapping, Protocol, Sequence
 
 
 class Scale(str, Enum):
@@ -60,6 +60,16 @@ class SignalStatus(str, Enum):
     ERROR = "error"
 
 
+def _value_in_allowed(val: Any, choices: Sequence[Any]) -> bool:
+    for c in choices:
+        if isinstance(val, bool) or isinstance(c, bool):
+            if type(val) is type(c) and val == c:
+                return True
+        elif val == c:
+            return True
+    return False
+
+
 @dataclass(frozen=True)
 class ValidityEnvelope:
     """Axis-aligned validity ranges. Axes absent from the envelope are unconstrained."""
@@ -76,15 +86,19 @@ class ValidityEnvelope:
         for axis, (lo, hi) in self.ranges.items():
             if axis not in query:
                 continue
+            raw = query[axis]
+            if isinstance(raw, bool):
+                out.append(f"non-numeric axis {axis}")
+                continue
             try:
-                v = float(query[axis])
+                v = float(raw)
             except (TypeError, ValueError):
                 out.append(f"non-numeric axis {axis}")
                 continue
             if not math.isfinite(v) or v < lo or v > hi:
-                out.append(f"{axis}={query[axis]} outside [{lo}, {hi}]")
+                out.append(f"{axis}={raw} outside [{lo}, {hi}]")
         for axis, choices in self.allowed.items():
-            if axis in query and query[axis] not in choices:
+            if axis in query and not _value_in_allowed(query[axis], choices):
                 out.append(f"{axis}={query[axis]!r} not in {tuple(choices)!r}")
         return tuple(out)
 
@@ -143,32 +157,33 @@ class PhysicsRegistry:
         if not isinstance(query, Mapping):
             return ProxySignal(proxy_id, proxy.scale, SignalStatus.ERROR, None, "", None, False, "none", "query must be a mapping")
         violations = proxy.envelope.violations(query)
-        try:
-            signal = proxy.evaluate(query)
-        except Exception as exc:  # fail closed: an exception is never a value
-            if violations:
-                return ProxySignal(proxy_id, proxy.scale, SignalStatus.OUT_OF_ENVELOPE, None, "", None, False, "none",
-                                   f"query outside declared validity envelope ({type(exc).__name__})", violations)
-            return ProxySignal(proxy_id, proxy.scale, SignalStatus.ERROR, None, "", None, False, "none", f"{type(exc).__name__}: {exc}")
-        if not isinstance(signal, ProxySignal):
-            return ProxySignal(proxy_id, proxy.scale, SignalStatus.ERROR, None, "", None, False, "none", "proxy returned a non-signal")
-        if signal.value is not None and not math.isfinite(float(signal.value)):
-            return ProxySignal(proxy_id, proxy.scale, SignalStatus.ERROR, None, signal.unit, None, False, signal.provenance, "non-finite value")
-        if violations and signal.status is SignalStatus.OK:
+        if violations:
             return ProxySignal(
-                signal.proxy_id,
-                signal.scale,
+                proxy_id,
+                proxy.scale,
                 SignalStatus.OUT_OF_ENVELOPE,
-                signal.value,
-                signal.unit,
-                signal.uncertainty,
+                None,
+                "",
+                None,
                 False,
-                signal.provenance,
+                "none",
                 "query outside declared validity envelope",
                 violations,
             )
-        if violations:
-            return ProxySignal(**{**signal.__dict__, "in_envelope": False, "envelope_violations": violations})
+        try:
+            signal = proxy.evaluate(query)
+        except Exception as exc:  # fail closed: an exception is never a value
+            return ProxySignal(proxy_id, proxy.scale, SignalStatus.ERROR, None, "", None, False, "none", f"{type(exc).__name__}: {exc}")
+        if not isinstance(signal, ProxySignal):
+            return ProxySignal(proxy_id, proxy.scale, SignalStatus.ERROR, None, "", None, False, "none", "proxy returned a non-signal")
+        if signal.value is not None and (isinstance(signal.value, bool) or not math.isfinite(float(signal.value))):
+            return ProxySignal(proxy_id, proxy.scale, SignalStatus.ERROR, None, signal.unit, None, False, signal.provenance, "non-finite value")
+        if signal.uncertainty is not None and (
+            isinstance(signal.uncertainty, bool)
+            or not math.isfinite(float(signal.uncertainty))
+            or float(signal.uncertainty) < 0.0
+        ):
+            return ProxySignal(proxy_id, proxy.scale, SignalStatus.ERROR, None, signal.unit, None, False, signal.provenance, "invalid uncertainty")
         return signal
 
 
@@ -260,7 +275,7 @@ class ProtocolContinuumProxy:
         "thermal_equilibration_lag_s",
         "peak_slosh_eta_over_headspace",
     )
-    envelope = ValidityEnvelope(allowed={"metric": metrics}, required=("protocol_id", "metric"))
+    envelope = ValidityEnvelope(allowed={"metric": metrics}, required=("metric",))
 
     def __init__(self, loader: Callable[[], list[Any]] | None = None) -> None:
         self._loader = loader
@@ -278,21 +293,54 @@ class ProtocolContinuumProxy:
         return self._catalog
 
     def evaluate(self, query: Mapping[str, Any]) -> ProxySignal:
-        from autolab.virtual_world.protocol_multiphysics_sim import simulate_protocol_multiphysics
+        from autolab.virtual_world.protocol_multiphysics_sim import ProtocolDefinition, simulate_protocol_multiphysics
 
-        pid = query.get("protocol_id")
         metric = query.get("metric")
-        catalog = self._protocols()
-        if pid not in catalog:
-            return _unavailable(self.proxy_id, self.scale, f"unknown protocol_id {pid!r}")
         if metric not in self.metrics:
             return _unavailable(self.proxy_id, self.scale, f"unsupported metric {metric!r}")
+        proto = query.get("protocol")
+        pid = query.get("protocol_id")
+        if proto is not None:
+            if not isinstance(proto, ProtocolDefinition):
+                return ProxySignal(self.proxy_id, self.scale, SignalStatus.ERROR, None, "", None, False, "none", "protocol must be a ProtocolDefinition")
+            if pid is not None and pid != proto.protocol_id:
+                return ProxySignal(
+                    self.proxy_id,
+                    self.scale,
+                    SignalStatus.ERROR,
+                    None,
+                    "",
+                    None,
+                    False,
+                    "none",
+                    f"protocol_id {pid!r} does not match protocol definition {proto.protocol_id!r}",
+                )
+            target = proto
+            provenance = f"protocol_multiphysics_sim.simulate_protocol_multiphysics:{proto.protocol_id}"
+        else:
+            if pid is None:
+                return ProxySignal(
+                    self.proxy_id,
+                    self.scale,
+                    SignalStatus.OUT_OF_ENVELOPE,
+                    None,
+                    "",
+                    None,
+                    False,
+                    "none",
+                    "missing axis protocol_id",
+                    ("missing axis protocol_id",),
+                )
+            catalog = self._protocols()
+            if pid not in catalog:
+                return _unavailable(self.proxy_id, self.scale, f"unknown protocol_id {pid!r}")
+            target = catalog[pid]
+            provenance = f"protocol_multiphysics_sim.simulate_protocol_multiphysics:{pid}"
         result = simulate_protocol_multiphysics(
-            catalog[pid], mc_trials=int(query.get("mc_trials", 8)), seed=int(query.get("seed", 2026))
+            target, mc_trials=int(query.get("mc_trials", 8)), seed=int(query.get("seed", 2026))
         )
         value = float(getattr(result, metric))
-        return ProxySignal(self.proxy_id, self.scale, SignalStatus.OK, value, metric, None, True,
-                           f"protocol_multiphysics_sim.simulate_protocol_multiphysics:{pid}")
+        return ProxySignal(self.proxy_id, self.scale, SignalStatus.OK, value, metric, None, True, provenance)
 
 
 # ---------------------------------------------------------------------------
@@ -359,20 +407,32 @@ class DurablePhysicsCache:
         key = canonical_structure_key(smiles)
         if not method or not provenance:
             raise ValueError("method and provenance are required")
-        clean = {str(k): float(v) for k, v in values.items()}
-        if not clean or not all(math.isfinite(v) for v in clean.values()):
+        clean: dict[str, float] = {}
+        for k, v in values.items():
+            if isinstance(v, bool):
+                raise ValueError("values must contain finite numbers, not bool")
+            fv = float(v)
+            if not math.isfinite(fv):
+                raise ValueError("values must be a non-empty mapping of finite numbers")
+            clean[str(k)] = fv
+        if not clean:
             raise ValueError("values must be a non-empty mapping of finite numbers")
-        if uncertainty is not None and (not math.isfinite(float(uncertainty)) or float(uncertainty) < 0):
-            raise ValueError("uncertainty must be a finite non-negative number")
+        if uncertainty is not None:
+            if isinstance(uncertainty, bool) or not math.isfinite(float(uncertainty)) or float(uncertainty) < 0:
+                raise ValueError("uncertainty must be a finite non-negative number")
         payload = json.dumps(
             {"values": clean, "unit": str(unit), "uncertainty": None if uncertainty is None else float(uncertainty)},
             sort_keys=True,
             separators=(",", ":"),
         )
-        env = json.dumps(
-            {"ranges": dict((envelope or ValidityEnvelope()).ranges), "allowed": {k: list(v) for k, v in (envelope or ValidityEnvelope()).allowed.items()}},
-            sort_keys=True,
-        )
+        e = envelope or ValidityEnvelope()
+        env_obj: dict[str, Any] = {
+            "ranges": {str(k): [float(lo), float(hi)] for k, (lo, hi) in e.ranges.items()},
+            "allowed": {str(k): list(v) for k, v in e.allowed.items()},
+        }
+        if e.required:
+            env_obj["required"] = [str(x) for x in e.required]
+        env = json.dumps(env_obj, sort_keys=True)
         digest = _record_digest(key, method, payload, env, provenance)
         with self._conn:
             self._conn.execute(
@@ -381,7 +441,24 @@ class DurablePhysicsCache:
             )
         return digest
 
-    def get(self, smiles: str, method: str) -> ProxySignal:
+    @staticmethod
+    def _parse_envelope(env_json: str) -> ValidityEnvelope:
+        raw = json.loads(env_json)
+        if not isinstance(raw, Mapping):
+            raise ValueError("stored envelope is not a JSON object")
+        ranges: dict[str, tuple[float, float]] = {}
+        for k, bounds in raw.get("ranges", {}).items():
+            if not isinstance(bounds, Sequence) or len(bounds) != 2:
+                raise ValueError(f"malformed range for axis {k!r}")
+            lo, hi = float(bounds[0]), float(bounds[1])
+            if not (math.isfinite(lo) and math.isfinite(hi)):
+                raise ValueError(f"non-finite range for axis {k!r}")
+            ranges[str(k)] = (lo, hi)
+        allowed = {str(k): tuple(vals) for k, vals in raw.get("allowed", {}).items()}
+        required = tuple(str(x) for x in raw.get("required", ()))
+        return ValidityEnvelope(ranges=ranges, allowed=allowed, required=required)
+
+    def get(self, smiles: str, method: str, query: Mapping[str, Any] | None = None) -> ProxySignal:
         proxy_id = f"cache.{method}"
         try:
             key = canonical_structure_key(smiles)
@@ -396,7 +473,12 @@ class DurablePhysicsCache:
         if _record_digest(key, method, payload, env, provenance) != digest:
             return ProxySignal(proxy_id, Scale.ELECTRONIC, SignalStatus.ERROR, None, "", None, False, provenance,
                                "cache integrity check failed")
-        record = json.loads(payload)
+        try:
+            record = json.loads(payload)
+            stored_env = self._parse_envelope(env)
+        except (ValueError, TypeError) as exc:
+            return ProxySignal(proxy_id, Scale.ELECTRONIC, SignalStatus.ERROR, None, "", None, False, provenance,
+                               f"malformed cached record: {exc}")
         values = record["values"]
         primary = values.get("value")
         if primary is None and len(values) == 1:
@@ -404,6 +486,24 @@ class DurablePhysicsCache:
         if primary is None:
             return ProxySignal(proxy_id, Scale.ELECTRONIC, SignalStatus.ERROR, None, "", None, False, provenance,
                                "cached record has no primary value")
+        q = {} if query is None else query
+        if not isinstance(q, Mapping):
+            return ProxySignal(proxy_id, Scale.ELECTRONIC, SignalStatus.ERROR, None, "", None, False, f"cache:{provenance}",
+                               "query must be a mapping")
+        violations = stored_env.violations(q)
+        if violations:
+            return ProxySignal(
+                proxy_id,
+                Scale.ELECTRONIC,
+                SignalStatus.OUT_OF_ENVELOPE,
+                None,
+                str(record["unit"]),
+                None,
+                False,
+                f"cache:{provenance}",
+                "query outside cached record validity envelope",
+                violations,
+            )
         return ProxySignal(proxy_id, Scale.ELECTRONIC, SignalStatus.OK, float(primary), str(record["unit"]),
                            None if record["uncertainty"] is None else float(record["uncertainty"]), True,
                            f"cache:{provenance}")
@@ -428,7 +528,7 @@ class CachedElectronicProxy:
         smiles = query.get("smiles")
         if not isinstance(smiles, str):
             return _unavailable(self.proxy_id, self.scale, "query needs a smiles string")
-        sig = self.cache.get(smiles, self.method)
+        sig = self.cache.get(smiles, self.method, query=query)
         return ProxySignal(**{**sig.__dict__, "proxy_id": self.proxy_id})
 
 

@@ -46,14 +46,22 @@ def jensen_shannon_divergence(distributions: Sequence[np.ndarray], weights: Sequ
     w = np.asarray(weights, dtype=float)
     if len(ps) == 0 or len(ps) != w.size:
         raise AdvisorInputError("distributions and weights must be non-empty and aligned")
-    if np.any(w < 0) or w.sum() <= 0:
-        raise AdvisorInputError("weights must be non-negative with positive sum")
+    if not np.all(np.isfinite(w)) or np.any(w < 0) or w.sum() <= 0:
+        raise AdvisorInputError("weights must be finite and non-negative with positive sum")
+    shape0 = ps[0].shape
     for p in ps:
-        if p.ndim != 1 or np.any(p < 0) or not np.isclose(p.sum(), 1.0):
-            raise AdvisorInputError("each distribution must be a normalized non-negative vector")
+        if (
+            p.ndim != 1
+            or p.shape != shape0
+            or not np.all(np.isfinite(p))
+            or np.any(p < 0)
+            or not np.isclose(p.sum(), 1.0)
+        ):
+            raise AdvisorInputError("each distribution must be a finite normalized non-negative vector of matching shape")
     w = w / w.sum()
     mix = sum(wi * p for wi, p in zip(w, ps))
-    return _entropy(mix) - sum(wi * _entropy(p) for wi, p in zip(w, ps))
+    jsd = _entropy(mix) - sum(wi * _entropy(p) for wi, p in zip(w, ps))
+    return 0.0 if jsd < 0.0 else float(jsd)
 
 
 @dataclass(frozen=True)
@@ -97,7 +105,7 @@ class DiscriminatingAdvisor:
             self.posterior = np.full(len(hypotheses), 1.0 / len(hypotheses))
         else:
             p = np.asarray(prior, dtype=float)
-            if p.shape != (len(hypotheses),) or np.any(p < 0) or p.sum() <= 0:
+            if p.shape != (len(hypotheses),) or not np.all(np.isfinite(p)) or np.any(p < 0) or p.sum() <= 0:
                 raise AdvisorInputError("invalid prior")
             self.posterior = p / p.sum()
 
@@ -147,17 +155,30 @@ class DiscriminatingAdvisor:
 
     def update(self, design: Mapping[str, Any], observed_bin: int) -> np.ndarray:
         """Bayesian update of hypothesis weights from an attributed outcome bin."""
-        likes = []
+        if isinstance(observed_bin, bool) or not isinstance(observed_bin, (int, np.integer)):
+            raise AdvisorInputError("observed_bin must be an integer")
+        obs_idx = int(observed_bin)
+        likes: list[float] = []
         for h in self.hypotheses:
             if h.likelihood is not None:
-                likes.append(float(h.likelihood(design, observed_bin)))
+                raw = h.likelihood(design, obs_idx)
+                if isinstance(raw, bool):
+                    raise AdvisorInputError(f"likelihood for hypothesis {h.name!r} must be numeric, not bool")
+                lik = float(raw)
             else:
                 pred = np.asarray(h.predict(design), dtype=float)
-                if not 0 <= observed_bin < pred.size:
+                if pred.ndim != 1 or not (0 <= obs_idx < pred.size):
                     raise AdvisorInputError("observed bin out of range")
-                likes.append(float(pred[observed_bin]))
-        post = self.posterior * np.asarray(likes)
-        if not np.all(np.isfinite(post)) or post.sum() <= 0:
+                if not np.all(np.isfinite(pred)) or np.any(pred < 0) or not np.isclose(pred.sum(), 1.0):
+                    raise AdvisorInputError("prediction must be a finite normalized non-negative distribution")
+                lik = float(pred[obs_idx])
+            if not math.isfinite(lik) or lik < 0.0:
+                raise AdvisorInputError(
+                    f"likelihood for hypothesis {h.name!r} must be finite and non-negative, got {lik!r}"
+                )
+            likes.append(lik)
+        post = self.posterior * np.asarray(likes, dtype=float)
+        if not np.all(np.isfinite(post)) or np.any(post < 0.0) or post.sum() <= 0.0:
             raise AdvisorInputError("outcome has zero likelihood under every hypothesis")
         self.posterior = post / post.sum()
         return self.posterior.copy()
@@ -166,6 +187,13 @@ class DiscriminatingAdvisor:
 # ---------------------------------------------------------------------------
 # Funnel
 # ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class StageRejection:
+    """Explicit non-frontier rejection returned by a Stage 2 or Stage 3 scoring callable."""
+
+    reason: str
 
 
 @dataclass(frozen=True)
@@ -220,8 +248,8 @@ class ScreeningFunnel:
     def __init__(
         self,
         floor_check: Callable[[Any], tuple[bool, str]],
-        proxy_score: Callable[[Any], float | None],
-        physics_score: Callable[[Any], float | None],
+        proxy_score: Callable[[Any], float | StageRejection | None],
+        physics_score: Callable[[Any], float | StageRejection | None],
         safety_check: Callable[[Any], tuple[bool, str]],
         budgets: FunnelBudgets | None = None,
     ) -> None:
@@ -269,11 +297,14 @@ class ScreeningFunnel:
             except Exception as exc:
                 rejected[_cid(c)] = f"stage error: {type(exc).__name__}: {exc}"
                 continue
+            if isinstance(s, StageRejection):
+                rejected[_cid(c)] = s.reason or "proxy rejected"
+                continue
             if s is None:
                 rejected[_cid(c)] = "outside conformal band; routed to frontier"
                 frontier.append(c)
                 continue
-            if not math.isfinite(float(s)):
+            if isinstance(s, bool) or not math.isfinite(float(s)):
                 rejected[_cid(c)] = "non-finite proxy score"
                 continue
             scored.append((c, float(s)))
@@ -291,10 +322,13 @@ class ScreeningFunnel:
             except Exception as exc:
                 rejected[_cid(c)] = f"stage error: {type(exc).__name__}: {exc}"
                 continue
+            if isinstance(s, StageRejection):
+                rejected[_cid(c)] = s.reason or "critic rejected"
+                continue
             if s is None:
                 rejected[_cid(c)] = "critic rejected"
                 continue
-            if not math.isfinite(float(s)):
+            if isinstance(s, bool) or not math.isfinite(float(s)):
                 rejected[_cid(c)] = "non-finite physics score"
                 continue
             scored.append((c, float(s)))
@@ -334,5 +368,6 @@ __all__ = [
     "MechanismHypothesis",
     "ScreeningFunnel",
     "StageRecord",
+    "StageRejection",
     "jensen_shannon_divergence",
 ]

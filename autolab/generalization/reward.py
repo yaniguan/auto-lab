@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import math
-from typing import Mapping, Sequence
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 
@@ -64,6 +64,27 @@ class RewardInputError(ValueError):
     """Reward input is malformed."""
 
 
+def _finite_float(x: Any, name: str) -> float:
+    if isinstance(x, bool):
+        raise RewardInputError(f"{name} must be a finite number, not bool")
+    try:
+        v = float(x)
+    except (TypeError, ValueError) as exc:
+        raise RewardInputError(f"{name} must be numeric") from exc
+    if not math.isfinite(v):
+        raise RewardInputError(f"{name} must be finite")
+    return v
+
+
+def _direction_from_delta(val: float, ref: float) -> str:
+    if math.isclose(val, ref, rel_tol=1e-12, abs_tol=1e-300):
+        return "unchanged"
+    return "increase" if val > ref else "decrease"
+
+
+_VALID_DIRECTIONS = frozenset({"increase", "decrease", "unchanged"})
+
+
 @dataclass(frozen=True)
 class Quantity:
     value: float
@@ -72,8 +93,12 @@ class Quantity:
     def si(self) -> tuple[float, tuple[int, ...]]:
         if self.unit not in UNITS:
             raise RewardInputError(f"unknown unit {self.unit!r}")
+        v = _finite_float(self.value, "quantity value")
         factor, dim = UNITS[self.unit]
-        return float(self.value) * factor, dim
+        si_val = v * factor
+        if not math.isfinite(si_val):
+            raise RewardInputError("quantity SI value is not finite")
+        return si_val, dim
 
 
 def _dim_mul(a, b, sign=1):
@@ -143,13 +168,17 @@ def mechanistic_entailment(claim: MechanisticClaim) -> tuple[float, tuple[str, .
     notes: list[str] = []
     try:
         pred_val, pred_dim = claim.predicted.si()
+        mag_tol = _finite_float(claim.magnitude_tolerance, "magnitude_tolerance")
     except RewardInputError as exc:
         return 0.0, (str(exc),)
+    if mag_tol < 0:
+        return 0.0, ("magnitude_tolerance must be non-negative",)
     checks = 0
     passed = 0
 
     # Dimensional consistency and entailed magnitude.
-    entailed_val = None
+    entailed_val: float | None = None
+    entailed_dim: tuple[int, ...] | None = None
     if claim.law == "arrhenius_increasing":
         checks += 1
         if pred_dim == (0, 0, 0, 0, 0) or pred_dim == (0, 0, -1, 0, 0):
@@ -163,6 +192,8 @@ def mechanistic_entailment(claim: MechanisticClaim) -> tuple[float, tuple[str, .
             return 0.0, (str(exc),)
         if err:
             return 0.0, (err,)
+        if entailed_val is not None and not math.isfinite(entailed_val):
+            return 0.0, ("entailed value is not finite",)
         checks += 1
         if entailed_dim == pred_dim:
             passed += 1
@@ -171,10 +202,41 @@ def mechanistic_entailment(claim: MechanisticClaim) -> tuple[float, tuple[str, .
         checks += 1
         if entailed_dim == pred_dim and entailed_val is not None:
             scale = max(abs(entailed_val), 1e-300)
-            if abs(pred_val - entailed_val) / scale <= claim.magnitude_tolerance:
+            if abs(pred_val - entailed_val) / scale <= mag_tol:
                 passed += 1
             else:
                 notes.append("predicted magnitude is not entailed by the law")
+
+    # Arrhenius temperature-direction entailment (computed before reference check so both use it).
+    arrh_entailed_dir: str | None = None
+    if claim.law == "arrhenius_increasing":
+        checks += 1
+        t = claim.inputs.get("temp_c")
+        t0 = claim.inputs.get("reference_temp_c")
+        tmelt = claim.inputs.get("t_melt_c")
+        if claim.direction not in _VALID_DIRECTIONS:
+            notes.append(f"invalid direction {claim.direction!r}")
+        elif t is None or t0 is None:
+            notes.append("arrhenius claim needs temp_c and reference_temp_c")
+        else:
+            try:
+                t_val, t_dim = t.si()
+                t0_val, t0_dim = t0.si()
+                tm_pair = tmelt.si() if tmelt is not None else None
+            except RewardInputError as exc:
+                return 0.0, (str(exc),)
+            if t_dim != t0_dim or (tm_pair is not None and tm_pair[1] != t_dim):
+                notes.append("arrhenius temperature inputs have mismatched dimensions")
+            else:
+                below_melt = tm_pair is None or max(t_val, t0_val) < tm_pair[0] - 10.0
+                if not below_melt:
+                    notes.append("temperature is near or above melting; monotone increase is not entailed")
+                else:
+                    arrh_entailed_dir = _direction_from_delta(t_val, t0_val)
+                    if arrh_entailed_dir == claim.direction:
+                        passed += 1
+                    else:
+                        notes.append("direction contradicts Arrhenius behavior below denaturation")
 
     # Direction relative to a reference.
     if claim.reference is not None:
@@ -183,37 +245,30 @@ def mechanistic_entailment(claim: MechanisticClaim) -> tuple[float, tuple[str, .
             ref_val, ref_dim = claim.reference.si()
         except RewardInputError as exc:
             return 0.0, (str(exc),)
-        if ref_dim != pred_dim:
+        if claim.direction not in _VALID_DIRECTIONS:
+            notes.append(f"invalid direction {claim.direction!r}")
+        elif ref_dim != pred_dim:
             notes.append("reference unit differs from prediction unit")
-        else:
-            diff = pred_val - ref_val
-            stated = "increase" if diff > 0 else ("decrease" if diff < 0 else "unchanged")
-            entailed_dir = None
-            if claim.law == "arrhenius_increasing":
-                entailed_dir = None  # direction is judged from inputs below
-            if stated == claim.direction:
-                passed += 1
+        elif claim.law != "arrhenius_increasing":
+            if entailed_val is None or entailed_dim != ref_dim:
+                notes.append("reference unit is dimensionally inconsistent with the law")
             else:
-                notes.append("stated direction contradicts the predicted values")
-            del entailed_dir
-
-    if claim.law == "arrhenius_increasing":
-        checks += 1
-        t = claim.inputs.get("temp_c")
-        t0 = claim.inputs.get("reference_temp_c")
-        tmelt = claim.inputs.get("t_melt_c")
-        if t is None or t0 is None:
-            notes.append("arrhenius claim needs temp_c and reference_temp_c")
-        else:
-            below_melt = tmelt is None or max(t.value, t0.value) < tmelt.value - 10.0
-            if not below_melt:
-                notes.append("temperature is near or above melting; monotone increase is not entailed")
-            else:
-                expected = "increase" if t.value > t0.value else ("decrease" if t.value < t0.value else "unchanged")
-                if expected == claim.direction:
-                    passed += 1
+                entailed_dir = _direction_from_delta(entailed_val, ref_val)
+                pred_dir = _direction_from_delta(pred_val, ref_val)
+                if claim.direction != entailed_dir:
+                    notes.append("stated direction contradicts the direction entailed by the law")
+                elif pred_dir != claim.direction:
+                    notes.append("stated direction contradicts the predicted values")
                 else:
-                    notes.append("direction contradicts Arrhenius behavior below denaturation")
+                    passed += 1
+        else:
+            pred_dir = _direction_from_delta(pred_val, ref_val)
+            if arrh_entailed_dir is None or claim.direction != arrh_entailed_dir:
+                notes.append("stated direction is not entailed by Arrhenius behavior")
+            elif pred_dir != claim.direction:
+                notes.append("stated direction contradicts the predicted values")
+            else:
+                passed += 1
 
     # Solver agreement.
     if claim.solver is not None:
@@ -222,7 +277,7 @@ def mechanistic_entailment(claim: MechanisticClaim) -> tuple[float, tuple[str, .
             s_val, s_dim = claim.solver.si()
         except RewardInputError as exc:
             return 0.0, (str(exc),)
-        if s_dim == pred_dim and abs(pred_val - s_val) / max(abs(s_val), 1e-300) <= claim.magnitude_tolerance:
+        if s_dim == pred_dim and abs(pred_val - s_val) / max(abs(s_val), 1e-300) <= mag_tol:
             passed += 1
         else:
             notes.append("prediction disagrees with the solver")
@@ -241,36 +296,47 @@ def winkler_reward(
     y: Sequence[float], lo: Sequence[float], hi: Sequence[float], alpha: float = 0.1, scale: float = 1.0
 ) -> float:
     """Map the mean Winkler interval score to (0, 1]; lower score is better."""
-    if scale <= 0:
+    sc = _finite_float(scale, "scale")
+    al = _finite_float(alpha, "alpha")
+    if sc <= 0:
         raise RewardInputError("scale must be positive")
+    if not (0.0 < al < 1.0):
+        raise RewardInputError("alpha must lie in (0, 1)")
     y_arr = np.asarray(y, dtype=float)
     lo_arr = np.asarray(lo, dtype=float)
     hi_arr = np.asarray(hi, dtype=float)
     if y_arr.size == 0 or not (y_arr.shape == lo_arr.shape == hi_arr.shape):
         raise RewardInputError("observations and interval bounds must be non-empty and aligned")
+    if not (np.all(np.isfinite(y_arr)) and np.all(np.isfinite(lo_arr)) and np.all(np.isfinite(hi_arr))):
+        raise RewardInputError("observations and interval bounds must be finite")
     if np.any(lo_arr > hi_arr):
         raise RewardInputError("interval lower bound exceeds upper bound")
-    score = winkler_interval_score(y_arr, lo_arr, hi_arr, alpha)
-    return float(1.0 / (1.0 + score / scale))
+    score = winkler_interval_score(y_arr, lo_arr, hi_arr, al)
+    return float(1.0 / (1.0 + score / sc))
 
 
 def crps_ensemble(samples: Sequence[float], y: float) -> float:
     """CRPS of an ensemble forecast, exact: E|X-y| - 0.5 E|X-X'|."""
-    x = np.sort(np.asarray(samples, dtype=float))
+    yv = _finite_float(y, "y")
+    x = np.asarray(samples, dtype=float)
     n = x.size
     if n == 0:
         raise RewardInputError("empty ensemble")
-    term1 = float(np.mean(np.abs(x - y)))
+    if x.ndim != 1 or not np.all(np.isfinite(x)):
+        raise RewardInputError("ensemble samples must be a 1-D sequence of finite numbers")
+    x = np.sort(x)
+    term1 = float(np.mean(np.abs(x - yv)))
     # sum_{i,j} |x_i - x_j| = 2 * sum_i (2i - n + 1) x_i for sorted x, i from 0
     i = np.arange(n)
     pair_sum = 2.0 * float(np.sum((2 * i - n + 1) * x))
-    return term1 - 0.5 * pair_sum / (n * n)
+    return max(0.0, term1 - 0.5 * pair_sum / (n * n))
 
 
 def crps_reward(samples: Sequence[float], y: float, scale: float = 1.0) -> float:
-    if scale <= 0:
+    sc = _finite_float(scale, "scale")
+    if sc <= 0:
         raise RewardInputError("scale must be positive")
-    return float(1.0 / (1.0 + crps_ensemble(samples, y) / scale))
+    return float(1.0 / (1.0 + crps_ensemble(samples, y) / sc))
 
 
 # ---------------------------------------------------------------------------
@@ -333,13 +399,17 @@ class RepairOutcome:
 
 def repair_reward(r: RepairOutcome) -> float:
     """1 only if the seeded fault is named and the objective is restored within tolerance."""
-    if r.tolerance < 0:
+    tol = _finite_float(r.tolerance, "tolerance")
+    obj_before = _finite_float(r.objective_before, "objective_before")
+    obj_after = _finite_float(r.objective_after, "objective_after")
+    obj_target = _finite_float(r.objective_target, "objective_target")
+    if tol < 0:
         raise RewardInputError("tolerance must be non-negative")
     if r.diagnosed_fault is None or r.diagnosed_fault != r.seeded_fault:
         return 0.0
-    before = abs(r.objective_before - r.objective_target)
-    after = abs(r.objective_after - r.objective_target)
-    if after <= r.tolerance:
+    before = abs(obj_before - obj_target)
+    after = abs(obj_after - obj_target)
+    if after <= tol:
         return 1.0
     if before <= 0:
         return 0.0
@@ -369,11 +439,12 @@ def solver_grounding_reward(claims: Sequence[QuantitativeClaim], certified_solve
         if c.solver_name is None or c.solver_value is None or c.solver_name not in certified_solvers:
             continue
         try:
+            tol = _finite_float(c.tolerance, "tolerance")
             cv, cd = c.claimed.si()
             sv, sd = c.solver_value.si()
         except RewardInputError:
             continue
-        if cd == sd and abs(cv - sv) <= c.tolerance * max(abs(sv), 1e-300):
+        if tol >= 0 and cd == sd and abs(cv - sv) <= tol * max(abs(sv), 1e-300):
             ok += 1
     return ok / len(claims)
 
@@ -389,7 +460,9 @@ def abstention_reward(*, abstained: bool, correct: bool | None, evidence: float,
     A confident wrong answer scores -1. A correct answer with sufficient evidence scores 1.
     Abstaining when evidence is sufficient and uncontested scores 0.
     """
-    if contested or evidence < threshold:
+    ev = _finite_float(evidence, "evidence")
+    thr = _finite_float(threshold, "threshold")
+    if contested or ev < thr:
         if abstained:
             return 1.0
         return 1.0 if correct else -1.0
@@ -413,7 +486,8 @@ class RewardWeights:
     abstain: float = 0.5
 
     def positive_bound(self) -> float:
-        vals = (self.mech, self.pred, self.falsify, self.repair, self.tool, self.abstain)
+        names = ("mech", "pred", "falsify", "repair", "tool", "abstain")
+        vals = [_finite_float(getattr(self, n), f"weight.{n}") for n in names]
         if any(w < 0 for w in vals):
             raise RewardInputError("weights must be non-negative")
         return float(sum(vals))
@@ -435,9 +509,10 @@ def lambda_floor(weights: RewardWeights, margin: float = 1.0) -> float:
     The minimum without violation is at least -w_abstain. Setting lambda = max + w_abstain + margin
     puts every violating proposal below every non-violating one by at least margin.
     """
-    if margin <= 0:
+    m = _finite_float(margin, "margin")
+    if m <= 0:
         raise RewardInputError("margin must be positive")
-    return weights.positive_bound() + weights.abstain + margin
+    return weights.positive_bound() + _finite_float(weights.abstain, "weight.abstain") + m
 
 
 def composite_reward(components: Mapping[str, float], *, floor_violated: bool, weights: RewardWeights | None = None) -> RewardBreakdown:

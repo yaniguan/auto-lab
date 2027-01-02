@@ -68,15 +68,17 @@ Concrete proxies call existing simulator code:
 - `continuum.arrhenius_enzyme_rate` calls `arrhenius_enzyme_rate`
 - `continuum.protocol_multiphysics` calls `simulate_protocol_multiphysics` on a catalog protocol
 
-A query outside the envelope is returned as `out_of_envelope`. The Antoine proxy returns no
-value outside its stated range, because the underlying function clamps temperature.
-An unregistered proxy returns `unavailable` with no value. An exception returns `error`.
+A query outside the envelope is returned as `out_of_envelope` with no value, and
+`PhysicsRegistry.evaluate` short-circuits before invoking the proxy so expensive simulations
+are not run on out-of-envelope inputs. An unregistered proxy returns `unavailable` with no
+value. An exception or invalid uncertainty returns `error`.
 
 `DurablePhysicsCache` stores expensive offline results, such as DFT values, in SQLite keyed by
 canonical isomeric SMILES and method. Reads never start a computation. Each record has a
 SHA-256 digest over schema, key, method, payload, envelope, and provenance. A mismatch is an
-integrity error and no value is returned. `CachedElectronicProxy` exposes the cache as an
-electronic-scale proxy.
+integrity error and no value is returned. Cache hits enforce the stored per-record
+`ValidityEnvelope` against query parameters and return `out_of_envelope` when out of bounds.
+`CachedElectronicProxy` exposes the cache as an electronic-scale proxy.
 
 Not wired yet: atomistic PFF/MD, mesoscale kMC, device P2D, and latent dynamics have registry
 slots by scale, but no concrete proxy is registered for them in this change.
@@ -90,10 +92,10 @@ malformed input, unknown operation, or checker exception denies the proposal.
 | --- | --- | --- |
 | F1 | Causal ordering: declared edges and well data hazards form a DAG respected by the ranked schedule; a step may not act on an empty well that only a later step fills | reversed dependency, cycle, rank inversion |
 | F2 | Conservation: volume and solute balance exactly after every step, using exact rational affine forms so uncertain inputs stay correlated; evaporation and solvent addition are accounted; a novel manual step must declare its effect | transfer larger than the source, undeclared manual effect, evaporation that empties a well |
-| F3 | Resource continuity: tip pick/drop pairing, no pipette access to a sealed well, frozen wells, centrifuge requires a seal, capacity and dead volume | drop without pick, double pick, held tip at the end, transfer without tip, sealed access, overflow |
-| F4 | Instrument envelope: mix shear against the cargo cap (3000, 900, 600, 350 s^-1), minimum strokes, positive transfer volume, temperature up to 100 C | shear one unit above each cargo cap |
-| F5 | Modal firewall: blocking holes halt; endpoint holes need a sensor obligation and an observation of the same well by an available sensor | blocking hole, unobserved endpoint, missing sensor |
-| F6 | Safety authorization: the pre-hardware safety decoder must return AUTHORIZED_FOR_HARDWARE and authorized true | missing hardware specification, decoder denial, decoder exception |
+| F3 | Resource continuity: tip pick/drop pairing, no pipette access to a sealed well, frozen wells, centrifuge/reflux require a seal, capacity and dead volume across crisp and non-crisp transfers, make-up volumes, incubation evaporation, and declared manual effects | drop without pick, double pick, held tip at the end, transfer without tip, sealed access, crisp and interval overflow, dead-volume underflow, manual overflow |
+| F4 | Instrument envelope: well-formedness (`.wf`) of every `FuzzyVal` field across all ops, mix shear against the cargo cap (3000, 900, 600, 350 s^-1), minimum strokes, positive transfer volume, temperature within -90 C to 100 C | shear one unit above each cargo cap, inverted fuzzy intervals, out-of-range temperatures |
+| F5 | Modal firewall: blocking holes halt; endpoint holes need a sensor obligation discharged by a matching sensor observation on the same well at or after the step in scheduled order | blocking hole, unobserved endpoint, missing sensor, wrong sensor obligation, observation before endpoint |
+| F6 | Safety authorization: `hardware_spec` and `hardware_wells` must bind structurally to `ir`, and the pre-hardware safety decoder must return `AUTHORIZED_FOR_HARDWARE` with `authorized=True`, no Try-Again repair, and unmodified verified commands | missing hardware specification, unbound hardware spec, Try-Again-repaired unsafe spec, decoder denial, decoder exception |
 
 A novel protocol with independent steps in an unusual order and non-standard volumes passes
 all six rules when its hardware specification is authorized. Novel `OpManualTacit` steps are
@@ -131,8 +133,10 @@ The funnel has four stages: floor; cheap proxy, conformal band, and information 
 multiphysics Monte Carlo and critic; safety authorization and review. Each stage records
 counts and rejection reasons. A stage error rejects the candidate.
 
-`wired_funnel.py` connects stage 1 to floor rules F1-F5, stage 2 to the Arrhenius proxy and
-the advisor, stage 3 to `continuum.protocol_multiphysics`, and stage 4 to the full floor,
+`wired_funnel.py` connects stage 1 to floor rules F1-F5, stage 2 to the Arrhenius proxy
+(rejecting out-of-envelope/error results rather than routing them to the conformal frontier)
+and the advisor, stage 3 to `continuum.protocol_multiphysics` simulating the candidate's own
+compiled `proposal.ir` (rejecting mismatched `protocol_id`), and stage 4 to the full floor,
 including F6.
 
 Measured in tests on this branch:

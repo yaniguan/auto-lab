@@ -138,3 +138,84 @@ def test_cache_tampering_is_detected(tmp_path, column, value):
     assert s.status is SignalStatus.ERROR
     assert s.value is None
     assert "integrity" in s.detail
+
+
+def test_cache_get_and_cached_proxy_enforce_stored_validity_envelope(tmp_path):
+    # Bug 6 regression: stored per-record ValidityEnvelope must be checked on cache hit.
+    path = tmp_path / "dft_env.sqlite"
+    cache = DurablePhysicsCache(path)
+    env = ValidityEnvelope(
+        ranges={"temp_c": (0.0, 50.0)},
+        allowed={"solvent": ("water", "dmso")},
+        required=("temp_c",),
+    )
+    cache.put("CCO", "b3lyp", {"value": -154.25}, unit="hartree", envelope=env, provenance="offline")
+    cache.close()
+
+    reopened = DurablePhysicsCache(path)
+    ok = reopened.get("OCC", "b3lyp", {"temp_c": 25.0, "solvent": "water"})
+    assert ok.status is SignalStatus.OK and ok.in_envelope is True and ok.value == -154.25
+
+    ooe = reopened.get("OCC", "b3lyp", {"temp_c": 9999.0, "solvent": "water"})
+    assert ooe.status is SignalStatus.OUT_OF_ENVELOPE
+    assert ooe.in_envelope is False
+    assert ooe.value is None
+    assert not ooe.usable
+    assert ooe.envelope_violations
+
+    missing_req = reopened.get("OCC", "b3lyp")
+    assert missing_req.status is SignalStatus.OUT_OF_ENVELOPE
+    assert missing_req.in_envelope is False and missing_req.value is None
+
+    proxy = CachedElectronicProxy(reopened, "b3lyp")
+    reg = PhysicsRegistry()
+    reg.register(proxy)
+    s_proxy = reg.evaluate(proxy.proxy_id, {"smiles": "OCC", "temp_c": 9999.0})
+    assert s_proxy.status is SignalStatus.OUT_OF_ENVELOPE
+    assert s_proxy.in_envelope is False
+    assert s_proxy.value is None
+
+
+def test_envelope_rejects_bool_and_registry_short_circuits_and_checks_uncertainty():
+    env = ValidityEnvelope(ranges={"temp_c": (0.0, 100.0)}, allowed={"plate_format": (1, 96)})
+    assert env.violations({"temp_c": True})
+    assert env.violations({"plate_format": True})
+
+    called = [0]
+
+    class ExpensiveProxy:
+        proxy_id = "continuum.expensive"
+        scale = Scale.CONTINUUM
+        envelope = ValidityEnvelope(ranges={"temp_c": (0.0, 95.0)}, required=("temp_c",))
+
+        def evaluate(self, query):
+            called[0] += 1
+            return default_registry().evaluate("continuum.arrhenius_enzyme_rate", query)
+
+    reg = PhysicsRegistry()
+    reg.register(ExpensiveProxy())
+    s_ooe = reg.evaluate("continuum.expensive", {"temp_c": 200.0})
+    assert s_ooe.status is SignalStatus.OUT_OF_ENVELOPE and s_ooe.value is None
+    assert called[0] == 0
+
+    # EvaporationRateProxy & ArrheniusEnzymeRateProxy must never return extrapolated values out of envelope.
+    for pid, q in (
+        ("continuum.well_evaporation_rate", {"temp_c": 250.0}),
+        ("continuum.arrhenius_enzyme_rate", {"temp_c": 250.0}),
+    ):
+        sig = default_registry().evaluate(pid, q)
+        assert sig.status is SignalStatus.OUT_OF_ENVELOPE and sig.value is None
+
+    class BadUncertaintyProxy:
+        proxy_id = "latent.bad_unc"
+        scale = Scale.LATENT
+        envelope = ValidityEnvelope()
+
+        def evaluate(self, query):
+            from autolab.generalization.physics_hooks import ProxySignal
+
+            return ProxySignal(self.proxy_id, self.scale, SignalStatus.OK, 1.0, "1", -0.5, True, "test")
+
+    reg.register(BadUncertaintyProxy())
+    s_unc = reg.evaluate("latent.bad_unc", {})
+    assert s_unc.status is SignalStatus.ERROR and s_unc.value is None
