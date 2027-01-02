@@ -209,28 +209,39 @@ def _as_reward(value: Any) -> float | None:
     return float(value)
 
 
+def _mtime_desc_key(path: Path) -> tuple[float, str]:
+    return (-path.stat().st_mtime, str(path))
+
+
 def locate_trial_evidence(run_dir: Path) -> EvidenceLocation | None:
     """Find the scoring evidence of one LabAtlas run directory (``.../<task>/<agent>/<timestamp>``).
 
     LabAtlas writes the published evidence directly as ``published/scoring_evidence.json``.
     A ``published/<trial>/scoring_evidence.json`` layout is also accepted. If neither exists,
     fall back to the Harbor verifier copy ``harbor/<trial>/verifier/scoring_evidence.json``,
-    whose reward is stored next to it in ``verifier/reward.json``.
+    whose reward is stored next to it in ``verifier/reward.json``. When multiple trial
+    subdirectories match within a run directory, the newest file by modification time wins
+    (tie-broken deterministically by path).
     """
     run_dir = Path(run_dir)
     pub = run_dir / "published"
-    candidates: list[tuple[Path, str]] = []
-    if (pub / "scoring_evidence.json").is_file():
-        candidates.append((pub / "scoring_evidence.json", "published"))
+    direct = pub / "scoring_evidence.json"
+    if direct.is_file():
+        return EvidenceLocation(direct, "published", _as_reward(_read_json(direct)))
     if pub.is_dir():
-        for sub in sorted(pub.iterdir()):
-            if sub.is_dir() and (sub / "scoring_evidence.json").is_file():
-                candidates.append((sub / "scoring_evidence.json", "published_subdir"))
-    for path, source in candidates:
-        return EvidenceLocation(path, source, _as_reward(_read_json(path)))
+        subdir_candidates = [
+            sub / "scoring_evidence.json"
+            for sub in pub.iterdir()
+            if sub.is_dir() and (sub / "scoring_evidence.json").is_file()
+        ]
+        if subdir_candidates:
+            path = min(subdir_candidates, key=_mtime_desc_key)
+            return EvidenceLocation(path, "published_subdir", _as_reward(_read_json(path)))
     harbor = run_dir / "harbor"
     if harbor.is_dir():
-        for path in sorted(harbor.glob("*/verifier/scoring_evidence.json")):
+        verifier_candidates = [p for p in harbor.glob("*/verifier/scoring_evidence.json") if p.is_file()]
+        if verifier_candidates:
+            path = min(verifier_candidates, key=_mtime_desc_key)
             reward_file = path.parent / "reward.json"
             reward = _as_reward(_read_json(reward_file)) if reward_file.is_file() else None
             return EvidenceLocation(path, "harbor_verifier", reward)
@@ -255,23 +266,29 @@ def find_trial_evidence(
 ) -> EvidenceLocation | None:
     """Return the evidence of the newest run of a task, with its source and official reward.
 
-    Runs are ordered by the modification time of their run directory. ``newer_than`` drops runs
-    older than that time (for example the start of the current trial).
+    Every ``<agent>/<timestamp>`` directory under ``output/harbor/<task_key>`` is inspected
+    (whether or not it contains ``config.json``), and runs are ordered and filtered against
+    ``newer_than`` using the newer of the run directory and evidence file modification times.
     """
     base = Path(root) / "output" / "harbor" / task_key
     if not base.is_dir():
         return None
-    runs = [p.parent for p in base.glob("*/*/config.json") if p.parent.is_dir()]
-    if not runs:
-        runs = [p for agent in base.iterdir() if agent.is_dir() for p in agent.iterdir() if p.is_dir()]
-    runs = sorted(set(runs), key=lambda p: p.stat().st_mtime, reverse=True)
+    runs = {
+        *(p.parent for p in base.glob("*/*/config.json") if p.parent.is_dir()),
+        *(p for agent in base.iterdir() if agent.is_dir() for p in agent.iterdir() if p.is_dir()),
+    }
+    matches: list[tuple[float, str, str, EvidenceLocation]] = []
     for run in runs:
-        if newer_than is not None and run.stat().st_mtime < newer_than:
-            continue
         found = locate_trial_evidence(run)
-        if found is not None and (include_verifier or found.source != "harbor_verifier"):
-            return found
-    return None
+        if found is None or (not include_verifier and found.source == "harbor_verifier"):
+            continue
+        mtime = max(run.stat().st_mtime, found.path.stat().st_mtime)
+        if newer_than is not None and mtime < newer_than:
+            continue
+        matches.append((mtime, run.name, str(found.path), found))
+    if not matches:
+        return None
+    return max(matches, key=lambda item: (item[0], item[1], item[2]))[3]
 
 
 def score_evidence_file(path: Path, task_key: str, *, model: str = "") -> dict[str, Any]:
