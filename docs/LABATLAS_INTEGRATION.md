@@ -64,6 +64,7 @@ python -m autolab.integrations.labatlas run 003 --dry-run --probe-vulkan  # also
 python -m autolab.integrations.labatlas run 003                 # Oracle replay on a prepared GPU host
 python -m autolab.integrations.labatlas run 003 -a codex -m openai/<model> -r high
 python -m autolab.integrations.labatlas autolab-eval            # split of Auto-Lab's own committed examples
+python -m autolab.integrations.labatlas profile --results-dir results/labatlas_a6000_a2 [--json]  # phase timing breakdown
 python -m autolab.integrations.labatlas report --runs DIR       # regenerate results/labatlas_execution_evidence.{json,md}
 ```
 

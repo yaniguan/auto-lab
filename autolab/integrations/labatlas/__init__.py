@@ -30,9 +30,12 @@ _EXPORTS = {
     "score_records": "scoring",
     "score_trial": "scoring",
     "plan_instruction": "planner",
+    "build_concurrent_replay_plan": "harness",
     "build_run_command": "harness",
     "check_prerequisites": "harness",
     "run_trial": "harness",
+    "analyze_results_dir": "profiling",
+    "analyze_trial_evidence": "profiling",
     "score_step_outcomes": "autolab_eval",
     "evaluate_committed_examples": "autolab_eval",
 }

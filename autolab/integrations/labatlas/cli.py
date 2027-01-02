@@ -204,6 +204,28 @@ def _cmd_autolab_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_profile(args: argparse.Namespace) -> int:
+    from autolab.integrations.labatlas.profiling import (
+        analyze_results_dir,
+        analyze_trial_evidence,
+        format_profile_summary,
+        summarize_phase_breakdowns,
+    )
+
+    if args.evidence:
+        ev_path = Path(args.evidence)
+        doc = json.loads(ev_path.read_text(encoding="utf-8"))
+        item = analyze_trial_evidence(doc, task=args.task or ev_path.parent.name, wall_s=args.wall_s)
+        rep = summarize_phase_breakdowns([item])
+    else:
+        rep = analyze_results_dir(Path(args.results_dir))
+    if args.json:
+        _print(rep)
+    else:
+        print(format_profile_summary(rep))
+    return 0
+
+
 def build_report(args: argparse.Namespace) -> dict[str, Any]:
     """Assemble the committed results document from the checkout, published runs and examples."""
     from autolab.integrations.labatlas.autolab_eval import evaluate_committed_examples
@@ -496,6 +518,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("autolab-eval", help="Execution-vs-evidence split of Auto-Lab's own committed examples")
     p.set_defaults(func=_cmd_autolab_eval)
+
+    p = sub.add_parser("profile", help="Break down LabAtlas trial wall time into setup/overhead, sim, and render phases")
+    p.add_argument("--results-dir", default="results/labatlas_a6000_a2", help="Results directory with per_trial_results.jsonl and evidence/")
+    p.add_argument("--evidence", help="Single scoring_evidence.json file to analyze")
+    p.add_argument("--task", help="Task identifier label when using --evidence")
+    p.add_argument("--wall-s", type=float, default=None, help="Measured trial wall time in seconds when using --evidence")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=_cmd_profile)
 
     p = sub.add_parser("report", help="Write results/labatlas_execution_evidence.{json,md}")
     p.add_argument("--runs", help="Directory of <task>/<model>/result.json (default: $LABATLAS_RUNS)")

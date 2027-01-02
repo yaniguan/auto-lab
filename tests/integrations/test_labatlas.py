@@ -901,3 +901,90 @@ def test_cli_dry_run_accepts_probe_vulkan_flag(
     names = [c["name"] for c in out["prerequisites"]]
     assert "container_vulkan" in names
     assert out["executed"] is False
+
+
+# --------------------------------------------------------------------------------------------
+# Issue #48: Phase-timing profiler and concurrent/Nsight replay planner
+# --------------------------------------------------------------------------------------------
+
+
+def test_profile_committed_a2_results_dir_exact_phase_breakdown() -> None:
+    from autolab.integrations.labatlas.profiling import analyze_results_dir, format_profile_summary
+
+    a2_dir = REPO_ROOT / "results" / "labatlas_a6000_a2"
+    rep = analyze_results_dir(a2_dir)
+    assert rep["tasks_analyzed"] == 44
+    assert rep["tasks_with_wall_time"] == 44
+    totals = rep["totals"]
+    assert totals["wall_s"] == pytest.approx(76582.0, abs=0.5)
+    assert totals["setup_teardown_overhead_s"] + totals["sim_non_render_s"] + totals["render_s"] == pytest.approx(
+        totals["wall_s"], abs=2.0
+    )
+    assert rep["wall_shares"]["render_frac"] < 0.01
+    assert rep["wall_shares"]["setup_teardown_overhead_frac"] > 0.30
+    assert rep["wall_shares"]["sim_non_render_frac"] > 0.60
+    assert sorted(rep["tasks_with_render_time"]) == ["014", "021"]
+    assert "013" in rep["zero_step_anomaly_tasks"]
+    assert len(rep["sub_1_0_tasks"]) == 8
+    assert rep["concurrency_profile"]["concurrency"] == 3
+    assert rep["concurrency_profile"]["wall_speedup_vs_sequential"] == pytest.approx(2.84, abs=0.05)
+
+    text = format_profile_summary(rep)
+    assert "44 task(s)" in text
+    assert "013" in text
+
+
+def test_profile_single_evidence_and_cli_subcommand(capsys: pytest.CaptureFixture[str]) -> None:
+    from autolab.integrations.labatlas.profiling import analyze_trial_evidence
+
+    sample = {
+        "reward": 1.0,
+        "trial": {
+            "task_id": "003",
+            "trial_name": "003_lever_balance__test",
+            "simulator_usage": {
+                "physics_steps": 24000,
+                "action_rows": 24000,
+                "images": 0,
+                "elapsed_s": 1200.0,
+                "render_seconds": 0.0,
+                "measured_render_seconds": 0.0,
+            },
+        },
+        "artifacts": {"trajectory": {"physics_hz": 240}},
+    }
+    b = analyze_trial_evidence(sample, task="003", wall_s=1800.0)
+    assert b.setup_teardown_overhead_s == 600.0
+    assert b.sim_non_render_s == 1200.0
+    assert b.effective_physics_hz == 20.0
+    assert b.zero_step_anomaly is False
+
+    a2_dir = REPO_ROOT / "results" / "labatlas_a6000_a2"
+    assert cli_main(["profile", "--results-dir", str(a2_dir), "--json"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["tasks_analyzed"] == 44
+    assert out["totals"]["images"] == 1
+
+
+def test_build_concurrent_replay_plan_and_nsys_mode(tmp_path: Path) -> None:
+    from autolab.integrations.labatlas.harness import build_concurrent_replay_plan
+
+    seq_plan = build_concurrent_replay_plan(["13", "21", "19"], concurrency=1, record_video=False)
+    assert seq_plan["task_ids"] == ["013", "021", "019"]
+    assert seq_plan["concurrency"] == 1
+    assert seq_plan["env"]["LABATLAS_RECORD_VIDEO"] == "0"
+    assert seq_plan["commands"][0] == ["labatlas", "run", "-t", "013", "-a", "oracle"]
+
+    nsys_plan = build_concurrent_replay_plan(
+        ["003"],
+        concurrency=1,
+        profile_nsys=True,
+        sitecustomize_dir=tmp_path,
+        nsys_output_prefix="a2_task",
+    )
+    assert nsys_plan["env"]["PYTHONPATH"] == str(tmp_path)
+    assert nsys_plan["commands"][0][:5] == ["nsys", "profile", "--trace=cuda,nvtx,osrt", "-o", "a2_task_003"]
+    with pytest.raises(ValueError):
+        build_concurrent_replay_plan([], concurrency=1)
+    with pytest.raises(ValueError):
+        build_concurrent_replay_plan(["003"], concurrency=0)

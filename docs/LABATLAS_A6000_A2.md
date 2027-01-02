@@ -33,7 +33,20 @@ These are oracle replays, so a reward below 1.0 means the expert solution did no
 
 ## Profiling
 
-nvidia-smi at 1 Hz (25,268 samples): mean GPU utilization 6.03%, 19,363 samples (76.6%) at 0%, maximum 100%. Peak GPU memory 8731 MiB. Minimum available host memory 62,956.6 MiB; maximum 1-minute load 22.66 on 14 vCPUs. With three simulator trials at once, the GPU is mostly idle and the host CPU is the busier resource, which matches the A1 finding that the replays are limited by host-side simulation.
+nvidia-smi at 1 Hz (25,268 samples): mean GPU utilization 6.03%, 19,363 samples (76.6%) at 0%, maximum 100%. Peak GPU memory 8731 MiB (17.8% of 49,140 MiB). Minimum available host memory 62,956.6 MiB; maximum 1-minute load 22.66 on 14 vCPUs. Running 3 concurrent trials cut wall clock from 21.27 h summed to 7.48 h elapsed (2.84x speedup), while keeping VRAM under 9 GiB.
+
+Breaking down the 44 published `trial.simulator_usage` records against `per_trial_results.jsonl` (`python -m autolab.integrations.labatlas profile --results-dir results/labatlas_a6000_a2`):
+
+| Phase | Summed time (44 tasks) | Share of wall time | Notes |
+|---|---:|---:|---|
+| Setup, container boot, scene load & verifier (`wall_s - elapsed_s`) | 26,787.4 s | 35.0% | Median 598.0 s (~10 min) per task (min 453.6 s, max 842.7 s) |
+| In-simulator non-render stepping (`elapsed_s - render_seconds`) | 49,614.8 s | 64.8% | 1,314,041 physics steps -> 26.5 steps/s effective (vs 240 Hz nominal) |
+| Explicit rendering (`render_seconds`) | 179.9 s | 0.2% | Non-zero on only 2/44 tasks (`014`: 175.1 s, `021`: 4.8 s); 1 image total |
+| **Total summed wall time** | **76,582.0 s (21.27 h)** | **100.0%** | **Elapsed at concurrency=3: 7.48 h (2.84x speedup)** |
+
+Two GPU-host follow-ups remain open for #48:
+1. Run `repro/a2-labatlas-oracle-replay/run.sh --profile-nsys` (which now uses the fixed `repro/a2-labatlas-oracle-replay/code/sitecustomize.py`) on task `003` to separate Omniverse internal tick vs PhysX vs Python RPC inside `sim_non_render_s`.
+2. Replay the 8 sub-1.0 tasks (`013`, `021`, `019`, `036`, `009`, `026`, `031`, `037`) sequentially at `--concurrency 1` on the RTX A6000 to distinguish concurrency/CPU-contention failures (especially task `013`, which recorded `physics_steps: 0` and `elapsed_s: 2.81 s` after 596 s of setup) from deterministic oracle mismatches.
 
 ## Nsight Systems capture failed
 

@@ -42,6 +42,7 @@ PASSTHROUGH_ENV = (
     "LABATLAS_AUTH",
     "LABATLAS_MODEL_GATEWAY",
     "LABATLAS_AUTH_JSON",
+    "LABATLAS_RECORD_VIDEO",
 )
 # Name patterns for NVIDIA GPUs with RT cores. A name that does not match is reported as a
 # warning, not a failure, because this list cannot be exhaustive.
@@ -421,6 +422,54 @@ def build_run_command(
     if not task_key:
         raise ValueError("Harbor agents other than codex need the task directory name.")
     return [cli, "run", "-p", f"tasks/{task_key}", "-e", "docker", "-a", agent, "-m", model]
+
+
+def build_concurrent_replay_plan(
+    task_ids: Sequence[str],
+    *,
+    cli: str = "labatlas",
+    concurrency: int = 1,
+    record_video: bool = False,
+    profile_nsys: bool = False,
+    sitecustomize_dir: Path | None = None,
+    nsys_output_prefix: str = "labatlas_nsys",
+) -> dict[str, Any]:
+    """Build a structured sequential/concurrent oracle replay or Nsight profiling plan (no execution)."""
+    if concurrency < 1:
+        raise ValueError(f"concurrency must be >= 1, got {concurrency}")
+    normalized_ids = [str(t).strip().zfill(3) if str(t).strip().isdigit() else str(t).strip() for t in task_ids]
+    if not normalized_ids:
+        raise ValueError("task_ids must be non-empty")
+
+    env_overrides: dict[str, str] = {"LABATLAS_RECORD_VIDEO": "1" if record_video else "0"}
+    if profile_nsys and sitecustomize_dir is not None:
+        env_overrides["PYTHONPATH"] = str(sitecustomize_dir)
+
+    commands: list[list[str]] = []
+    for tid in normalized_ids:
+        base_cmd = build_run_command(tid, cli=cli, agent="oracle")
+        if profile_nsys:
+            commands.append(
+                [
+                    "nsys",
+                    "profile",
+                    "--trace=cuda,nvtx,osrt",
+                    "-o",
+                    f"{nsys_output_prefix}_{tid}",
+                    *base_cmd,
+                ]
+            )
+        else:
+            commands.append(base_cmd)
+
+    return {
+        "task_ids": normalized_ids,
+        "concurrency": concurrency,
+        "record_video": record_video,
+        "profile_nsys": profile_nsys,
+        "env": env_overrides,
+        "commands": commands,
+    }
 
 
 @dataclass(frozen=True)
