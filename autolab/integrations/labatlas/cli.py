@@ -173,8 +173,16 @@ def _cmd_run(args: argparse.Namespace) -> int:
         if not matches:
             raise LabAtlasCheckoutError(f"No LabAtlas task matches {args.task!r}.")
         key, tid = matches[0], matches[0].split("_", 1)[0]
-    plan = run_trial(root, key, tid, agent=args.agent, model=args.model,
-                     reasoning_effort=args.reasoning_effort, dry_run=args.dry_run)
+    plan = run_trial(
+        root,
+        key,
+        tid,
+        agent=args.agent,
+        model=args.model,
+        reasoning_effort=args.reasoning_effort,
+        dry_run=args.dry_run,
+        probe_vulkan=True if getattr(args, "probe_vulkan", False) else None,
+    )
     plan["pin"] = pin
     if args.json:
         _print(plan)
@@ -469,6 +477,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-m", "--model")
     p.add_argument("-r", "--reasoning-effort")
     p.add_argument("--dry-run", action="store_true", help="Print the command and check prerequisites only")
+    p.add_argument(
+        "--probe-vulkan",
+        action="store_true",
+        help="Start a short GPU container to verify Vulkan 1.1 vkCreateInstance inside labatlas-isaac:6.2.0",
+    )
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=_cmd_run)
 

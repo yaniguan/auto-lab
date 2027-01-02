@@ -14,6 +14,8 @@ LABATLAS_DATASET_REVISION = "6b4503aded38d77d74878a496420d48ccc308f78"
 # Runtime versions the LabAtlas release pins (docs/setup.md, simbench/harbor/entry.py).
 HARBOR_VERSION = "0.23.0"
 ISAAC_SIM_VERSION = "6.2.0"
+ISAAC_SIM_TESTED_DRIVER = "595.58.03"
+ISAAC_SIM_TESTED_DRIVER_TUPLE = (595, 58, 3)
 ISAAC_IMAGE = "labatlas-isaac:6.2.0"
 AGENT_IMAGE_PREFIX = "labatlas-agent:"
 

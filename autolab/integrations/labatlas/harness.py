@@ -23,7 +23,14 @@ import subprocess
 import time
 from typing import Any, Callable, Sequence
 
-from autolab.integrations.labatlas.pin import AGENT_IMAGE_PREFIX, HARBOR_VERSION, ISAAC_IMAGE
+from autolab.integrations.labatlas.pin import (
+    AGENT_IMAGE_PREFIX,
+    HARBOR_VERSION,
+    ISAAC_IMAGE,
+    ISAAC_SIM_TESTED_DRIVER,
+    ISAAC_SIM_TESTED_DRIVER_TUPLE,
+    ISAAC_SIM_VERSION,
+)
 
 Runner = Callable[[Sequence[str]], tuple[int, str]]
 Which = Callable[[str], "str | None"]
@@ -39,6 +46,112 @@ PASSTHROUGH_ENV = (
 # Name patterns for NVIDIA GPUs with RT cores. A name that does not match is reported as a
 # warning, not a failure, because this list cannot be exhaustive.
 RT_CORE_GPU_RE = re.compile(r"RTX|\bL4\b|\bL40S?\b|\bA40\b|\bA10G?\b|\bA16\b|\bT4\b", re.IGNORECASE)
+DRIVER_VERSION_RE = re.compile(r"\b(\d{3,4}\.\d+(?:\.\d+)?)\b")
+DEFAULT_CDI_SPEC_PATHS: tuple[Path, ...] = (
+    Path("/etc/cdi/nvidia.yaml"),
+    Path("/var/run/cdi/nvidia.yaml"),
+)
+
+# Minimal in-container Vulkan 1.1 vkCreateInstance probe (requires only libvulkan.so.1 + python3).
+VULKAN_CONTAINER_PROBE_SCRIPT = """import ctypes, sys
+
+class VkApplicationInfo(ctypes.Structure):
+    _fields_ = [
+        ("sType", ctypes.c_uint32),
+        ("pNext", ctypes.c_void_p),
+        ("pApplicationName", ctypes.c_char_p),
+        ("applicationVersion", ctypes.c_uint32),
+        ("pEngineName", ctypes.c_char_p),
+        ("engineVersion", ctypes.c_uint32),
+        ("apiVersion", ctypes.c_uint32),
+    ]
+
+class VkInstanceCreateInfo(ctypes.Structure):
+    _fields_ = [
+        ("sType", ctypes.c_uint32),
+        ("pNext", ctypes.c_void_p),
+        ("flags", ctypes.c_uint32),
+        ("pApplicationInfo", ctypes.POINTER(VkApplicationInfo)),
+        ("enabledLayerCount", ctypes.c_uint32),
+        ("ppEnabledLayerNames", ctypes.c_void_p),
+        ("enabledExtensionCount", ctypes.c_uint32),
+        ("ppEnabledExtensionNames", ctypes.c_void_p),
+    ]
+
+try:
+    vk = ctypes.CDLL("libvulkan.so.1")
+except OSError as exc:
+    print(f"FAIL libvulkan.so.1 load error: {exc}")
+    sys.exit(1)
+
+app = VkApplicationInfo(0, None, b"labatlas_probe", 1, b"autolab", 1, (1 << 22) | (1 << 12))
+info = VkInstanceCreateInfo(1, None, 0, ctypes.pointer(app), 0, None, 0, None)
+inst = ctypes.c_void_p()
+vk.vkCreateInstance.argtypes = [ctypes.POINTER(VkInstanceCreateInfo), ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p)]
+vk.vkCreateInstance.restype = ctypes.c_int32
+res = int(vk.vkCreateInstance(ctypes.byref(info), None, ctypes.byref(inst)))
+if res == 0:
+    vk.vkDestroyInstance.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    vk.vkDestroyInstance(inst, None)
+    print("OK Vulkan 1.1 vkCreateInstance succeeded")
+    sys.exit(0)
+names = {-9: "ERROR_INCOMPATIBLE_DRIVER", -7: "ERROR_EXTENSION_NOT_PRESENT", -3: "ERROR_INITIALIZATION_FAILED"}
+print(f"FAIL vkCreateInstance VkResult={res} ({names.get(res, 'UNKNOWN')})")
+sys.exit(1)
+"""
+
+
+def _parse_driver_version(text: str) -> tuple[str, tuple[int, ...]] | None:
+    match = DRIVER_VERSION_RE.search(text or "")
+    if not match:
+        return None
+    raw = match.group(1)
+    parts = tuple(int(p) for p in raw.split("."))
+    return raw, parts
+
+
+def _vulkan_remediation(driver_tuple: tuple[int, ...] | None = None) -> str:
+    pkg = f"libnvidia-gl-{driver_tuple[0]}-server" if driver_tuple else "libnvidia-gl-<driver-major>-server"
+    return (
+        f"install matching NVIDIA GL/Vulkan libraries (e.g. `{pkg}` or matching `libnvidia-gl-*`) "
+        "and regenerate CDI with `sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml`"
+    )
+
+
+def _inspect_cdi_vulkan_spec(cdi_paths: Sequence[Path]) -> tuple[Path | None, bool, bool]:
+    """Inspect the first readable NVIDIA CDI spec for Vulkan ICD and GL library mounts."""
+    for path in cdi_paths:
+        try:
+            if not path.is_file():
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        has_icd = ("nvidia_icd.json" in text) or ("vulkan/icd.d" in text)
+        has_gl = any(tok in text for tok in ("libGLX_nvidia", "libnvidia-glcore", "libEGL_nvidia"))
+        return path, has_icd, has_gl
+    return None, False, False
+
+
+def build_vulkan_probe_command(
+    docker: str,
+    gpu_device: str,
+    *,
+    image: str = ISAAC_IMAGE,
+) -> list[str]:
+    """Return the short container command that checks Vulkan 1.1 vkCreateInstance on the GPU."""
+    return [
+        docker,
+        "run",
+        "--rm",
+        "--device",
+        gpu_device,
+        "--entrypoint",
+        "python3",
+        image,
+        "-c",
+        VULKAN_CONTAINER_PROBE_SCRIPT,
+    ]
 
 
 @dataclass(frozen=True)
@@ -75,8 +188,10 @@ def check_prerequisites(
     env: dict[str, str] | None = None,
     machine: str | None = None,
     system: str | None = None,
+    probe_vulkan: bool = False,
+    cdi_paths: Sequence[Path] | None = None,
 ) -> list[Check]:
-    """Check every requirement for a GPU trial without starting containers or models."""
+    """Check every requirement for a GPU trial (only starts a short GPU probe container when ``probe_vulkan=True``)."""
     env = dict(os.environ if env is None else env)
     checks: list[Check] = []
     sysname = system or platform.system()
@@ -125,6 +240,8 @@ def check_prerequisites(
                             required=agent != "oracle"))
 
     smi = which("nvidia-smi")
+    driver_tuple: tuple[int, ...] | None = None
+    driver_str: str | None = None
     if not smi:
         checks.append(Check("nvidia_gpu", "fail", "nvidia-smi not on PATH; an NVIDIA RTX GPU with RT cores is required"))
     else:
@@ -137,20 +254,141 @@ def check_prerequisites(
         else:
             checks.append(Check("nvidia_gpu", "warn", f"{'; '.join(names)}: RT cores not confirmed (Isaac Sim needs RTX)"))
 
+        drv_rc, drv_out = runner([smi, "--query-gpu=driver_version", "--format=csv,noheader"])
+        parsed_drv = _parse_driver_version(drv_out) if drv_rc == 0 else None
+        if parsed_drv is None:
+            checks.append(
+                Check(
+                    "nvidia_driver",
+                    "warn",
+                    f"could not parse NVIDIA driver version ({drv_out.splitlines()[0] if drv_out else f'exit {drv_rc}'}); "
+                    f"Isaac Sim {ISAAC_SIM_VERSION} was tested on {ISAAC_SIM_TESTED_DRIVER}",
+                    required=False,
+                )
+            )
+        else:
+            driver_str, driver_tuple = parsed_drv
+            if driver_tuple >= ISAAC_SIM_TESTED_DRIVER_TUPLE:
+                checks.append(
+                    Check(
+                        "nvidia_driver",
+                        "ok",
+                        f"driver {driver_str} (>= Isaac Sim {ISAAC_SIM_VERSION} tested {ISAAC_SIM_TESTED_DRIVER})",
+                    )
+                )
+            else:
+                checks.append(
+                    Check(
+                        "nvidia_driver",
+                        "warn",
+                        f"driver {driver_str} is older than Isaac Sim {ISAAC_SIM_VERSION} tested driver "
+                        f"{ISAAC_SIM_TESTED_DRIVER}; {_vulkan_remediation(driver_tuple)} to avoid Vulkan "
+                        "ERROR_INCOMPATIBLE_DRIVER inside the sim container",
+                    )
+                )
+
     ctk = which("nvidia-ctk")
+    cdi_ok = False
     if not ctk:
         checks.append(Check("nvidia_cdi", "fail", "nvidia-ctk not on PATH (NVIDIA Container Toolkit with CDI)"))
     else:
         rc, out = runner([ctk, "cdi", "list"])
         devices = [ln.strip() for ln in out.splitlines() if ln.strip().startswith("nvidia.com/gpu=")] if rc == 0 else []
+        cdi_ok = bool(devices)
         checks.append(Check("nvidia_cdi", "ok" if devices else "fail",
                             ", ".join(devices) if devices else "no CDI GPU devices (nvidia-ctk cdi generate)"))
+
+    if cdi_ok:
+        spec_paths = DEFAULT_CDI_SPEC_PATHS if cdi_paths is None else cdi_paths
+        spec_path, has_icd, has_gl = _inspect_cdi_vulkan_spec(spec_paths)
+        if spec_path is not None:
+            if has_icd and has_gl:
+                checks.append(
+                    Check(
+                        "nvidia_vulkan_cdi",
+                        "ok",
+                        f"CDI spec {spec_path} mounts Vulkan ICD and NVIDIA GL/Vulkan libraries",
+                    )
+                )
+            else:
+                missing = []
+                if not has_icd:
+                    missing.append("nvidia_icd.json")
+                if not has_gl:
+                    missing.append("libGLX_nvidia")
+                checks.append(
+                    Check(
+                        "nvidia_vulkan_cdi",
+                        "fail",
+                        f"CDI spec {spec_path} is missing {', '.join(missing)}; {_vulkan_remediation(driver_tuple)}",
+                    )
+                )
+        elif driver_tuple is not None and driver_tuple < ISAAC_SIM_TESTED_DRIVER_TUPLE:
+            checks.append(
+                Check(
+                    "nvidia_vulkan_cdi",
+                    "warn",
+                    f"CDI spec not readable at default paths; run with --probe-vulkan or verify "
+                    f"{_vulkan_remediation(driver_tuple)}",
+                    required=False,
+                )
+            )
+        else:
+            checks.append(
+                Check(
+                    "nvidia_vulkan_cdi",
+                    "skip",
+                    "CDI spec file not present at default paths (/etc/cdi/nvidia.yaml)",
+                    required=False,
+                )
+            )
 
     gpu_dev = env.get("LABATLAS_GPU_DEVICE", "")
     checks.append(Check("LABATLAS_GPU_DEVICE", "ok" if gpu_dev else "fail", gpu_dev or "unset (e.g. nvidia.com/gpu=0)"))
     eula = env.get("LABATLAS_ACCEPT_ISAAC_EULA", "")
     checks.append(Check("LABATLAS_ACCEPT_ISAAC_EULA", "ok" if eula == "Y" else "fail",
                         "Y" if eula == "Y" else "must be Y after reviewing the Isaac Sim container terms"))
+
+    if probe_vulkan:
+        by_name = {c.name: c for c in checks}
+        can_probe = (
+            bool(docker)
+            and by_name.get("docker", Check("", "fail", "")).status == "ok"
+            and by_name.get("isaac_image", Check("", "fail", "")).status == "ok"
+            and cdi_ok
+            and bool(gpu_dev)
+        )
+        if not can_probe:
+            checks.append(
+                Check(
+                    "container_vulkan",
+                    "skip",
+                    "requires working docker, built isaac_image, nvidia_cdi, and LABATLAS_GPU_DEVICE",
+                    required=False,
+                )
+            )
+        else:
+            probe_cmd = build_vulkan_probe_command(docker, gpu_dev, image=ISAAC_IMAGE)
+            v_rc, v_out = runner(probe_cmd)
+            first_line = v_out.splitlines()[0] if v_out else f"exit {v_rc}"
+            if v_rc == 0:
+                checks.append(
+                    Check(
+                        "container_vulkan",
+                        "ok",
+                        f"{first_line} inside {ISAAC_IMAGE}",
+                    )
+                )
+            else:
+                checks.append(
+                    Check(
+                        "container_vulkan",
+                        "fail",
+                        f"Vulkan 1.1 probe failed inside {ISAAC_IMAGE} ({first_line}); "
+                        f"{_vulkan_remediation(driver_tuple)}",
+                    )
+                )
+
     if agent not in ("oracle",):
         auth = env.get("LABATLAS_AUTH_JSON", "")
         checks.append(Check("model_credentials", "ok" if auth else "warn",
@@ -318,12 +556,22 @@ def run_trial(
     model: str | None = None,
     reasoning_effort: str | None = None,
     dry_run: bool = True,
+    probe_vulkan: bool | None = None,
     runner: Runner = _default_runner,
     which: Which = shutil.which,
     env: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Plan (``dry_run``) or launch one LabAtlas trial, then collect and score its evidence."""
-    checks = check_prerequisites(root, task_key=task_key, agent=agent, runner=runner, which=which, env=env)
+    effective_probe = (not dry_run) if probe_vulkan is None else probe_vulkan
+    checks = check_prerequisites(
+        root,
+        task_key=task_key,
+        agent=agent,
+        runner=runner,
+        which=which,
+        env=env,
+        probe_vulkan=effective_probe,
+    )
     cli = (labatlas_cli(root, which) if root else None) or "labatlas"
     cmd = build_run_command(task_id, cli=cli, agent=agent, model=model,
                             reasoning_effort=reasoning_effort, task_key=task_key)

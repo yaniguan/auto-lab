@@ -730,3 +730,174 @@ def test_locate_trial_evidence_sorts_multiple_trial_dirs_by_mtime_desc(tmp_path:
     os.utime(ev_a, (2_000_000, 2_000_000))
     found_pub_tie = locate_trial_evidence(run)
     assert found_pub_tie is not None and found_pub_tie.path == ev_a
+
+
+# --------------------------------------------------------------------------------------------
+# Issue #47: NVIDIA driver version, CDI Vulkan mounts, and container vkCreateInstance probe
+# --------------------------------------------------------------------------------------------
+
+
+def test_vulkan_probe_script_is_valid_python() -> None:
+    from autolab.integrations.labatlas.harness import VULKAN_CONTAINER_PROBE_SCRIPT
+
+    compile(VULKAN_CONTAINER_PROBE_SCRIPT, "<vulkan_probe>", "exec")
+
+
+def test_prerequisites_driver_580_warns_and_fails_when_cdi_lacks_vulkan_libs(tmp_path: Path) -> None:
+    _stage(tmp_path, "003_lever_balance")
+    cdi_spec = tmp_path / "nvidia.yaml"
+    cdi_spec.write_text(
+        "cdiVersion: 0.5.0\nkind: nvidia.com/gpu\ncontainerEdits:\n  mounts:\n    - hostPath: /usr/lib/x86_64-linux-gnu/libcuda.so.580.105.08\n",
+        encoding="utf-8",
+    )
+
+    def runner(cmd):
+        joined = " ".join(cmd)
+        if "--query-gpu=driver_version" in joined:
+            return 0, "580.105.08"
+        if "--query-gpu=name" in joined:
+            return 0, "NVIDIA RTX A6000"
+        return _fake_runner([])(cmd)
+
+    checks = check_prerequisites(
+        tmp_path,
+        task_key="003_lever_balance",
+        which=lambda n: f"/usr/bin/{n}",
+        runner=runner,
+        env=GOOD_ENV,
+        machine="x86_64",
+        system="Linux",
+        cdi_paths=(cdi_spec,),
+    )
+    by = {c.name: c for c in checks}
+    assert by["nvidia_driver"].status == "warn"
+    assert "580.105.08" in by["nvidia_driver"].detail
+    assert "libnvidia-gl-580-server" in by["nvidia_driver"].detail
+    assert by["nvidia_vulkan_cdi"].status == "fail"
+    assert "nvidia_icd.json" in by["nvidia_vulkan_cdi"].detail
+    assert "libnvidia-gl-580-server" in by["nvidia_vulkan_cdi"].detail
+    assert "nvidia-ctk cdi generate" in by["nvidia_vulkan_cdi"].detail
+    assert not ready(checks)
+
+
+def test_prerequisites_driver_580_ready_when_cdi_mounts_vulkan_and_gl(tmp_path: Path) -> None:
+    _stage(tmp_path, "003_lever_balance")
+    cdi_spec = tmp_path / "nvidia.yaml"
+    cdi_spec.write_text(
+        "cdiVersion: 0.5.0\nkind: nvidia.com/gpu\ncontainerEdits:\n  mounts:\n"
+        "    - hostPath: /usr/share/vulkan/icd.d/nvidia_icd.json\n"
+        "    - hostPath: /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.580.105.08\n",
+        encoding="utf-8",
+    )
+
+    def runner(cmd):
+        joined = " ".join(cmd)
+        if "--query-gpu=driver_version" in joined:
+            return 0, "580.105.08"
+        if "--query-gpu=name" in joined:
+            return 0, "NVIDIA RTX A6000"
+        return _fake_runner([])(cmd)
+
+    checks = check_prerequisites(
+        tmp_path,
+        task_key="003_lever_balance",
+        which=lambda n: f"/usr/bin/{n}",
+        runner=runner,
+        env=GOOD_ENV,
+        machine="x86_64",
+        system="Linux",
+        cdi_paths=(cdi_spec,),
+    )
+    by = {c.name: c for c in checks}
+    assert by["nvidia_driver"].status == "warn"
+    assert by["nvidia_vulkan_cdi"].status == "ok"
+    assert ready(checks)
+
+
+def test_prerequisites_driver_595_is_ok(tmp_path: Path) -> None:
+    _stage(tmp_path, "003_lever_balance")
+
+    def runner(cmd):
+        joined = " ".join(cmd)
+        if "--query-gpu=driver_version" in joined:
+            return 0, "595.58.03"
+        if "--query-gpu=name" in joined:
+            return 0, "NVIDIA RTX A6000"
+        return _fake_runner([])(cmd)
+
+    checks = check_prerequisites(
+        tmp_path,
+        task_key="003_lever_balance",
+        which=lambda n: f"/usr/bin/{n}",
+        runner=runner,
+        env=GOOD_ENV,
+        machine="x86_64",
+        system="Linux",
+        cdi_paths=(),
+    )
+    by = {c.name: c for c in checks}
+    assert by["nvidia_driver"].status == "ok"
+    assert ready(checks)
+
+
+def test_prerequisites_container_vulkan_probe_fail_and_pass(tmp_path: Path) -> None:
+    _stage(tmp_path, "003_lever_balance")
+    calls: list[list[str]] = []
+
+    def make_runner(probe_rc: int, probe_out: str):
+        def runner(cmd):
+            calls.append(list(cmd))
+            joined = " ".join(cmd)
+            if "--query-gpu=driver_version" in joined:
+                return 0, "580.105.08"
+            if "--query-gpu=name" in joined:
+                return 0, "NVIDIA RTX A6000"
+            if "run" in cmd and "--device" in cmd:
+                return probe_rc, probe_out
+            return _fake_runner([])(cmd)
+
+        return runner
+
+    failed_checks = check_prerequisites(
+        tmp_path,
+        task_key="003_lever_balance",
+        which=lambda n: f"/usr/bin/{n}",
+        runner=make_runner(1, "FAIL vkCreateInstance VkResult=-9 (ERROR_INCOMPATIBLE_DRIVER)"),
+        env=GOOD_ENV,
+        machine="x86_64",
+        system="Linux",
+        probe_vulkan=True,
+        cdi_paths=(),
+    )
+    by_fail = {c.name: c for c in failed_checks}
+    assert by_fail["container_vulkan"].status == "fail"
+    assert "ERROR_INCOMPATIBLE_DRIVER" in by_fail["container_vulkan"].detail
+    assert "libnvidia-gl-580-server" in by_fail["container_vulkan"].detail
+    assert not ready(failed_checks)
+    assert any("run" in c and "--device" in c and "nvidia.com/gpu=0" in c for c in calls)
+
+    ok_checks = check_prerequisites(
+        tmp_path,
+        task_key="003_lever_balance",
+        which=lambda n: f"/usr/bin/{n}",
+        runner=make_runner(0, "OK Vulkan 1.1 vkCreateInstance succeeded"),
+        env=GOOD_ENV,
+        machine="x86_64",
+        system="Linux",
+        probe_vulkan=True,
+        cdi_paths=(),
+    )
+    by_ok = {c.name: c for c in ok_checks}
+    assert by_ok["container_vulkan"].status == "ok"
+    assert ready(ok_checks)
+
+
+def test_cli_dry_run_accepts_probe_vulkan_flag(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("LABATLAS_ROOT", raising=False)
+    assert cli_main(["run", "003", "--dry-run", "--probe-vulkan", "--json"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    names = [c["name"] for c in out["prerequisites"]]
+    assert "container_vulkan" in names
+    assert out["executed"] is False

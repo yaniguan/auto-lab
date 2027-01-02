@@ -60,6 +60,7 @@ python -m autolab.integrations.labatlas classify                # classification
 python -m autolab.integrations.labatlas score --runs DIR        # execution-vs-evidence scoring of published trials
 python -m autolab.integrations.labatlas score --evidence scoring_evidence.json --task 003_lever_balance
 python -m autolab.integrations.labatlas run 003 --dry-run       # exact command + prerequisite checks, no Docker needed
+python -m autolab.integrations.labatlas run 003 --dry-run --probe-vulkan  # also run short GPU container Vulkan 1.1 check
 python -m autolab.integrations.labatlas run 003                 # Oracle replay on a prepared GPU host
 python -m autolab.integrations.labatlas run 003 -a codex -m openai/<model> -r high
 python -m autolab.integrations.labatlas autolab-eval            # split of Auto-Lab's own committed examples
@@ -226,7 +227,32 @@ GPU requirements (from LabAtlas `docs/setup.md`): Linux x86-64, an **NVIDIA RTX 
 `labatlas-agent:*` image), assets staged with `scripts/prepare_assets.py`, and
 `LABATLAS_GPU_DEVICE` / `LABATLAS_ACCEPT_ISAAC_EULA=Y`.
 
-`run --dry-run` prints the exact command and checks each of these without starting anything. It works on
+### NVIDIA driver, GL/Vulkan libraries, and CDI refresh (driver 580.x and older)
+
+Isaac Sim 6.2.0 was tested against NVIDIA driver `595.58.03`. On hosts running an older driver series (such
+as `580.105.08` on Ubuntu server images where only compute packages are installed by default), `nvidia-ctk cdi list`
+can still report `nvidia.com/gpu=0`, yet the Isaac Sim container exits after ~50 s with:
+
+```text
+[Error] [omni.rtx] VkResult: ERROR_INCOMPATIBLE_DRIVER
+[Error] [omni.rtx] vkCreateInstance failed. Vulkan 1.1 is not supported, or your driver requires an update.
+```
+
+To fix this, install the NVIDIA GL/Vulkan userspace package matching your host driver version and regenerate
+the NVIDIA CDI specification so `nvidia_icd.json` and `libGLX_nvidia.so.*` are mounted into the container:
+
+```bash
+sudo apt-get update && sudo apt-get install -y libnvidia-gl-580-server  # match your installed driver series
+sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml
+```
+
+`run --dry-run` checks the host NVIDIA driver version against `595.58.03` (`nvidia_driver`, warning on older
+drivers with the remediation command) and statically inspects `/etc/cdi/nvidia.yaml` (`nvidia_vulkan_cdi`)
+for Vulkan ICD (`nvidia_icd.json`) and GL library (`libGLX_nvidia`) mounts without starting any container.
+Pass `--probe-vulkan` (enabled automatically for non-dry-run launches) to start a short container on the
+configured GPU and verify `vkCreateInstance` with Vulkan 1.1 before launching a full trial.
+
+`run --dry-run` prints the exact command and checks each static prerequisite without starting anything. It works on
 any machine. A GPU whose name does not match a known RT-core family is reported as a warning, not a failure.
 On the machine used for this integration (no Docker, no NVIDIA GPU, no Harbor venv, no staged assets),
 `run 003 --dry-run` printed `labatlas run -t 003 -a oracle` and reported all of these prerequisites as
