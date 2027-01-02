@@ -1,0 +1,79 @@
+{
+ "recovery": {
+  "n_items": 1000,
+  "n_samples": 1000,
+  "mean_reward": 0.7518693523668201,
+  "mean_reward_ci95": [
+   0.7330922713311743,
+   0.7705476031240841
+  ],
+  "strict": 0.489,
+  "strict_ci95": [
+   0.458,
+   0.519
+  ],
+  "parse_rate": 0.999,
+  "strict_given_parse": 0.4894894894894895,
+  "truncation_rate": 0.0,
+  "latency_s_mean": 0.1179216700309989,
+  "latency_s_p50": 0.11792167003099895,
+  "latency_s_p95": 0.11792167003099895,
+  "components": {
+   "gate": 0.9695923000000001,
+   "r_affected": 0.9588979482119188,
+   "r_collateral": 0.9950285714285715,
+   "r_cost": 0.656917016995361,
+   "r_diag": 0.9192333333333333,
+   "r_recover": 0.6623441060100891
+  },
+  "wall_s": 150.8,
+  "engine": {
+   "requested": "auto",
+   "active": "vllm",
+   "used": "vllm",
+   "calls": {
+    "vllm": 1
+   },
+   "fallbacks": []
+  },
+  "engine_used": "vllm"
+ },
+ "design": {
+  "n_items": 1000,
+  "n_samples": 1000,
+  "mean_reward": 0.7023272818083022,
+  "mean_reward_ci95": [
+   0.6866739875072286,
+   0.7188564684263539
+  ],
+  "strict": 0.629,
+  "strict_ci95": [
+   0.597,
+   0.659
+  ],
+  "parse_rate": 1.0,
+  "strict_given_parse": 0.629,
+  "truncation_rate": 0.0,
+  "latency_s_mean": 0.059982476328994366,
+  "latency_s_p50": 0.05998247632899438,
+  "latency_s_p95": 0.05998247632899438,
+  "components": {
+   "feas_frac": 0.999,
+   "r_improve": 0.919,
+   "r_info": 0.6919929310056332,
+   "r_pred": 0.21856008651813988,
+   "r_regret": 0.7879205135836775
+  },
+  "wall_s": 66.2,
+  "engine": {
+   "requested": "auto",
+   "active": "vllm",
+   "used": "vllm",
+   "calls": {
+    "vllm": 2
+   },
+   "fallbacks": []
+  },
+  "engine_used": "vllm"
+ }
+}

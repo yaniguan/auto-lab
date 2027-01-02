@@ -1,0 +1,23 @@
+{
+  "job": "a1-labatlas-setup",
+  "task_id": "003",
+  "task_name": "task_003_oracle_replay",
+  "status": "passed",
+  "reward": 1,
+  "wall_seconds": 2112,
+  "wall_human": "35m 12s",
+  "estimated_cost_usd": 1.2,
+  "hardware": {
+    "gpu": "NVIDIA RTX A6000",
+    "vram_gib": 48,
+    "driver": "580.105.08",
+    "cuda": "12.8",
+    "isaac_image": "labatlas-isaac:6.2.0",
+    "harbor_version": "0.23.0"
+  },
+  "commits": {
+    "auto_lab": "fa42c35b2bf7b6542103c2bd621420d587020196",
+    "auto_lab_pr46": "a4c810c",
+    "labatlas": "18bf059d4edd5a1cf1ab28050ed727d0aee459bd"
+  }
+}

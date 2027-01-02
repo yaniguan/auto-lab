@@ -1,0 +1,237 @@
+{
+  "updated_at": "2026-12-30 04:14:57 PST",
+  "final": true,
+  "reason": "stopped gracefully before the 18-hour B1 cap: no remaining row is expected to finish before the deadline",
+  "completed_count": 17,
+  "total_count": 24,
+  "completed": [
+    "A_S3a_direct/eval",
+    "A_S3a_seed1/eval",
+    "A_S3a_seed2/eval",
+    "B_S3a_direct/eval",
+    "B_S3a_h400/eval",
+    "B_S3a_seed1/eval",
+    "B_S3a_seed1/eval_csvr500",
+    "B_S3a_seed1/eval_step10000",
+    "B_S3a_seed1/eval_step10000_cpu_3x1000",
+    "B_S3a_seed1/eval_step10000_csvr500",
+    "B_S3a_seed3/eval",
+    "B_S3a_seed4/eval",
+    "cpu_reduced/v0",
+    "cpu_reduced/v1",
+    "distill_10to4_teacher/eval",
+    "h100_v1/eval",
+    "trajcast_h100/eval"
+  ],
+  "remaining": [
+    "B_S3a_seed1/eval_step10000_gpu_energy",
+    "B_S3a_seed2/eval",
+    "B_S3a_seed5/eval",
+    "B_S3a_stable_ft/eval",
+    "distill_1step/eval",
+    "distill_2step/eval",
+    "distill_4step_teacher/eval"
+  ],
+  "headline_priority": [
+    "h100_v1/eval",
+    "B_S3a_seed3/eval",
+    "B_S3a_seed4/eval"
+  ],
+  "evaluation_deadline": "2026-12-30 04:44:41 PST",
+  "hard_b1_cap": "2026-12-30 05:44:41 PST",
+  "execution": "sequential; unchanged official scripts/evaluate.py commands",
+  "rows": [
+    {
+      "row": "A_S3a_direct/eval",
+      "device": "cuda",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=112",
+      "command": "python scripts/evaluate.py --run results/argon/A_S3a_direct --ckpt best.pt --steps 10000 --starts 3 --seeds 1 --sampling_steps 10 --out results/argon/A_S3a_direct/eval_r109 --device cuda --attention-version v0"
+    },
+    {
+      "row": "A_S3a_seed1/eval",
+      "device": "cuda",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=628",
+      "command": "python scripts/evaluate.py --run results/argon/A_S3a_seed1 --ckpt best.pt --steps 10000 --starts 3 --seeds 1 --sampling_steps 10 --out results/argon/A_S3a_seed1/eval_r109 --device cuda --attention-version v0"
+    },
+    {
+      "row": "A_S3a_seed2/eval",
+      "device": "cuda",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=689",
+      "command": "python scripts/evaluate.py --run results/argon/A_S3a_seed2 --ckpt best.pt --steps 10000 --starts 3 --seeds 1 --sampling_steps 10 --out results/argon/A_S3a_seed2/eval_r109 --device cuda --attention-version v0"
+    },
+    {
+      "row": "B_S3a_direct/eval",
+      "device": "cuda",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=5896",
+      "command": "python scripts/evaluate.py --run results/argon/B_S3a_direct --ckpt best.pt --steps 10000 --starts 3 --seeds 5 --sampling_steps 10 --out results/argon/B_S3a_direct/eval_r109 --device cuda --attention-version v0"
+    },
+    {
+      "row": "B_S3a_h400/eval",
+      "device": "cuda",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=5756",
+      "command": "python scripts/evaluate.py --run results/argon/B_S3a_h400 --ckpt best.pt --steps 10000 --starts 3 --seeds 5 --sampling_steps 10 --out results/argon/B_S3a_h400/eval_r109 --device cuda --attention-version v0"
+    },
+    {
+      "row": "B_S3a_seed1/eval",
+      "device": "cuda",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=5806",
+      "command": "python scripts/evaluate.py --run results/argon/B_S3a_seed1 --ckpt snapshots/best_step38000.pt --steps 10000 --starts 3 --seeds 5 --sampling_steps 10 --out results/argon/B_S3a_seed1/eval_r109 --device cuda --attention-version v0"
+    },
+    {
+      "row": "B_S3a_seed1/eval_csvr500",
+      "device": "cuda",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=5763",
+      "command": "python scripts/evaluate.py --run results/argon/B_S3a_seed1 --ckpt snapshots/best_step38000.pt --steps 10000 --starts 3 --seeds 5 --sampling_steps 10 --thermostat_tau_fs 500 --out results/argon/B_S3a_seed1/eval_csvr500_r109 --device cuda --attention-version v0"
+    },
+    {
+      "row": "B_S3a_seed1/eval_step10000",
+      "device": "cuda",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=5805",
+      "command": "python scripts/evaluate.py --run results/argon/B_S3a_seed1 --ckpt snapshots/best_step10000.pt --steps 10000 --starts 3 --seeds 5 --sampling_steps 10 --out results/argon/B_S3a_seed1/eval_step10000_r109 --device cuda --attention-version v0"
+    },
+    {
+      "row": "B_S3a_seed1/eval_step10000_cpu_3x1000",
+      "device": "cpu",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=4653",
+      "command": "python scripts/evaluate.py --run . --ckpt checkpoints/argon_flow_v0.pt --data_dir data/argon_eval_50ps --steps 1000 --seeds 1 --starts 3 --sampling_steps 10 --device cpu --threads 8 --out results/argon/B_S3a_seed1/eval_step10000_cpu_3x1000_r109"
+    },
+    {
+      "row": "B_S3a_seed1/eval_step10000_csvr500",
+      "device": "cuda",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=5861",
+      "command": "python scripts/evaluate.py --run results/argon/B_S3a_seed1 --ckpt snapshots/best_step10000.pt --steps 10000 --starts 3 --seeds 5 --sampling_steps 10 --thermostat_tau_fs 500 --out results/argon/B_S3a_seed1/eval_step10000_csvr500_r109 --device cuda --attention-version v0"
+    },
+    {
+      "row": "B_S3a_seed1/eval_step10000_gpu_energy",
+      "device": "cuda",
+      "state": "not started",
+      "rc": null,
+      "status": "",
+      "command": "python scripts/evaluate.py --ckpt checkpoints/argon_flow_v0.pt --data_dir data/argon --steps 10000 --seeds 5 --starts 3 --sampling_steps 10 --split test --device cuda --out results/argon/B_S3a_seed1/eval_step10000_gpu_energy_r109"
+    },
+    {
+      "row": "B_S3a_seed2/eval",
+      "device": "cuda",
+      "state": "not started",
+      "rc": null,
+      "status": "",
+      "command": "python scripts/evaluate.py --run results/argon/B_S3a_seed2 --ckpt best.pt --steps 10000 --starts 3 --seeds 5 --sampling_steps 10 --out results/argon/B_S3a_seed2/eval_r109 --device cuda --attention-version v0"
+    },
+    {
+      "row": "B_S3a_seed3/eval",
+      "device": "cuda",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=5726",
+      "command": "python scripts/evaluate.py --run results/argon/B_S3a_seed3 --ckpt best.pt --steps 10000 --starts 3 --seeds 5 --sampling_steps 10 --out results/argon/B_S3a_seed3/eval_r109 --device cuda --attention-version v0"
+    },
+    {
+      "row": "B_S3a_seed4/eval",
+      "device": "cuda",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=5724",
+      "command": "python scripts/evaluate.py --run results/argon/B_S3a_seed4 --ckpt best.pt --steps 10000 --starts 3 --seeds 5 --sampling_steps 10 --out results/argon/B_S3a_seed4/eval_r109 --device cuda --attention-version v0"
+    },
+    {
+      "row": "B_S3a_seed5/eval",
+      "device": "cuda",
+      "state": "not started",
+      "rc": null,
+      "status": "",
+      "command": "python scripts/evaluate.py --run results/argon/B_S3a_seed5 --ckpt best.pt --steps 10000 --starts 3 --seeds 5 --sampling_steps 10 --out results/argon/B_S3a_seed5/eval_r109 --device cuda --attention-version v0"
+    },
+    {
+      "row": "B_S3a_stable_ft/eval",
+      "device": "cuda",
+      "state": "not started",
+      "rc": null,
+      "status": "",
+      "command": "python scripts/evaluate.py --run results/argon/B_S3a_stable_ft --ckpt best_stable.pt --data_dir data/argon --steps 10000 --seeds 5 --starts 3 --sampling_steps 10 --split test --device cuda --out results/argon/B_S3a_stable_ft/eval_r109"
+    },
+    {
+      "row": "cpu_reduced/v0",
+      "device": "cpu",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=159",
+      "command": "python scripts/evaluate.py --run . --ckpt checkpoints/argon_flow_v0.pt --data_dir data/argon_cpu_reduced --steps 100 --seeds 1 --starts 1 --sampling_steps 10 --device cpu --threads 6 --out results/argon/cpu_reduced/v0_r109"
+    },
+    {
+      "row": "cpu_reduced/v1",
+      "device": "cpu",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=135",
+      "command": "python scripts/evaluate.py --run . --ckpt checkpoints/argon_flow_v1_cpu_reduced.pt --data_dir data/argon_cpu_reduced --steps 100 --seeds 1 --starts 1 --sampling_steps 10 --device cpu --threads 6 --out results/argon/cpu_reduced/v1_r109"
+    },
+    {
+      "row": "distill_10to4_teacher/eval",
+      "device": "cuda",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=3267",
+      "command": "python scripts/evaluate.py --ckpt argon_teacher_10to4.pt --data_dir data/argon --sampling_steps 4 --precision fp32 --steps 10000 --seeds 5 --starts 3 --split test --device cuda --out results/argon/distill_10to4_teacher/eval_r109"
+    },
+    {
+      "row": "distill_1step/eval",
+      "device": "cuda",
+      "state": "not started",
+      "rc": null,
+      "status": "",
+      "command": "python scripts/evaluate.py --ckpt argon_student_1step.pt --data_dir data/argon --sampling_steps 1 --precision fp32 --steps 10000 --seeds 5 --starts 3 --split test --device cuda --out results/argon/distill_1step/eval_r109"
+    },
+    {
+      "row": "distill_2step/eval",
+      "device": "cuda",
+      "state": "not started",
+      "rc": null,
+      "status": "",
+      "command": "python scripts/evaluate.py --ckpt argon_student_2step.pt --data_dir data/argon --sampling_steps 2 --precision fp32 --steps 10000 --seeds 5 --starts 3 --split test --device cuda --out results/argon/distill_2step/eval_r109"
+    },
+    {
+      "row": "distill_4step_teacher/eval",
+      "device": "cuda",
+      "state": "not started",
+      "rc": null,
+      "status": "",
+      "command": "python scripts/evaluate.py --ckpt checkpoints/argon_flow_v0.pt --data_dir data/argon --sampling_steps 4 --steps 10000 --seeds 5 --starts 3 --split test --device cuda --out results/argon/distill_4step_teacher/eval_r109"
+    },
+    {
+      "row": "h100_v1/eval",
+      "device": "cuda",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=5739",
+      "command": "python scripts/evaluate.py --run results/argon/h100_v1 --ckpt best_stable.pt --steps 10000 --starts 3 --seeds 5 --sampling_steps 10 --out results/argon/h100_v1/eval_r109 --device cuda"
+    },
+    {
+      "row": "trajcast_h100/eval",
+      "device": "cuda",
+      "state": "completed",
+      "rc": "0",
+      "status": "rc=0 wall_s=394",
+      "command": "python scripts/evaluate.py --run results/argon/trajcast_h100 --ckpt best_stable.pt --steps 10000 --starts 3 --seeds 1 --sampling_steps 10 --out results/argon/trajcast_h100/eval_r109 --device cuda"
+    }
+  ]
+}

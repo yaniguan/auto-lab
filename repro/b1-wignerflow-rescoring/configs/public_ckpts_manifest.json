@@ -1,0 +1,9 @@
+{
+  "repo_url": "https://github.com/yaniguan/WignerFlow.git",
+  "commit": "7ef3d9a878778907537ba85cbf9cb6221ef5faf8",
+  "license_notice": "Apache-2.0 checkpoints tracked in yaniguan/WignerFlow@7ef3d9a; fetched on demand so git stays under 5 MB per file.",
+  "files": {
+    "checkpoints/argon_flow_v0.pt": "4c8e035ee177bb8ad7d9abe45a95d047b5e5d49996ad8a38bff9ae9619ec3372",
+    "checkpoints/argon_flow_v1_cpu_reduced.pt": "ff3d4cf1552e1ae4a6851c661adbe7007f292e32c5392b5518e1f81837e8717f"
+  }
+}

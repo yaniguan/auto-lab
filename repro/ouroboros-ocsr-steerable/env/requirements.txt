@@ -1,0 +1,6 @@
+torch==2.14.0+cu126
+torchvision==0.29.0+cu126
+rdkit==2026.9.3
+numpy==2.4.6
+pillow==11.2.1
+PyYAML==6.0.5

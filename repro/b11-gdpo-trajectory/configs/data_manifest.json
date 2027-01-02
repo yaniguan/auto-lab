@@ -1,0 +1,19 @@
+{
+  "repo_url": "https://github.com/yaniguan/labbench-posttrain.git",
+  "commit": "da5cda6ff6f52c9047beb2448cd660e300507aa0",
+  "license_notice": "BioProBench files are CC BY-NC 4.0 (non-commercial); data/v0 includes CC-BY-SA-4.0 (ORD) and CC-BY-SA-3.0 (ChEMBL) records. data/calisol is CALiSol-23 (CC BY 4.0, de Blasio et al., Sci. Data 11, 750, 2024; read by the bioenvs audit snapshot). Fetched on demand from pinned commit; not vendored in MIT auto-lab.",
+  "files": {
+    "data/v0/tasks/sft_train.jsonl": "383cbdcd506156f4832cd333fed297e590e9029f6dc9f7ef0148e46be9489760",
+    "data/v0/tasks/sft_test.jsonl": "9cb9d15d7c12edd90f79829df1662b62659db4f9ad4bc7e0783dda7545dd4b6e",
+    "data/bioprobench/ERR_test.json": "371fad1216ca589a97088c5a7ceb7e2c5c40cd0c88e2224a149ac5a9eaae939e",
+    "data/bioprobench/ERR_train.json": "d9179b49110fac4545524c40a4f214e1aa302c7876a94d163051c65faf3b2bb8",
+    "data/bioprobench/GEN_test.json": "2e438a6524815a078e979cd9cc777e9aec1ec84ae5f3130990e8b8f62b0c8428",
+    "data/bioprobench/GEN_train.json": "dc73bfb6b8997ebae13ccbeb0793f12debbd672a0d6323c5c6737d5f99a44645",
+    "data/bioprobench/ORD_test.json": "91d3e6641d6d05b23032529a86345b7d581774231d122898d42ccbbd57d1a6fb",
+    "data/bioprobench/ORD_train.json": "bbb3f34aa39e3ae41c6241754d8838a01e64953bc30ee9078d3e880a30105a53",
+    "data/bioprobench/PQA_test.json": "118f62764c385e7ae68ff4d03302c5353ca9082769c1c89980952a7278028044",
+    "data/bioprobench/PQA_train.json": "ab1b910c7a954f4021a51b06a91d1ed1f48049a4714f16b0ebc9adcbc66a0eca",
+    "data/calisol/calisol23.csv": "af560531c6b0d7ea0848581120f5f08a725c510bba8cbc3ae84c6b89ae32993f",
+    "data/calisol/calisol_smiles.csv": "b63054b9eebc4daf0b71eb26fb4e20ed0708366dfde546f10480d1f4509efb10"
+  }
+}

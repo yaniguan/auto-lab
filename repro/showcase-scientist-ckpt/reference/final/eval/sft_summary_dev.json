@@ -1,0 +1,79 @@
+{
+ "recovery": {
+  "n_items": 500,
+  "n_samples": 500,
+  "mean_reward": 0.6586559228973384,
+  "mean_reward_ci95": [
+   0.6282888077576079,
+   0.687991713708036
+  ],
+  "strict": 0.386,
+  "strict_ci95": [
+   0.344,
+   0.43
+  ],
+  "parse_rate": 1.0,
+  "strict_given_parse": 0.386,
+  "truncation_rate": 0.0,
+  "latency_s_mean": 0.15869264264799865,
+  "latency_s_p50": 0.1586926426479986,
+  "latency_s_p95": 0.1586926426479986,
+  "components": {
+   "gate": 0.884625617366,
+   "r_affected": 0.9589978243978244,
+   "r_collateral": 0.9914920634920635,
+   "r_cost": 0.5663785058332684,
+   "r_diag": 0.9204666666666665,
+   "r_recover": 0.6051570528714492
+  },
+  "wall_s": 140.5,
+  "engine": {
+   "requested": "auto",
+   "active": "vllm",
+   "used": "vllm",
+   "calls": {
+    "vllm": 1
+   },
+   "fallbacks": []
+  },
+  "engine_used": "vllm"
+ },
+ "design": {
+  "n_items": 500,
+  "n_samples": 500,
+  "mean_reward": 0.6614835484981146,
+  "mean_reward_ci95": [
+   0.6337931964358335,
+   0.6883687534230646
+  ],
+  "strict": 0.646,
+  "strict_ci95": [
+   0.602,
+   0.69
+  ],
+  "parse_rate": 1.0,
+  "strict_given_parse": 0.646,
+  "truncation_rate": 0.0,
+  "latency_s_mean": 0.06256334064000112,
+  "latency_s_p50": 0.06256334064000112,
+  "latency_s_p95": 0.06256334064000112,
+  "components": {
+   "feas_frac": 0.998,
+   "r_improve": 0.836,
+   "r_info": 0.6768625227630696,
+   "r_pred": 0.19395609989296594,
+   "r_regret": 0.7380164946823079
+  },
+  "wall_s": 35.0,
+  "engine": {
+   "requested": "auto",
+   "active": "vllm",
+   "used": "vllm",
+   "calls": {
+    "vllm": 2
+   },
+   "fallbacks": []
+  },
+  "engine_used": "vllm"
+ }
+}

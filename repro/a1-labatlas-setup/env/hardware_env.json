@@ -1,0 +1,9 @@
+{
+  "gpu": "1x NVIDIA RTX A6000 (48 GB VRAM)",
+  "os": "Ubuntu 22.04 LTS x86_64",
+  "nvidia_driver": "580.105.08",
+  "vulkan_fix_package": "libnvidia-gl-580-server",
+  "docker_image": "labatlas-isaac:6.2.0",
+  "harbor_version": "0.23.0",
+  "python": "3.12"
+}

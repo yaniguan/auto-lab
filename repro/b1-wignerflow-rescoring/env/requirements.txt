@@ -1,0 +1,8 @@
+torch==2.14.0+cu126
+e3nn==0.5.9
+openmm==8.2.0
+numpy==2.4.6
+scipy==1.18.1
+h5py==3.13.0
+PyYAML==6.0.5
+matplotlib==3.10.1
