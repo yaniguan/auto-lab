@@ -123,6 +123,7 @@ class Lab:
             "a_cand": self.a.stage_candidate(make_candidate(A_IDENTITIES)),
             "b_cand": self.b.stage_candidate(make_candidate(B_IDENTITIES)),
         }
+        self.record(self.b, ids["b_cand"])
         return ids
 
     def record(self, handle, candidate_id, evidence=None):

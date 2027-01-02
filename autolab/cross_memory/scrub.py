@@ -35,7 +35,7 @@ from autolab.cross_memory._canonical import canonical_json, json_copy
 
 INVARIANT_SCHEMA = "autolab-memory/v2/semantic-invariant"
 
-VOCAB_RE = re.compile(r"^[a-z][a-z0-9_]{2,63}$")
+VOCAB_RE = re.compile(r"\A[a-z][a-z0-9_]{2,63}\Z")
 """Controlled-vocabulary term: concept ids, reagent/labware classes, tags, scaling keys."""
 
 INVARIANT_FIELDS = (
@@ -120,7 +120,7 @@ IDENTIFIER_PATTERNS: dict[str, re.Pattern[str]] = {
     "precise_numeric": re.compile(r"(?<![\w.])\d+\.\d{3,}(?![\w.])"),
 }
 
-_SMILES_CHARSET = re.compile(r"^[A-Za-z0-9@+\-\[\]()=#$/\\%.:*]+$")
+_SMILES_CHARSET = re.compile(r"\A[A-Za-z0-9@+\-\[\]()=#$/\\%.:*]+\Z")
 _SMILES_ATOM = re.compile(r"Cl|Br|[BCNOPSFIH]|[bcnops]")
 _SMILES_BRACKET = re.compile(r"\[[^\[\]]{1,12}\]")
 
@@ -137,7 +137,7 @@ def looks_like_smiles(token: str) -> bool:
     tok = token.strip(".,;:'\"")
     while len(tok) >= 2 and tok[0] == "(" and tok[-1] == ")":
         tok = tok[1:-1]
-    if len(tok) < 3 or not _SMILES_CHARSET.match(tok):
+    if len(tok) < 3 or not _SMILES_CHARSET.fullmatch(tok):
         return False
     bare = _SMILES_BRACKET.sub("*", tok)
     letters = re.sub(r"[^A-Za-z]", "", bare)
@@ -211,8 +211,8 @@ def scan_residual_identifiers(obj: Any, known_identities: Iterable[str] = ()) ->
 
 
 def round_significant(value: float, figures: int = SIGNIFICANT_FIGURES) -> float:
-    if not math.isfinite(value):
-        raise ValueError("non-finite value")
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise ValueError("non-finite or non-numeric value")
     if value == 0:
         return 0.0
     return float(f"{value:.{figures}g}")
@@ -221,6 +221,13 @@ def round_significant(value: float, figures: int = SIGNIFICANT_FIGURES) -> float
 def coarsen_range(key: str, low: float, high: float) -> list[float]:
     """Widen ``[low, high]`` outward to the bin grid for ``key``."""
     spec = ENVELOPE_BINS[key]
+    if (
+        isinstance(low, bool)
+        or isinstance(high, bool)
+        or not isinstance(low, (int, float))
+        or not isinstance(high, (int, float))
+    ):
+        raise ValueError(f"invalid range for {key}")
     low, high = float(low), float(high)
     if not (math.isfinite(low) and math.isfinite(high)) or low > high:
         raise ValueError(f"invalid range for {key}")
@@ -234,7 +241,7 @@ def coarsen_range(key: str, low: float, high: float) -> list[float]:
 
 def is_on_bin_grid(key: str, value: float) -> bool:
     spec = ENVELOPE_BINS.get(key)
-    if spec is None or not isinstance(value, (int, float)) or not math.isfinite(value):
+    if spec is None or isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
         return False
     if spec[0] == "linear":
         q = value / spec[1]
@@ -246,7 +253,12 @@ def is_on_bin_grid(key: str, value: float) -> bool:
 
 
 def is_coarse_scalar(value: float) -> bool:
-    return isinstance(value, (int, float)) and math.isfinite(value) and round_significant(value) == value
+    return (
+        not isinstance(value, bool)
+        and isinstance(value, (int, float))
+        and math.isfinite(value)
+        and round_significant(value) == value
+    )
 
 
 # --- scrub ----------------------------------------------------------------------------------
@@ -312,7 +324,7 @@ def _vocab_list(values: Any, name: str, errors: list[str]) -> list[str]:
         return []
     out = []
     for v in values:
-        if isinstance(v, str) and VOCAB_RE.match(v):
+        if isinstance(v, str) and VOCAB_RE.fullmatch(v):
             out.append(v)
         else:
             errors.append(f"{name} contains a non-vocabulary term")
@@ -333,18 +345,26 @@ def scrub_candidate(candidate: Mapping[str, Any], registered_identities: Iterabl
 
     identities = collect_identities(cand) | {i for i in registered_identities if isinstance(i, str) and i.strip()}
     class_map: dict[str, str] = {}
-    for reagent in cand.get("reagents") or []:
+    raw_reagents = cand.get("reagents")
+    if raw_reagents is None:
+        raw_reagents = []
+    elif not isinstance(raw_reagents, (list, tuple)):
+        errors.append("reagents must be a list")
+        raw_reagents = []
+    for reagent in raw_reagents:
         if not isinstance(reagent, Mapping):
             errors.append("reagent entries must be mappings")
             continue
         ident, cls = reagent.get("identity"), reagent.get("reagent_class")
-        if not (isinstance(cls, str) and VOCAB_RE.match(cls)):
+        if not (isinstance(cls, str) and VOCAB_RE.fullmatch(cls)):
             errors.append("reagent_class must be a controlled-vocabulary term")
             continue
         if isinstance(ident, str) and ident.strip():
             if _normalize(ident) and _normalize(ident) in _normalize(cls):
                 errors.append("reagent_class embeds the reagent identity")
             class_map[ident] = cls
+        else:
+            errors.append("reagent entry must include a non-empty identity")
 
     removed = 0
     for key, value in cand.items():
@@ -364,7 +384,7 @@ def scrub_candidate(candidate: Mapping[str, Any], registered_identities: Iterabl
         return out.strip()
 
     concept_id = cand.get("concept_id")
-    if not (isinstance(concept_id, str) and VOCAB_RE.match(concept_id)):
+    if not (isinstance(concept_id, str) and VOCAB_RE.fullmatch(concept_id)):
         errors.append("concept_id must be a controlled-vocabulary term")
         concept_id = ""
 
@@ -374,7 +394,7 @@ def scrub_candidate(candidate: Mapping[str, Any], registered_identities: Iterabl
         errors.append("parameter_scaling must be a mapping")
         raw_scaling = {}
     for k, v in raw_scaling.items():
-        if not (isinstance(k, str) and VOCAB_RE.match(k)):
+        if not (isinstance(k, str) and VOCAB_RE.fullmatch(k)):
             errors.append("parameter_scaling key is not a vocabulary term")
             continue
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
@@ -391,6 +411,9 @@ def scrub_candidate(candidate: Mapping[str, Any], registered_identities: Iterabl
     for k, v in raw_env.items():
         if k not in ENVELOPE_BINS:
             dropped.append(f"envelope.{k}")
+            continue
+        if not isinstance(v, (list, tuple)) or len(v) != 2:
+            errors.append(f"envelope.{k} must be a finite [low, high] range")
             continue
         try:
             lo, hi = v
@@ -438,7 +461,7 @@ def validate_invariant_shape(invariant: Any) -> list[str]:
         problems.append("invariant fields must be exactly the Tier 3 schema fields")
     if invariant.get("schema") != INVARIANT_SCHEMA:
         problems.append("wrong invariant schema tag")
-    if not (isinstance(invariant.get("concept_id"), str) and VOCAB_RE.match(invariant.get("concept_id") or "")):
+    if not (isinstance(invariant.get("concept_id"), str) and VOCAB_RE.fullmatch(invariant.get("concept_id") or "")):
         problems.append("concept_id must be a vocabulary term")
     for name in ("statement", "governing_law", "causal_mechanism"):
         if not isinstance(invariant.get(name), str):
@@ -453,7 +476,7 @@ def validate_invariant_shape(invariant: Any) -> list[str]:
     if not scaling and not envelope:
         problems.append("an invariant needs a parameter scaling or a validity envelope")
     for k, v in scaling.items():
-        if not (isinstance(k, str) and VOCAB_RE.match(k)) or not is_coarse_scalar(v):
+        if not (isinstance(k, str) and VOCAB_RE.fullmatch(k)) or not is_coarse_scalar(v):
             problems.append("parameter_scaling must map vocabulary terms to coarsened scalars")
     for k, v in envelope.items():
         if k not in ENVELOPE_BINS or not isinstance(v, (list, tuple)) or len(v) != 2:
@@ -462,7 +485,7 @@ def validate_invariant_shape(invariant: Any) -> list[str]:
             problems.append(f"validity_envelope.{k} is not coarsened to its bin grid")
     for name in ("reagent_classes", "labware_classes", "mechanism_tags"):
         values = invariant.get(name)
-        if not isinstance(values, (list, tuple)) or not all(isinstance(v, str) and VOCAB_RE.match(v) for v in values):
+        if not isinstance(values, (list, tuple)) or not all(isinstance(v, str) and VOCAB_RE.fullmatch(v) for v in values):
             problems.append(f"{name} must be a list of vocabulary terms")
     try:
         canonical_json(invariant)

@@ -22,7 +22,7 @@ from autolab.cross_memory.errors import IntegrityError
 from autolab.cross_memory.partition import PartitionKey
 from autolab.cross_memory.tiers import CausalValidity, PromotionState, Sensitivity, Tier
 
-KIND_RE = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
+KIND_RE = re.compile(r"\A[a-z][a-z0-9_]{1,63}\Z")
 
 
 def genesis_hash(partition: PartitionKey) -> str:
@@ -143,7 +143,7 @@ class PartitionChain:
         promotion_state: PromotionState | None = None,
     ) -> MemoryRecord:
         """Construct (but do not append) the next record of this chain."""
-        if not isinstance(kind, str) or not KIND_RE.match(kind):
+        if not isinstance(kind, str) or not KIND_RE.fullmatch(kind):
             raise ValueError("record kind must match [a-z][a-z0-9_]{1,63}")
         if not isinstance(payload, Mapping):
             raise ValueError("payload must be a JSON object")

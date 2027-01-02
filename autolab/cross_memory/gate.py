@@ -46,6 +46,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import math
+import re
 from collections import defaultdict, deque
 from dataclasses import dataclass, field, replace
 from enum import Enum
@@ -83,11 +84,22 @@ class AttributionEvidence:
 
 
 @dataclass(frozen=True)
+class RunOrthogonalObservation:
+    """Per-run primary modality, ambiguity status, and orthogonal readout (if any)."""
+
+    primary_modality: str
+    ambiguous: bool
+    orthogonal_modality: str | None = None
+    resolved_outcome: str | None = None
+
+
+@dataclass(frozen=True)
 class OrthogonalEvidence:
     """G2. Modalities that independently re-characterized the outcome."""
 
     primary_modality: str
     modalities: tuple[str, ...] = ()
+    run_observations: tuple[RunOrthogonalObservation, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -171,7 +183,11 @@ class PromotionEvidence:
 
 @dataclass(frozen=True)
 class CrossPartitionContext:
-    """Store-computed, identity-free cross-partition facts for G8 and G9."""
+    """Store-computed, identity-free cross-partition facts for G8 and G9.
+
+    ``class_partitions`` counts distinct ``tenant_id``s with verified evidence-backed
+    candidates contributing to each reagent class.
+    """
 
     replicating_tenants: int = 0
     class_members: Mapping[str, int] = field(default_factory=dict)
@@ -265,8 +281,34 @@ class GateConfig:
     dp_epsilon_per_promotion: float = 0.1
 
     def __post_init__(self) -> None:
+        int_fields = (
+            "max_dispense_error_permille",
+            "min_positive_control_recovery_permille",
+            "min_z_prime_permille",
+            "min_replications",
+            "min_deck_epochs",
+            "min_operators",
+            "max_alpha_permille",
+            "min_replicating_tenants",
+            "k_anonymity",
+            "k_min_partitions",
+        )
+        for name in int_fields:
+            val = getattr(self, name)
+            if isinstance(val, bool) or not isinstance(val, int):
+                raise ValueError(f"GateConfig.{name} must be an integer, got {val!r}")
+        float_fields = (
+            "min_bayes_factor_10",
+            "sw2_margin",
+            "dp_epsilon_budget",
+            "dp_epsilon_per_promotion",
+        )
+        for name in float_fields:
+            val = getattr(self, name)
+            if not _finite(val):
+                raise ValueError(f"GateConfig.{name} must be a finite number, got {val!r}")
         floors = [
-            (self.max_dispense_error_permille <= 50, "max_dispense_error_permille <= 50"),
+            (0 <= self.max_dispense_error_permille <= 50, "0 <= max_dispense_error_permille <= 50"),
             (self.min_positive_control_recovery_permille >= 800, "min_positive_control_recovery_permille >= 800"),
             (self.min_z_prime_permille >= 500, "min_z_prime_permille >= 500"),
             (self.min_replications >= 3, "min_replications >= 3"),
@@ -422,6 +464,28 @@ def _finite(*values: Any) -> bool:
     return all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in values)
 
 
+def _norm_modality(value: Any) -> str:
+    if not isinstance(value, str):
+        return ""
+    stripped = value.strip()
+    if not stripped or (stripped.startswith("<") and stripped.endswith(">")):
+        return ""
+    return re.sub(r"[^a-z0-9]", "", stripped.casefold())
+
+
+def _law_matches(derivation_law: str, candidate_law: str) -> bool:
+    d_tokens = re.findall(r"[a-z0-9]+", derivation_law.casefold())
+    c_tokens = re.findall(r"[a-z0-9]+", candidate_law.casefold())
+    if not d_tokens or not c_tokens:
+        return False
+    if d_tokens == c_tokens:
+        return True
+    n = len(d_tokens)
+    if n <= len(c_tokens) and any(c_tokens[i:i + n] == d_tokens for i in range(len(c_tokens) - n + 1)):
+        return len("".join(d_tokens)) >= 3
+    return False
+
+
 def _missing(clause: str) -> ClauseResult:
     return ClauseResult(clause, False, "missing evidence")
 
@@ -469,9 +533,42 @@ class PromotionGate:
         o, a = ev.orthogonal, ev.attribution
         if o is None or a is None:
             return _missing("G2")
-        independent = sorted({m for m in o.modalities if isinstance(m, str) and m and m != o.primary_modality})
-        details = {"independent_modalities": len(independent), "was_ambiguous": a.outcome == "AMBIGUOUS_CHARACTERIZATION"}
-        if a.outcome != "AMBIGUOUS_CHARACTERIZATION":
+        was_ambiguous = a.outcome == "AMBIGUOUS_CHARACTERIZATION"
+        if o.run_observations:
+            ambiguous_runs = [obs for obs in o.run_observations if obs.ambiguous]
+            resolved_runs = [
+                obs
+                for obs in ambiguous_runs
+                if (pm := _norm_modality(obs.primary_modality))
+                and (om := _norm_modality(obs.orthogonal_modality))
+                and om != pm
+                and obs.resolved_outcome in CERTIFIED_OUTCOMES
+            ]
+            independent_mods = sorted({
+                _norm_modality(obs.orthogonal_modality)
+                for obs in o.run_observations
+                if (pm := _norm_modality(obs.primary_modality))
+                and (om := _norm_modality(obs.orthogonal_modality))
+                and om != pm
+            })
+            details = {
+                "independent_modalities": len(independent_mods),
+                "was_ambiguous": was_ambiguous,
+                "ambiguous_runs": len(ambiguous_runs),
+                "orthogonally_resolved_runs": len(resolved_runs),
+            }
+            if not was_ambiguous:
+                return ClauseResult("G2", True, "no ambiguity to resolve", details)
+            if ambiguous_runs and len(resolved_runs) == len(ambiguous_runs) and a.resolved_outcome in CERTIFIED_OUTCOMES:
+                return ClauseResult("G2", True, "resolved by an independent modality", details)
+            return ClauseResult("G2", False, "ambiguity not resolved by an independent modality", details)
+        primary_norm = _norm_modality(o.primary_modality)
+        independent = sorted({
+            m for m in o.modalities
+            if (mn := _norm_modality(m)) and primary_norm and mn != primary_norm
+        })
+        details = {"independent_modalities": len(independent), "was_ambiguous": was_ambiguous}
+        if not was_ambiguous:
             return ClauseResult("G2", True, "no ambiguity to resolve", details)
         if independent and a.resolved_outcome in CERTIFIED_OUTCOMES:
             return ClauseResult("G2", True, "resolved by an independent modality", details)
@@ -519,7 +616,7 @@ class PromotionGate:
             if not _finite(s.effect_estimate, s.null_value, *scores) or any(x < 0 for x in scores):
                 return ClauseResult("G6", False, "non-finite or negative conformal inputs")
             a = s.alpha_permille
-            if not (isinstance(a, int) and 0 < a <= c.max_alpha_permille):
+            if not (isinstance(a, int) and not isinstance(a, bool) and 0 < a <= c.max_alpha_permille):
                 return ClauseResult("G6", False, "alpha outside the allowed range")
             n = len(scores)
             k = -(-(n + 1) * (1000 - a) // 1000)
@@ -532,7 +629,12 @@ class PromotionGate:
             return ClauseResult("G6", ok, "conformal interval excludes the null" if ok else "interval covers the null",
                                 {"mode": "CONFORMAL", "n": n, "alpha_permille": a})
         if s.mode == "BAYES_FACTOR":
-            if not _finite(s.bayes_factor_10) or s.n_observations < c.min_replications:
+            if (
+                not _finite(s.bayes_factor_10)
+                or isinstance(s.n_observations, bool)
+                or not isinstance(s.n_observations, int)
+                or s.n_observations < c.min_replications
+            ):
                 return ClauseResult("G6", False, "missing or undersized Bayes-factor evidence",
                                     {"mode": "BAYES_FACTOR"})
             ok = s.bayes_factor_10 >= c.min_bayes_factor_10
@@ -553,18 +655,60 @@ class PromotionGate:
         return ClauseResult("G7", ok, "effect exceeds both nulls" if ok else "confounded: effect within a null",
                             {"exceeds_inert_null": inert, "exceeds_permutation_null": perm})
 
-    def _g8(self, ev: PromotionEvidence, ctx: CrossPartitionContext, payload: Mapping[str, Any]) -> ClauseResult:
+    def passes_within_partition(self, payload: Mapping[str, Any], evidence: PromotionEvidence) -> bool:
+        """Return True iff all within-partition clauses (G1-G7) pass for ``payload`` and ``evidence``."""
+        if not isinstance(evidence, PromotionEvidence) or not isinstance(payload, Mapping):
+            return False
+        checks = (
+            lambda: self._g1(evidence),
+            lambda: self._g2(evidence),
+            lambda: self._g3(evidence),
+            lambda: self._g4(payload),
+            lambda: self._g5(evidence),
+            lambda: self._g6(evidence),
+            lambda: self._g7(evidence),
+        )
+        for fn in checks:
+            try:
+                res = fn()
+            except Exception:
+                return False
+            if not isinstance(res, ClauseResult) or res.passed is not True:
+                return False
+        return True
+
+    def _g8(
+        self,
+        ev: PromotionEvidence,
+        ctx: CrossPartitionContext,
+        payload: Mapping[str, Any],
+        *,
+        allow_cross_tenant: bool = True,
+    ) -> ClauseResult:
         c = self.config
-        tenants = 1 + max(0, int(ctx.replicating_tenants))
-        replicated = tenants >= c.min_replicating_tenants
         d = ev.derivation
+        cand_law = payload.get("first_principle_law")
         derived = bool(
             d is not None and d.reproduced is True and isinstance(d.law, str) and d.law.strip()
             and _finite(d.residual, d.calibrated_residual_band) and d.calibrated_residual_band > 0
             and abs(d.residual) <= d.calibrated_residual_band
-            and isinstance(payload.get("first_principle_law"), str) and payload["first_principle_law"].strip()
+            and isinstance(cand_law, str) and cand_law.strip()
+            and _law_matches(d.law, cand_law)
         )
-        details = {"replicating_tenants": tenants, "derivation_used": derived}
+        if allow_cross_tenant:
+            tenants = 1 + max(0, int(ctx.replicating_tenants))
+            replicated = tenants >= c.min_replicating_tenants
+            details: dict[str, Any] = {
+                "derivation_used": derived,
+                "replication_threshold_met": replicated,
+                "replicating_tenants": f">={c.min_replicating_tenants}" if replicated else "redacted_below_threshold",
+            }
+        else:
+            replicated = False
+            details = {
+                "derivation_used": derived,
+                "replicating_tenants": "redacted",
+            }
         if replicated or derived:
             return ClauseResult("G8", True, "replicated across tenants" if replicated else "simulator derivation",
                                 details)
@@ -576,17 +720,24 @@ class PromotionGate:
         details: dict[str, Any] = {"residual_identifiers": len(scrub.residual_findings), "errors": len(scrub.errors)}
         if not scrub.clean:
             return ClauseResult("G9", False, "scrub left residual identifiers or schema errors", details)
+        reagent_classes = inv.get("reagent_classes") or []
+        if not reagent_classes:
+            details["k_anonymity_met"] = False
+            details["k_anonymity"] = "redacted_below_threshold"
+            return ClauseResult("G9", False, "k-anonymity requires at least one reagent class", details)
         weak = []
-        for cls in inv.get("reagent_classes", []):
+        for cls in reagent_classes:
             members = int(ctx.class_members.get(cls, 0))
             parts = int(ctx.class_partitions.get(cls, 0))
             if members < c.k_anonymity or parts < c.k_min_partitions:
                 weak.append(cls)
-        details["k_anonymity"] = min((int(ctx.class_members.get(x, 0)) for x in inv.get("reagent_classes", [])),
-                                     default=None)
         if weak:
+            details["k_anonymity_met"] = False
+            details["k_anonymity"] = "redacted_below_threshold"
             return ClauseResult("G9", False, f"k-anonymity below {c.k_anonymity} or fewer than "
-                                             f"{c.k_min_partitions} partitions for {len(weak)} class(es)", details)
+                                             f"{c.k_min_partitions} tenants for {len(weak)} class(es)", details)
+        details["k_anonymity_met"] = True
+        details["k_anonymity"] = f">={c.k_anonymity}"
         try:
             reidentified = self.reidentification_probe(json_copy(inv), identities) is not False
         except Exception:
@@ -613,7 +764,10 @@ class PromotionGate:
         return ClauseResult("G10", ok, "cause upstream of effect" if ok else "cause is not upstream of its effect",
                             {"cause_rank": ranks[g.cause], "effect_rank": ranks[g.effect]}, reject=not ok)
 
-    def _g11(self, signatures: tuple, record_hash: str) -> ClauseResult:
+    def _g11(self, signatures: tuple, record_hash: str, *, already_promoted: bool = False) -> ClauseResult:
+        if already_promoted:
+            return ClauseResult("G11", False, "candidate already promoted; signatures cannot be replayed",
+                                {"already_promoted": True})
         if not signatures:
             return _missing("G11")
         roles: dict[SignerRole, set[str]] = defaultdict(set)
@@ -633,7 +787,7 @@ class PromotionGate:
 
     def evaluate(self, candidate: MemoryRecord, evidence: Any, signatures: Iterable[Any] = (), *,
                  source_identities: Iterable[str] = (), cross_partition: CrossPartitionContext | None = None,
-                 dp_epsilon_spent: float = 0.0) -> GateEvaluation:
+                 dp_epsilon_spent: float = 0.0, already_promoted: bool = False) -> GateEvaluation:
         payload = candidate.payload if isinstance(candidate.payload, Mapping) else {}
         identities = frozenset(i for i in source_identities if isinstance(i, str))
         ctx = cross_partition if isinstance(cross_partition, CrossPartitionContext) else CrossPartitionContext()
@@ -641,7 +795,17 @@ class PromotionGate:
         scrub = scrub_candidate(payload, identities)
         record_hash = digest(scrub.invariant)
         sigs = tuple(signatures)
-        runners = {
+
+        def _run(name: str, fn) -> ClauseResult:
+            try:
+                res = fn()
+                if not isinstance(res, ClauseResult) or res.clause != name:
+                    return ClauseResult(name, False, "no result")
+                return res
+            except Exception as exc:
+                return ClauseResult(name, False, f"evaluation error: {type(exc).__name__}")
+
+        local_runners = {
             "G1": lambda: self._g1(ev),
             "G2": lambda: self._g2(ev),
             "G3": lambda: self._g3(ev),
@@ -649,31 +813,44 @@ class PromotionGate:
             "G5": lambda: self._g5(ev),
             "G6": lambda: self._g6(ev),
             "G7": lambda: self._g7(ev),
-            "G8": lambda: self._g8(ev, ctx, payload),
-            "G9": lambda: self._g9(scrub, ctx, identities, dp_epsilon_spent),
             "G10": lambda: self._g10(ev),
-            "G11": lambda: self._g11(sigs, record_hash),
+            "G11": lambda: self._g11(sigs, record_hash, already_promoted=already_promoted),
         }
-        results = []
-        for name in CLAUSES:
-            try:
-                res = runners[name]()
-                if not isinstance(res, ClauseResult) or res.clause != name:
-                    res = ClauseResult(name, False, "no result")
-            except Exception as exc:
-                res = ClauseResult(name, False, f"evaluation error: {type(exc).__name__}")
-            results.append(res)
+        by_clause = {name: _run(name, fn) for name, fn in local_runners.items()}
+        prereqs_ok = all(by_clause[name].passed is True for name in (*WITHIN_PARTITION_CLAUSES, "G10", "G11"))
+        by_clause["G8"] = _run("G8", lambda: self._g8(ev, ctx, payload, allow_cross_tenant=prereqs_ok))
+        by_clause["G9"] = _run("G9", lambda: self._g9(scrub, ctx, identities, dp_epsilon_spent))
+        results = [by_clause[name] for name in CLAUSES]
         failed = [r for r in results if r.passed is not True]
         verdict = PROMOTE if not failed else (REJECT if any(r.reject for r in failed) else HOLD)
         validity = self._classify(results)
         if verdict == PROMOTE and (validity is None or CausalValidity(validity) not in PROMOTABLE_VALIDITY):
             verdict = HOLD
+        if verdict != PROMOTE:
+            redacted: list[ClauseResult] = []
+            for r in results:
+                if r.clause == "G8":
+                    d = dict(r.details)
+                    if d.get("replicating_tenants") != "redacted_below_threshold":
+                        d["replicating_tenants"] = "redacted"
+                    if not prereqs_ok:
+                        d.pop("replication_threshold_met", None)
+                    redacted.append(replace(r, details=d))
+                elif r.clause == "G9":
+                    d = dict(r.details)
+                    if "k_anonymity" in d and d["k_anonymity"] != "redacted_below_threshold":
+                        d["k_anonymity"] = "redacted"
+                    redacted.append(replace(r, details=d))
+                else:
+                    redacted.append(r)
+            results = redacted
         g5 = next(r for r in results if r.clause == "G5")
         g6 = next(r for r in results if r.clause == "G6")
         g8 = next(r for r in results if r.clause == "G8")
+        g8_replicated = bool(g8.passed and g8.details.get("replication_threshold_met"))
         summary = {
             "replication_runs_at_least": self.config.min_replications if g5.passed else 0,
-            "replicating_tenants": int(g8.details.get("replicating_tenants", 1)) if g8.passed else 1,
+            "replicating_tenants": self.config.min_replicating_tenants if (verdict == PROMOTE and g8_replicated) else 1,
             "statistical_mode": g6.details.get("mode", "NONE") if g6.passed else "NONE",
         }
         evaluation = GateEvaluation(

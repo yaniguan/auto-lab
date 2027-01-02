@@ -18,8 +18,8 @@ from typing import Any, Mapping
 
 from autolab.cross_memory._canonical import canonical_json, sha256_hex
 
-_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
-_RESERVED_RE = re.compile(r"^__[a-z0-9_]{1,60}__$")
+_ID_RE = re.compile(r"\A[a-z0-9][a-z0-9_-]{0,63}\Z")
+_RESERVED_RE = re.compile(r"\A__[a-z0-9_]{1,60}__\Z")
 
 
 class PartitionKeyError(ValueError):
@@ -30,9 +30,9 @@ def validate_identifier(value: object, field: str, *, allow_reserved: bool = Fal
     """Return ``value`` if it is a valid opaque identifier, else raise :class:`PartitionKeyError`."""
     if not isinstance(value, str):
         raise PartitionKeyError(f"{field} must be a string, got {type(value).__name__}")
-    if allow_reserved and _RESERVED_RE.match(value):
+    if allow_reserved and _RESERVED_RE.fullmatch(value):
         return value
-    if not _ID_RE.match(value):
+    if not _ID_RE.fullmatch(value):
         raise PartitionKeyError(
             f"{field}={value!r} is not an opaque identifier (expected [a-z0-9][a-z0-9_-]{{0,63}})"
         )
@@ -49,16 +49,16 @@ class PartitionKey:
 
     def __post_init__(self) -> None:
         # Reserved identifiers are only legal as a complete reserved key (the store's globals).
-        reserved = isinstance(self.tenant_id, str) and _RESERVED_RE.match(self.tenant_id) is not None
+        reserved = isinstance(self.tenant_id, str) and _RESERVED_RE.fullmatch(self.tenant_id) is not None
         validate_identifier(self.tenant_id, "tenant_id", allow_reserved=reserved)
         validate_identifier(self.project_id, "project_id", allow_reserved=reserved)
         validate_identifier(self.campaign_id, "campaign_id", allow_reserved=reserved)
-        if reserved and not all(_RESERVED_RE.match(v) for v in (self.project_id, self.campaign_id)):
+        if reserved and not all(_RESERVED_RE.fullmatch(v) for v in (self.project_id, self.campaign_id)):
             raise PartitionKeyError("a reserved tenant_id requires reserved project_id and campaign_id")
 
     @property
     def is_reserved(self) -> bool:
-        return _RESERVED_RE.match(self.tenant_id) is not None
+        return _RESERVED_RE.fullmatch(self.tenant_id) is not None
 
     def to_dict(self) -> dict[str, str]:
         return {"tenant_id": self.tenant_id, "project_id": self.project_id, "campaign_id": self.campaign_id}

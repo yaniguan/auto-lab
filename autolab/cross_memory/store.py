@@ -34,6 +34,7 @@ With a ``master_key`` every Tier 0-2 payload is encrypted with a key derived per
 from __future__ import annotations
 
 import json
+import math
 import os
 import threading
 from dataclasses import asdict, dataclass
@@ -55,7 +56,7 @@ from autolab.cross_memory.crypto import PayloadCipher, derive_key
 from autolab.cross_memory.durable import ControlJournal, durable_append_line
 from autolab.cross_memory.evidence import EvidenceFormatError, derive_evidence, validate_evidence_payload
 from autolab.cross_memory.errors import AccessDenied, IntegrityError, ReceiptError
-from autolab.cross_memory.machine_state import MachineStateSchemaError, MachineStateStore
+from autolab.cross_memory.machine_state import MachineStateSchemaError, MachineStateStore, validate_machine_state
 from autolab.cross_memory.partition import (
     GLOBAL_SEMANTIC_PARTITION,
     PartitionKey,
@@ -277,16 +278,20 @@ class PartitionedMemoryStore:
         self._dp_spent: dict[tuple[str, str], float] = {}
         self._gate = gate
         self._recorders: dict[str, PartitionKey] = {}
-        self._control = ControlJournal(self._root / "control" / "journal.jsonl" if self._root else None)
         self._lock_fh = None
         if self._root is not None:
             self._acquire_root_lock()
-        self.audit = AuditLog(self._root / "audit.jsonl" if self._root else None)
-        self.machine = MachineStateStore(self._root / "global" / "machine.jsonl" if self._root else None)
-        self._chains[GLOBAL_SEMANTIC_PARTITION] = PartitionChain(GLOBAL_SEMANTIC_PARTITION)
-        if self._root is not None:
-            self._load()
-            self._replay_control()
+        try:
+            self._control = ControlJournal(self._root / "control" / "journal.jsonl" if self._root else None)
+            self.audit = AuditLog(self._root / "audit.jsonl" if self._root else None)
+            self.machine = MachineStateStore(self._root / "global" / "machine.jsonl" if self._root else None)
+            self._chains[GLOBAL_SEMANTIC_PARTITION] = PartitionChain(GLOBAL_SEMANTIC_PARTITION)
+            if self._root is not None:
+                self._load()
+                self._replay_control()
+        except Exception:
+            self.close()
+            raise
 
     def __reduce__(self):
         raise TypeError("PartitionedMemoryStore cannot be serialized")
@@ -497,19 +502,21 @@ class PartitionedMemoryStore:
         return self.machine.current(machine_id)
 
     def _machine_write(self, handle: PartitionHandle, machine_id: str, update: Mapping[str, Any]) -> str:
-        binding = self._binding(handle)
-        if binding is None:
-            self._decide(handle, "machine_write", Tier.MACHINE, None)
-        try:
-            entry_hash = self.machine.write(machine_id, update)
-        except (MachineStateSchemaError, PartitionKeyError) as exc:
+        with self._lock:
+            binding = self._binding(handle)
+            if binding is None:
+                self._decide(handle, "machine_write", Tier.MACHINE, None)
             try:
-                self._decide(handle, "machine_write", Tier.MACHINE, None, force_deny=f"schema: {exc}")
-            except AccessDenied:
-                pass
-            raise
-        self._decide(handle, "machine_write", Tier.MACHINE, None)
-        return entry_hash
+                machine_id = validate_identifier(machine_id, "machine_id")
+                validated = validate_machine_state(update)
+            except (MachineStateSchemaError, PartitionKeyError) as exc:
+                try:
+                    self._decide(handle, "machine_write", Tier.MACHINE, None, force_deny=f"schema: {exc}")
+                except AccessDenied:
+                    pass
+                raise
+            self._decide(handle, "machine_write", Tier.MACHINE, None)
+            return self.machine.write(machine_id, validated)
 
     def _source_identities(self, partition: PartitionKey) -> frozenset[str]:
         with self._lock:
@@ -572,6 +579,8 @@ class PartitionedMemoryStore:
             problems = validate_invariant_shape(payload["invariant"])
             if problems:
                 raise ReceiptError(f"invariant shape: {problems[0]}")
+            if not payload["invariant"].get("reagent_classes"):
+                raise ReceiptError("invariant must declare at least one reagent class")
             source = self._index.get(receipt.candidate_record_id)
             identities = self._source_identities(source[0]) if source else frozenset()
             if scan_residual_identifiers(payload, identities):
@@ -600,74 +609,175 @@ class PartitionedMemoryStore:
 
         Computed here, from the store's own verified records, so callers cannot assert them:
         the number of other tenants whose gate evaluations for the same concept passed G1-G7,
-        and, per disclosed reagent class, the number of distinct members and partitions across
-        every staged candidate. Only counts leave this method.
+        and, per disclosed reagent class, the number of distinct members and distinct tenants
+        across verified, evidence-backed candidates. Unverified drafts and failed evaluations
+        never count, and sibling campaigns of the same tenant count as one tenant. Only counts
+        leave this method.
         """
         from autolab.cross_memory.gate import WITHIN_PARTITION_CLAUSES, CrossPartitionContext
 
         concept = candidate.payload.get("concept_id")
-        classes = {r.get("reagent_class") for r in candidate.payload.get("reagents") or [] if isinstance(r, Mapping)}
+        raw_reagents = candidate.payload.get("reagents")
+        if not isinstance(raw_reagents, (list, tuple)):
+            raw_reagents = ()
+        classes = {
+            r.get("reagent_class")
+            for r in raw_reagents
+            if isinstance(r, Mapping) and isinstance(r.get("reagent_class"), str)
+        }
         tenants: set[str] = set()
         members: dict[str, set[str]] = {}
-        parts: dict[str, set[PartitionKey]] = {}
+        tenants_by_class: dict[str, set[str]] = {}
         with self._lock:
             for key, chain in self._chains.items():
                 if key.is_reserved:
                     continue
+                candidates: list[MemoryRecord] = []
+                latest_ev: dict[str, tuple[int, MemoryRecord]] = {}
+                latest_eval: dict[str, tuple[int, MemoryRecord]] = {}
                 for i, r in enumerate(chain.records()):
                     if r.tier is not Tier.REFLECTION or not chain.verify_record(i)[0]:
                         continue
-                    if r.kind == KIND_GATE_EVALUATION and key.tenant_id != source.tenant_id \
-                            and r.payload.get("concept_id") == concept:
-                        clauses = r.payload.get("clauses") or {}
-                        if all((clauses.get(c) or {}).get("pass") is True for c in WITHIN_PARTITION_CLAUSES):
-                            tenants.add(key.tenant_id)
-                    elif r.kind == KIND_CANDIDATE:
-                        for reagent in r.payload.get("reagents") or []:
-                            if not isinstance(reagent, Mapping):
+                    if r.kind == KIND_CANDIDATE:
+                        candidates.append(r)
+                    elif r.kind == KIND_EVIDENCE:
+                        cid = r.payload.get("candidate_id")
+                        if isinstance(cid, str):
+                            latest_ev[cid] = (i, r)
+                    elif r.kind == KIND_GATE_EVALUATION:
+                        cid = r.payload.get("candidate_record_id")
+                        if isinstance(cid, str):
+                            latest_eval[cid] = (i, r)
+                if key.tenant_id != source.tenant_id:
+                    for cid, (eval_seq, eval_rec) in latest_eval.items():
+                        if eval_rec.payload.get("concept_id") != concept:
+                            continue
+                        if eval_rec.payload.get("verdict") == "REJECT":
+                            continue
+                        clauses = eval_rec.payload.get("clauses") or {}
+                        if not all((clauses.get(c) or {}).get("pass") is True for c in WITHIN_PARTITION_CLAUSES):
+                            continue
+                        ev_entry = latest_ev.get(cid)
+                        if ev_entry is not None and ev_entry[0] > eval_seq:
+                            # Newer evidence superseded this evaluation; require it to pass G1-G7 too.
+                            cand_rec = next((c for c in candidates if c.record_id == cid), None)
+                            if cand_rec is None:
                                 continue
-                            cls, ident = reagent.get("reagent_class"), reagent.get("identity")
-                            if cls in classes and isinstance(ident, str) and ident.strip():
-                                members.setdefault(cls, set()).add(member_digest(ident))
-                                parts.setdefault(cls, set()).add(key)
+                            try:
+                                fresh_ev = derive_evidence(ev_entry[1].payload)
+                            except Exception:
+                                continue
+                            if not self.gate.passes_within_partition(cand_rec.payload, fresh_ev):
+                                continue
+                        tenants.add(key.tenant_id)
+                if not classes:
+                    continue
+                for r in candidates:
+                    ev_entry = latest_ev.get(r.record_id)
+                    if ev_entry is None:
+                        continue
+                    ev_seq, ev_rec = ev_entry
+                    try:
+                        derived_ev = derive_evidence(ev_rec.payload)
+                    except Exception:
+                        continue
+                    if r.record_id != candidate.record_id:
+                        eval_entry = latest_eval.get(r.record_id)
+                        if eval_entry is not None and eval_entry[0] > ev_seq:
+                            ev_payload = eval_entry[1].payload
+                            ev_clauses = ev_payload.get("clauses") or {}
+                            if ev_payload.get("verdict") == "REJECT" or not all(
+                                (ev_clauses.get(c) or {}).get("pass") is True for c in WITHIN_PARTITION_CLAUSES
+                            ):
+                                continue
+                        if not self.gate.passes_within_partition(r.payload, derived_ev):
+                            continue
+                    r_reagents = r.payload.get("reagents")
+                    if not isinstance(r_reagents, (list, tuple)):
+                        continue
+                    for reagent in r_reagents:
+                        if not isinstance(reagent, Mapping):
+                            continue
+                        cls, ident = reagent.get("reagent_class"), reagent.get("identity")
+                        if cls in classes and isinstance(ident, str) and ident.strip():
+                            members.setdefault(cls, set()).add(member_digest(ident))
+                            tenants_by_class.setdefault(cls, set()).add(key.tenant_id)
         return CrossPartitionContext(
             replicating_tenants=len(tenants),
             class_members={c: len(v) for c, v in members.items()},
-            class_partitions={c: len(v) for c, v in parts.items()},
+            class_partitions={c: len(v) for c, v in tenants_by_class.items()},
         )
+
+    def _candidate_already_promoted(self, partition: PartitionKey, candidate_id: str) -> bool:
+        chain = self._chains.get(partition)
+        sem_chain = self._chains.get(GLOBAL_SEMANTIC_PARTITION)
+        if chain is None or sem_chain is None:
+            return False
+        committed_hashes = {
+            r.payload.get("gate_hash")
+            for i, r in enumerate(sem_chain.records())
+            if r.tier is Tier.SEMANTIC and r.kind == KIND_SEMANTIC and sem_chain.verify_record(i)[0]
+        }
+        for i, r in enumerate(chain.records()):
+            if (
+                r.tier is Tier.REFLECTION
+                and r.kind == KIND_GATE_EVALUATION
+                and r.payload.get("candidate_record_id") == candidate_id
+                and r.payload.get("verdict") == "PROMOTE"
+                and r.payload.get("gate_hash") in committed_hashes
+                and chain.verify_record(i)[0]
+            ):
+                return True
+        return False
 
     def _promote(self, handle: PartitionHandle, candidate_id: str, signatures: tuple) -> Any:
-        from autolab.cross_memory.gate import PromotionOutcome
+        from autolab.cross_memory.gate import CrossPartitionContext, PromotionOutcome
 
-        binding, rec = self._own_candidate(handle, candidate_id)
-        budget_key = (binding.partition.tenant_id, binding.partition.project_id)
         with self._lock:
+            binding, rec = self._own_candidate(handle, candidate_id)
+            budget_key = (binding.partition.tenant_id, binding.partition.project_id)
             spent = self._dp_spent.get(budget_key, 0.0)
-        evidence = self._recorded_evidence(binding.partition, rec.record_id)
-        evaluation = self.gate.evaluate(
-            rec, evidence, signatures,
-            source_identities=self._source_identities(binding.partition),
-            cross_partition=self._cross_partition_context(binding.partition, rec),
-            dp_epsilon_spent=spent,
-        )
-        eval_id = self._append(binding.partition, Tier.REFLECTION, KIND_GATE_EVALUATION, evaluation.to_dict(),
-                               Sensitivity.TENANT_CONFIDENTIAL).record_id
-        semantic_id = None
-        if evaluation.verdict == "PROMOTE":
-            receipt = self._mint_receipt(rec.record_id, evaluation.invariant, evaluation.gate_hash,
-                                         CausalValidity(evaluation.causal_validity))
-            semantic_id = self.commit_semantic(receipt, evaluation.semantic_payload())
-            with self._lock:
+            evidence = self._recorded_evidence(binding.partition, rec.record_id)
+            already_promoted = self._candidate_already_promoted(binding.partition, rec.record_id)
+            # Never consult cross-tenant state when there is no recorded evidence (closes zero-cost probing).
+            cross_ctx = (
+                self._cross_partition_context(binding.partition, rec)
+                if evidence is not None
+                else CrossPartitionContext()
+            )
+            evaluation = self.gate.evaluate(
+                rec, evidence, signatures,
+                source_identities=self._source_identities(binding.partition),
+                cross_partition=cross_ctx,
+                dp_epsilon_spent=spent,
+                already_promoted=already_promoted,
+            )
+            eval_id = self._append(binding.partition, Tier.REFLECTION, KIND_GATE_EVALUATION, evaluation.to_dict(),
+                                   Sensitivity.TENANT_CONFIDENTIAL).record_id
+            semantic_id = None
+            if evaluation.verdict == "PROMOTE":
+                cost = float(evaluation.dp_epsilon_cost)
+                current_spent = self._dp_spent.get(budget_key, 0.0)
+                if current_spent + cost > self.gate.config.dp_epsilon_budget + 1e-12:
+                    raise ReceiptError("differential-privacy budget exhausted")
+                receipt = self._mint_receipt(rec.record_id, evaluation.invariant, evaluation.gate_hash,
+                                             CausalValidity(evaluation.causal_validity))
+                # Debit DP budget durably BEFORE committing to global/semantic.jsonl so a crash
+                # between the two can never commit to Tier 3 without debiting DP budget.
                 self._control.append("dp_spend", {
-                    "tenant_id": budget_key[0], "project_id": budget_key[1],
-                    "epsilon": float(evaluation.dp_epsilon_cost), "semantic_record_id": semantic_id,
+                    "tenant_id": budget_key[0],
+                    "project_id": budget_key[1],
+                    "epsilon": cost,
+                    "candidate_record_id": rec.record_id,
+                    "gate_hash": evaluation.gate_hash,
                 })
-                self._dp_spent[budget_key] = spent + evaluation.dp_epsilon_cost
-        self.audit.append(requester=binding.requester, requester_partition=str(binding.partition),
-                          action="promote", tier=Tier.REFLECTION.value, target_partition=str(binding.partition),
-                          record_id=rec.record_id, outcome=ALLOW if semantic_id else DENY,
-                          reason=f"{evaluation.verdict}:{evaluation.first_violated_clause or '-'}")
-        return PromotionOutcome(evaluation=evaluation, evaluation_record_id=eval_id, semantic_record_id=semantic_id)
+                self._dp_spent[budget_key] = current_spent + cost
+                semantic_id = self.commit_semantic(receipt, evaluation.semantic_payload())
+            self.audit.append(requester=binding.requester, requester_partition=str(binding.partition),
+                              action="promote", tier=Tier.REFLECTION.value, target_partition=str(binding.partition),
+                              record_id=rec.record_id, outcome=ALLOW if semantic_id else DENY,
+                              reason=f"{evaluation.verdict}:{evaluation.first_violated_clause or '-'}")
+            return PromotionOutcome(evaluation=evaluation, evaluation_record_id=eval_id, semantic_record_id=semantic_id)
 
     # --- durable control state ----------------------------------------------------------------
 
@@ -687,12 +797,15 @@ class PartitionedMemoryStore:
 
     def close(self) -> None:
         """Release the root lock."""
-        if self._lock_fh is not None:
+        fh = self._lock_fh
+        if fh is not None:
+            self._lock_fh = None
             import fcntl
 
-            fcntl.flock(self._lock_fh.fileno(), fcntl.LOCK_UN)
-            self._lock_fh.close()
-            self._lock_fh = None
+            try:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            finally:
+                fh.close()
 
     def _replay_control(self) -> None:
         registered: set[PartitionKey] = set()
@@ -707,9 +820,12 @@ class PartitionedMemoryStore:
                     self._grants.discard((PartitionKey.from_dict(body["source"]), PartitionKey.from_dict(body["grantee"])))
                 elif e["type"] == "dp_spend":
                     key = (str(body["tenant_id"]), str(body["project_id"]))
-                    eps = float(body["epsilon"])
-                    if not eps >= 0:
-                        raise ValueError("negative spend")
+                    raw_eps = body["epsilon"]
+                    if isinstance(raw_eps, bool) or not isinstance(raw_eps, (int, float)):
+                        raise ValueError("non-numeric spend")
+                    eps = float(raw_eps)
+                    if not math.isfinite(eps) or eps < 0:
+                        raise ValueError("invalid spend")
                     self._dp_spent[key] = self._dp_spent.get(key, 0.0) + eps
             except IntegrityError:
                 raise
@@ -850,9 +966,19 @@ class PartitionedMemoryStore:
                 continue
             chain = self._chains.setdefault(key, PartitionChain(key))
             cipher = self._cipher(key)
-            for raw in path.read_text(encoding="utf-8").splitlines():
+            try:
+                data = path.read_bytes()
+            except OSError as exc:
+                raise IntegrityError(f"chain file {path.name} unreadable: {exc}") from None
+            if data and not data.endswith(b"\n"):
+                raise IntegrityError(f"chain file {path.name} ends with a torn line; inspect before reopening")
+            try:
+                text = data.decode("utf-8")
+            except UnicodeDecodeError:
+                raise IntegrityError(f"chain file {path.name} is not valid UTF-8") from None
+            for i, raw in enumerate(text.splitlines()):
                 if not raw.strip():
-                    continue
+                    raise IntegrityError(f"chain file {path.name} has an empty line at seq {i}")
                 try:
                     line = json.loads(raw)
                     if PartitionKey.from_dict(line["partition"]) != key:

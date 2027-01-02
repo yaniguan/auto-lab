@@ -75,16 +75,27 @@ class ControlJournal:
 
     def _replay(self) -> None:
         assert self._path is not None
-        data = self._path.read_bytes()
+        try:
+            data = self._path.read_bytes()
+        except OSError as exc:
+            raise IntegrityError(f"control journal unreadable: {exc}") from None
         if data and not data.endswith(b"\n"):
             raise IntegrityError("control journal ends with a torn line; inspect before reopening")
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            raise IntegrityError("control journal is not valid UTF-8") from None
         prev = _GENESIS
-        for i, raw in enumerate(data.decode("utf-8").splitlines()):
+        for i, raw in enumerate(text.splitlines()):
             if not raw.strip():
                 raise IntegrityError(f"control journal has an empty line at seq {i}")
             try:
                 entry = json.loads(raw)
+                if not isinstance(entry, dict):
+                    raise TypeError("expected JSON object")
                 kind, body, seq = entry["type"], entry["body"], entry["seq"]
+                if not isinstance(body, Mapping) or isinstance(seq, bool):
+                    raise TypeError("malformed control journal entry")
             except Exception:
                 raise IntegrityError(f"control journal entry {i} is unreadable") from None
             if kind not in JOURNAL_TYPES:

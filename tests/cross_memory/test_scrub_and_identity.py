@@ -81,12 +81,16 @@ def test_t4_residual_identifiers_fail_g9(lab, helpers, leak):
 def test_t4_classes_with_fewer_than_five_members_fail_k_anonymity(helpers):
     lab = helpers.Lab(PartitionedMemoryStore(gate=helpers.make_gate()))
     a_cand = lab.a.stage_candidate(helpers.make_candidate(["glycerol_80", "peg_400"]))
-    lab.b.stage_candidate(helpers.make_candidate(["sorbitol_70", "glycerol_80"]))  # 3 distinct members total
+    b1 = lab.b.stage_candidate(helpers.make_candidate(["sorbitol_70", "glycerol_80"]))  # 3 distinct members total
+    lab.record(lab.b, b1)
     out = lab.promote(lab.a, a_cand)
     assert out.evaluation.first_violated_clause == "G9" and "k-anonymity" in out.evaluation.clause("G9").reason
-    assert out.evaluation.clause("G9").details["k_anonymity"] == 3
-    # Adding members in a second partition reaches k = 5 and the same candidate promotes.
-    lab.b.stage_candidate(helpers.make_candidate(["xylitol_40", "mannitol_20"]))
+    assert out.evaluation.clause("G9").details["k_anonymity"] == "redacted_below_threshold"
+    assert out.evaluation.clause("G9").details["k_anonymity_met"] is False
+    assert 3 not in out.evaluation.clause("G9").details.values()
+    # Adding evidence-backed members in a second tenant reaches k = 5 and the same candidate promotes.
+    b2 = lab.b.stage_candidate(helpers.make_candidate(["xylitol_40", "mannitol_20"]))
+    lab.record(lab.b, b2)
     assert lab.promote(lab.a, a_cand).promoted
 
 

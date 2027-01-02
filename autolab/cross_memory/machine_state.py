@@ -22,8 +22,9 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from autolab.cross_memory._canonical import canonical_json, json_copy, sha256_hex
+from autolab.cross_memory.durable import durable_append_line
 from autolab.cross_memory.errors import IntegrityError
-from autolab.cross_memory.partition import GLOBAL_MACHINE_PARTITION, validate_identifier
+from autolab.cross_memory.partition import GLOBAL_MACHINE_PARTITION, PartitionKeyError, validate_identifier
 
 SLOTS = tuple(f"slot_{i}" for i in range(1, 13))
 PIPETTES = ("pipette_left", "pipette_right")
@@ -34,7 +35,7 @@ THERMAL_BLOCKS = ("thermal_block", "heater_shaker", "deck_ambient")
 MAX_COUNTER = 10**9
 MAX_THERMAL_ENTRIES_PER_UPDATE = 32
 THERMAL_BIN_C = 10
-_DATE_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
+_DATE_RE = re.compile(r"\A\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\Z")
 
 MACHINE_STATE_FIELDS = (
     "deck_epoch",
@@ -74,7 +75,7 @@ def _bool(value: Any, name: str) -> bool:
 
 
 def _date(value: Any, name: str) -> str:
-    if not isinstance(value, str) or not _DATE_RE.match(value):
+    if not isinstance(value, str) or not _DATE_RE.fullmatch(value):
         raise MachineStateSchemaError(f"{name} must be a day-resolution date YYYY-MM-DD")
     return value
 
@@ -152,12 +153,29 @@ class MachineStateStore:
         self._entries: list[MachineStateEntry] = []
         self._path = Path(path) if path is not None else None
         if self._path is not None and self._path.exists():
-            for line in self._path.read_text(encoding="utf-8").splitlines():
-                if line.strip():
+            try:
+                data = self._path.read_bytes()
+            except OSError as exc:
+                raise IntegrityError(f"Tier M chain unreadable: {exc}") from None
+            if data and not data.endswith(b"\n"):
+                raise IntegrityError("Tier M chain ends with a torn line; inspect before reopening")
+            try:
+                text = data.decode("utf-8")
+            except UnicodeDecodeError:
+                raise IntegrityError("Tier M chain is not valid UTF-8") from None
+            expected_keys = {"seq", "machine_id", "fields", "prev_hash", "entry_hash"}
+            for i, line in enumerate(text.splitlines()):
+                if not line.strip():
+                    raise IntegrityError(f"Tier M chain has an empty line at seq {i}")
+                try:
                     d = json.loads(line)
+                    if not isinstance(d, dict) or set(d) != expected_keys:
+                        raise ValueError("unexpected Tier M entry fields")
                     self._entries.append(
                         MachineStateEntry(d["seq"], d["machine_id"], d["fields"], d["prev_hash"], d["entry_hash"])
                     )
+                except Exception as exc:
+                    raise IntegrityError(f"Tier M entry {i} is unreadable: {type(exc).__name__}") from None
             ok, reason = self.verify()
             if not ok:
                 raise IntegrityError(f"Tier M chain failed verification: {reason}")
@@ -179,9 +197,7 @@ class MachineStateStore:
             prev = self.head_hash
             entry = MachineStateEntry(seq, machine_id, fields, prev, _entry_hash(prev, seq, machine_id, fields))
             if self._path is not None:
-                self._path.parent.mkdir(parents=True, exist_ok=True)
-                with self._path.open("a", encoding="utf-8") as fh:
-                    fh.write(canonical_json(entry.to_dict()) + "\n")
+                durable_append_line(self._path, canonical_json(entry.to_dict()))
             self._entries.append(entry)
             return entry.entry_hash
 
@@ -206,12 +222,15 @@ class MachineStateStore:
         with self._lock:
             prev = _genesis()
             for i, e in enumerate(self._entries):
-                if e.seq != i or e.prev_hash != prev:
+                if isinstance(e.seq, bool) or e.seq != i or e.prev_hash != prev:
                     return False, f"broken link at seq {i}"
                 try:
+                    validate_identifier(e.machine_id, "machine_id")
+                    if not isinstance(e.fields, Mapping):
+                        return False, f"schema violation at seq {i}"
                     if validate_machine_state(e.fields) != json_copy(dict(e.fields)):
                         return False, f"non-canonical fields at seq {i}"
-                except MachineStateSchemaError:
+                except (MachineStateSchemaError, PartitionKeyError, TypeError, ValueError):
                     return False, f"schema violation at seq {i}"
                 if _entry_hash(prev, e.seq, e.machine_id, e.fields) != e.entry_hash:
                     return False, f"hash mismatch at seq {i}"

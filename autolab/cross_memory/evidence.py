@@ -38,6 +38,7 @@ from autolab.cross_memory.gate import (
     PromotionEvidence,
     ReplicationEvidence,
     ReplicationRun,
+    RunOrthogonalObservation,
     SimulatorDerivation,
     StatisticalEvidence,
 )
@@ -112,6 +113,7 @@ def derive_evidence(payload: Mapping[str, Any]) -> PromotionEvidence:
     effective: list[AttributionOutcome] = []
     modalities: set[str] = set()
     primary_modalities: set[str] = set()
+    run_observations: list[RunOrthogonalObservation] = []
     worst_dispense = 0
     worst_recovery: int | None = None
     worst_z: int | None = None
@@ -128,14 +130,26 @@ def derive_evidence(payload: Mapping[str, Any]) -> PromotionEvidence:
         tel = _telemetry(r.get("telemetry"))
         readout = _readout(r.get("orthogonal_readout"))
         runs.append(ReplicationRun(run_id, epoch, operator))
-        primary.append(attribute_assay_outcome(tel))
-        effective.append(effective_attribution(tel, readout))
+        prim_out = attribute_assay_outcome(tel)
+        eff_out = effective_attribution(tel, readout)
+        primary.append(prim_out)
+        effective.append(eff_out)
         pm = r.get("primary_modality")
-        if not isinstance(pm, str) or not pm:
+        if not isinstance(pm, str) or not pm.strip():
             raise EvidenceFormatError("primary_modality must be a non-empty string")
         primary_modalities.add(pm)
+        orth_mod: str | None = None
         if readout is not None:
-            modalities.add(readout.modality.value if hasattr(readout.modality, "value") else str(readout.modality))
+            orth_mod = readout.modality.value if hasattr(readout.modality, "value") else str(readout.modality)
+            modalities.add(orth_mod)
+        run_observations.append(
+            RunOrthogonalObservation(
+                primary_modality=pm,
+                ambiguous=prim_out is AttributionOutcome.AMBIGUOUS_CHARACTERIZATION,
+                orthogonal_modality=orth_mod,
+                resolved_outcome=eff_out.value if eff_out.value in _CERTIFIED else None,
+            )
+        )
         worst_dispense = max(worst_dispense, tel.dispense_error_permille)
         rec = tel.positive_control_recovery_permille
         worst_recovery = rec if worst_recovery is None else min(worst_recovery, rec)
@@ -157,8 +171,12 @@ def derive_evidence(payload: Mapping[str, Any]) -> PromotionEvidence:
         resolved = None
     attribution = AttributionEvidence(outcome, resolved)
 
-    primary_modality = sorted(primary_modalities)[0] if len(primary_modalities) == 1 else "<mixed>"
-    orthogonal = OrthogonalEvidence(primary_modality, tuple(sorted(modalities | {primary_modality})))
+    primary_modality = sorted(primary_modalities)[0] if len(primary_modalities) == 1 else ""
+    orthogonal = OrthogonalEvidence(
+        primary_modality=primary_modality,
+        modalities=tuple(sorted(modalities | (primary_modalities if len(primary_modalities) == 1 else set()))),
+        run_observations=tuple(run_observations),
+    )
     hygiene = HygieneEvidence(worst_dispense, int(worst_recovery or 0), int(worst_z or 0))
 
     stats_raw = payload.get("statistics")

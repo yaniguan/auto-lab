@@ -13,6 +13,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from autolab.cross_memory._canonical import canonical_json, sha256_hex
+from autolab.cross_memory.durable import durable_append_line
 from autolab.cross_memory.errors import IntegrityError
 
 ALLOW = "ALLOW"
@@ -50,9 +51,26 @@ class AuditLog:
         self._events: list[AuditEvent] = []
         self._path = Path(path) if path is not None else None
         if self._path is not None and self._path.exists():
-            for line in self._path.read_text(encoding="utf-8").splitlines():
-                if line.strip():
-                    self._events.append(AuditEvent(**json.loads(line)))
+            try:
+                data = self._path.read_bytes()
+            except OSError as exc:
+                raise IntegrityError(f"audit log unreadable: {exc}") from None
+            if data and not data.endswith(b"\n"):
+                raise IntegrityError("audit log ends with a torn line; inspect before reopening")
+            try:
+                text = data.decode("utf-8")
+            except UnicodeDecodeError:
+                raise IntegrityError("audit log is not valid UTF-8") from None
+            for i, line in enumerate(text.splitlines()):
+                if not line.strip():
+                    raise IntegrityError(f"audit log has an empty line at seq {i}")
+                try:
+                    obj = json.loads(line)
+                    if not isinstance(obj, dict):
+                        raise TypeError("expected JSON object")
+                    self._events.append(AuditEvent(**obj))
+                except Exception as exc:
+                    raise IntegrityError(f"audit log entry {i} is unreadable: {type(exc).__name__}") from None
             ok, reason = self.verify()
             if not ok:
                 raise IntegrityError(f"audit log failed verification: {reason}")
@@ -90,9 +108,7 @@ class AuditLog:
             }
             event = AuditEvent(**body, entry_hash=_hash(body))
             if self._path is not None:
-                self._path.parent.mkdir(parents=True, exist_ok=True)
-                with self._path.open("a", encoding="utf-8") as fh:
-                    fh.write(canonical_json(asdict(event)) + "\n")
+                durable_append_line(self._path, canonical_json(asdict(event)))
             self._events.append(event)
             return event
 
@@ -104,7 +120,13 @@ class AuditLog:
         with self._lock:
             prev = _GENESIS
             for i, e in enumerate(self._events):
-                if e.seq != i or e.prev_hash != prev or _hash(e.body()) != e.entry_hash:
+                if isinstance(e.seq, bool) or e.seq != i or e.prev_hash != prev or e.outcome not in (ALLOW, DENY):
+                    return False, f"audit chain broken at seq {i}"
+                try:
+                    expected = _hash(e.body())
+                except Exception:
+                    return False, f"audit chain broken at seq {i}"
+                if expected != e.entry_hash:
                     return False, f"audit chain broken at seq {i}"
                 prev = e.entry_hash
             return True, "ok"
