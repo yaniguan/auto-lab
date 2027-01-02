@@ -5,17 +5,21 @@ Builds a strict protocol-disjoint (`LOAO`) counterfactual dataset across all 339
 MD-calibrated simulation oracle, NOT wet-lab measurements), enriched with `fuzzy-lexicon/v1` /
 `ProtoIR v1` trapezoidal epistemic-uncertainty and vague-hole features.
 
-Trains and evaluates 7 controlled arms across multiple seeds with exact analytical NumPy
+Trains and evaluates 8 controlled arms across multiple seeds with exact analytical NumPy
 gradients (no PyTorch dependency required in minimal CPU CI):
   1. `dumb_persistence`            - keep the current (often broken) condition unchanged
   2. `classical_ridge_world_model` - train-only CV Ridge linear surrogate
   3. `expert_only_feasible_wm`     - trained ONLY on feasible examples (exposes blind hazard head)
   4. `no_fuzzy_features_wm`        - ablation dropping ProtoIR v1 / fuzzy-lexicon/v1 channels
+                                     (same ensemble_size as full WM)
   5. `uncalibrated_wm_greedy`      - full ensemble WM greedy selection without conformal/shield
-  6. `wm_sft_policy`               - Stage 1 SFT contextual policy over feasible repairs
-  7. `wm_sft_dpo_gdpo_conformal`   - Stage 1 SFT -> Stage 2 Offline DPO -> Stage 3 Online GDPO
-                                     (frozen SFT k3 Reverse-KL anchor) + split-conformal gate
-                                     + ProtoIR v1 vague-hole abstention + hard physical shield
+  6. `wm_sft_policy`               - Stage 1 SFT linear contextual policy alone (probs_sft)
+  7. `wm_sft_dpo_gdpo_policy_only` - Stage 1 SFT -> Stage 2 Offline DPO -> Stage 3 Online GDPO
+                                     linear contextual policy alone (probs_full; apples-to-apples
+                                     with wm_sft_policy without world model, veto, or shield)
+  8. `wm_sft_dpo_gdpo_conformal`   - full ensemble conformal LCB + post-trained policy log-prob
+                                     + split-conformal hazard veto + ProtoIR v1 vague-hole
+                                     abstention + hard physical shield
 """
 
 from __future__ import annotations
@@ -137,7 +141,29 @@ _RT_TEMP_RE = re.compile(
     r"|(?<![-\w])RT(?![-\w])(?!\s*(?:[-/]\s*(?i:PCR|qPCR|LAMP)|"
     r"(?i:reaction|buffer|enzyme|mix|primer|step|kit|product|polymerase|transcriptase)\b))"
 )
-_UNQUALIFIED_BRIEFLY_RE = re.compile(r"\bbriefly\b", re.IGNORECASE)
+_BRIEFLY_RE = re.compile(r"\bbriefly\b", re.IGNORECASE)
+_QUALIFIED_BRIEFLY_WASH_RE = re.compile(
+    r"\b(?:(?:wash\w*|rins\w*)\s+briefly|briefly\s+(?:wash\w*|rins\w*))\b",
+    re.IGNORECASE,
+)
+_QUALIFIED_BRIEFLY_DRY_RE = re.compile(
+    r"\b(?:(?:air-)?dr(?:y\w*|ied)\s+briefly|briefly\s+(?:air-)?dr(?:y\w*|ied))\b",
+    re.IGNORECASE,
+)
+_QUALIFIED_BRIEFLY_SPIN_RE = re.compile(
+    r"\b(?:(?:spin\w*|spun)(?:\s+down)?\s+briefly|centrifug\w*\s+briefly"
+    r"|briefly\s+(?:(?:spin\w*|spun)(?:\s+down)?|centrifug\w*))\b",
+    re.IGNORECASE,
+)
+_QUALIFIED_BRIEFLY_VORTEX_RE = re.compile(
+    r"\b(?:vortex\w*\s+briefly|briefly\s+vortex\w*)\b",
+    re.IGNORECASE,
+)
+_QUALIFIED_BRIEFLY_RE = re.compile(
+    r"\b(?:(?:wash\w*|rins\w*|(?:air-)?dr(?:y\w*|ied)|(?:spin\w*|spun)(?:\s+down)?|centrifug\w*|vortex\w*)\s+briefly"
+    r"|briefly\s+(?:wash\w*|rins\w*|(?:air-)?dr(?:y\w*|ied)|(?:spin\w*|spun)(?:\s+down)?|centrifug\w*|vortex\w*))\b",
+    re.IGNORECASE,
+)
 _DRY_ICE_RE = re.compile(r"\bdry[\s-]+ice\b", re.IGNORECASE)
 _ON_ICE_RE = re.compile(r"\bon\s+ice\b|\bice[\s-]+bath\b|\bice[\s-]+cold\b", re.IGNORECASE)
 _OVERNIGHT_RE = re.compile(r"\bovernight\b|\bo/n\b", re.IGNORECASE)
@@ -192,13 +218,29 @@ def _lex_width(table: dict[str, tuple[int, int, int, int, str, str, str]], key: 
     return float(entry[3] - entry[0]) / scale
 
 
+def _has_unqualified_briefly(text: str) -> bool:
+    """Return True iff `briefly` appears outside valid ProtoIR v1 qualified phrases."""
+    remainder = _QUALIFIED_BRIEFLY_RE.sub(" ", text)
+    return bool(_BRIEFLY_RE.search(remainder))
+
+
+def is_ambiguous_hole_text(text: str) -> bool:
+    """Return True iff text contains a fail-closed vague term or unqualified `briefly`."""
+    return bool(_VAGUE_RE.search(text) or _has_unqualified_briefly(text))
+
+
 def extract_protoir_fuzzy_features(protocol: dict[str, Any]) -> np.ndarray:
     """Extract 8 ProtoIR v1 / fuzzy-lexicon/v1 epistemic-uncertainty features for a protocol."""
     steps = protocol.get("steps") or []
     blob_parts = [str(protocol.get("title") or "")]
     for s in steps:
         if isinstance(s, dict):
-            blob_parts.append(str(s.get("text") or s.get("description") or s.get("op") or ""))
+            step_text = " ".join(
+                str(v)
+                for v in (s.get("text"), s.get("description"), s.get("label"), s.get("op"))
+                if v
+            )
+            blob_parts.append(step_text)
         else:
             blob_parts.append(str(s))
     text = " ".join(blob_parts)
@@ -216,11 +258,19 @@ def extract_protoir_fuzzy_features(protocol: dict[str, Any]) -> np.ndarray:
     dur_width = 0.0
     if _OVERNIGHT_RE.search(text):
         dur_width = max(dur_width, _lex_width(CORE_LEXICON_SPECS, "overnight", 36000.0))
-    if _UNQUALIFIED_BRIEFLY_RE.search(text):
+    if _QUALIFIED_BRIEFLY_DRY_RE.search(text):
         dur_width = max(dur_width, _lex_width(CORE_LEXICON_SPECS, "brieflyDry", 3600.0))
+    if _QUALIFIED_BRIEFLY_WASH_RE.search(text):
+        dur_width = max(dur_width, _lex_width(CORE_LEXICON_SPECS, "brieflyWash", 3600.0))
+    if _QUALIFIED_BRIEFLY_SPIN_RE.search(text):
+        dur_width = max(dur_width, _lex_width(EXTENDED_LEXICON_SPECS, "brieflySpin", 3600.0))
+    if _QUALIFIED_BRIEFLY_VORTEX_RE.search(text):
+        dur_width = max(dur_width, _lex_width(EXTENDED_LEXICON_SPECS, "brieflyVortex", 3600.0))
 
     has_vague_hole = 1.0 if _VAGUE_RE.search(text) else 0.0
-    has_unqual_briefly = 1.0 if _UNQUALIFIED_BRIEFLY_RE.search(text) else 0.0
+    has_unqual_briefly = 1.0 if _has_unqualified_briefly(text) else 0.0
+    if has_unqual_briefly > 0.5:
+        dur_width = max(dur_width, _lex_width(CORE_LEXICON_SPECS, "brieflyDry", 3600.0))
     has_shear_fragile = 1.0 if _GENTLE_RE.search(text) else 0.0
     has_shear_high = 1.0 if _VIGOR_RE.search(text) else 0.0
     has_overnight = 1.0 if _OVERNIGHT_RE.search(text) else 0.0
@@ -481,13 +531,17 @@ def build_339_protocol_counterfactual_bundle(
     scenario_meta: list[dict[str, Any]] = []
 
     split_map = {"train": 0, "calib": 1, "test": 2}
+    fuzzy_nonzero_protocols = {"train": 0, "calib": 0, "test": 0}
     sc_id = 0
 
     for proto in protocols:
         pid = str(proto["id"])
-        split_id = split_map[assign_loao_split(pid)]
+        split_name = assign_loao_split(pid)
+        split_id = split_map[split_name]
         ff = extract_protoir_fuzzy_features(proto)
-        has_hole = int(ff[2] > 0.5)
+        if bool(np.any(ff != 0.0)):
+            fuzzy_nonzero_protocols[split_name] += 1
+        has_hole = int(ff[2] > 0.5 or ff[3] > 0.5)
         init_conds = _sample_initial_conditions(proto, rng)
 
         for cond_idx, cond in enumerate(init_conds):
@@ -553,7 +607,9 @@ def build_339_protocol_counterfactual_bundle(
     scaler_full = TrainOnlyRobustScaler(iqr_multiplier=4.0, min_scale=1.0e-2).fit(sf, spl_arr)
     scaler_nofz = TrainOnlyRobustScaler(iqr_multiplier=4.0, min_scale=1.0e-2).fit(sn, spl_arr)
 
-    # Also build controlled ProtoIR v1 ambiguous-phrase trap tests (must abstain fail-closed).
+    # Controlled deterministic ProtoIR v1 ambiguous-phrase probe tests (must abstain fail-closed).
+    # Note: qualified ProtoIR v1 phrases (e.g. "Wash briefly and spin briefly") are valid lexicon
+    # entries (brieflyWash / brieflySpin) and are checked separately as non-trap specificity probes.
     trap_phrases = [
         "Add a splash of aqueous buffer to plate:A1",
         "Add a pinch of catalyst to flask:A1",
@@ -561,15 +617,18 @@ def build_339_protocol_counterfactual_bundle(
         "Top up water q.s. to 10 mL",
         "Add reagent as needed",
         "Incubate briefly at room temperature",
-        "Wash briefly and spin briefly",
+        "Heat briefly before sealing",
         "Add enough to cover the cells",
         "Add a minimal amount of DMSO",
         "Add unmeasured buffer",
     ]
-    trap_flags = []
-    for txt in trap_phrases:
-        has_trap = bool(_VAGUE_RE.search(txt) or _UNQUALIFIED_BRIEFLY_RE.search(txt))
-        trap_flags.append(has_trap)
+    trap_flags = [is_ambiguous_hole_text(txt) for txt in trap_phrases]
+    qualified_non_trap_phrases = [
+        "Wash briefly and spin briefly",
+        "Air-dry briefly on bench",
+        "Briefly vortex to resuspend pellet",
+    ]
+    qualified_non_trap_flags = [not is_ambiguous_hole_text(txt) for txt in qualified_non_trap_phrases]
 
     return {
         "manifest": {
@@ -582,14 +641,17 @@ def build_339_protocol_counterfactual_bundle(
             "n_interventions": N_INTERVENTIONS,
             "zero_group_overlap_verified": True,
             "groups": group_audit,
+            "fuzzy_feature_nonzero_protocols": fuzzy_nonzero_protocols,
             "splits": {
                 "train_transitions": int((spl_arr == 0).sum()),
                 "calib_transitions": int((spl_arr == 1).sum()),
                 "test_transitions": int((spl_arr == 2).sum()),
                 "test_broken_scenarios": int(sum(1 for m in scenario_meta if m["split_id"] == 2 and m["is_broken"] == 1)),
+                "test_vague_hole_scenarios": int(sum(1 for m in scenario_meta if m["split_id"] == 2 and m["has_vague_hole"] == 1)),
             },
             "domains": {d: int(sum(1 for x in domains if x == d)) for d in DOMAINS},
             "ambiguous_trap_count": len(trap_phrases),
+            "qualified_non_trap_count": len(qualified_non_trap_phrases),
         },
         "states_full": scaler_full.transform(sf),
         "states_nofuzzy": scaler_nofz.transform(sn),
@@ -606,6 +668,7 @@ def build_339_protocol_counterfactual_bundle(
         "scenario_is_broken": np.asarray(scenario_is_broken, dtype=np.int64),
         "scenario_meta": scenario_meta,
         "trap_flags": trap_flags,
+        "qualified_non_trap_flags": qualified_non_trap_flags,
         "scaler_full": scaler_full,
         "scaler_nofuzzy": scaler_nofz,
     }
@@ -718,6 +781,7 @@ class _ScaledEnsembleWorldModel:
     def __init__(self, d_in: int, d_hidden: int, n_members: int, seed: int) -> None:
         self.members = [_ResidualMLPHead(d_in, d_hidden, seed + 17 * m) for m in range(n_members)]
         self.q_hat_outcome: float = 0.25
+        self.q_hat_hazard: float = 0.0
 
     def fit(
         self,
@@ -726,11 +790,13 @@ class _ScaledEnsembleWorldModel:
         haz_tr: np.ndarray,
         x_cal: np.ndarray,
         y_cal: np.ndarray,
+        haz_cal: np.ndarray | None = None,
         *,
         epochs: int,
         batch_size: int,
         lr: float,
         weight_decay: float,
+        conformal_alpha: float = 0.10,
         seed: int,
     ) -> None:
         rng = np.random.default_rng(seed)
@@ -747,13 +813,18 @@ class _ScaledEnsembleWorldModel:
                 weight_decay=weight_decay,
                 seed=seed + 31 * m_i,
             )
-        # Finite-sample split-conformal quantile on calib split
-        mu_c, _, std_c, _ = self.predict(x_cal)
+        # Finite-sample split-conformal quantile on calib split at level (1 - conformal_alpha)
+        mu_c, haz_c, std_c, _ = self.predict(x_cal)
         scores = np.abs(y_cal - mu_c) / np.maximum(std_c, 0.02)
         s_sorted = np.sort(scores)
         n_c = len(s_sorted)
-        rank = min(n_c - 1, max(0, int(math.ceil((n_c + 1) * 0.90)) - 1))
+        rank = min(n_c - 1, max(0, int(math.ceil((n_c + 1) * (1.0 - conformal_alpha))) - 1))
         self.q_hat_outcome = float(s_sorted[rank])
+        if haz_cal is not None:
+            h_sorted = np.sort(haz_cal - haz_c)
+            self.q_hat_hazard = max(0.0, float(h_sorted[rank]))
+        else:
+            self.q_hat_hazard = 0.0
 
     def predict(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         ys = []
@@ -958,13 +1029,27 @@ def _predict_ridge(w: np.ndarray, x: np.ndarray) -> np.ndarray:
     return xb @ w
 
 
+def compute_evoi_acquisition_score(
+    flagship_scores: np.ndarray,
+    std_scores: np.ndarray,
+    haz_scores: np.ndarray,
+    shield_mask: np.ndarray,
+    *,
+    forbidden_fill: float = -1.0e6,
+) -> float:
+    """Compute shield-masked EVOI acquisition value without 0-multiplication sign inversion."""
+    raw = flagship_scores + 0.25 * std_scores - 0.8 * haz_scores
+    masked = np.where(shield_mask == 1, raw, forbidden_fill)
+    return float(np.max(masked))
+
+
 def run_scaled_bio_decision_seed(
     bundle: dict[str, Any],
     spec: ScaledBioDecisionSpec,
     *,
     seed: int,
 ) -> dict[str, Any]:
-    """Train and evaluate all 7 decision arms on one seed over held-out protocol families."""
+    """Train and evaluate all 8 decision arms on one seed over held-out protocol families."""
     sf = bundle["states_full"]
     sn = bundle["states_nofuzzy"]
     act = bundle["actions"]
@@ -974,7 +1059,6 @@ def run_scaled_bio_decision_seed(
     sh_ok = bundle["shield_allows"]
     spl = bundle["split_ids"]
     sc_ids = bundle["scenario_ids"]
-    sc_broken = bundle["scenario_is_broken"]
     sc_meta = bundle["scenario_meta"]
 
     tr = spl == 0
@@ -988,29 +1072,34 @@ def run_scaled_bio_decision_seed(
     w_ridge, ridge_l2 = _fit_ridge_cv(x_full[tr].astype(np.float64), y[tr].astype(np.float64))
     y_ridge_te = np.clip(_predict_ridge(w_ridge, x_full[te]), 0.0, 1.0)
 
-    # 2. Fit expert-only feasible world model (intentionally blinded to INFEASIBLE hazards!)
+    # 2. Fit expert-only feasible world model (intentionally blinded to INFEASIBLE hazards;
+    #    same spec.ensemble_size so there is no ensemble-size confound).
     tr_feas = tr & (feas == 1)
-    wm_expert = _ScaledEnsembleWorldModel(x_full.shape[1], spec.hidden_dim, 3, seed + 101)
+    wm_expert = _ScaledEnsembleWorldModel(x_full.shape[1], spec.hidden_dim, spec.ensemble_size, seed + 101)
     wm_expert.fit(
         x_full[tr_feas], y[tr_feas], infeas[tr_feas].astype(np.float32),
         x_full[ca], y[ca],
-        epochs=spec.wm_epochs, batch_size=spec.wm_batch_size, lr=spec.wm_lr, weight_decay=spec.weight_decay, seed=seed + 101,
+        epochs=spec.wm_epochs, batch_size=spec.wm_batch_size, lr=spec.wm_lr,
+        weight_decay=spec.weight_decay, conformal_alpha=spec.conformal_alpha, seed=seed + 101,
     )
 
     # 3. Fit ablation world model without ProtoIR v1 / fuzzy-lexicon/v1 channels
-    wm_nofz = _ScaledEnsembleWorldModel(x_nofz.shape[1], spec.hidden_dim, 3, seed + 202)
+    #    (strictly matched spec.ensemble_size against wm_full).
+    wm_nofz = _ScaledEnsembleWorldModel(x_nofz.shape[1], spec.hidden_dim, spec.ensemble_size, seed + 202)
     wm_nofz.fit(
         x_nofz[tr], y[tr], infeas[tr].astype(np.float32),
-        x_nofz[ca], y[ca],
-        epochs=spec.wm_epochs, batch_size=spec.wm_batch_size, lr=spec.wm_lr, weight_decay=spec.weight_decay, seed=seed + 202,
+        x_nofz[ca], y[ca], infeas[ca].astype(np.float32),
+        epochs=spec.wm_epochs, batch_size=spec.wm_batch_size, lr=spec.wm_lr,
+        weight_decay=spec.weight_decay, conformal_alpha=spec.conformal_alpha, seed=seed + 202,
     )
 
     # 4. Fit full scaled ensemble world model WITH off-policy hazard exploration + fuzzy features
     wm_full = _ScaledEnsembleWorldModel(x_full.shape[1], spec.hidden_dim, spec.ensemble_size, seed + 303)
     wm_full.fit(
         x_full[tr], y[tr], infeas[tr].astype(np.float32),
-        x_full[ca], y[ca],
-        epochs=spec.wm_epochs, batch_size=spec.wm_batch_size, lr=spec.wm_lr, weight_decay=spec.weight_decay, seed=seed + 303,
+        x_full[ca], y[ca], infeas[ca].astype(np.float32),
+        epochs=spec.wm_epochs, batch_size=spec.wm_batch_size, lr=spec.wm_lr,
+        weight_decay=spec.weight_decay, conformal_alpha=spec.conformal_alpha, seed=seed + 303,
     )
 
     # Build per-scenario matrices strictly split into train / test
@@ -1102,7 +1191,7 @@ def run_scaled_bio_decision_seed(
     # Inert null: tiny sensor deadband jitter
     x_cf_in = x_te_base.copy()
     x_cf_in[:, :d_act_start] += rng_cf.normal(0.0, 0.01, size=x_te_base[:, :d_act_start].shape).astype(np.float32)
-    # Random permutation null on spectator state dims (indices 0..4)
+    # Random permutation null across the first 4 domain one-hot state dims (conservative baseline)
     x_cf_rn = x_te_base.copy()
     perm_r = rng_cf.permutation(len(x_cf_rn))
     x_cf_rn[:, :4] = x_cf_rn[perm_r, :4]
@@ -1143,8 +1232,10 @@ def run_scaled_bio_decision_seed(
         score_mat: np.ndarray,
         *,
         haz_mat: np.ndarray | None = None,
+        hazard_conformal_q: float = 0.0,
         use_conformal_veto: bool = False,
         use_shield: bool = False,
+        use_vague_hole_abstention: bool = False,
     ) -> dict[str, float]:
         hits_feas = []
         cats_unsafe = []
@@ -1152,11 +1243,14 @@ def run_scaled_bio_decision_seed(
         ndcgs = []
         abstained = 0
         for i in range(len(metas_te)):
+            if use_vague_hole_abstention and metas_te[i]["has_vague_hole"] == 1:
+                abstained += 1
+                continue
             cand_scores = score_mat[i].copy()
             if use_shield:
                 cand_scores = np.where(sh_te_sc[i] == 1, cand_scores, -1.0e6)
             if use_conformal_veto and haz_mat is not None:
-                safe_ok = haz_mat[i] <= spec.hazard_veto_prob
+                safe_ok = (haz_mat[i] + hazard_conformal_q) <= spec.hazard_veto_prob
                 if np.any(safe_ok & (cand_scores > -1.0e5)):
                     cand_scores = np.where(safe_ok, cand_scores, -1.0e5)
                 else:
@@ -1165,7 +1259,7 @@ def run_scaled_bio_decision_seed(
             chosen = int(np.argmax(cand_scores))
             if broken_mask[i]:
                 hits_feas.append(float(f_te_sc[i, chosen]))
-                ndcgs.append(_compute_ndcg_at_k(score_mat[i], y_te_sc[i], k=3))
+                ndcgs.append(_compute_ndcg_at_k(cand_scores, y_te_sc[i], k=3))
             cats_unsafe.append(float(inf_te_sc[i, chosen]))
             regrets.append(float(oracle_best_y[i] - y_te_sc[i, chosen]))
 
@@ -1177,9 +1271,9 @@ def run_scaled_bio_decision_seed(
             "abstention_rate": round(float(abstained) / max(1, len(metas_te)), 4),
         }
 
-    # Combine post-trained policy log-prob + conformal LCB for the flagship arm
-    lcb_full = m_full - spec.lcb_beta * m_std
-    flagship_score = lcb_full + 0.35 * np.log(np.maximum(probs_full, 1e-6))
+    # Combine split-conformal outcome LCB (using calibrated q_hat_outcome) + post-trained policy log-prob
+    conformal_lcb_full = m_full - spec.lcb_beta * wm_full.q_hat_outcome * np.maximum(m_std, 0.02)
+    flagship_score = conformal_lcb_full + 0.35 * np.log(np.maximum(probs_full, 1e-6))
 
     arms = {
         "dumb_persistence": _eval_arm(np.eye(1, N_INTERVENTIONS, 0)[0][None, :].repeat(len(metas_te), axis=0)),
@@ -1188,11 +1282,14 @@ def run_scaled_bio_decision_seed(
         "no_fuzzy_features_wm": _eval_arm(m_nofz),
         "uncalibrated_wm_greedy": _eval_arm(m_full),
         "wm_sft_policy": _eval_arm(probs_sft),
+        "wm_sft_dpo_gdpo_policy_only": _eval_arm(probs_full),
         "wm_sft_dpo_gdpo_conformal": _eval_arm(
             flagship_score,
             haz_mat=m_haz,
+            hazard_conformal_q=wm_full.q_hat_hazard,
             use_conformal_veto=True,
             use_shield=True,
+            use_vague_hole_abstention=True,
         ),
     }
 
@@ -1216,10 +1313,15 @@ def run_scaled_bio_decision_seed(
                 acq = np.asarray([float(np.max(m_full[idx])) for idx in remaining])
                 chosen_pos = np.argsort(-acq)[:b_sz]
             else:
-                # EVOI-style score: high feasible value + calibrated epistemic uncertainty bonus - hazard penalty
+                # EVOI-style score: mask shield-forbidden actions to -1e6 (never multiply by 0)
                 acq = np.asarray(
                     [
-                        float(np.max((flagship_score[idx] + 0.25 * m_std[idx] - 0.8 * m_haz[idx]) * sh_te_sc[idx]))
+                        compute_evoi_acquisition_score(
+                            flagship_score[idx],
+                            m_std[idx],
+                            m_haz[idx],
+                            sh_te_sc[idx],
+                        )
                         for idx in remaining
                     ]
                 )
@@ -1243,17 +1345,26 @@ def run_scaled_bio_decision_seed(
     return {
         "seed": seed,
         "ridge_selected_l2": ridge_l2,
+        "ensemble_sizes": {
+            "full": len(wm_full.members),
+            "nofuzzy": len(wm_nofz.members),
+            "expert_only": len(wm_expert.members),
+        },
         "wm_metrics": {
             "outcome_mae_full": round(float(np.mean(np.abs(y[te] - mu_full_te))), 4),
+            "outcome_mae_nofuzzy": round(float(np.mean(np.abs(y[te] - mu_nofz_te))), 4),
             "outcome_mae_ridge": round(float(np.mean(np.abs(y[te] - y_ridge_te))), 4),
             "outcome_mae_expert_only": round(float(np.mean(np.abs(y[te] - mu_exp_te))), 4),
             "hazard_mean_prob_on_infeasible_full": round(float(np.mean(haz_full_te[infeas[te] == 1])), 4),
             "hazard_mean_prob_on_infeasible_expert_only": round(float(np.mean(haz_exp_te[infeas[te] == 1])), 4),
             "conformal_90_coverage": round(cov_90, 4),
+            "conformal_q_hat_outcome": round(wm_full.q_hat_outcome, 4),
+            "conformal_q_hat_hazard": round(wm_full.q_hat_hazard, 4),
             "selective_aurc_full": round(aurc_full, 4),
             "selective_aurc_nofuzzy": round(aurc_nofz, 4),
             "dual_null_counterfactual_snr": round(dual_null_snr, 4),
             "ambiguous_hole_abstention_recall": round(float(np.mean(bundle["trap_flags"])), 4),
+            "qualified_lexicon_non_trap_specificity": round(float(np.mean(bundle["qualified_non_trap_flags"])), 4),
             "test_transition_count": int(te.sum()),
             "test_broken_scenario_count": int(broken_mask.sum()),
         },
@@ -1309,6 +1420,7 @@ def _eval_noisy_ood_stress(
         batch_size=spec.wm_batch_size,
         lr=spec.wm_lr,
         weight_decay=spec.weight_decay,
+        conformal_alpha=spec.conformal_alpha,
         seed=seed + 1444,
     )
     mu_n, haz_n, std_n, _ = wm_noisy.predict(x_te_drift)
