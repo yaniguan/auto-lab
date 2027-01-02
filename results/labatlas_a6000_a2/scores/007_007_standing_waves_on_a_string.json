@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/007_standing_waves_on_a_string/expert/2026-12-30_20-26-20/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/007_standing_waves_on_a_string/expert/2026-12-30_20-26-20/published/scoring_evidence.json",
   "outcomes": {
     "dial_m1": "passed",
     "enable_m1": "passed",

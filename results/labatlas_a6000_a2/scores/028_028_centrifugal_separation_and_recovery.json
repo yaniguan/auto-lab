@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/028_centrifugal_separation_and_recovery/expert/2026-12-31_02-00-09/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/028_centrifugal_separation_and_recovery/expert/2026-12-31_02-00-09/published/scoring_evidence.json",
   "outcomes": {
     "tare_balance": "passed",
     "resuspend": "passed",

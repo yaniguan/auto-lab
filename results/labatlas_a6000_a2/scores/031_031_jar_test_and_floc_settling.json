@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/031_jar_test_and_floc_settling/expert/2026-12-30_21-23-30/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/031_jar_test_and_floc_settling/expert/2026-12-30_21-23-30/published/scoring_evidence.json",
   "outcomes": {
     "dose_alum": "failed",
     "return_dose_cup": "failed",

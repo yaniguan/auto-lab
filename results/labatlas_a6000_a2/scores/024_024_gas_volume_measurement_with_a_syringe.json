@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/024_gas_volume_measurement_with_a_syringe/expert/2026-12-30_20-40-25/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/024_gas_volume_measurement_with_a_syringe/expert/2026-12-30_20-40-25/published/scoring_evidence.json",
   "outcomes": {
     "marker1_aligned": "passed",
     "cradle_tilted_and_poured": "passed",

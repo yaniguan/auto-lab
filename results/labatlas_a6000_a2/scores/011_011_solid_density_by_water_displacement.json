@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/011_solid_density_by_water_displacement/expert/2026-12-31_00-17-02/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/011_solid_density_by_water_displacement/expert/2026-12-31_00-17-02/published/scoring_evidence.json",
   "outcomes": {
     "tare_scale": "passed",
     "weigh_sample": "passed",

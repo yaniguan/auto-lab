@@ -16,7 +16,7 @@ The successful attempt (`2026-12-30_03-22-45`) finished with official Harbor ver
 
 ## Evidence path
 
-The job script looked for the reward with the glob `output/harbor/003_lever_balance/expert/*/published/*/scoring_evidence.json`. LabAtlas writes the file one level higher, at `.../published/scoring_evidence.json`, so the glob matched nothing. The script recorded `reward: 0.0` with an empty evidence path and stopped before A2, even though the Harbor output printed `Mean: 1.000` and `Official Harbor verifier reward: 1.0`.
+The job script looked for the reward with the glob `output/harbor/003_lever_balance/expert/*/published/*/scoring_evidence.json`. LabAtlas writes the file one level higher, at `.../published/scoring_evidence.json`, so the glob matched nothing. The script recorded `reward: 0.0` with an empty evidence path (preserved verbatim in `results/labatlas_a6000_a1/per_trial_timing_raw.log`) and stopped before A2, even though the Harbor output printed `Mean: 1.000` and `Official Harbor verifier reward: 1.0`.
 
 The integration code on this branch did not have that bug: `find_published_evidence` searched `**/published/scoring_evidence.json`, and on the copied A1 output tree it returns the published file of the successful attempt. It had two gaps, which this PR closes:
 

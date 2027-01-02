@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/001_bartons_pendulum_and_resonance/expert/2026-12-30_22-48-26/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/001_bartons_pendulum_and_resonance/expert/2026-12-30_22-48-26/published/scoring_evidence.json",
   "outcomes": {
     "mount_same_marker": "passed",
     "mount_short_marker": "passed",

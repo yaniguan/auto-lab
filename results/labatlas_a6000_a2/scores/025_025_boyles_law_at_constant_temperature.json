@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/025_boyles_law_at_constant_temperature/expert/2026-12-30_23-22-15/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/025_boyles_law_at_constant_temperature/expert/2026-12-30_23-22-15/published/scoring_evidence.json",
   "outcomes": {
     "baseline": "passed",
     "compress_35": "passed",

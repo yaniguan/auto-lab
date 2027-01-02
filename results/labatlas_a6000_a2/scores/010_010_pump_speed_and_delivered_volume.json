@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/010_pump_speed_and_delivered_volume/expert/2026-12-30_21-50-44/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/010_pump_speed_and_delivered_volume/expert/2026-12-30_21-50-44/published/scoring_evidence.json",
   "outcomes": {
     "position_a": "passed",
     "set_low_speed": "passed",

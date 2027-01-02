@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/034_copper_ion_hydration_and_dissolution/expert/2026-12-30_22-30-43/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/034_copper_ion_hydration_and_dissolution/expert/2026-12-30_22-30-43/published/scoring_evidence.json",
   "outcomes": {
     "copper_added": "passed",
     "sand_added": "passed",

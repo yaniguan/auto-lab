@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/004_maxwells_wheel/expert/2026-12-30_20-57-12/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/004_maxwells_wheel/expert/2026-12-30_20-57-12/published/scoring_evidence.json",
   "outcomes": {
     "mark_initial": "passed",
     "mark_unwound": "passed",

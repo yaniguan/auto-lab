@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/039_two_color_luminol_chemiluminescence/expert/2026-12-30_21-29-27/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/039_two_color_luminol_chemiluminescence/expert/2026-12-30_21-29-27/published/scoring_evidence.json",
   "outcomes": {
     "add_luminol_and_return_vial": "passed",
     "pour_water_and_return_cylinder": "passed",

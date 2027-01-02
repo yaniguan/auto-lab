@@ -1,4 +1,4 @@
-Official Harbor job: /home/ubuntu/lambda-p1/LabAtlas/output/harbor/003_lever_balance/expert/2026-12-31_03-48-07/harbor
+Official Harbor job: output/harbor/003_lever_balance/expert/2026-12-31_03-48-07/harbor
 Collect hook in service 'sim' exited with code 1: '/bin/bash /opt/labatlas/simbench/scripts/final_collect.sh'. stdout: service "sim" is not running
  stderr: None
   1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:16 0:00:00
@@ -18,13 +18,13 @@ adhoc • oracle
 Job Info
 Total runtime: 16s
 Results written to 
-/home/ubuntu/lambda-p1/LabAtlas/output/harbor/003_lever_balance/expert/2026-12-3
+output/harbor/003_lever_balance/expert/2026-12-3
 1_03-48-07/harbor/result.json
 Inspect results by running `harbor view 
-/home/ubuntu/lambda-p1/LabAtlas/output/harbor/003_lever_balance/expert/2026-12-3
+output/harbor/003_lever_balance/expert/2026-12-3
 1_03-48-07`
 Share results by running `harbor upload 
-/home/ubuntu/lambda-p1/LabAtlas/output/harbor/003_lever_balance/expert/2026-12-3
+output/harbor/003_lever_balance/expert/2026-12-3
 1_03-48-07/harbor`
 
 LabAtlas Harbor: Official Harbor reported a trial failure: RuntimeError

@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/002_hookes_law/expert/2026-12-30_21-48-53/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/002_hookes_law/expert/2026-12-30_21-48-53/published/scoring_evidence.json",
   "outcomes": {
     "observe_50g": "passed",
     "observe_100g": "passed",

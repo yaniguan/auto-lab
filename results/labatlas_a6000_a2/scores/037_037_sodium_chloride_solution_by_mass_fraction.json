@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/037_sodium_chloride_solution_by_mass_fraction/expert/2026-12-31_02-18-06/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/037_sodium_chloride_solution_by_mass_fraction/expert/2026-12-31_02-18-06/published/scoring_evidence.json",
   "outcomes": {
     "tare_and_open": "passed",
     "weigh_salt": "failed",

@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/041_culture_plate_placement_and_retrieval/expert/2026-12-31_02-41-30/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/041_culture_plate_placement_and_retrieval/expert/2026-12-31_02-41-30/published/scoring_evidence.json",
   "outcomes": {
     "cabinet_pickup": "passed",
     "door_dock": "passed",

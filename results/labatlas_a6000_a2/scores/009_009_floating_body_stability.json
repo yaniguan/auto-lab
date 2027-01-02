@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/009_floating_body_stability/expert/2026-12-30_22-48-46/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/009_floating_body_stability/expert/2026-12-30_22-48-46/published/scoring_evidence.json",
   "outcomes": {
     "afloat": "passed",
     "trim_verified": "passed",

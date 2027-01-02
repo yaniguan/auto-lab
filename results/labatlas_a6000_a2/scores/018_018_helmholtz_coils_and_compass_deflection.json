@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/018_helmholtz_coils_and_compass_deflection/expert/2026-12-30_21-19-05/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/018_helmholtz_coils_and_compass_deflection/expert/2026-12-30_21-19-05/published/scoring_evidence.json",
   "outcomes": {
     "baseline": "passed",
     "forward": "passed",

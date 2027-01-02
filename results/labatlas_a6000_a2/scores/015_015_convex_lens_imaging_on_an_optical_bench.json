@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/015_convex_lens_imaging_on_an_optical_bench/expert/2026-12-30_21-14-20/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/015_convex_lens_imaging_on_an_optical_bench/expert/2026-12-30_21-14-20/published/scoring_evidence.json",
   "outcomes": {
     "light_source": "passed",
     "set_first_distance": "passed",

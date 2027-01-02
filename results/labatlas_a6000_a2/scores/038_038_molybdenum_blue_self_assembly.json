@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/038_molybdenum_blue_self_assembly/expert/2026-12-30_20-51-56/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/038_molybdenum_blue_self_assembly/expert/2026-12-30_20-51-56/published/scoring_evidence.json",
   "outcomes": {
     "dissolve_and_return_stirring_rod": "passed",
     "pour_zinc_granules_and_return_cup": "passed",

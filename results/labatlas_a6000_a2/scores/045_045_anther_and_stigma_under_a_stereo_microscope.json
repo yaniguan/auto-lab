@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/045_anther_and_stigma_under_a_stereo_microscope/expert/2026-12-30_21-40-47/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/045_anther_and_stigma_under_a_stereo_microscope/expert/2026-12-30_21-40-47/published/scoring_evidence.json",
   "outcomes": {
     "place_anther": "passed",
     "focus_anther": "passed",

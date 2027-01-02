@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/016_optical_rotation_of_water_and_sucrose/expert/2026-12-30_21-51-50/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/016_optical_rotation_of_water_and_sucrose/expert/2026-12-30_21-51-50/published/scoring_evidence.json",
   "outcomes": {
     "open_for_water": "passed",
     "lift_water": "passed",

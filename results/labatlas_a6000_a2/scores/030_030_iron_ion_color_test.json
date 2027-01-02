@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/030_iron_ion_color_test/expert/2026-12-30_22-29-08/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/030_iron_ion_color_test/expert/2026-12-30_22-29-08/published/scoring_evidence.json",
   "outcomes": {
     "iron_iii_sample": "passed",
     "iron_ii_sample": "passed",

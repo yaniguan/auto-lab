@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/023_temperature_and_sugar_dissolution/expert/2026-12-30_22-10-36/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/023_temperature_and_sugar_dissolution/expert/2026-12-30_22-10-36/published/scoring_evidence.json",
   "outcomes": {
     "dose_cold": "passed",
     "dose_warm": "passed",

@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/042_thermal_cycler_loading_and_retrieval/expert/2026-12-30_23-54-43/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/042_thermal_cycler_loading_and_retrieval/expert/2026-12-30_23-54-43/published/scoring_evidence.json",
   "outcomes": {
     "load_a": "passed",
     "load_b": "passed",

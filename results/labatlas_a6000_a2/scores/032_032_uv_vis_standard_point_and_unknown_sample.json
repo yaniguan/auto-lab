@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/032_uv_vis_standard_point_and_unknown_sample/expert/2026-12-30_23-37-11/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/032_uv_vis_standard_point_and_unknown_sample/expert/2026-12-30_23-37-11/published/scoring_evidence.json",
   "outcomes": {
     "close_standard_lid": "passed",
     "measure_standard": "passed",

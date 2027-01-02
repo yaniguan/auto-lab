@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/043_iodine_test_for_starch/expert/2026-12-31_01-27-40/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/043_iodine_test_for_starch/expert/2026-12-31_01-27-40/published/scoring_evidence.json",
   "outcomes": {
     "dispense_starch": "passed",
     "return_starch_sampler": "passed",

@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/008_liquid_levels_in_communicating_vessels/expert/2026-12-30_21-08-59/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/008_liquid_levels_in_communicating_vessels/expert/2026-12-30_21-08-59/published/scoring_evidence.json",
   "outcomes": {
     "position_receiver": "passed",
     "fill_vessels": "passed",

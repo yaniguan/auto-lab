@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/005_pendulum_length_and_period/expert/2026-12-30_23-58-54/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/005_pendulum_length_and_period/expert/2026-12-30_23-58-54/published/scoring_evidence.json",
   "outcomes": {
     "hold_short_at_rest": "passed",
     "release_short_and_withdraw": "passed",

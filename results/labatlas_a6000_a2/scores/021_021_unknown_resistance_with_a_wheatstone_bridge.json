@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/021_unknown_resistance_with_a_wheatstone_bridge/expert/2026-12-30_22-06-31/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/021_unknown_resistance_with_a_wheatstone_bridge/expert/2026-12-30_22-06-31/published/scoring_evidence.json",
   "outcomes": {
     "reda": "passed",
     "redb": "passed",

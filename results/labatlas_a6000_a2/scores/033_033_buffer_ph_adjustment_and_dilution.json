@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/033_buffer_ph_adjustment_and_dilution/expert/2026-12-31_00-57-36/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/033_buffer_ph_adjustment_and_dilution/expert/2026-12-31_00-57-36/published/scoring_evidence.json",
   "outcomes": {
     "pick_dispenser": "passed",
     "adjust_ph": "passed",

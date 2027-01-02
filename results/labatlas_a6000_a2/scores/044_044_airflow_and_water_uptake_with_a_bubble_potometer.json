@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/044_airflow_and_water_uptake_with_a_bubble_potometer/expert/2026-12-30_22-32-39/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/044_airflow_and_water_uptake_with_a_bubble_potometer/expert/2026-12-30_22-32-39/published/scoring_evidence.json",
   "outcomes": {
     "stage1_open_valve_and_reset_bubble": "passed",
     "stage2_close_valve_and_start_still_timer": "passed",

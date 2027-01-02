@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/035_volumetric_preparation_of_saline/expert/2026-12-31_02-57-51/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/035_volumetric_preparation_of_saline/expert/2026-12-31_02-57-51/published/scoring_evidence.json",
   "outcomes": {
     "add_water": "passed",
     "dissolve_salt": "passed",

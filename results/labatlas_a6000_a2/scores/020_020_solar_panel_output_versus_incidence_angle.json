@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/020_solar_panel_output_versus_incidence_angle/expert/2026-12-30_20-39-20/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/020_solar_panel_output_versus_incidence_angle/expert/2026-12-30_20-39-20/published/scoring_evidence.json",
   "outcomes": {
     "lamp_on": "passed",
     "normal_locked": "passed",

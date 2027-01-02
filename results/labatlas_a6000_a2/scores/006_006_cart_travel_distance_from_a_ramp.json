@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/006_cart_travel_distance_from_a_ramp/expert/2026-12-31_01-35-06/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/006_cart_travel_distance_from_a_ramp/expert/2026-12-31_01-35-06/published/scoring_evidence.json",
   "outcomes": {
     "place_and_wait_at_5cm": "passed",
     "release_and_measure_at_5cm": "passed",

@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/040_bell_jar_lung_ventilation/expert/2026-12-30_20-55-22/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/040_bell_jar_lung_ventilation/expert/2026-12-30_20-55-22/published/scoring_evidence.json",
   "outcomes": {
     "engage_loop": "passed",
     "draw_diaphragm": "passed",

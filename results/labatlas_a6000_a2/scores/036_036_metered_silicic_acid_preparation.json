@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/036_metered_silicic_acid_preparation/expert/2026-12-30_23-42-13/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/036_metered_silicic_acid_preparation/expert/2026-12-30_23-42-13/published/scoring_evidence.json",
   "outcomes": {
     "silicate_measured": "passed",
     "water_measured": "passed",

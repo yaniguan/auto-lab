@@ -1,5 +1,5 @@
 {
-  "evidence_file": "/home/ubuntu/lambda-p1/LabAtlas/output/harbor/026_ammonia_fountain/expert/2026-12-31_02-49-00/published/scoring_evidence.json",
+  "evidence_file": "output/harbor/026_ammonia_fountain/expert/2026-12-31_02-49-00/published/scoring_evidence.json",
   "outcomes": {
     "load_both_reagents": "passed",
     "seal_and_mix_generator": "passed",
