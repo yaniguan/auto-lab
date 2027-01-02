@@ -223,6 +223,8 @@ partition wrote them (the audit log does).
 | T5 payload tampering, partition relabeling, moving records between files, ciphertext edits, a wrong key, and Tier 3 or audit tampering are all detected | `test_integrity.py` |
 | T6 Tier M crosses partitions; semantic or free-text writes are rejected; the writer is not recorded | `test_machine_state_and_audit.py::test_t6_*` |
 | T7 the audit log records ALLOW and DENY with partition, requester, tier, and outcome | `test_machine_state_and_audit.py::test_t7_*` |
+| T8 records, promotions, grants, revocations, the privacy budget, and k-anonymity inputs survive restart, including a separate process; journal tampering and a second process on the same root are refused | `test_durability_and_evidence.py` |
+| T9 the requester cannot supply or write evidence; recorders are partition-bound; derivation verdicts are recomputed; malformed evidence is refused | `test_durability_and_evidence.py` |
 
 ## Dependencies on open work (PR #52 and PR #53)
 
