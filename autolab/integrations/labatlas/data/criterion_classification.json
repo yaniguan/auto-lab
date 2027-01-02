@@ -1,0 +1,1881 @@
+{
+ "schema": "autolab-labatlas-criterion-classification/v1",
+ "status": "Classification made in the auto-lab repository from the public LabAtlas criterion descriptions and the evidence-type definitions in the LabAtlas paper. These are NOT the official LabAtlas labels, which are not published.",
+ "labatlas_commit": "18bf059d4edd5a1cf1ab28050ed727d0aee459bd",
+ "labatlas_tag": "v0.1.0",
+ "labels": {
+  "object_handling": "Grasping, lifting, carrying, placing, seating, inserting, swapping, returning or releasing an object, tool or vessel, including withdrawing the hands after a manipulation.",
+  "apparatus_control": "Operating or configuring an instrument or mechanism: buttons, knobs, dials, selectors, switches, valves, lids, doors, latches, locks, scale markers, focus and carriage positions.",
+  "sample_processing": "Changing or moving sample material: dosing, pouring, pipetting, metering to a prescribed amount, dissolving, stirring, mixing, rinsing, draining, centrifuging, incubating, flame-cleaning.",
+  "process_response": "Observing a physical, chemical or biological response of the set-up over an observation window (motion, settling, wave pattern, colour, emission, inflation, reaction) where no reported number is the core requirement.",
+  "quantitative_readout": "Obtaining a numeric reading that is an outcome of the experiment (balance, scale, meter, needle, period, extension, volume or displacement) or reporting a measured or calculated value."
+ },
+ "groups": {
+  "execution": [
+   "object_handling",
+   "apparatus_control",
+   "sample_processing"
+  ],
+  "observation": [
+   "process_response",
+   "quantitative_readout"
+  ]
+ },
+ "tasks": {
+  "001_bartons_pendulum_and_resonance": [
+   {
+    "id": "mount_same_marker",
+    "label": "object_handling",
+    "rationale": "Places the SAME marker so it stands seated in its slot."
+   },
+   {
+    "id": "mount_short_marker",
+    "label": "object_handling",
+    "rationale": "Places the SHORT marker so it stands seated in its slot."
+   },
+   {
+    "id": "settle_pendulums",
+    "label": "process_response",
+    "rationale": "Waits for and observes all pendulums coming to rest before driving."
+   },
+   {
+    "id": "grasp_driver",
+    "label": "object_handling",
+    "rationale": "Bilateral grasp of the driving weight."
+   },
+   {
+    "id": "draw_driver",
+    "label": "object_handling",
+    "rationale": "Carries the held driving weight to the starting mark."
+   },
+   {
+    "id": "release_driver",
+    "label": "object_handling",
+    "rationale": "Releases the driving weight inside the starting range."
+   },
+   {
+    "id": "clear_swing",
+    "label": "object_handling",
+    "rationale": "Withdraws both hands from the driver before observation."
+   },
+   {
+    "id": "compare_amplitudes",
+    "label": "quantitative_readout",
+    "rationale": "Records lateral and angular amplitudes checked against submitted values."
+   }
+  ],
+  "002_hookes_law": [
+   {
+    "id": "observe_50g",
+    "label": "quantitative_readout",
+    "rationale": "Spring extension under one mass must match the expected reading."
+   },
+   {
+    "id": "observe_100g",
+    "label": "quantitative_readout",
+    "rationale": "Spring extension under two masses must match the expected reading."
+   },
+   {
+    "id": "observe_150g",
+    "label": "quantitative_readout",
+    "rationale": "Spring extension under three masses must match the expected reading."
+   },
+   {
+    "id": "return_masses",
+    "label": "object_handling",
+    "rationale": "Returns all masses upright to distinct box slots."
+   }
+  ],
+  "003_lever_balance": [
+   {
+    "id": "lift_50g",
+    "label": "object_handling",
+    "rationale": "Lifts the 50 g mass off the base."
+   },
+   {
+    "id": "hang_50g_on_left",
+    "label": "object_handling",
+    "rationale": "Hangs the 50 g mass on the left hanger."
+   },
+   {
+    "id": "observe_single_load_tilt",
+    "label": "process_response",
+    "rationale": "Observes the free beam tilting under one load; no tilt threshold."
+   },
+   {
+    "id": "restore_horizontal",
+    "label": "object_handling",
+    "rationale": "Hand supports the beam back to level while loads stay in place."
+   },
+   {
+    "id": "lift_100g",
+    "label": "object_handling",
+    "rationale": "Lifts the 100 g mass off the base."
+   },
+   {
+    "id": "hang_100g_on_right",
+    "label": "object_handling",
+    "rationale": "Hangs the 100 g mass on the right hanger."
+   },
+   {
+    "id": "observe_free_balance",
+    "label": "quantitative_readout",
+    "rationale": "Reports beam angle, angular speed and moments from the free balance window."
+   }
+  ],
+  "004_maxwells_wheel": [
+   {
+    "id": "mark_initial",
+    "label": "apparatus_control",
+    "rationale": "Sets the upper scale cursor at the axle height."
+   },
+   {
+    "id": "mark_unwound",
+    "label": "apparatus_control",
+    "rationale": "Sets the lower scale cursor at the unwound height."
+   },
+   {
+    "id": "release_wheel",
+    "label": "apparatus_control",
+    "rationale": "Retracts the release pin to drop the wheel without touching the scale."
+   },
+   {
+    "id": "observe_bottom",
+    "label": "process_response",
+    "rationale": "Observes the wheel reaching the low point and reversing."
+   },
+   {
+    "id": "observe_rebound",
+    "label": "quantitative_readout",
+    "rationale": "Observes the rebound and keeps the attained rebound height as evidence."
+   },
+   {
+    "id": "restore_upper",
+    "label": "apparatus_control",
+    "rationale": "Resets the upper scale cursor after observation."
+   },
+   {
+    "id": "restore_lower",
+    "label": "apparatus_control",
+    "rationale": "Resets the lower scale cursor after observation."
+   },
+   {
+    "id": "withdraw_hands",
+    "label": "object_handling",
+    "rationale": "Withdraws hands clear of the wheel envelope."
+   }
+  ],
+  "005_pendulum_length_and_period": [
+   {
+    "id": "hold_short_at_rest",
+    "label": "object_handling",
+    "rationale": "Holds the bob at rest in the release pose."
+   },
+   {
+    "id": "release_short_and_withdraw",
+    "label": "object_handling",
+    "rationale": "Releases the bob and clears the swing."
+   },
+   {
+    "id": "measure_short_period",
+    "label": "quantitative_readout",
+    "rationale": "Ten-period timing at the short length within tolerance."
+   },
+   {
+    "id": "recapture_and_brake",
+    "label": "object_handling",
+    "rationale": "Recaptures the bob and brings it to rest."
+   },
+   {
+    "id": "turn_reel_while_supporting",
+    "label": "apparatus_control",
+    "rationale": "Turns the reel to pay out line to the long length."
+   },
+   {
+    "id": "release_reel_and_stabilize",
+    "label": "apparatus_control",
+    "rationale": "Releases the reel and confirms the set length is stable."
+   },
+   {
+    "id": "hold_long_at_rest",
+    "label": "object_handling",
+    "rationale": "Holds the bob at rest at the long length."
+   },
+   {
+    "id": "release_long_and_withdraw",
+    "label": "object_handling",
+    "rationale": "Releases the bob at the long length and clears the swing."
+   },
+   {
+    "id": "measure_long_period",
+    "label": "quantitative_readout",
+    "rationale": "Ten-period timing at the long length within tolerance."
+   }
+  ],
+  "006_cart_travel_distance_from_a_ramp": [
+   {
+    "id": "place_and_wait_at_5cm",
+    "label": "object_handling",
+    "rationale": "Places the cart against the gate on the ramp."
+   },
+   {
+    "id": "release_and_measure_at_5cm",
+    "label": "process_response",
+    "rationale": "Raises the gate and observes the cart rolling; distance recorded only when available."
+   },
+   {
+    "id": "lock_at_10cm",
+    "label": "apparatus_control",
+    "rationale": "Moves the support pin and locks the ramp at 10 cm."
+   },
+   {
+    "id": "place_and_wait_at_10cm",
+    "label": "object_handling",
+    "rationale": "Places the cart against the gate on the ramp."
+   },
+   {
+    "id": "release_and_measure_at_10cm",
+    "label": "process_response",
+    "rationale": "Raises the gate and observes the cart rolling; distance recorded only when available."
+   },
+   {
+    "id": "lock_at_15cm",
+    "label": "apparatus_control",
+    "rationale": "Moves the support pin and locks the ramp at 15 cm."
+   },
+   {
+    "id": "place_and_wait_at_15cm",
+    "label": "object_handling",
+    "rationale": "Places the cart against the gate on the ramp."
+   },
+   {
+    "id": "release_and_measure_at_15cm",
+    "label": "process_response",
+    "rationale": "Raises the gate and observes the cart rolling; distance recorded only when available."
+   }
+  ],
+  "007_standing_waves_on_a_string": [
+   {
+    "id": "dial_m1",
+    "label": "apparatus_control",
+    "rationale": "Turns the frequency knob to the first band."
+   },
+   {
+    "id": "enable_m1",
+    "label": "apparatus_control",
+    "rationale": "Presses the output button to switch the drive on."
+   },
+   {
+    "id": "observe_m1",
+    "label": "process_response",
+    "rationale": "Observes the standing wave with two antinodes."
+   },
+   {
+    "id": "disable_m1",
+    "label": "apparatus_control",
+    "rationale": "Presses the output button to switch the drive off."
+   },
+   {
+    "id": "dial_m2",
+    "label": "apparatus_control",
+    "rationale": "Turns the frequency knob to the second band."
+   },
+   {
+    "id": "enable_m2",
+    "label": "apparatus_control",
+    "rationale": "Presses the output button to switch the drive on."
+   },
+   {
+    "id": "observe_m2",
+    "label": "process_response",
+    "rationale": "Observes the standing wave with four antinodes."
+   },
+   {
+    "id": "disable_m2",
+    "label": "apparatus_control",
+    "rationale": "Presses the output button to switch the drive off."
+   },
+   {
+    "id": "ringdown",
+    "label": "process_response",
+    "rationale": "Observes the wave decaying after the drive is off."
+   }
+  ],
+  "008_liquid_levels_in_communicating_vessels": [
+   {
+    "id": "position_receiver",
+    "label": "object_handling",
+    "rationale": "Lifts and places the receiver under the outlet."
+   },
+   {
+    "id": "fill_vessels",
+    "label": "sample_processing",
+    "rationale": "Doses 40 mL of liquid into the apparatus."
+   },
+   {
+    "id": "return_pour_beaker",
+    "label": "object_handling",
+    "rationale": "Returns the pour beaker to the tray."
+   },
+   {
+    "id": "observe_upper",
+    "label": "process_response",
+    "rationale": "Observes the levels equalizing across the vessels."
+   },
+   {
+    "id": "open_stopcock",
+    "label": "apparatus_control",
+    "rationale": "Opens the drain stopcock."
+   },
+   {
+    "id": "close_stopcock",
+    "label": "apparatus_control",
+    "rationale": "Closes the stopcock after draining to the graduation."
+   },
+   {
+    "id": "observe_lower",
+    "label": "process_response",
+    "rationale": "Observes the levels equalizing again at the lower set."
+   }
+  ],
+  "009_floating_body_stability": [
+   {
+    "id": "afloat",
+    "label": "object_handling",
+    "rationale": "Lowers the hull into the water with both hands until it floats."
+   },
+   {
+    "id": "trim_verified",
+    "label": "apparatus_control",
+    "rationale": "Adjusts and verifies the hull trim at centre."
+   },
+   {
+    "id": "high_center",
+    "label": "quantitative_readout",
+    "rationale": "Seats the ballast and reads the pointer at level on the high row."
+   },
+   {
+    "id": "high_right",
+    "label": "quantitative_readout",
+    "rationale": "Hands-clear pointer reading with ballast at the high-row mark."
+   },
+   {
+    "id": "low_seated",
+    "label": "object_handling",
+    "rationale": "Seats the ballast on the low row at the matching mark."
+   },
+   {
+    "id": "low_right",
+    "label": "quantitative_readout",
+    "rationale": "Hands-clear pointer reading with ballast at the low-row mark."
+   },
+   {
+    "id": "low_center",
+    "label": "quantitative_readout",
+    "rationale": "Centred low-row reading and recorded changes relative to centre."
+   }
+  ],
+  "010_pump_speed_and_delivered_volume": [
+   {
+    "id": "position_a",
+    "label": "object_handling",
+    "rationale": "Places cylinder A under the outlet."
+   },
+   {
+    "id": "set_low_speed",
+    "label": "apparatus_control",
+    "rationale": "Sets the pump dial to the low speed."
+   },
+   {
+    "id": "start_a",
+    "label": "apparatus_control",
+    "rationale": "Presses the start button for the timed run."
+   },
+   {
+    "id": "read_a",
+    "label": "quantitative_readout",
+    "rationale": "Timed run delivers a measured volume into cylinder A."
+   },
+   {
+    "id": "park_a",
+    "label": "object_handling",
+    "rationale": "Moves cylinder A to the readout point."
+   },
+   {
+    "id": "position_b",
+    "label": "object_handling",
+    "rationale": "Places cylinder B under the outlet."
+   },
+   {
+    "id": "set_high_speed",
+    "label": "apparatus_control",
+    "rationale": "Sets the pump dial to the high speed."
+   },
+   {
+    "id": "start_b",
+    "label": "apparatus_control",
+    "rationale": "Presses the start button for the second run."
+   },
+   {
+    "id": "compare_volume",
+    "label": "quantitative_readout",
+    "rationale": "Records the two delivered volumes and their difference."
+   }
+  ],
+  "011_solid_density_by_water_displacement": [
+   {
+    "id": "tare_scale",
+    "label": "apparatus_control",
+    "rationale": "Presses the tare button."
+   },
+   {
+    "id": "weigh_sample",
+    "label": "quantitative_readout",
+    "rationale": "Stable balance reading of the sample mass."
+   },
+   {
+    "id": "fill_cylinder",
+    "label": "sample_processing",
+    "rationale": "Pours 30 mL of water into the cylinder."
+   },
+   {
+    "id": "return_supply",
+    "label": "object_handling",
+    "rationale": "Returns the empty supply beaker."
+   },
+   {
+    "id": "read_initial",
+    "label": "quantitative_readout",
+    "rationale": "Stable initial volume reading rounded to 0.1 mL."
+   },
+   {
+    "id": "immerse_sample",
+    "label": "object_handling",
+    "rationale": "Positions the held solid fully inside the bore below the surface."
+   },
+   {
+    "id": "read_displaced",
+    "label": "quantitative_readout",
+    "rationale": "Stable displaced-volume reading with the sample immersed."
+   },
+   {
+    "id": "return_sample",
+    "label": "object_handling",
+    "rationale": "Returns the sample and ring to the tray."
+   },
+   {
+    "id": "drain_cylinder",
+    "label": "sample_processing",
+    "rationale": "Drains the cylinder water into the waste beaker."
+   },
+   {
+    "id": "return_cylinder",
+    "label": "object_handling",
+    "rationale": "Returns the cylinder to its home pose."
+   }
+  ],
+  "012_hydraulic_piston_displacement": [
+   {
+    "id": "load_centered_and_released",
+    "label": "object_handling",
+    "rationale": "Places the load centred on the tray."
+   },
+   {
+    "id": "both_zero_markers_aligned",
+    "label": "apparatus_control",
+    "rationale": "Aligns the zero markers on the apparatus scale."
+   },
+   {
+    "id": "hands_clear_and_both_pistons_within_travel",
+    "label": "quantitative_readout",
+    "rationale": "Reads the settled starting piston positions with hands clear."
+   },
+   {
+    "id": "central_press_at_first_line",
+    "label": "apparatus_control",
+    "rationale": "Presses the piston down to the first line."
+   },
+   {
+    "id": "continuous_hold",
+    "label": "quantitative_readout",
+    "rationale": "Holds the press and records piston displacement and volume."
+   },
+   {
+    "id": "pressure_released_and_load_settled",
+    "label": "process_response",
+    "rationale": "Observes the small piston rising back after release."
+   }
+  ],
+  "013_rotational_viscometry_of_glycerol_samples": [
+   {
+    "id": "immerse_a",
+    "label": "apparatus_control",
+    "rationale": "Turns the stand knob to lower the spindle into cup A."
+   },
+   {
+    "id": "start_a",
+    "label": "apparatus_control",
+    "rationale": "Presses the motor key."
+   },
+   {
+    "id": "measure_and_raise_a",
+    "label": "quantitative_readout",
+    "rationale": "Takes a usable torque reading at 60 rpm and raises the spindle."
+   },
+   {
+    "id": "rinse_and_drain",
+    "label": "sample_processing",
+    "rationale": "Rinses and drains the detached spindle."
+   },
+   {
+    "id": "seat_b",
+    "label": "object_handling",
+    "rationale": "Refits the spindle and moves cup B to the measurement centre."
+   },
+   {
+    "id": "immerse_and_start_b",
+    "label": "apparatus_control",
+    "rationale": "Lowers the spindle into cup B and starts the motor."
+   },
+   {
+    "id": "measure_and_raise_b",
+    "label": "quantitative_readout",
+    "rationale": "Takes a usable torque reading for B and raises the spindle."
+   }
+  ],
+  "014_illuminance_versus_distance": [
+   {
+    "id": "arrived_near_with_meter",
+    "label": "object_handling",
+    "rationale": "Carries the meter to the near dock."
+   },
+   {
+    "id": "placed_near_released",
+    "label": "object_handling",
+    "rationale": "Seats and releases the meter in the near holder."
+   },
+   {
+    "id": "near_shielded_and_steady",
+    "label": "quantitative_readout",
+    "rationale": "Stable near illuminance reading with the curtain closed."
+   },
+   {
+    "id": "lifted_meter_arrived_far",
+    "label": "object_handling",
+    "rationale": "Lifts the meter and carries it to the far dock."
+   },
+   {
+    "id": "placed_far_same_pose_released",
+    "label": "object_handling",
+    "rationale": "Seats and releases the meter in the far holder."
+   },
+   {
+    "id": "far_shielded_and_unoccluded",
+    "label": "quantitative_readout",
+    "rationale": "Stable far illuminance reading; both readings and ratio recorded."
+   }
+  ],
+  "015_convex_lens_imaging_on_an_optical_bench": [
+   {
+    "id": "light_source",
+    "label": "apparatus_control",
+    "rationale": "Switches on the LED source."
+   },
+   {
+    "id": "set_first_distance",
+    "label": "apparatus_control",
+    "rationale": "Moves the bench carriage to the first object distance."
+   },
+   {
+    "id": "focus_first_image",
+    "label": "apparatus_control",
+    "rationale": "Moves the screen to the focal plane for a sharp image."
+   },
+   {
+    "id": "set_second_distance",
+    "label": "apparatus_control",
+    "rationale": "Moves the bench carriage to the second object distance."
+   },
+   {
+    "id": "focus_second_image",
+    "label": "apparatus_control",
+    "rationale": "Refocuses the screen at the second distance."
+   },
+   {
+    "id": "observe_final_image",
+    "label": "process_response",
+    "rationale": "Observes the focused image with hands clear."
+   }
+  ],
+  "016_optical_rotation_of_water_and_sucrose": [
+   {
+    "id": "open_for_water",
+    "label": "apparatus_control",
+    "rationale": "Opens the instrument cover."
+   },
+   {
+    "id": "lift_water",
+    "label": "object_handling",
+    "rationale": "Lifts the water tube."
+   },
+   {
+    "id": "seat_water",
+    "label": "object_handling",
+    "rationale": "Seats the water tube in the chamber."
+   },
+   {
+    "id": "close_with_water",
+    "label": "apparatus_control",
+    "rationale": "Closes the instrument cover over the seated tube."
+   },
+   {
+    "id": "press_zero",
+    "label": "apparatus_control",
+    "rationale": "Presses the Zero control."
+   },
+   {
+    "id": "read_water_blank",
+    "label": "quantitative_readout",
+    "rationale": "Blank reading stays at zero."
+   },
+   {
+    "id": "reopen_for_exchange",
+    "label": "apparatus_control",
+    "rationale": "Reopens the instrument cover."
+   },
+   {
+    "id": "return_water",
+    "label": "object_handling",
+    "rationale": "Returns the water tube to its saddle."
+   },
+   {
+    "id": "lift_sucrose",
+    "label": "object_handling",
+    "rationale": "Lifts the sucrose tube."
+   },
+   {
+    "id": "seat_sucrose",
+    "label": "object_handling",
+    "rationale": "Seats the sucrose tube in the chamber."
+   },
+   {
+    "id": "close_with_sucrose",
+    "label": "apparatus_control",
+    "rationale": "Closes the instrument cover over the sucrose tube."
+   },
+   {
+    "id": "start_measurement",
+    "label": "apparatus_control",
+    "rationale": "Presses the Start control."
+   },
+   {
+    "id": "read_sucrose",
+    "label": "quantitative_readout",
+    "rationale": "Displayed sucrose reading; both readings and difference recorded."
+   }
+  ],
+  "017_filter_transmission_with_a_projection_spectroscope": [
+   {
+    "id": "step1_insert_empty_frame",
+    "label": "object_handling",
+    "rationale": "Inserts the empty frame in the holder."
+   },
+   {
+    "id": "step2_slide_marker_red_end",
+    "label": "apparatus_control",
+    "rationale": "Slides the scale marker to the red end."
+   },
+   {
+    "id": "step3_withdraw_observe_full_spectrum",
+    "label": "process_response",
+    "rationale": "Observes the unfiltered spectrum with hands clear."
+   },
+   {
+    "id": "step4_return_empty_frame_to_rack",
+    "label": "object_handling",
+    "rationale": "Returns the empty frame to the rack."
+   },
+   {
+    "id": "step5_insert_red_filter_frame",
+    "label": "object_handling",
+    "rationale": "Inserts the red filter frame in the beam."
+   },
+   {
+    "id": "step6_withdraw_observe_red_band",
+    "label": "process_response",
+    "rationale": "Observes the transmitted red band with hands clear."
+   }
+  ],
+  "018_helmholtz_coils_and_compass_deflection": [
+   {
+    "id": "baseline",
+    "label": "quantitative_readout",
+    "rationale": "Compass needle reading at zero current."
+   },
+   {
+    "id": "forward",
+    "label": "quantitative_readout",
+    "rationale": "Needle deflection angle under forward current matches the computed angle."
+   },
+   {
+    "id": "center_off",
+    "label": "quantitative_readout",
+    "rationale": "Needle returns to north reading after forward current."
+   },
+   {
+    "id": "reverse",
+    "label": "quantitative_readout",
+    "rationale": "Needle deflection angle under reverse current matches the computed angle."
+   },
+   {
+    "id": "final_off",
+    "label": "quantitative_readout",
+    "rationale": "Needle returns to north reading after reverse current."
+   }
+  ],
+  "019_zinc_copper_galvanic_cell": [
+   {
+    "id": "electrodes",
+    "label": "object_handling",
+    "rationale": "Places each electrode in its solution."
+   },
+   {
+    "id": "bridge_seated",
+    "label": "object_handling",
+    "rationale": "Seats the salt bridge across both solutions."
+   },
+   {
+    "id": "open_reading",
+    "label": "quantitative_readout",
+    "rationale": "Meter needle reads zero with the circuit open."
+   },
+   {
+    "id": "closed_reading",
+    "label": "quantitative_readout",
+    "rationale": "Meter deflection with the closed circuit matches the meter target."
+   },
+   {
+    "id": "bridge_removed",
+    "label": "object_handling",
+    "rationale": "Lifts the salt bridge out of the solutions."
+   },
+   {
+    "id": "final_reading",
+    "label": "quantitative_readout",
+    "rationale": "Meter needle reads zero after bridge removal."
+   }
+  ],
+  "020_solar_panel_output_versus_incidence_angle": [
+   {
+    "id": "lamp_on",
+    "label": "apparatus_control",
+    "rationale": "Presses the lamp button on."
+   },
+   {
+    "id": "normal_locked",
+    "label": "apparatus_control",
+    "rationale": "Unlatches, rotates and relatches the panel at 0 degrees."
+   },
+   {
+    "id": "normal_observed",
+    "label": "quantitative_readout",
+    "rationale": "Records voltage and power at normal incidence."
+   },
+   {
+    "id": "oblique_locked",
+    "label": "apparatus_control",
+    "rationale": "Unlatches, rotates and relatches the panel at 60 degrees."
+   },
+   {
+    "id": "oblique_observed",
+    "label": "quantitative_readout",
+    "rationale": "Records voltage and power at 60 degrees."
+   },
+   {
+    "id": "lamp_off",
+    "label": "apparatus_control",
+    "rationale": "Presses the lamp button off."
+   }
+  ],
+  "021_unknown_resistance_with_a_wheatstone_bridge": [
+   {
+    "id": "reda",
+    "label": "object_handling",
+    "rationale": "Inserts the plug into its socket (peg-in-hole insertion)."
+   },
+   {
+    "id": "redb",
+    "label": "object_handling",
+    "rationale": "Inserts the plug into its socket (peg-in-hole insertion)."
+   },
+   {
+    "id": "blacka",
+    "label": "object_handling",
+    "rationale": "Inserts the plug into its socket (peg-in-hole insertion)."
+   },
+   {
+    "id": "blackb",
+    "label": "object_handling",
+    "rationale": "Inserts the plug into its socket (peg-in-hole insertion)."
+   },
+   {
+    "id": "power_on",
+    "label": "apparatus_control",
+    "rationale": "Presses the output button on."
+   },
+   {
+    "id": "coarse",
+    "label": "apparatus_control",
+    "rationale": "Turns the coarse selector to bring current into range."
+   },
+   {
+    "id": "fine",
+    "label": "apparatus_control",
+    "rationale": "Turns the fine selector to reach the null."
+   },
+   {
+    "id": "record",
+    "label": "quantitative_readout",
+    "rationale": "Reads the selectors from a wrist image and reports the resistance."
+   },
+   {
+    "id": "power_off",
+    "label": "apparatus_control",
+    "rationale": "Presses the output button off."
+   },
+   {
+    "id": "reset_coarse",
+    "label": "apparatus_control",
+    "rationale": "Returns the coarse selector to zero."
+   },
+   {
+    "id": "return_p1",
+    "label": "object_handling",
+    "rationale": "Removes the plug and parks it in its rack slot."
+   },
+   {
+    "id": "return_p2",
+    "label": "object_handling",
+    "rationale": "Removes the plug and parks it in its rack slot."
+   }
+  ],
+  "022_salt_dissolution_with_and_without_stirring": [
+   {
+    "id": "stirred_dose_and_return",
+    "label": "sample_processing",
+    "rationale": "Doses salt into the stirred beaker and returns the cup."
+   },
+   {
+    "id": "rod_immersed",
+    "label": "object_handling",
+    "rationale": "Grasps the stirring rod and immerses its tip."
+   },
+   {
+    "id": "ten_turns_five_seconds",
+    "label": "sample_processing",
+    "rationale": "Stirs the solution ten turns in five seconds."
+   },
+   {
+    "id": "rod_returned_and_released",
+    "label": "object_handling",
+    "rationale": "Returns and releases the stirring rod."
+   },
+   {
+    "id": "still_dose_and_return",
+    "label": "sample_processing",
+    "rationale": "Doses salt into the unstirred beaker and returns the cup."
+   }
+  ],
+  "023_temperature_and_sugar_dissolution": [
+   {
+    "id": "dose_cold",
+    "label": "sample_processing",
+    "rationale": "Doses sugar from the scoop into the cold beaker."
+   },
+   {
+    "id": "dose_warm",
+    "label": "sample_processing",
+    "rationale": "Doses sugar from the scoop into the warm beaker."
+   },
+   {
+    "id": "return_scoops",
+    "label": "object_handling",
+    "rationale": "Returns both scoops."
+   },
+   {
+    "id": "set_timers",
+    "label": "apparatus_control",
+    "rationale": "Sets both timers to 10 s."
+   },
+   {
+    "id": "place_beakers",
+    "label": "object_handling",
+    "rationale": "Places both beakers in the bath rack."
+   },
+   {
+    "id": "start_timers",
+    "label": "apparatus_control",
+    "rationale": "Presses both timer start buttons."
+   },
+   {
+    "id": "compare",
+    "label": "quantitative_readout",
+    "rationale": "Records both residues and their difference at the comparison time."
+   }
+  ],
+  "024_gas_volume_measurement_with_a_syringe": [
+   {
+    "id": "marker1_aligned",
+    "label": "apparatus_control",
+    "rationale": "Aligns the first scale marker with the initial piston position."
+   },
+   {
+    "id": "cradle_tilted_and_poured",
+    "label": "sample_processing",
+    "rationale": "Tilts the cradle to pour the powder into the reaction."
+   },
+   {
+    "id": "upright_released_observing",
+    "label": "process_response",
+    "rationale": "Observes gas advancing the piston with hands clear."
+   },
+   {
+    "id": "marker2_aligned",
+    "label": "quantitative_readout",
+    "rationale": "Marks the settled piston position as the gas-volume reading."
+   },
+   {
+    "id": "marker2_locked",
+    "label": "apparatus_control",
+    "rationale": "Locks the second marker with the lock lever."
+   },
+   {
+    "id": "withdrawn_and_verified",
+    "label": "quantitative_readout",
+    "rationale": "Verifies both markers hold the reading with hands clear."
+   }
+  ],
+  "025_boyles_law_at_constant_temperature": [
+   {
+    "id": "baseline",
+    "label": "quantitative_readout",
+    "rationale": "Measures volume, temperature and pressure at 50 mL."
+   },
+   {
+    "id": "compress_35",
+    "label": "quantitative_readout",
+    "rationale": "Measures pressure at 35 mL under compression."
+   },
+   {
+    "id": "compress_25",
+    "label": "quantitative_readout",
+    "rationale": "Measures pressure at 25 mL under compression."
+   },
+   {
+    "id": "unload",
+    "label": "process_response",
+    "rationale": "Observes recovery to ambient after unloading; fit only if all readings exist."
+   }
+  ],
+  "026_ammonia_fountain": [
+   {
+    "id": "load_both_reagents",
+    "label": "sample_processing",
+    "rationale": "Loads both reagent portions into the generator."
+   },
+   {
+    "id": "seal_and_mix_generator",
+    "label": "sample_processing",
+    "rationale": "Stoppers the generator and mixes by tilting."
+   },
+   {
+    "id": "collect_ammonia",
+    "label": "sample_processing",
+    "rationale": "Collects the generated gas into the flask."
+   },
+   {
+    "id": "confirm_with_damp_litmus",
+    "label": "process_response",
+    "rationale": "Observes the damp litmus colour change."
+   },
+   {
+    "id": "seat_fountain_stopper",
+    "label": "object_handling",
+    "rationale": "Seats the fountain stopper."
+   },
+   {
+    "id": "immerse_water_intake",
+    "label": "object_handling",
+    "rationale": "Places the intake tube under water."
+   },
+   {
+    "id": "open_stopcock_valve",
+    "label": "apparatus_control",
+    "rationale": "Opens the stopcock valve."
+   },
+   {
+    "id": "squeeze_bulb_and_observe_fountain",
+    "label": "process_response",
+    "rationale": "Triggers and observes the fountain."
+   }
+  ],
+  "027_acid_base_titration": [
+   {
+    "id": "position_pipette_over_acid",
+    "label": "object_handling",
+    "rationale": "Positions the pipette over the acid bottle."
+   },
+   {
+    "id": "aspirate_acid_aliquot",
+    "label": "sample_processing",
+    "rationale": "Aspirates a 5 mL acid aliquot."
+   },
+   {
+    "id": "position_pipette_over_flask",
+    "label": "object_handling",
+    "rationale": "Positions the loaded pipette over the flask."
+   },
+   {
+    "id": "dispense_aliquot_into_flask",
+    "label": "sample_processing",
+    "rationale": "Dispenses the aliquot into the flask."
+   },
+   {
+    "id": "position_flask_under_burette",
+    "label": "object_handling",
+    "rationale": "Places the flask under the burette before titration."
+   },
+   {
+    "id": "mix_and_reach_endpoint",
+    "label": "quantitative_readout",
+    "rationale": "Titrates to endpoint and reports base volume and acid concentration."
+   }
+  ],
+  "028_centrifugal_separation_and_recovery": [
+   {
+    "id": "tare_balance",
+    "label": "apparatus_control",
+    "rationale": "Presses the tare button."
+   },
+   {
+    "id": "resuspend",
+    "label": "sample_processing",
+    "rationale": "Resuspends the pellet by inverting the sealed tube."
+   },
+   {
+    "id": "reweigh",
+    "label": "quantitative_readout",
+    "rationale": "Balance reading matches the counterweight mass."
+   },
+   {
+    "id": "seat_sample",
+    "label": "object_handling",
+    "rationale": "Seats the tube in the rotor."
+   },
+   {
+    "id": "close_lid",
+    "label": "apparatus_control",
+    "rationale": "Closes the centrifuge lid."
+   },
+   {
+    "id": "start_cycle",
+    "label": "apparatus_control",
+    "rationale": "Presses START."
+   },
+   {
+    "id": "finish_cycle",
+    "label": "sample_processing",
+    "rationale": "Completes the centrifugation run."
+   },
+   {
+    "id": "open_lid",
+    "label": "apparatus_control",
+    "rationale": "Presses OPEN to release the lid."
+   },
+   {
+    "id": "unload_tube",
+    "label": "object_handling",
+    "rationale": "Unloads the tube to the rack."
+   },
+   {
+    "id": "remove_cap",
+    "label": "object_handling",
+    "rationale": "Unscrews and sets down the cap."
+   },
+   {
+    "id": "aspirate",
+    "label": "sample_processing",
+    "rationale": "Aspirates supernatant into the tip."
+   },
+   {
+    "id": "dispense",
+    "label": "sample_processing",
+    "rationale": "Dispenses supernatant to waste and keeps the pellet."
+   },
+   {
+    "id": "eject_tip",
+    "label": "apparatus_control",
+    "rationale": "Operates the pipettor tip ejector."
+   },
+   {
+    "id": "return_pipettor",
+    "label": "object_handling",
+    "rationale": "Returns the pipettor to its pose."
+   },
+   {
+    "id": "reseal_sample",
+    "label": "object_handling",
+    "rationale": "Screws the cap back on."
+   },
+   {
+    "id": "recover_sample",
+    "label": "object_handling",
+    "rationale": "Places the sealed tube in its recovery seat."
+   },
+   {
+    "id": "close_apparatus",
+    "label": "apparatus_control",
+    "rationale": "Closes and latches the centrifuge lid."
+   }
+  ],
+  "029_sodium_and_potassium_flame_colors": [
+   {
+    "id": "pick_up",
+    "label": "object_handling",
+    "rationale": "Grasps and lifts the loop handle."
+   },
+   {
+    "id": "baseline",
+    "label": "sample_processing",
+    "rationale": "Flame-cleans the loop to the baseline state."
+   },
+   {
+    "id": "sodium",
+    "label": "process_response",
+    "rationale": "Observes the sodium-yellow flame emission after dipping."
+   },
+   {
+    "id": "clean",
+    "label": "sample_processing",
+    "rationale": "Cleans the loop in acid and reburns it."
+   },
+   {
+    "id": "potassium",
+    "label": "process_response",
+    "rationale": "Observes the violet potassium emission through cobalt glass."
+   },
+   {
+    "id": "return",
+    "label": "object_handling",
+    "rationale": "Returns the loop to its rack seat."
+   }
+  ],
+  "030_iron_ion_color_test": [
+   {
+    "id": "iron_iii_sample",
+    "label": "sample_processing",
+    "rationale": "Transfers 5 mL of Iron(III) sample into its tube."
+   },
+   {
+    "id": "iron_ii_sample",
+    "label": "sample_processing",
+    "rationale": "Transfers 5 mL of Iron(II) sample into its tube."
+   },
+   {
+    "id": "aspirate_indicator",
+    "label": "sample_processing",
+    "rationale": "Draws reagent into the dropper."
+   },
+   {
+    "id": "dose_iron_iii",
+    "label": "sample_processing",
+    "rationale": "Adds three reagent drops to the Iron(III) tube."
+   },
+   {
+    "id": "dose_iron_ii",
+    "label": "sample_processing",
+    "rationale": "Adds three reagent drops to the Iron(II) tube."
+   },
+   {
+    "id": "compare_and_return",
+    "label": "process_response",
+    "rationale": "Compares the colour response of both tubes after returning the dropper."
+   }
+  ],
+  "031_jar_test_and_floc_settling": [
+   {
+    "id": "dose_alum",
+    "label": "sample_processing",
+    "rationale": "Doses alum into the test jar."
+   },
+   {
+    "id": "return_dose_cup",
+    "label": "object_handling",
+    "rationale": "Returns the dose cup."
+   },
+   {
+    "id": "seat_test_jar",
+    "label": "object_handling",
+    "rationale": "Seats both jars at their stations."
+   },
+   {
+    "id": "lower_paddle",
+    "label": "apparatus_control",
+    "rationale": "Lowers the paddle to the working detent."
+   },
+   {
+    "id": "start_mixer",
+    "label": "apparatus_control",
+    "rationale": "Starts the mixer program with SET."
+   },
+   {
+    "id": "rapid_stir",
+    "label": "sample_processing",
+    "rationale": "Rapid coagulation mixing stage."
+   },
+   {
+    "id": "slow_stir",
+    "label": "sample_processing",
+    "rationale": "Slow flocculation mixing stage."
+   },
+   {
+    "id": "stop_mixer",
+    "label": "apparatus_control",
+    "rationale": "Stops the mixer."
+   },
+   {
+    "id": "settle_jars",
+    "label": "process_response",
+    "rationale": "Observes the jars settling undisturbed."
+   },
+   {
+    "id": "park_first_paddle",
+    "label": "apparatus_control",
+    "rationale": "Raises and latches the first paddle."
+   },
+   {
+    "id": "park_second_paddle",
+    "label": "apparatus_control",
+    "rationale": "Raises and latches the second paddle."
+   },
+   {
+    "id": "set_backlight",
+    "label": "apparatus_control",
+    "rationale": "Switches on the rear lamp."
+   },
+   {
+    "id": "observe_flocs",
+    "label": "process_response",
+    "rationale": "Compares deposit and clarity between treated and control jars."
+   }
+  ],
+  "032_uv_vis_standard_point_and_unknown_sample": [
+   {
+    "id": "close_standard_lid",
+    "label": "apparatus_control",
+    "rationale": "Closes the lid over the seated standard cuvette."
+   },
+   {
+    "id": "measure_standard",
+    "label": "quantitative_readout",
+    "rationale": "Completed absorbance reading of the standard."
+   },
+   {
+    "id": "open_standard_lid",
+    "label": "apparatus_control",
+    "rationale": "Opens the lid."
+   },
+   {
+    "id": "return_standard",
+    "label": "object_handling",
+    "rationale": "Returns the standard cuvette to its slot."
+   },
+   {
+    "id": "insert_unknown",
+    "label": "object_handling",
+    "rationale": "Seats the unknown cuvette in the chamber."
+   },
+   {
+    "id": "close_unknown_lid",
+    "label": "apparatus_control",
+    "rationale": "Closes the lid over the unknown cuvette."
+   },
+   {
+    "id": "measure_unknown",
+    "label": "quantitative_readout",
+    "rationale": "Completed absorbance reading of the unknown."
+   },
+   {
+    "id": "open_unknown_lid",
+    "label": "apparatus_control",
+    "rationale": "Opens the lid."
+   },
+   {
+    "id": "return_unknown",
+    "label": "object_handling",
+    "rationale": "Returns the unknown cuvette to its slot."
+   }
+  ],
+  "033_buffer_ph_adjustment_and_dilution": [
+   {
+    "id": "pick_dispenser",
+    "label": "object_handling",
+    "rationale": "Picks up the dispenser."
+   },
+   {
+    "id": "adjust_ph",
+    "label": "sample_processing",
+    "rationale": "Delivers titrant to bring the buffer to the target pH."
+   },
+   {
+    "id": "return_dispenser",
+    "label": "object_handling",
+    "rationale": "Returns the dispenser to its stand."
+   },
+   {
+    "id": "stop_stirring",
+    "label": "apparatus_control",
+    "rationale": "Stops the stirrer."
+   },
+   {
+    "id": "park_electrode",
+    "label": "object_handling",
+    "rationale": "Parks the electrode in its holder."
+   },
+   {
+    "id": "transfer_buffer",
+    "label": "sample_processing",
+    "rationale": "Transfers the buffer into the flask."
+   },
+   {
+    "id": "fill_to_mark",
+    "label": "sample_processing",
+    "rationale": "Fills the flask with water to volume."
+   },
+   {
+    "id": "seat_stopper",
+    "label": "object_handling",
+    "rationale": "Seats the flask stopper."
+   },
+   {
+    "id": "invert_and_return",
+    "label": "sample_processing",
+    "rationale": "Mixes by sealed inversion."
+   }
+  ],
+  "034_copper_ion_hydration_and_dissolution": [
+   {
+    "id": "copper_added",
+    "label": "sample_processing",
+    "rationale": "Adds dry copper sulfate to its tube."
+   },
+   {
+    "id": "sand_added",
+    "label": "sample_processing",
+    "rationale": "Adds dry sand to its tube."
+   },
+   {
+    "id": "copper_water",
+    "label": "sample_processing",
+    "rationale": "Adds water and dissolves the copper sulfate."
+   },
+   {
+    "id": "sand_water",
+    "label": "sample_processing",
+    "rationale": "Adds water to the sand tube."
+   },
+   {
+    "id": "compared",
+    "label": "process_response",
+    "rationale": "Compares the two mixtures over the observation window."
+   }
+  ],
+  "035_volumetric_preparation_of_saline": [
+   {
+    "id": "add_water",
+    "label": "sample_processing",
+    "rationale": "Adds 40 mL of water to the beaker."
+   },
+   {
+    "id": "dissolve_salt",
+    "label": "sample_processing",
+    "rationale": "Dissolves the salt by stirring."
+   },
+   {
+    "id": "rinse_stirring_rod",
+    "label": "sample_processing",
+    "rationale": "Rinses the rod film into rinse water."
+   },
+   {
+    "id": "park_stirring_rod",
+    "label": "object_handling",
+    "rationale": "Parks the stirring rod."
+   },
+   {
+    "id": "transfer_solution",
+    "label": "sample_processing",
+    "rationale": "Transfers the solution into the flask."
+   },
+   {
+    "id": "first_beaker_rinse",
+    "label": "sample_processing",
+    "rationale": "First quantitative beaker rinse into the flask."
+   },
+   {
+    "id": "second_beaker_rinse",
+    "label": "sample_processing",
+    "rationale": "Second quantitative beaker rinse into the flask."
+   },
+   {
+    "id": "transfer_rod_washings",
+    "label": "sample_processing",
+    "rationale": "Transfers the rod washings into the flask."
+   },
+   {
+    "id": "rinse_funnel",
+    "label": "sample_processing",
+    "rationale": "Rinses the funnel into the flask."
+   },
+   {
+    "id": "coarse_fill",
+    "label": "sample_processing",
+    "rationale": "Coarse fill below the mark."
+   },
+   {
+    "id": "park_funnel",
+    "label": "object_handling",
+    "rationale": "Parks the funnel."
+   },
+   {
+    "id": "aspirate_water",
+    "label": "sample_processing",
+    "rationale": "Draws water into the dropper."
+   },
+   {
+    "id": "read_meniscus",
+    "label": "sample_processing",
+    "rationale": "Brings the volume to the 100 mL mark dropwise (prescribed target)."
+   },
+   {
+    "id": "seat_stopper",
+    "label": "object_handling",
+    "rationale": "Seats the stopper."
+   },
+   {
+    "id": "mix_by_inversion",
+    "label": "sample_processing",
+    "rationale": "Mixes by repeated inversion."
+   },
+   {
+    "id": "release_finished_flask",
+    "label": "object_handling",
+    "rationale": "Places and releases the finished flask."
+   }
+  ],
+  "036_metered_silicic_acid_preparation": [
+   {
+    "id": "silicate_measured",
+    "label": "sample_processing",
+    "rationale": "Meters 4.0 mL of stock in a cylinder (prescribed target)."
+   },
+   {
+    "id": "water_measured",
+    "label": "sample_processing",
+    "rationale": "Meters 8.0 mL of water in a cylinder (prescribed target)."
+   },
+   {
+    "id": "diluted",
+    "label": "sample_processing",
+    "rationale": "Combines and mixes the measured portions."
+   },
+   {
+    "id": "sample_measured",
+    "label": "sample_processing",
+    "rationale": "Meters 4.5 mL of the mixture (prescribed target)."
+   },
+   {
+    "id": "sample_transferred",
+    "label": "sample_processing",
+    "rationale": "Transfers the metered sample into the tube."
+   },
+   {
+    "id": "indicator_red",
+    "label": "sample_processing",
+    "rationale": "Adds two indicator drops to the diluted silicate."
+   },
+   {
+    "id": "endpoint",
+    "label": "sample_processing",
+    "rationale": "Adds acid dropwise with agitation to the endpoint."
+   },
+   {
+    "id": "gel_set",
+    "label": "process_response",
+    "rationale": "Observes the gel setting over 14 s."
+   }
+  ],
+  "037_sodium_chloride_solution_by_mass_fraction": [
+   {
+    "id": "tare_and_open",
+    "label": "apparatus_control",
+    "rationale": "Presses tare and unstoppers the salt bottle."
+   },
+   {
+    "id": "weigh_salt",
+    "label": "sample_processing",
+    "rationale": "Weighs out 3.00 g of salt (prescribed target)."
+   },
+   {
+    "id": "transfer_salt",
+    "label": "sample_processing",
+    "rationale": "Transfers the salt into the stock and restoppers the bottle."
+   },
+   {
+    "id": "measure_stock_water",
+    "label": "sample_processing",
+    "rationale": "Meters 47 mL of water (prescribed target)."
+   },
+   {
+    "id": "dissolve_stock",
+    "label": "sample_processing",
+    "rationale": "Dissolves the salt to make the 6% stock."
+   },
+   {
+    "id": "measure_stock_aliquot",
+    "label": "sample_processing",
+    "rationale": "Meters the stock aliquot (prescribed target)."
+   },
+   {
+    "id": "transfer_stock_aliquot",
+    "label": "sample_processing",
+    "rationale": "Transfers the stock aliquot into the dilution beaker."
+   },
+   {
+    "id": "measure_dilution_water",
+    "label": "sample_processing",
+    "rationale": "Meters 25 mL of water (prescribed target)."
+   },
+   {
+    "id": "dilute_stock",
+    "label": "sample_processing",
+    "rationale": "Dilutes and stirs to make the 3% solution."
+   },
+   {
+    "id": "bottle_products",
+    "label": "sample_processing",
+    "rationale": "Bottles and stoppers both products."
+   }
+  ],
+  "038_molybdenum_blue_self_assembly": [
+   {
+    "id": "dissolve_and_return_stirring_rod",
+    "label": "sample_processing",
+    "rationale": "Dissolves the crystals and returns the rod."
+   },
+   {
+    "id": "pour_zinc_granules_and_return_cup",
+    "label": "sample_processing",
+    "rationale": "Pours the zinc granules into the tube."
+   },
+   {
+    "id": "pour_molybdate_solution_and_return_beaker",
+    "label": "sample_processing",
+    "rationale": "Pours the molybdate solution into the tube."
+   },
+   {
+    "id": "dropwise_hcl_addition_and_return_pipette",
+    "label": "sample_processing",
+    "rationale": "Adds five drops of acid."
+   },
+   {
+    "id": "retract_arms_and_observe_mo154_reaction",
+    "label": "process_response",
+    "rationale": "Observes the reaction develop with hands clear."
+   }
+  ],
+  "039_two_color_luminol_chemiluminescence": [
+   {
+    "id": "add_luminol_and_return_vial",
+    "label": "sample_processing",
+    "rationale": "Adds the luminol charge to the preparation beaker."
+   },
+   {
+    "id": "pour_water_and_return_cylinder",
+    "label": "sample_processing",
+    "rationale": "Pours water into the preparation beaker."
+   },
+   {
+    "id": "magnetic_stir_to_dissolution",
+    "label": "sample_processing",
+    "rationale": "Stirs to dissolution with start and stop presses."
+   },
+   {
+    "id": "pour_formalin_and_return_cylinder",
+    "label": "sample_processing",
+    "rationale": "Pours formalin into the preparation."
+   },
+   {
+    "id": "transfer_solution_to_reactor",
+    "label": "sample_processing",
+    "rationale": "Transfers the preparation into the reactor."
+   },
+   {
+    "id": "pour_peroxide_and_return_cylinder",
+    "label": "sample_processing",
+    "rationale": "Pours peroxide into the reactor."
+   },
+   {
+    "id": "observe_two_color_chemiluminescence",
+    "label": "process_response",
+    "rationale": "Observes the red then blue chemiluminescence and foam."
+   }
+  ],
+  "040_bell_jar_lung_ventilation": [
+   {
+    "id": "engage_loop",
+    "label": "object_handling",
+    "rationale": "Engages the diaphragm loop with the hand."
+   },
+   {
+    "id": "draw_diaphragm",
+    "label": "apparatus_control",
+    "rationale": "Pulls the diaphragm down by the set travel."
+   },
+   {
+    "id": "observe_inflation",
+    "label": "process_response",
+    "rationale": "Observes the balloons inflating."
+   },
+   {
+    "id": "return_diaphragm",
+    "label": "apparatus_control",
+    "rationale": "Returns the diaphragm to rest."
+   },
+   {
+    "id": "observe_deflation",
+    "label": "process_response",
+    "rationale": "Observes the balloons deflating."
+   },
+   {
+    "id": "withdraw",
+    "label": "object_handling",
+    "rationale": "Withdraws the hand with the jar seated."
+   }
+  ],
+  "041_culture_plate_placement_and_retrieval": [
+   {
+    "id": "cabinet_pickup",
+    "label": "object_handling",
+    "rationale": "Picks the sealed plate assembly from the cabinet."
+   },
+   {
+    "id": "door_dock",
+    "label": "object_handling",
+    "rationale": "Carries the assembly to the incubator door dock."
+   },
+   {
+    "id": "first_open",
+    "label": "apparatus_control",
+    "rationale": "Opens the incubator door."
+   },
+   {
+    "id": "shelf_release",
+    "label": "object_handling",
+    "rationale": "Places the assembly on the shelf."
+   },
+   {
+    "id": "first_closed",
+    "label": "apparatus_control",
+    "rationale": "Closes the incubator door."
+   },
+   {
+    "id": "ready_at_w",
+    "label": "sample_processing",
+    "rationale": "Completes the incubation interval."
+   },
+   {
+    "id": "second_open",
+    "label": "apparatus_control",
+    "rationale": "Reopens the incubator door."
+   },
+   {
+    "id": "retrieved_p01",
+    "label": "object_handling",
+    "rationale": "Retrieves the assembly from the shelf."
+   },
+   {
+    "id": "second_closed",
+    "label": "apparatus_control",
+    "rationale": "Closes the incubator door."
+   },
+   {
+    "id": "observation_release",
+    "label": "object_handling",
+    "rationale": "Places the assembly at the observation outline."
+   }
+  ],
+  "042_thermal_cycler_loading_and_retrieval": [
+   {
+    "id": "load_a",
+    "label": "object_handling",
+    "rationale": "Loads tube A into well A1."
+   },
+   {
+    "id": "load_b",
+    "label": "object_handling",
+    "rationale": "Loads tube B into well A2."
+   },
+   {
+    "id": "close_lid",
+    "label": "apparatus_control",
+    "rationale": "Closes the cycler lid."
+   },
+   {
+    "id": "start_preset",
+    "label": "apparatus_control",
+    "rationale": "Presses Run on the display."
+   },
+   {
+    "id": "open_after_unlock",
+    "label": "apparatus_control",
+    "rationale": "Opens the lid after the run unlocks."
+   },
+   {
+    "id": "return_a",
+    "label": "object_handling",
+    "rationale": "Returns tube A to the rack."
+   },
+   {
+    "id": "return_b",
+    "label": "object_handling",
+    "rationale": "Returns tube B to the rack."
+   },
+   {
+    "id": "close_final_lid",
+    "label": "apparatus_control",
+    "rationale": "Closes the lid at the end."
+   }
+  ],
+  "043_iodine_test_for_starch": [
+   {
+    "id": "dispense_starch",
+    "label": "sample_processing",
+    "rationale": "Dispenses 5 mL starch sample."
+   },
+   {
+    "id": "return_starch_sampler",
+    "label": "object_handling",
+    "rationale": "Returns the starch sampler."
+   },
+   {
+    "id": "dispense_water",
+    "label": "sample_processing",
+    "rationale": "Dispenses 5 mL water sample."
+   },
+   {
+    "id": "return_water_sampler",
+    "label": "object_handling",
+    "rationale": "Returns the water sampler."
+   },
+   {
+    "id": "iodine_starch",
+    "label": "sample_processing",
+    "rationale": "Adds three iodine doses to the starch cup."
+   },
+   {
+    "id": "iodine_water",
+    "label": "sample_processing",
+    "rationale": "Adds three iodine doses to the water cup."
+   },
+   {
+    "id": "return_iodine",
+    "label": "object_handling",
+    "rationale": "Returns the iodine dispenser."
+   },
+   {
+    "id": "mix_starch",
+    "label": "sample_processing",
+    "rationale": "Swirls the starch cup to mix."
+   },
+   {
+    "id": "mix_water",
+    "label": "sample_processing",
+    "rationale": "Swirls the water cup to mix."
+   },
+   {
+    "id": "settle_cups",
+    "label": "process_response",
+    "rationale": "Observes and records the colours of both settled cups."
+   }
+  ],
+  "044_airflow_and_water_uptake_with_a_bubble_potometer": [
+   {
+    "id": "stage1_open_valve_and_reset_bubble",
+    "label": "apparatus_control",
+    "rationale": "Opens the stopcock to reset the bubble."
+   },
+   {
+    "id": "stage2_close_valve_and_start_still_timer",
+    "label": "apparatus_control",
+    "rationale": "Closes the valve and starts the still-air timer."
+   },
+   {
+    "id": "stage3_retract_clear_still_wait",
+    "label": "quantitative_readout",
+    "rationale": "Still-air timed bubble reading."
+   },
+   {
+    "id": "stage4_reset_bubble_and_close_valve",
+    "label": "apparatus_control",
+    "rationale": "Resets the bubble and closes the valve."
+   },
+   {
+    "id": "stabilize_fan",
+    "label": "apparatus_control",
+    "rationale": "Runs the fan at setting 1 until stable."
+   },
+   {
+    "id": "stage5_fan_on_stabilize_rezero_and_start_wind_timer",
+    "label": "apparatus_control",
+    "rationale": "Re-zeros the bubble and starts the wind timer."
+   },
+   {
+    "id": "stage6_wind_wait_and_turn_off_fan",
+    "label": "quantitative_readout",
+    "rationale": "Wind timed bubble reading, comparison recorded, fan off."
+   }
+  ],
+  "045_anther_and_stigma_under_a_stereo_microscope": [
+   {
+    "id": "place_anther",
+    "label": "object_handling",
+    "rationale": "Places the anther pan on the stage."
+   },
+   {
+    "id": "focus_anther",
+    "label": "apparatus_control",
+    "rationale": "Focuses the microscope on the anther."
+   },
+   {
+    "id": "observe_anther",
+    "label": "process_response",
+    "rationale": "Observes the focused anther with hands clear."
+   },
+   {
+    "id": "swap_specimens",
+    "label": "object_handling",
+    "rationale": "Swaps the anther pan for the stigma pan."
+   },
+   {
+    "id": "focus_stigma",
+    "label": "apparatus_control",
+    "rationale": "Focuses the microscope on the stigma."
+   },
+   {
+    "id": "observe_stigma",
+    "label": "process_response",
+    "rationale": "Observes the focused stigma with hands clear."
+   }
+  ]
+ }
+}
