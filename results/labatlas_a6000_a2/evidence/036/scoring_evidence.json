@@ -1,0 +1,517 @@
+{
+  "reward": 0.5,
+  "scoring_checks": {
+    "silicate_measured": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "tick": 1968,
+        "time_s": 16.4,
+        "mixture_ml": {
+          "silicate": 0.0,
+          "water": 0.0,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "tube_ml": {
+          "silicate": 0.0,
+          "water": 0.0,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "ratio_water_to_silicate": null,
+        "red_fraction": 0.0,
+        "mixture_uniformity": 0.0,
+        "mixture_ratio_water_to_silicate": null,
+        "cylinder_ml": {
+          "silicate_cylinder": 3.8530381027476954,
+          "water_cylinder": 0.0,
+          "sample_cylinder": 0.0
+        },
+        "seated": true,
+        "cups_returned": false,
+        "rest_s": 0.0,
+        "gel_fraction": 0.0,
+        "spill_ml": {
+          "silicate": 0.0,
+          "water": 0.0,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "indicator_drops": 0,
+        "acid_drops": 0,
+        "agitated_acid_drops": 0,
+        "mixed_acid_fraction": 0.0,
+        "red_before_acid": false,
+        "acid_equivalence_ml": 0.0,
+        "metered_transfer_ml": {
+          "silicate_to_mixture": 0.0,
+          "water_to_mixture": 0.0,
+          "mixture_to_sample_cylinder": 0.0,
+          "sample_cylinder_to_tube": 0.0
+        }
+      }
+    },
+    "water_measured": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "tick": 10705,
+        "time_s": 89.20833333333333,
+        "mixture_ml": {
+          "silicate": 3.948793062230223,
+          "water": 0.0,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "tube_ml": {
+          "silicate": 0.0,
+          "water": 0.0,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "ratio_water_to_silicate": null,
+        "red_fraction": 0.0,
+        "mixture_uniformity": 0.0,
+        "mixture_ratio_water_to_silicate": 0.0,
+        "cylinder_ml": {
+          "silicate_cylinder": 1.9055554516839642e-06,
+          "water_cylinder": 7.841685434801025,
+          "sample_cylinder": 0.0
+        },
+        "seated": true,
+        "cups_returned": false,
+        "rest_s": 0.0,
+        "gel_fraction": 0.0,
+        "spill_ml": {
+          "silicate": 0.0,
+          "water": 0.0,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "indicator_drops": 0,
+        "acid_drops": 0,
+        "agitated_acid_drops": 0,
+        "mixed_acid_fraction": 0.0,
+        "red_before_acid": false,
+        "acid_equivalence_ml": 0.0,
+        "metered_transfer_ml": {
+          "silicate_to_mixture": 3.948793062230223,
+          "water_to_mixture": 0.0,
+          "mixture_to_sample_cylinder": 0.0,
+          "sample_cylinder_to_tube": 0.0
+        }
+      }
+    },
+    "diluted": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "tick": 15241,
+        "time_s": 127.00833333333334,
+        "mixture_ml": {
+          "silicate": 3.948793062230223,
+          "water": 7.271201251730249,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "tube_ml": {
+          "silicate": 0.0,
+          "water": 0.0,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "ratio_water_to_silicate": null,
+        "red_fraction": 0.0,
+        "mixture_uniformity": 0.9511019625873821,
+        "mixture_ratio_water_to_silicate": 1.8413730821395782,
+        "cylinder_ml": {
+          "silicate_cylinder": 1.9055554516839642e-06,
+          "water_cylinder": 0.2634747055945168,
+          "sample_cylinder": 0.0
+        },
+        "seated": true,
+        "cups_returned": false,
+        "rest_s": 0.0,
+        "gel_fraction": 0.0,
+        "spill_ml": {
+          "silicate": 0.0,
+          "water": 0.0,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "indicator_drops": 0,
+        "acid_drops": 0,
+        "agitated_acid_drops": 0,
+        "mixed_acid_fraction": 0.0,
+        "red_before_acid": false,
+        "acid_equivalence_ml": 0.0,
+        "metered_transfer_ml": {
+          "silicate_to_mixture": 3.948793062230223,
+          "water_to_mixture": 7.271201251730249,
+          "mixture_to_sample_cylinder": 0.0,
+          "sample_cylinder_to_tube": 0.0
+        }
+      }
+    },
+    "sample_measured": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "tick": 18156,
+        "time_s": 151.3,
+        "mixture_ml": {
+          "silicate": 2.4906451815074626,
+          "water": 5.045311752282035,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "tube_ml": {
+          "silicate": 0.0,
+          "water": 0.0,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "ratio_water_to_silicate": null,
+        "red_fraction": 0.0,
+        "mixture_uniformity": 0.9999999999999976,
+        "mixture_ratio_water_to_silicate": 2.025704740981355,
+        "cylinder_ml": {
+          "silicate_cylinder": 1.9055554516839642e-06,
+          "water_cylinder": 6.264461951771296e-05,
+          "sample_cylinder": 4.377355994647527
+        },
+        "seated": true,
+        "cups_returned": false,
+        "rest_s": 0.0,
+        "gel_fraction": 0.0,
+        "spill_ml": {
+          "silicate": 0.0,
+          "water": 0.0,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "indicator_drops": 0,
+        "acid_drops": 0,
+        "agitated_acid_drops": 0,
+        "mixed_acid_fraction": 0.0,
+        "red_before_acid": false,
+        "acid_equivalence_ml": 0.0,
+        "metered_transfer_ml": {
+          "silicate_to_mixture": 3.948793062230223,
+          "water_to_mixture": 7.999088827314018,
+          "mixture_to_sample_cylinder": 4.377355994647529,
+          "sample_cylinder_to_tube": 0.0
+        }
+      }
+    },
+    "sample_transferred": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "tick": 35066,
+        "time_s": 292.21666666666664,
+        "mixture_ml": {
+          "silicate": 2.4900615115009423,
+          "water": 5.044129409182654,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "tube_ml": {
+          "silicate": 0.0,
+          "water": 0.0,
+          "indicator": 0.07,
+          "acid": 0.14
+        },
+        "ratio_water_to_silicate": null,
+        "red_fraction": 0.0,
+        "mixture_uniformity": 0.9999999999999976,
+        "mixture_ratio_water_to_silicate": 2.0257047409813533,
+        "cylinder_ml": {
+          "silicate_cylinder": 1.9055554516839642e-06,
+          "water_cylinder": 6.264461951771296e-05,
+          "sample_cylinder": 1.3447048325093678e-05
+        },
+        "seated": true,
+        "cups_returned": false,
+        "rest_s": 0.0,
+        "gel_fraction": 0.0,
+        "spill_ml": {
+          "silicate": 1.458725901924304,
+          "water": 2.9549479753203602,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "indicator_drops": 2,
+        "acid_drops": 4,
+        "agitated_acid_drops": 0,
+        "mixed_acid_fraction": 0.0,
+        "red_before_acid": false,
+        "acid_equivalence_ml": 0.0,
+        "metered_transfer_ml": {
+          "silicate_to_mixture": 3.948793062230223,
+          "water_to_mixture": 7.999088827314018,
+          "mixture_to_sample_cylinder": 4.413690532309535,
+          "sample_cylinder_to_tube": 0.0
+        }
+      }
+    },
+    "indicator_red": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "tick": 35066,
+        "time_s": 292.21666666666664,
+        "mixture_ml": {
+          "silicate": 2.4900615115009423,
+          "water": 5.044129409182654,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "tube_ml": {
+          "silicate": 0.0,
+          "water": 0.0,
+          "indicator": 0.07,
+          "acid": 0.14
+        },
+        "ratio_water_to_silicate": null,
+        "red_fraction": 0.0,
+        "mixture_uniformity": 0.9999999999999976,
+        "mixture_ratio_water_to_silicate": 2.0257047409813533,
+        "cylinder_ml": {
+          "silicate_cylinder": 1.9055554516839642e-06,
+          "water_cylinder": 6.264461951771296e-05,
+          "sample_cylinder": 1.3447048325093678e-05
+        },
+        "seated": true,
+        "cups_returned": false,
+        "rest_s": 0.0,
+        "gel_fraction": 0.0,
+        "spill_ml": {
+          "silicate": 1.458725901924304,
+          "water": 2.9549479753203602,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "indicator_drops": 2,
+        "acid_drops": 4,
+        "agitated_acid_drops": 0,
+        "mixed_acid_fraction": 0.0,
+        "red_before_acid": false,
+        "acid_equivalence_ml": 0.0,
+        "metered_transfer_ml": {
+          "silicate_to_mixture": 3.948793062230223,
+          "water_to_mixture": 7.999088827314018,
+          "mixture_to_sample_cylinder": 4.413690532309535,
+          "sample_cylinder_to_tube": 0.0
+        }
+      }
+    },
+    "endpoint": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "tick": 35066,
+        "time_s": 292.21666666666664,
+        "mixture_ml": {
+          "silicate": 2.4900615115009423,
+          "water": 5.044129409182654,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "tube_ml": {
+          "silicate": 0.0,
+          "water": 0.0,
+          "indicator": 0.07,
+          "acid": 0.14
+        },
+        "ratio_water_to_silicate": null,
+        "red_fraction": 0.0,
+        "mixture_uniformity": 0.9999999999999976,
+        "mixture_ratio_water_to_silicate": 2.0257047409813533,
+        "cylinder_ml": {
+          "silicate_cylinder": 1.9055554516839642e-06,
+          "water_cylinder": 6.264461951771296e-05,
+          "sample_cylinder": 1.3447048325093678e-05
+        },
+        "seated": true,
+        "cups_returned": false,
+        "rest_s": 0.0,
+        "gel_fraction": 0.0,
+        "spill_ml": {
+          "silicate": 1.458725901924304,
+          "water": 2.9549479753203602,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "indicator_drops": 2,
+        "acid_drops": 4,
+        "agitated_acid_drops": 0,
+        "mixed_acid_fraction": 0.0,
+        "red_before_acid": false,
+        "acid_equivalence_ml": 0.0,
+        "metered_transfer_ml": {
+          "silicate_to_mixture": 3.948793062230223,
+          "water_to_mixture": 7.999088827314018,
+          "mixture_to_sample_cylinder": 4.413690532309535,
+          "sample_cylinder_to_tube": 0.0
+        }
+      }
+    },
+    "gel_set": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "tick": 35066,
+        "time_s": 292.21666666666664,
+        "mixture_ml": {
+          "silicate": 2.4900615115009423,
+          "water": 5.044129409182654,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "tube_ml": {
+          "silicate": 0.0,
+          "water": 0.0,
+          "indicator": 0.07,
+          "acid": 0.14
+        },
+        "ratio_water_to_silicate": null,
+        "red_fraction": 0.0,
+        "mixture_uniformity": 0.9999999999999976,
+        "mixture_ratio_water_to_silicate": 2.0257047409813533,
+        "cylinder_ml": {
+          "silicate_cylinder": 1.9055554516839642e-06,
+          "water_cylinder": 6.264461951771296e-05,
+          "sample_cylinder": 1.3447048325093678e-05
+        },
+        "seated": true,
+        "cups_returned": false,
+        "rest_s": 0.0,
+        "gel_fraction": 0.0,
+        "spill_ml": {
+          "silicate": 1.458725901924304,
+          "water": 2.9549479753203602,
+          "indicator": 0.0,
+          "acid": 0.0
+        },
+        "indicator_drops": 2,
+        "acid_drops": 4,
+        "agitated_acid_drops": 0,
+        "mixed_acid_fraction": 0.0,
+        "red_before_acid": false,
+        "acid_equivalence_ml": 0.0,
+        "metered_transfer_ml": {
+          "silicate_to_mixture": 3.948793062230223,
+          "water_to_mixture": 7.999088827314018,
+          "mixture_to_sample_cylinder": 4.413690532309535,
+          "sample_cylinder_to_tube": 0.0
+        }
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "silicic_acid_metered",
+    "task_content_id": "77a64559d6fc25fe3dd4fe98ab8a4207",
+    "seed": 36,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 72000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": 0.1,
+      "criteria": [
+        "silicate_measured",
+        "water_measured",
+        "diluted",
+        "sample_measured",
+        "sample_transferred",
+        "indicator_red",
+        "endpoint",
+        "gel_set"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": false,
+  "trial": {
+    "job_id": "6ff01446-ffd0-49b0-a6fd-e25d347ffd80",
+    "trial_name": "036_metered_silicic_acid_prepara__koiABoD",
+    "task_id": "silicic_acid_metered",
+    "seed": 36,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 72000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 35066,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 35066,
+      "rejected_submissions": 0,
+      "elapsed_s": 2395.458536539998,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 2395.458536539998
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 35067,
+      "sample_hz": 120,
+      "physics_hz": 120
+    }
+  }
+}

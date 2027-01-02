@@ -1,0 +1,288 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "dial_m1": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 5.195833333333334,
+        "stable_s": 0.4,
+        "knob_deg": -34.959371261783986,
+        "frequency_hz": 29.0116693352585,
+        "voltage_vp": 4.0,
+        "output_on": false,
+        "button_mm": 7.748605521107343e-06,
+        "peak_envelope_mm": 0.0,
+        "visible_antinodes": 0,
+        "node_to_peak": 1.0,
+        "envelope_stable": false,
+        "driven_mode": null,
+        "stopped_mode": null
+      }
+    },
+    "enable_m1": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 8.308333333333334,
+        "stable_s": 0.004166666666666667,
+        "knob_deg": -34.91495655853191,
+        "frequency_hz": 29.02443144307642,
+        "voltage_vp": 4.0,
+        "output_on": true,
+        "button_mm": 0.5874711275117711,
+        "peak_envelope_mm": 4.044792129689465,
+        "visible_antinodes": 0,
+        "node_to_peak": 1.0,
+        "envelope_stable": false,
+        "driven_mode": 1,
+        "stopped_mode": null,
+        "complete_press_seen": true
+      }
+    },
+    "observe_m1": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 12.320833333333333,
+        "stable_s": 1.8,
+        "knob_deg": -34.887830310001256,
+        "frequency_hz": 29.032228652646562,
+        "voltage_vp": 4.0,
+        "output_on": true,
+        "button_mm": 0.07153332233598986,
+        "peak_envelope_mm": 24.047716272981788,
+        "visible_antinodes": 2,
+        "node_to_peak": 0.029139737590652158,
+        "envelope_stable": true,
+        "driven_mode": 1,
+        "stopped_mode": null,
+        "hand_string_clearance_mm": 507.05623729922553
+      }
+    },
+    "disable_m1": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 16.979166666666668,
+        "stable_s": 0.004166666666666667,
+        "knob_deg": -34.85263367520116,
+        "frequency_hz": 29.042348748386694,
+        "voltage_vp": 4.0,
+        "output_on": false,
+        "button_mm": 0.590808987619193,
+        "peak_envelope_mm": 17.917656227879455,
+        "visible_antinodes": 2,
+        "node_to_peak": 0.02951816091330681,
+        "envelope_stable": false,
+        "driven_mode": null,
+        "stopped_mode": 1,
+        "complete_press_seen": true
+      }
+    },
+    "dial_m2": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 20.425,
+        "stable_s": 0.4,
+        "knob_deg": 32.562519302636126,
+        "frequency_hz": 56.61686033604084,
+        "voltage_vp": 4.0,
+        "output_on": false,
+        "button_mm": 0.07177174091509142,
+        "peak_envelope_mm": 0.07336980757432736,
+        "visible_antinodes": 0,
+        "node_to_peak": 1.0,
+        "envelope_stable": false,
+        "driven_mode": null,
+        "stopped_mode": 1
+      }
+    },
+    "enable_m2": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 31.208333333333332,
+        "stable_s": 0.004166666666666667,
+        "knob_deg": 35.35044048239029,
+        "frequency_hz": 58.201615271088386,
+        "voltage_vp": 4.0,
+        "output_on": true,
+        "button_mm": 0.550993084909232,
+        "peak_envelope_mm": 5.136162683707259,
+        "visible_antinodes": 0,
+        "node_to_peak": 1.0,
+        "envelope_stable": false,
+        "driven_mode": 2,
+        "stopped_mode": null,
+        "complete_press_seen": true
+      }
+    },
+    "observe_m2": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 35.21666666666667,
+        "stable_s": 1.8,
+        "knob_deg": 35.37733552147803,
+        "frequency_hz": 58.21711744019139,
+        "voltage_vp": 4.0,
+        "output_on": true,
+        "button_mm": 0.07010281086138048,
+        "peak_envelope_mm": 17.13785292562552,
+        "visible_antinodes": 4,
+        "node_to_peak": 0.061835880365740684,
+        "envelope_stable": true,
+        "driven_mode": 2,
+        "stopped_mode": null,
+        "hand_string_clearance_mm": 507.0557631837225
+      }
+    },
+    "disable_m2": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 39.875,
+        "stable_s": 0.004166666666666667,
+        "knob_deg": 35.41267823940396,
+        "frequency_hz": 58.23749508838805,
+        "voltage_vp": 4.0,
+        "output_on": false,
+        "button_mm": 0.5900937318818883,
+        "peak_envelope_mm": 12.292272356256381,
+        "visible_antinodes": 4,
+        "node_to_peak": 0.06532470809910673,
+        "envelope_stable": false,
+        "driven_mode": null,
+        "stopped_mode": 2,
+        "complete_press_seen": true
+      }
+    },
+    "ringdown": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 42.07083333333333,
+        "stable_s": 0.004166666666666667,
+        "knob_deg": 35.4395499972371,
+        "frequency_hz": 58.25299338492401,
+        "voltage_vp": 4.0,
+        "output_on": false,
+        "button_mm": 0.07177174091509142,
+        "peak_envelope_mm": 0.35914280502233387,
+        "visible_antinodes": 0,
+        "node_to_peak": 1.0,
+        "envelope_stable": false,
+        "driven_mode": null,
+        "stopped_mode": 2,
+        "hand_string_clearance_mm": 302.8530982353046
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "standing_waves_string",
+    "task_content_id": "24b0e0f8706633e0d8c06d11e70097d7",
+    "seed": 0,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": 0.1,
+      "criteria": [
+        "dial_m1",
+        "enable_m1",
+        "observe_m1",
+        "disable_m1",
+        "dial_m2",
+        "enable_m2",
+        "observe_m2",
+        "disable_m2",
+        "ringdown"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "a098ced4-8c3e-4009-aed7-1ec1b9536852",
+    "trial_name": "007_standing_waves_on_a_string__nEZ84Xe",
+    "task_id": "standing_waves_string",
+    "seed": 0,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 10245,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 10245,
+      "rejected_submissions": 0,
+      "elapsed_s": 347.6016203699983,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 347.6016203699983
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 10246,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

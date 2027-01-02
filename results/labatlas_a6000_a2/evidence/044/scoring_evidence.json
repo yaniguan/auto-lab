@@ -1,0 +1,276 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "stage1_open_valve_and_reset_bubble": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 8.667,
+        "fan_speed": 0,
+        "fan_plugged_in": true,
+        "rotor_speed_deg_s": 0.0,
+        "stopcock_angle_deg": 73.5,
+        "bubble_pos_mm": 6.97,
+        "timer_running": false,
+        "timer_remaining_s": 30.0,
+        "timer_completed_count": 0
+      }
+    },
+    "stage2_close_valve_and_start_still_timer": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 16.046,
+        "fan_speed": 0,
+        "fan_plugged_in": true,
+        "rotor_speed_deg_s": 0.0,
+        "stopcock_angle_deg": 0.01,
+        "bubble_pos_mm": 9.24,
+        "timer_running": true,
+        "timer_remaining_s": 30.0,
+        "timer_completed_count": 0,
+        "reset_and_close_count": 1,
+        "wind_zeroed_after_stabilization": false,
+        "wind_stabilize_elapsed_s": 0.0
+      }
+    },
+    "stage3_retract_clear_still_wait": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "fan_speed": 0,
+        "start_s": 16.046,
+        "completion_before": 0,
+        "valid_conditions": true,
+        "tcp_clear": true,
+        "min_tcp_z_m": 1.2238089985281249,
+        "instrument_drifts_mm": {
+          "potometer_base": 0.0,
+          "water_beaker": 0.0,
+          "timer_body": 0.0,
+          "fan_body": 0.0
+        },
+        "ended_s": 46.046,
+        "duration_s": 30.0,
+        "reading_mm": 19.5,
+        "fresh_completion": true,
+        "time_s": 46.046,
+        "still_delta_mm": 19.5
+      }
+    },
+    "stage4_reset_bubble_and_close_valve": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 53.446,
+        "fan_speed": 0,
+        "fan_plugged_in": true,
+        "rotor_speed_deg_s": 0.0,
+        "stopcock_angle_deg": 24.91,
+        "bubble_pos_mm": 5.0,
+        "timer_running": false,
+        "timer_remaining_s": 0.0,
+        "timer_completed_count": 1,
+        "reset_and_close_count": 2
+      }
+    },
+    "stabilize_fan": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 65.138,
+        "fan_speed": 1,
+        "fan_plugged_in": true,
+        "rotor_speed_deg_s": 900.0160075654208,
+        "stopcock_angle_deg": 0.03,
+        "bubble_pos_mm": 16.39,
+        "timer_running": false,
+        "timer_remaining_s": 0.0,
+        "timer_completed_count": 1,
+        "wind_stabilize_elapsed_s": 3.000000000000007,
+        "peak_rotor_deg_s": 1125.2018694082328
+      }
+    },
+    "stage5_fan_on_stabilize_rezero_and_start_wind_timer": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 84.992,
+        "fan_speed": 1,
+        "fan_plugged_in": true,
+        "rotor_speed_deg_s": 1124.9892607964007,
+        "stopcock_angle_deg": 0.01,
+        "bubble_pos_mm": 20.32,
+        "timer_running": true,
+        "timer_remaining_s": 30.0,
+        "timer_completed_count": 1,
+        "reset_and_close_count": 4,
+        "wind_zeroed_after_stabilization": true,
+        "wind_stabilize_elapsed_s": 22.854000000000006
+      }
+    },
+    "stage6_wind_wait_and_turn_off_fan": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "fan_speed": 0,
+        "start_s": 84.992,
+        "completion_before": 1,
+        "valid_conditions": true,
+        "tcp_clear": true,
+        "min_tcp_z_m": 1.2238089985281249,
+        "instrument_drifts_mm": {
+          "potometer_base": 0.0,
+          "water_beaker": 0.0,
+          "timer_body": 0.0010028159482957041,
+          "fan_body": 0.00025462064086491333
+        },
+        "instrument_start_m": {
+          "potometer_base": [
+            0.03921121360966936,
+            0.7808640598971397,
+            0.9000000953674331
+          ],
+          "water_beaker": [
+            0.2460000067949295,
+            0.779999852180481,
+            0.9000001549720764
+          ],
+          "timer_body": [
+            0.15999872982502203,
+            0.648003160953506,
+            0.9005617499118671
+          ],
+          "fan_body": [
+            -0.3815914988758556,
+            0.8603252172530743,
+            0.9000002145767155
+          ]
+        },
+        "ended_s": 114.992,
+        "duration_s": 30.0,
+        "reading_mm": 70.51,
+        "fresh_completion": true,
+        "wind_delta_mm": 70.51,
+        "time_s": 118.917,
+        "fan_plugged_in": true,
+        "rotor_speed_deg_s": 8.195359490993674,
+        "stopcock_angle_deg": 0.01,
+        "bubble_pos_mm": 100.05,
+        "timer_running": false,
+        "timer_remaining_s": 0.0,
+        "timer_completed_count": 2,
+        "reset_and_close_count": 4,
+        "wind_zeroed_after_stabilization": false,
+        "wind_stabilize_elapsed_s": 0.0,
+        "fan_speed_final": 0,
+        "rotor_deg_s_final": 0.0,
+        "still_delta_mm": 19.5,
+        "wind_vs_still_ratio": 3.62
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "bubble_potometer_wind",
+    "task_content_id": "adb752f83e4b3bdd61556acbc41c4f4f",
+    "seed": 0,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "stage1_open_valve_and_reset_bubble",
+        "stage2_close_valve_and_start_still_timer",
+        "stage3_retract_clear_still_wait",
+        "stage4_reset_bubble_and_close_valve",
+        "stabilize_fan",
+        "stage5_fan_on_stabilize_rezero_and_start_wind_timer",
+        "stage6_wind_wait_and_turn_off_fan"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "69600dfa-1584-4b8b-89bd-28c5e9e66fa3",
+    "trial_name": "044_airflow_and_water_uptake_wit__XSyCykQ",
+    "task_id": "bubble_potometer_wind",
+    "seed": 0,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 29933,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 29933,
+      "rejected_submissions": 0,
+      "elapsed_s": 324.1706554169941,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 324.1706554169941
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 29934,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

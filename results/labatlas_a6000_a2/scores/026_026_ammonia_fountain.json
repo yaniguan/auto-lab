@@ -1,0 +1,41 @@
+{
+  "evidence_file": "output/harbor/026_ammonia_fountain/expert/2026-12-31_02-49-00/published/scoring_evidence.json",
+  "outcomes": {
+    "load_both_reagents": "passed",
+    "seal_and_mix_generator": "passed",
+    "collect_ammonia": "passed",
+    "confirm_with_damp_litmus": "passed",
+    "seat_fountain_stopper": "passed",
+    "immerse_water_intake": "failed",
+    "open_stopcock_valve": "failed",
+    "squeeze_bulb_and_observe_fountain": "failed"
+  },
+  "score": {
+    "task_key": "026_ammonia_fountain",
+    "model": "",
+    "discipline": "",
+    "complete_success": false,
+    "handling_control_success": false,
+    "execution_success": false,
+    "observation_success": false,
+    "has_handling_control": true,
+    "has_execution": true,
+    "has_observation": true,
+    "met_by_type": {
+      "object_handling": 1,
+      "apparatus_control": 0,
+      "sample_processing": 3,
+      "process_response": 1,
+      "quantitative_readout": 0
+    },
+    "total_by_type": {
+      "object_handling": 2,
+      "apparatus_control": 1,
+      "sample_processing": 3,
+      "process_response": 2,
+      "quantitative_readout": 0
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

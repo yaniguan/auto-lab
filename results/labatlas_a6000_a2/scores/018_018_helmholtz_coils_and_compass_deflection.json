@@ -1,0 +1,38 @@
+{
+  "evidence_file": "output/harbor/018_helmholtz_coils_and_compass_deflection/expert/2026-12-30_21-19-05/published/scoring_evidence.json",
+  "outcomes": {
+    "baseline": "passed",
+    "forward": "passed",
+    "center_off": "passed",
+    "reverse": "passed",
+    "final_off": "passed"
+  },
+  "score": {
+    "task_key": "018_helmholtz_coils_and_compass_deflection",
+    "model": "",
+    "discipline": "",
+    "complete_success": true,
+    "handling_control_success": true,
+    "execution_success": true,
+    "observation_success": true,
+    "has_handling_control": false,
+    "has_execution": false,
+    "has_observation": true,
+    "met_by_type": {
+      "object_handling": 0,
+      "apparatus_control": 0,
+      "sample_processing": 0,
+      "process_response": 0,
+      "quantitative_readout": 5
+    },
+    "total_by_type": {
+      "object_handling": 0,
+      "apparatus_control": 0,
+      "sample_processing": 0,
+      "process_response": 0,
+      "quantitative_readout": 5
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

@@ -1,0 +1,251 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "mount_same_marker": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 7.916666666666667,
+        "stable_s": 0.13125,
+        "mounted": true,
+        "tongue_tip_m": [
+          -0.0005554935636408018,
+          0.0026451154241085954,
+          -0.06700054311752311
+        ],
+        "tongue_within_rails": true,
+        "dock_normal_n": 0.2844902002107119,
+        "hand_contact_n": 0.0,
+        "marker_speed_m_s": 0.00034902789047919214
+      }
+    },
+    "mount_short_marker": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 18.64375,
+        "stable_s": 0.13125,
+        "mounted": true,
+        "tongue_tip_m": [
+          -0.0008369383076051862,
+          -0.0020577939299160665,
+          -0.0670005431175231
+        ],
+        "tongue_within_rails": true,
+        "dock_normal_n": 0.28468792646890506,
+        "hand_contact_n": 0.0,
+        "marker_speed_m_s": 0.000361363694537431
+      }
+    },
+    "settle_pendulums": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 21.0125,
+        "stable_s": 2.5,
+        "markers_in_place": true,
+        "vertical_range_m": 0.0004105422221369892,
+        "maximum_horizontal_speed_m_s": 0.0011790383141487837,
+        "maximum_angle_rad": 0.0,
+        "driver_contact_n": 0.0,
+        "other_rack_contact_n": 0.0
+      }
+    },
+    "grasp_driver": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 27.641666666666666,
+        "stable_s": 0.05,
+        "driver_speed_m_s": 0.027512922883033752,
+        "starting_side_travel_m": -0.0005166533111666816,
+        "grasp_force_n": 5.703414645330105,
+        "driver_contact_n": 12.640233790935731,
+        "other_rack_contact_n": 0.0
+      }
+    },
+    "draw_driver": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 29.233333333333334,
+        "within_start_range": true,
+        "within_speed_limit": true,
+        "driver_speed_m_s": 0.06666041910648346,
+        "starting_side_travel_m": 0.057963410668717685,
+        "grasp_force_n": 8.265986024433724,
+        "driver_contact_n": 16.77885176290041,
+        "other_rack_contact_n": 0.0
+      }
+    },
+    "release_driver": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 29.6125,
+        "within_start_range": false,
+        "within_speed_limit": false,
+        "release_stable_s": 0.06041666666666667,
+        "driver_speed_m_s": 0.127710223197937,
+        "starting_side_travel_m": 0.05727148257161652,
+        "grasp_force_n": 0.0,
+        "driver_contact_n": 0.0,
+        "other_rack_contact_n": 0.0,
+        "release_at_s": 29.554166666666667,
+        "release_speed_m_s": 0.038756176829338074,
+        "release_travel_m": 0.061964570893858095
+      }
+    },
+    "clear_swing": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 29.670833333333334,
+        "observed_s": 0.11666666666666667,
+        "hand_clearance_m": 0.010203811947723669,
+        "driver_contact_n": 0.0,
+        "other_rack_contact_n": 0.0
+      }
+    },
+    "compare_amplitudes": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 43.05416666666667,
+        "release_at_s": 29.554166666666667,
+        "observed_s": 13.5,
+        "hand_clearance_m": 0.17718364232842765,
+        "observation_samples": 5041,
+        "markers_in_place": true,
+        "same_amplitude_mm": 50.86060649120627,
+        "short_amplitude_mm": 1.3838794169098723,
+        "same_amplitude_deg": 8.424717652154381,
+        "short_amplitude_deg": 1.4707949461722412,
+        "reported_amplitudes": {
+          "same_amplitude_mm": 48.89,
+          "short_amplitude_mm": 1.83,
+          "same_amplitude_deg": 8.34,
+          "short_amplitude_deg": 1.44
+        },
+        "absolute_errors": {
+          "same_amplitude_mm": 1.9706064912062686,
+          "short_amplitude_mm": 0.4461205830901278,
+          "same_amplitude_deg": 0.08471765215438154,
+          "short_amplitude_deg": 0.03079494617224121
+        },
+        "absolute_tolerances": {
+          "same_amplitude_mm": 4.5,
+          "short_amplitude_mm": 1.3,
+          "same_amplitude_deg": 0.6,
+          "short_amplitude_deg": 1.3
+        },
+        "larger_lateral": "same",
+        "larger_angular": "same"
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "barton_pendulum",
+    "task_content_id": "0b0b687f88757feeae440ff3c876e0ac",
+    "seed": 88,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 288000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "mount_same_marker",
+        "mount_short_marker",
+        "settle_pendulums",
+        "grasp_driver",
+        "draw_driver",
+        "release_driver",
+        "clear_swing",
+        "compare_amplitudes"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "10e1119e-adfc-4a08-aac3-8be1e083e7e6",
+    "trial_name": "001_bartons_pendulum_and_resonan__thVXGg3",
+    "task_id": "barton_pendulum",
+    "seed": 88,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 288000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 20667,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 20667,
+      "rejected_submissions": 0,
+      "elapsed_s": 838.4565882439929,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 838.4565882439929
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 20668,
+      "sample_hz": 480,
+      "physics_hz": 480
+    }
+  }
+}

@@ -568,3 +568,165 @@ def test_autolab_own_evaluation_matches_committed_results() -> None:
     assert d["observation_step"]["gap"] == d["observation_step"]["variants"]
     assert d["operation_step"]["gap"] == 0
     assert fresh["rehearsal"]["protocols_with_observation_steps"] == 0
+
+def _labatlas_run(root: Path, stamp: str, *, published: str = "direct", reward: float = 1.0) -> Path:
+    run = root / "output" / "harbor" / "003_lever_balance" / "expert" / stamp
+    (run / "harbor").mkdir(parents=True)
+    ids = list(criterion_labels()["003_lever_balance"])
+    checks = {i: {"passed": True, "evidence": {"status": "passed"}} for i in ids}
+    if published == "direct":
+        (run / "published").mkdir()
+        (run / "published" / "scoring_evidence.json").write_text(
+            json.dumps({"reward": reward, "scoring_checks": checks}), encoding="utf-8")
+    elif published == "subdir":
+        sub = run / "published" / "003_lever_balance__abc"
+        sub.mkdir(parents=True)
+        (sub / "scoring_evidence.json").write_text(
+            json.dumps({"reward": reward, "scoring_checks": checks}), encoding="utf-8")
+    verifier = run / "harbor" / "003_lever_balance__abc" / "verifier"
+    verifier.mkdir(parents=True)
+    (verifier / "scoring_evidence.json").write_text(json.dumps(checks), encoding="utf-8")
+    (verifier / "reward.json").write_text(json.dumps({"reward": reward}), encoding="utf-8")
+    return run
+
+
+def test_locate_evidence_in_published_directory(tmp_path: Path) -> None:
+    from autolab.integrations.labatlas.harness import find_trial_evidence, locate_trial_evidence
+
+    run = _labatlas_run(tmp_path, "2026-01-01_00-00-00")
+    found = locate_trial_evidence(run)
+    assert found is not None
+    assert found.source == "published"
+    assert found.path == run / "published" / "scoring_evidence.json"
+    assert found.reward == 1.0
+    assert find_trial_evidence(tmp_path, "003_lever_balance") == found
+
+
+def test_locate_evidence_in_published_trial_subdirectory(tmp_path: Path) -> None:
+    from autolab.integrations.labatlas.harness import locate_trial_evidence
+
+    run = _labatlas_run(tmp_path, "2026-01-01_00-00-00", published="subdir")
+    found = locate_trial_evidence(run)
+    assert found is not None and found.source == "published_subdir" and found.reward == 1.0
+    assert find_published_evidence(tmp_path, "003_lever_balance") == found.path
+
+
+def test_locate_evidence_falls_back_to_harbor_verifier(tmp_path: Path) -> None:
+    from autolab.integrations.labatlas.harness import find_trial_evidence, locate_trial_evidence
+
+    run = _labatlas_run(tmp_path, "2026-01-01_00-00-00", published="none")
+    found = locate_trial_evidence(run)
+    assert found is not None and found.source == "harbor_verifier" and found.reward == 1.0
+    assert find_published_evidence(tmp_path, "003_lever_balance") is None
+    scored = score_evidence_file(found.path, "003_lever_balance")
+    assert scored["score"]["complete_success"]
+    assert find_trial_evidence(tmp_path, "003_lever_balance", include_verifier=False) is None
+
+
+def test_newer_run_without_evidence_does_not_hide_older_published_run(tmp_path: Path) -> None:
+    old = _labatlas_run(tmp_path, "2026-01-01_00-00-00")
+    failed = _labatlas_run(tmp_path, "2026-01-02_00-00-00", published="none")
+    os.utime(old, (1_000_000, 1_000_000))
+    os.utime(failed, (2_000_000, 2_000_000))
+    found = find_published_evidence(tmp_path, "003_lever_balance")
+    assert found == old / "published" / "scoring_evidence.json"
+
+
+def test_older_run_with_config_json_does_not_hide_newer_run_without_config_json(tmp_path: Path) -> None:
+    from autolab.integrations.labatlas.harness import find_trial_evidence
+
+    old = _labatlas_run(tmp_path, "2026-01-01_00-00-00", reward=0.5)
+    (old / "config.json").write_text("{}", encoding="utf-8")
+    new = _labatlas_run(tmp_path, "2026-01-02_00-00-00", reward=1.0)
+    os.utime(old / "published" / "scoring_evidence.json", (1_000_000, 1_000_000))
+    os.utime(old, (1_000_000, 1_000_000))
+    os.utime(new / "published" / "scoring_evidence.json", (2_000_000, 2_000_000))
+    os.utime(new, (2_000_000, 2_000_000))
+
+    found = find_trial_evidence(tmp_path, "003_lever_balance")
+    assert found is not None
+    assert found.path == new / "published" / "scoring_evidence.json"
+    assert found.reward == 1.0
+    assert find_published_evidence(tmp_path, "003_lever_balance") == new / "published" / "scoring_evidence.json"
+
+
+def test_newer_than_uses_evidence_mtime_when_parent_run_dir_is_older(tmp_path: Path) -> None:
+    from autolab.integrations.labatlas.harness import find_trial_evidence
+
+    old = _labatlas_run(tmp_path, "2026-01-01_00-00-00", reward=0.5)
+    os.utime(old / "published" / "scoring_evidence.json", (1_000_000, 1_000_000))
+    os.utime(old, (1_200_000, 1_200_000))
+
+    # Simulate a run whose parent directory predates `started`, while evidence is written later.
+    current = _labatlas_run(tmp_path, "2026-01-02_00-00-00", reward=1.0)
+    ev = current / "published" / "scoring_evidence.json"
+    os.utime(ev, (2_000_000, 2_000_000))
+    os.utime(current, (1_000_000, 1_000_000))
+
+    found = find_trial_evidence(tmp_path, "003_lever_balance", newer_than=1_500_000)
+    assert found is not None
+    assert found.path == ev
+    assert found.reward == 1.0
+    # Without `newer_than`, the newer evidence file still beats an older run with a newer dir mtime.
+    latest = find_trial_evidence(tmp_path, "003_lever_balance")
+    assert latest is not None and latest.path == ev
+
+    # Verify the same behavior for the Harbor verifier fallback layout.
+    verifier_only = _labatlas_run(tmp_path, "2026-01-03_00-00-00", published="none", reward=0.75)
+    ver_ev = verifier_only / "harbor" / "003_lever_balance__abc" / "verifier" / "scoring_evidence.json"
+    os.utime(ver_ev, (3_000_000, 3_000_000))
+    os.utime(verifier_only, (1_000_000, 1_000_000))
+
+    found_ver = find_trial_evidence(tmp_path, "003_lever_balance", newer_than=2_500_000)
+    assert found_ver is not None
+    assert found_ver.source == "harbor_verifier"
+    assert found_ver.path == ver_ev
+    assert found_ver.reward == 0.75
+    assert find_trial_evidence(tmp_path, "003_lever_balance", newer_than=3_500_000) is None
+
+
+def test_locate_trial_evidence_sorts_multiple_trial_dirs_by_mtime_desc(tmp_path: Path) -> None:
+    from autolab.integrations.labatlas.harness import locate_trial_evidence
+
+    run = _labatlas_run(tmp_path, "2026-01-01_00-00-00", published="none", reward=0.25)
+    ids = list(criterion_labels()["003_lever_balance"])
+    checks = {i: {"passed": True, "evidence": {"status": "passed"}} for i in ids}
+
+    # Multiple Harbor verifier trial directories: newer mtime wins even if lexicographically later.
+    ver_old = run / "harbor" / "003_lever_balance__abc" / "verifier" / "scoring_evidence.json"
+    ver_new_dir = run / "harbor" / "003_lever_balance__zzz" / "verifier"
+    ver_new_dir.mkdir(parents=True)
+    ver_new = ver_new_dir / "scoring_evidence.json"
+    ver_new.write_text(json.dumps(checks), encoding="utf-8")
+    (ver_new_dir / "reward.json").write_text(json.dumps({"reward": 1.0}), encoding="utf-8")
+    os.utime(ver_old, (1_000_000, 1_000_000))
+    os.utime(ver_new, (2_000_000, 2_000_000))
+
+    found_ver = locate_trial_evidence(run)
+    assert found_ver is not None and found_ver.source == "harbor_verifier"
+    assert found_ver.path == ver_new and found_ver.reward == 1.0
+
+    # Equal mtime breaks ties deterministically by path.
+    os.utime(ver_old, (2_000_000, 2_000_000))
+    found_ver_tie = locate_trial_evidence(run)
+    assert found_ver_tie is not None and found_ver_tie.path == ver_old
+
+    # Multiple published_subdir trial directories: newer mtime wins, tie-broken by path.
+    pub_a = run / "published" / "003_lever_balance__aaa"
+    pub_z = run / "published" / "003_lever_balance__zzz"
+    pub_a.mkdir(parents=True)
+    pub_z.mkdir(parents=True)
+    ev_a = pub_a / "scoring_evidence.json"
+    ev_z = pub_z / "scoring_evidence.json"
+    ev_a.write_text(json.dumps({"reward": 0.5, "scoring_checks": checks}), encoding="utf-8")
+    ev_z.write_text(json.dumps({"reward": 1.0, "scoring_checks": checks}), encoding="utf-8")
+    os.utime(ev_a, (1_000_000, 1_000_000))
+    os.utime(ev_z, (2_000_000, 2_000_000))
+
+    found_pub = locate_trial_evidence(run)
+    assert found_pub is not None and found_pub.source == "published_subdir"
+    assert found_pub.path == ev_z and found_pub.reward == 1.0
+
+    os.utime(ev_a, (2_000_000, 2_000_000))
+    found_pub_tie = locate_trial_evidence(run)
+    assert found_pub_tie is not None and found_pub_tie.path == ev_a

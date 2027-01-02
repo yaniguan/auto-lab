@@ -1,0 +1,206 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "arrived_near_with_meter": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "step_index": 1,
+        "progress_pct": 10,
+        "time_s": 9.35,
+        "base_xyyaw": [
+          -2.2991,
+          -0.034,
+          -1.5975
+        ],
+        "meter_held": true
+      }
+    },
+    "placed_near_released": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "step_index": 2,
+        "progress_pct": 30,
+        "time_s": 13.7958,
+        "xy_error_mm": 0.0,
+        "aim_error_deg": 0.0,
+        "sensor_z_m": 1.09436,
+        "grip_width_mm": 81.59
+      }
+    },
+    "near_shielded_and_steady": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "step_index": 3,
+        "progress_pct": 40,
+        "time_s": 52.0375,
+        "full_curtain_closed": true,
+        "curtain_closure_frac": 1.0,
+        "arm_in_beam": false,
+        "body_occludes_probe": false,
+        "aim_error_deg": 0.0,
+        "recorded_near_lux": 2492.0,
+        "reading_span_lx": 0.0
+      }
+    },
+    "lifted_meter_arrived_far": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "step_index": 4,
+        "progress_pct": 60,
+        "time_s": 104.4417,
+        "base_xyyaw": [
+          -1.3968,
+          -0.0547,
+          -1.5779
+        ],
+        "meter_held": true,
+        "lifted_clear_near": true,
+        "curtain_reopened": true
+      }
+    },
+    "placed_far_same_pose_released": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "step_index": 5,
+        "progress_pct": 90,
+        "time_s": 115.8042,
+        "xy_error_mm": 0.0,
+        "aim_error_deg": 0.0,
+        "sensor_z_diff_vs_near_mm": 0.0,
+        "orientation_diff_vs_near_deg": 0.0,
+        "grip_width_mm": 81.59
+      }
+    },
+    "far_shielded_and_unoccluded": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "step_index": 6,
+        "progress_pct": 100,
+        "time_s": 156.5167,
+        "full_curtain_closed": true,
+        "curtain_closure_frac": 0.9999,
+        "arm_in_beam": false,
+        "body_occludes_probe": false,
+        "aim_error_deg": 0.0,
+        "recorded_near_lux": 2492.0,
+        "recorded_far_lux": 610.0,
+        "sensor_z_diff_vs_near_mm": 0.0,
+        "orientation_diff_vs_near_deg": 0.0,
+        "reading_span_lx": 0.0,
+        "reading_status": "passed",
+        "comparison": {
+          "status": "passed"
+        },
+        "net_ratio_near_over_far": 4.095
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "illuminance_distance",
+    "task_content_id": "e2fa96ae92848182b10b247bbf90c703",
+    "seed": 0,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "arrived_near_with_meter",
+        "placed_near_released",
+        "near_shielded_and_steady",
+        "lifted_meter_arrived_far",
+        "placed_far_same_pose_released",
+        "far_shielded_and_unoccluded"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "da8e7ea1-ee83-4622-aaaf-1048ff2aa504",
+    "trial_name": "014_illuminance_versus_distance__32podyi",
+    "task_id": "illuminance_distance",
+    "seed": 0,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 38813,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 38813,
+      "rejected_submissions": 0,
+      "elapsed_s": 1209.9832977399928,
+      "render_seconds": 175.0707364884438,
+      "measured_render_seconds": 175.0707364884438,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 1034.912561251549
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 38814,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

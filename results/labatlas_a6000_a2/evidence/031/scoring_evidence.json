@@ -1,0 +1,672 @@
+{
+  "reward": 0.7692307692307693,
+  "scoring_checks": {
+    "dose_alum": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "sim_time_s": 112.43333333333334,
+        "stable_s": 0.0,
+        "dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "wall_dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "spill_ml": [
+          1.0631915544072186,
+          0.0
+        ],
+        "cup_lift_m": 0.2266918420791626,
+        "cup_held_s": 27.05833333333244,
+        "jar_center_errors_mm": [
+          3.5779964005158753,
+          0.00041297786893140196
+        ],
+        "paddle_lift_m": [
+          0.07099976539611819,
+          0.07099940776824953
+        ],
+        "measured_rpm": [
+          0.0035478058315475034,
+          0.010516236619990394
+        ],
+        "speed_setpoint_rpm": 30.0,
+        "rapid_s": 5.141666666666712,
+        "slow_s": 10.000000000000073,
+        "speed_change_requested": true,
+        "hands_clear": true,
+        "lamp": true,
+        "paddles_latched": true,
+        "quiet_settling_s": 26.41666666668769
+      }
+    },
+    "return_dose_cup": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "sim_time_s": 112.43333333333334,
+        "stable_s": 0.0,
+        "dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "wall_dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "spill_ml": [
+          1.0631915544072186,
+          0.0
+        ],
+        "cup_lift_m": 0.2266918420791626,
+        "cup_held_s": 27.05833333333244,
+        "jar_center_errors_mm": [
+          3.5779964005158753,
+          0.00041297786893140196
+        ],
+        "paddle_lift_m": [
+          0.07099976539611819,
+          0.07099940776824953
+        ],
+        "measured_rpm": [
+          0.0035478058315475034,
+          0.010516236619990394
+        ],
+        "speed_setpoint_rpm": 30.0,
+        "rapid_s": 5.141666666666712,
+        "slow_s": 10.000000000000073,
+        "speed_change_requested": true,
+        "hands_clear": true,
+        "lamp": true,
+        "paddles_latched": true,
+        "quiet_settling_s": 26.41666666668769
+      }
+    },
+    "seat_test_jar": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 47.65,
+        "stable_s": 0.008333333333333333,
+        "dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "wall_dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "spill_ml": [
+          1.0631915544072186,
+          0.0
+        ],
+        "cup_lift_m": 0.2266918420791626,
+        "cup_held_s": 27.05833333333244,
+        "jar_center_errors_mm": [
+          3.8963377253688942,
+          0.00041297786893140196
+        ],
+        "paddle_lift_m": [
+          0.12899991273880007,
+          -3.5762786843029915e-08
+        ],
+        "measured_rpm": [
+          0.0,
+          0.0
+        ],
+        "speed_setpoint_rpm": 120.0,
+        "rapid_s": 0.0,
+        "slow_s": 0.0,
+        "speed_change_requested": false,
+        "hands_clear": true,
+        "lamp": false,
+        "paddles_latched": false,
+        "quiet_settling_s": 0.0
+      }
+    },
+    "lower_paddle": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 61.858333333333334,
+        "stable_s": 0.008333333333333333,
+        "dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "wall_dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "spill_ml": [
+          1.0631915544072186,
+          0.0
+        ],
+        "cup_lift_m": 0.2266918420791626,
+        "cup_held_s": 27.05833333333244,
+        "jar_center_errors_mm": [
+          3.5779964005158753,
+          0.00041297786893140196
+        ],
+        "paddle_lift_m": [
+          0.0003820300102234109,
+          -3.5762786843029915e-08
+        ],
+        "measured_rpm": [
+          0.5537723898887634,
+          0.0
+        ],
+        "speed_setpoint_rpm": 120.0,
+        "rapid_s": 0.0,
+        "slow_s": 0.0,
+        "speed_change_requested": false,
+        "hands_clear": false,
+        "lamp": false,
+        "paddles_latched": false,
+        "quiet_settling_s": 0.0
+      }
+    },
+    "start_mixer": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 67.98333333333333,
+        "stable_s": 0.008333333333333333,
+        "dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "wall_dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "spill_ml": [
+          1.0631915544072186,
+          0.0
+        ],
+        "cup_lift_m": 0.2266918420791626,
+        "cup_held_s": 27.05833333333244,
+        "jar_center_errors_mm": [
+          3.5779964005158753,
+          0.00041297786893140196
+        ],
+        "paddle_lift_m": [
+          -2.145767211692018e-07,
+          -3.5762786843029915e-08
+        ],
+        "measured_rpm": [
+          2.502519746983012e-09,
+          0.0
+        ],
+        "speed_setpoint_rpm": 120.0,
+        "rapid_s": 0.0,
+        "slow_s": 0.0,
+        "speed_change_requested": false,
+        "hands_clear": true,
+        "lamp": false,
+        "paddles_latched": false,
+        "quiet_settling_s": 0.0
+      }
+    },
+    "rapid_stir": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 73.13333333333334,
+        "stable_s": 0.008333333333333333,
+        "dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "wall_dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "spill_ml": [
+          1.0631915544072186,
+          0.0
+        ],
+        "cup_lift_m": 0.2266918420791626,
+        "cup_held_s": 27.05833333333244,
+        "jar_center_errors_mm": [
+          3.5779964005158753,
+          0.00041297786893140196
+        ],
+        "paddle_lift_m": [
+          -2.145767211692018e-07,
+          -3.5762786843029915e-08
+        ],
+        "measured_rpm": [
+          119.9999771118164,
+          119.9999771118164
+        ],
+        "speed_setpoint_rpm": 119.0,
+        "rapid_s": 5.141666666666712,
+        "slow_s": 0.0,
+        "speed_change_requested": true,
+        "hands_clear": true,
+        "lamp": false,
+        "paddles_latched": false,
+        "quiet_settling_s": 0.0
+      }
+    },
+    "slow_stir": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 85.00833333333334,
+        "stable_s": 0.008333333333333333,
+        "dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "wall_dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "spill_ml": [
+          1.0631915544072186,
+          0.0
+        ],
+        "cup_lift_m": 0.2266918420791626,
+        "cup_held_s": 27.05833333333244,
+        "jar_center_errors_mm": [
+          3.5779964005158753,
+          0.00041297786893140196
+        ],
+        "paddle_lift_m": [
+          -1.5497207639381116e-07,
+          2.384185793236071e-08
+        ],
+        "measured_rpm": [
+          29.999996185302734,
+          29.999996185302734
+        ],
+        "speed_setpoint_rpm": 30.0,
+        "rapid_s": 5.141666666666712,
+        "slow_s": 9.00000000000013,
+        "speed_change_requested": true,
+        "hands_clear": true,
+        "lamp": false,
+        "paddles_latched": false,
+        "quiet_settling_s": 0.0
+      }
+    },
+    "stop_mixer": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 86.01666666666667,
+        "stable_s": 0.008333333333333333,
+        "dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "wall_dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "spill_ml": [
+          1.0631915544072186,
+          0.0
+        ],
+        "cup_lift_m": 0.2266918420791626,
+        "cup_held_s": 27.05833333333244,
+        "jar_center_errors_mm": [
+          3.5779964005158753,
+          0.00041297786893140196
+        ],
+        "paddle_lift_m": [
+          -2.145767211692018e-07,
+          -9.536743161842054e-08
+        ],
+        "measured_rpm": [
+          0.000271838391199708,
+          0.00026989440084435046
+        ],
+        "speed_setpoint_rpm": 30.0,
+        "rapid_s": 5.141666666666712,
+        "slow_s": 10.000000000000073,
+        "speed_change_requested": true,
+        "hands_clear": true,
+        "lamp": false,
+        "paddles_latched": false,
+        "quiet_settling_s": 0.0
+      }
+    },
+    "settle_jars": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 91.00833333333334,
+        "stable_s": 5.0,
+        "dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "wall_dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "spill_ml": [
+          1.0631915544072186,
+          0.0
+        ],
+        "cup_lift_m": 0.2266918420791626,
+        "cup_held_s": 27.05833333333244,
+        "jar_center_errors_mm": [
+          3.5779964005158753,
+          0.00041297786893140196
+        ],
+        "paddle_lift_m": [
+          -2.145767211692018e-07,
+          -9.536743161842054e-08
+        ],
+        "measured_rpm": [
+          1.8207521179647301e-07,
+          1.8168074689128844e-07
+        ],
+        "speed_setpoint_rpm": 30.0,
+        "rapid_s": 5.141666666666712,
+        "slow_s": 10.000000000000073,
+        "speed_change_requested": true,
+        "hands_clear": true,
+        "lamp": false,
+        "paddles_latched": false,
+        "quiet_settling_s": 4.991666666670639
+      }
+    },
+    "park_first_paddle": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 97.21666666666667,
+        "stable_s": 0.008333333333333333,
+        "dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "wall_dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "spill_ml": [
+          1.0631915544072186,
+          0.0
+        ],
+        "cup_lift_m": 0.2266918420791626,
+        "cup_held_s": 27.05833333333244,
+        "jar_center_errors_mm": [
+          3.5779964005158753,
+          0.00041297786893140196
+        ],
+        "paddle_lift_m": [
+          0.06917634010314944,
+          -9.536743161842054e-08
+        ],
+        "measured_rpm": [
+          0.411532380591765,
+          1.8168074689128844e-07
+        ],
+        "speed_setpoint_rpm": 30.0,
+        "rapid_s": 5.141666666666712,
+        "slow_s": 10.000000000000073,
+        "speed_change_requested": true,
+        "hands_clear": false,
+        "lamp": false,
+        "paddles_latched": false,
+        "quiet_settling_s": 11.200000000008913,
+        "released_parked_stations": [
+          3
+        ]
+      }
+    },
+    "park_second_paddle": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 101.56666666666666,
+        "stable_s": 0.008333333333333333,
+        "dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "wall_dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "spill_ml": [
+          1.0631915544072186,
+          0.0
+        ],
+        "cup_lift_m": 0.2266918420791626,
+        "cup_held_s": 27.05833333333244,
+        "jar_center_errors_mm": [
+          3.5779964005158753,
+          0.00041297786893140196
+        ],
+        "paddle_lift_m": [
+          0.07099982500076296,
+          0.06863650083541872
+        ],
+        "measured_rpm": [
+          0.11698931534794603,
+          0.3123086271927602
+        ],
+        "speed_setpoint_rpm": 30.0,
+        "rapid_s": 5.141666666666712,
+        "slow_s": 10.000000000000073,
+        "speed_change_requested": true,
+        "hands_clear": true,
+        "lamp": false,
+        "paddles_latched": true,
+        "quiet_settling_s": 15.550000000012375,
+        "released_parked_stations": [
+          3,
+          4
+        ]
+      }
+    },
+    "set_backlight": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 109.23333333333333,
+        "stable_s": 0.008333333333333333,
+        "dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "wall_dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "spill_ml": [
+          1.0631915544072186,
+          0.0
+        ],
+        "cup_lift_m": 0.2266918420791626,
+        "cup_held_s": 27.05833333333244,
+        "jar_center_errors_mm": [
+          3.5779964005158753,
+          0.00041297786893140196
+        ],
+        "paddle_lift_m": [
+          0.07099976539611819,
+          0.07099946737289431
+        ],
+        "measured_rpm": [
+          0.01002796498566349,
+          0.029125652443744963
+        ],
+        "speed_setpoint_rpm": 30.0,
+        "rapid_s": 5.141666666666712,
+        "slow_s": 10.000000000000073,
+        "speed_change_requested": true,
+        "hands_clear": true,
+        "lamp": true,
+        "paddles_latched": true,
+        "quiet_settling_s": 23.216666666685143
+      }
+    },
+    "observe_flocs": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "sim_time_s": 109.475,
+        "stable_s": 0.25,
+        "dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "wall_dose_ml": [
+          0.9368084455927816,
+          0.0
+        ],
+        "spill_ml": [
+          1.0631915544072186,
+          0.0
+        ],
+        "cup_lift_m": 0.2266918420791626,
+        "cup_held_s": 27.05833333333244,
+        "jar_center_errors_mm": [
+          3.5779964005158753,
+          0.00041297786893140196
+        ],
+        "paddle_lift_m": [
+          0.07099982500076296,
+          0.07099940776824953
+        ],
+        "measured_rpm": [
+          0.00934500279041996,
+          0.0270187131210842
+        ],
+        "speed_setpoint_rpm": 30.0,
+        "rapid_s": 5.141666666666712,
+        "slow_s": 10.000000000000073,
+        "speed_change_requested": true,
+        "hands_clear": true,
+        "lamp": true,
+        "paddles_latched": true,
+        "quiet_settling_s": 23.458333333352,
+        "treated_deposit_mm": 3.5329271846715264,
+        "control_deposit_mm": 0.0646267035784725,
+        "treated_clarity": 0.8075705116230218,
+        "control_clarity": 0.022325588508926863,
+        "dependency_error": "No comparable treated and control jar observations"
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "jar_test_floc_settling",
+    "task_content_id": "1b1027cabd8e534b819b04d7f9312ce8",
+    "seed": 71,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 72000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": 0.1,
+      "criteria": [
+        "dose_alum",
+        "return_dose_cup",
+        "seat_test_jar",
+        "lower_paddle",
+        "start_mixer",
+        "rapid_stir",
+        "slow_stir",
+        "stop_mixer",
+        "settle_jars",
+        "park_first_paddle",
+        "park_second_paddle",
+        "set_backlight",
+        "observe_flocs"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": false,
+  "trial": {
+    "job_id": "e4532472-3451-4226-96ae-b77c7aa50afe",
+    "trial_name": "031_jar_test_and_floc_settling__PwQCGHL",
+    "task_id": "jar_test_floc_settling",
+    "seed": 71,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 72000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 13492,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 13492,
+      "rejected_submissions": 0,
+      "elapsed_s": 330.8263839529973,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 330.8263839529973
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 13493,
+      "sample_hz": 120,
+      "physics_hz": 120
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "evidence_file": "output/harbor/033_buffer_ph_adjustment_and_dilution/expert/2026-12-31_00-57-36/published/scoring_evidence.json",
+  "outcomes": {
+    "pick_dispenser": "passed",
+    "adjust_ph": "passed",
+    "return_dispenser": "passed",
+    "stop_stirring": "passed",
+    "park_electrode": "passed",
+    "transfer_buffer": "passed",
+    "fill_to_mark": "passed",
+    "seat_stopper": "passed",
+    "invert_and_return": "passed"
+  },
+  "score": {
+    "task_key": "033_buffer_ph_adjustment_and_dilution",
+    "model": "",
+    "discipline": "",
+    "complete_success": true,
+    "handling_control_success": true,
+    "execution_success": true,
+    "observation_success": null,
+    "has_handling_control": true,
+    "has_execution": true,
+    "has_observation": false,
+    "met_by_type": {
+      "object_handling": 4,
+      "apparatus_control": 1,
+      "sample_processing": 4,
+      "process_response": 0,
+      "quantitative_readout": 0
+    },
+    "total_by_type": {
+      "object_handling": 4,
+      "apparatus_control": 1,
+      "sample_processing": 4,
+      "process_response": 0,
+      "quantitative_readout": 0
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

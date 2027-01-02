@@ -1,0 +1,362 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "pick_dispenser": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 10.458333333333334,
+        "ph": 6.8,
+        "ph_in_range_s": 0.0,
+        "dose_ml": 0.0,
+        "doses": 0,
+        "stirring": true,
+        "dispenser_height_mm": 43.071556568145766,
+        "dispenser_grasped": true,
+        "dispenser_in_stand": false,
+        "electrode_immersed": true,
+        "electrode_in_stand": false,
+        "beaker_ml": 60.0,
+        "flask_ml": 0.0,
+        "flask_buffer_ml": 0.0,
+        "wash_bottle_squeezed": false,
+        "spill_ml": 0.0,
+        "funnel_inserted": true,
+        "stopper_seated": false,
+        "stopper_depth_mm": 169.99947447843164,
+        "flask_tilt_deg": 8.260894266503519e-05,
+        "inversion_count": 0,
+        "status": "passed",
+        "stable_s": 0.25
+      }
+    },
+    "adjust_ph": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 31.6625,
+        "ph": 6.997130121347552,
+        "ph_in_range_s": 2.004166666666661,
+        "dose_ml": 0.05,
+        "doses": 1,
+        "stirring": true,
+        "dispenser_height_mm": 127.71968889236452,
+        "dispenser_grasped": true,
+        "dispenser_in_stand": false,
+        "electrode_immersed": true,
+        "electrode_in_stand": false,
+        "beaker_ml": 60.05,
+        "flask_ml": 0.0,
+        "flask_buffer_ml": 0.0,
+        "wash_bottle_squeezed": false,
+        "spill_ml": 0.0,
+        "funnel_inserted": true,
+        "stopper_seated": false,
+        "stopper_depth_mm": 169.99947447843164,
+        "flask_tilt_deg": 8.260894266503519e-05,
+        "inversion_count": 0,
+        "status": "passed",
+        "stable_s": 0.004166666666666667
+      }
+    },
+    "return_dispenser": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 37.9125,
+        "ph": 6.999999619605496,
+        "ph_in_range_s": 8.254166666666519,
+        "dose_ml": 0.05,
+        "doses": 1,
+        "stirring": true,
+        "dispenser_height_mm": -0.04590702056883611,
+        "dispenser_grasped": false,
+        "dispenser_in_stand": true,
+        "electrode_immersed": true,
+        "electrode_in_stand": false,
+        "beaker_ml": 60.05,
+        "flask_ml": 0.0,
+        "flask_buffer_ml": 0.0,
+        "wash_bottle_squeezed": false,
+        "spill_ml": 0.0,
+        "funnel_inserted": true,
+        "stopper_seated": false,
+        "stopper_depth_mm": 169.99947447843164,
+        "flask_tilt_deg": 8.260894266503519e-05,
+        "inversion_count": 0,
+        "status": "passed",
+        "stable_s": 0.25
+      }
+    },
+    "stop_stirring": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 53.00833333333333,
+        "ph": 6.999999999999925,
+        "ph_in_range_s": 0.0,
+        "dose_ml": 0.05,
+        "doses": 1,
+        "stirring": false,
+        "dispenser_height_mm": -0.04602622985838689,
+        "dispenser_grasped": false,
+        "dispenser_in_stand": true,
+        "electrode_immersed": true,
+        "electrode_in_stand": false,
+        "beaker_ml": 60.05,
+        "flask_ml": 0.0,
+        "flask_buffer_ml": 0.0,
+        "wash_bottle_squeezed": false,
+        "spill_ml": 0.0,
+        "funnel_inserted": true,
+        "stopper_seated": false,
+        "stopper_depth_mm": 169.99947447843164,
+        "flask_tilt_deg": 8.260894266503519e-05,
+        "inversion_count": 0,
+        "status": "passed",
+        "stable_s": 0.25
+      }
+    },
+    "park_electrode": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 82.60416666666667,
+        "ph": 6.999999999999925,
+        "ph_in_range_s": 0.0,
+        "dose_ml": 0.05,
+        "doses": 1,
+        "stirring": false,
+        "dispenser_height_mm": -0.04602622985838689,
+        "dispenser_grasped": false,
+        "dispenser_in_stand": true,
+        "electrode_immersed": false,
+        "electrode_in_stand": true,
+        "beaker_ml": 60.05,
+        "flask_ml": 0.0,
+        "flask_buffer_ml": 0.0,
+        "wash_bottle_squeezed": false,
+        "spill_ml": 0.0,
+        "funnel_inserted": true,
+        "stopper_seated": false,
+        "stopper_depth_mm": 169.99947447843164,
+        "flask_tilt_deg": 8.260894266503519e-05,
+        "inversion_count": 0,
+        "status": "passed",
+        "stable_s": 0.25
+      }
+    },
+    "transfer_buffer": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 126.1,
+        "ph": 6.999999999999925,
+        "ph_in_range_s": 0.0,
+        "dose_ml": 0.05,
+        "doses": 1,
+        "stirring": false,
+        "dispenser_height_mm": -0.04602622985838689,
+        "dispenser_grasped": false,
+        "dispenser_in_stand": true,
+        "electrode_immersed": false,
+        "electrode_in_stand": true,
+        "beaker_ml": 0.0,
+        "flask_ml": 60.05,
+        "flask_buffer_ml": 60.05,
+        "wash_bottle_squeezed": false,
+        "spill_ml": 0.0,
+        "funnel_inserted": true,
+        "stopper_seated": false,
+        "stopper_depth_mm": 170.00019568904148,
+        "flask_tilt_deg": 4.079394451771124e-05,
+        "inversion_count": 0,
+        "status": "passed",
+        "stable_s": 0.25
+      }
+    },
+    "fill_to_mark": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 178.6875,
+        "ph": 6.999999999999925,
+        "ph_in_range_s": 0.0,
+        "dose_ml": 0.05,
+        "doses": 1,
+        "stirring": false,
+        "dispenser_height_mm": -0.04602622985838689,
+        "dispenser_grasped": false,
+        "dispenser_in_stand": true,
+        "electrode_immersed": false,
+        "electrode_in_stand": true,
+        "beaker_ml": 0.0,
+        "flask_ml": 99.84999999999773,
+        "flask_buffer_ml": 60.05,
+        "wash_bottle_squeezed": false,
+        "spill_ml": 0.0,
+        "funnel_inserted": true,
+        "stopper_seated": false,
+        "stopper_depth_mm": 170.0002622620009,
+        "flask_tilt_deg": 1.911004052732249e-05,
+        "inversion_count": 0,
+        "status": "passed",
+        "stable_s": 0.25
+      }
+    },
+    "seat_stopper": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 227.47916666666666,
+        "ph": 6.999999999999925,
+        "ph_in_range_s": 0.0,
+        "dose_ml": 0.05,
+        "doses": 1,
+        "stirring": false,
+        "dispenser_height_mm": -0.04602622985838689,
+        "dispenser_grasped": false,
+        "dispenser_in_stand": true,
+        "electrode_immersed": false,
+        "electrode_in_stand": true,
+        "beaker_ml": 0.0,
+        "flask_ml": 99.84999999999773,
+        "flask_buffer_ml": 60.05,
+        "wash_bottle_squeezed": false,
+        "spill_ml": 0.0,
+        "funnel_inserted": false,
+        "stopper_seated": true,
+        "stopper_depth_mm": 17.770508953215746,
+        "flask_tilt_deg": 0.012775440377420146,
+        "inversion_count": 0,
+        "status": "passed",
+        "stable_s": 0.25
+      }
+    },
+    "invert_and_return": {
+      "passed": true,
+      "evidence": {
+        "sim_time_s": 258.2625,
+        "ph": 6.999999999999925,
+        "ph_in_range_s": 0.0,
+        "dose_ml": 0.05,
+        "doses": 1,
+        "stirring": false,
+        "dispenser_height_mm": -0.04602622985838689,
+        "dispenser_grasped": false,
+        "dispenser_in_stand": true,
+        "electrode_immersed": false,
+        "electrode_in_stand": true,
+        "beaker_ml": 0.0,
+        "flask_ml": 99.84999999999773,
+        "flask_buffer_ml": 60.05,
+        "wash_bottle_squeezed": false,
+        "spill_ml": 0.0,
+        "funnel_inserted": false,
+        "stopper_seated": true,
+        "stopper_depth_mm": 17.768553310258923,
+        "flask_tilt_deg": 1.7369506574630644,
+        "inversion_count": 1,
+        "status": "passed",
+        "stable_s": 0.25
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "buffer_ph_adjustment",
+    "task_content_id": "8ec92fdb04a5ab491d48b6b43df4c52b",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": 0.1,
+      "criteria": [
+        "pick_dispenser",
+        "adjust_ph",
+        "return_dispenser",
+        "stop_stirring",
+        "park_electrode",
+        "transfer_buffer",
+        "fill_to_mark",
+        "seat_stopper",
+        "invert_and_return"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "bef9b7b4-8967-4356-bdc6-045245e8d483",
+    "trial_name": "033_buffer_ph_adjustment_and_dil__xuXNxjv",
+    "task_id": "buffer_ph_adjustment",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 62195,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 62195,
+      "rejected_submissions": 0,
+      "elapsed_s": 1670.337861344,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 1670.337861344
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 62196,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

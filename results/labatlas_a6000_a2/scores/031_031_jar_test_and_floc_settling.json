@@ -1,0 +1,46 @@
+{
+  "evidence_file": "output/harbor/031_jar_test_and_floc_settling/expert/2026-12-30_21-23-30/published/scoring_evidence.json",
+  "outcomes": {
+    "dose_alum": "failed",
+    "return_dose_cup": "failed",
+    "seat_test_jar": "passed",
+    "lower_paddle": "passed",
+    "start_mixer": "passed",
+    "rapid_stir": "passed",
+    "slow_stir": "passed",
+    "stop_mixer": "passed",
+    "settle_jars": "passed",
+    "park_first_paddle": "passed",
+    "park_second_paddle": "passed",
+    "set_backlight": "passed",
+    "observe_flocs": "failed"
+  },
+  "score": {
+    "task_key": "031_jar_test_and_floc_settling",
+    "model": "",
+    "discipline": "",
+    "complete_success": false,
+    "handling_control_success": false,
+    "execution_success": false,
+    "observation_success": false,
+    "has_handling_control": true,
+    "has_execution": true,
+    "has_observation": true,
+    "met_by_type": {
+      "object_handling": 1,
+      "apparatus_control": 6,
+      "sample_processing": 2,
+      "process_response": 1,
+      "quantitative_readout": 0
+    },
+    "total_by_type": {
+      "object_handling": 2,
+      "apparatus_control": 6,
+      "sample_processing": 3,
+      "process_response": 2,
+      "quantitative_readout": 0
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "job": "a2",
+  "attempts": [
+    {
+      "mode": "interactive",
+      "task": "003",
+      "covers": [
+        "A1",
+        "A2"
+      ],
+      "started": 1798660057.8403394,
+      "simulator_ready": false,
+      "finished": 1798660082.6991215
+    },
+    {
+      "mode": "fallback",
+      "task": "003",
+      "covers": [
+        "A1",
+        "A2"
+      ],
+      "started": 1798660082.7299159,
+      "simulator_ready": false,
+      "finished": 1798660109.642866
+    }
+  ],
+  "separate_from_measured_run": true
+}

@@ -1,0 +1,38 @@
+{
+  "evidence_file": "output/harbor/034_copper_ion_hydration_and_dissolution/expert/2026-12-30_22-30-43/published/scoring_evidence.json",
+  "outcomes": {
+    "copper_added": "passed",
+    "sand_added": "passed",
+    "copper_water": "passed",
+    "sand_water": "passed",
+    "compared": "passed"
+  },
+  "score": {
+    "task_key": "034_copper_ion_hydration_and_dissolution",
+    "model": "",
+    "discipline": "",
+    "complete_success": true,
+    "handling_control_success": true,
+    "execution_success": true,
+    "observation_success": true,
+    "has_handling_control": false,
+    "has_execution": true,
+    "has_observation": true,
+    "met_by_type": {
+      "object_handling": 0,
+      "apparatus_control": 0,
+      "sample_processing": 4,
+      "process_response": 1,
+      "quantitative_readout": 0
+    },
+    "total_by_type": {
+      "object_handling": 0,
+      "apparatus_control": 0,
+      "sample_processing": 4,
+      "process_response": 1,
+      "quantitative_readout": 0
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

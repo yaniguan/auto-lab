@@ -1,0 +1,449 @@
+{
+  "reward": 0.0,
+  "scoring_checks": {
+    "immerse_a": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "sim_time_s": 0.0,
+        "head_height_m": 0.3178034331321732,
+        "wheel_angle_rad": 0.0,
+        "rpm": 0.0,
+        "sleeve_lift_m": 1.2130737304686875e-06,
+        "rotor_tip_world_m": [
+          -0.09499999135732676,
+          0.7950002551078922,
+          1.039004326057434
+        ],
+        "motor_on": false,
+        "power_connected": true,
+        "A": {
+          "xyz_m": [
+            -0.09500119835138321,
+            0.7950204610824585,
+            0.9049997925758362
+          ],
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "liquid_supported": true,
+          "surface_z_m": 0.9970732755842618,
+          "rim_z_m": 1.0299997925758362,
+          "rotor_axis_error_m": 2.024199206666067e-05,
+          "groove_above_surface_m": 0.10858105047317224
+        },
+        "B": {
+          "xyz_m": [
+            0.10499725490808487,
+            0.6740221381187439,
+            0.9049996733665466
+          ],
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "liquid_supported": true,
+          "surface_z_m": 0.9970731563749723,
+          "rim_z_m": 1.0299996733665466,
+          "rotor_axis_error_m": 0.2337404614181887,
+          "groove_above_surface_m": 0.10858116968246179
+        },
+        "coupler": "closed"
+      }
+    },
+    "start_a": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "sim_time_s": 0.0,
+        "head_height_m": 0.3178034331321732,
+        "wheel_angle_rad": 0.0,
+        "rpm": 0.0,
+        "sleeve_lift_m": 1.2130737304686875e-06,
+        "rotor_tip_world_m": [
+          -0.09499999135732676,
+          0.7950002551078922,
+          1.039004326057434
+        ],
+        "motor_on": false,
+        "power_connected": true,
+        "A": {
+          "xyz_m": [
+            -0.09500119835138321,
+            0.7950204610824585,
+            0.9049997925758362
+          ],
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "liquid_supported": true,
+          "surface_z_m": 0.9970732755842618,
+          "rim_z_m": 1.0299997925758362,
+          "rotor_axis_error_m": 2.024199206666067e-05,
+          "groove_above_surface_m": 0.10858105047317224
+        },
+        "B": {
+          "xyz_m": [
+            0.10499725490808487,
+            0.6740221381187439,
+            0.9049996733665466
+          ],
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "liquid_supported": true,
+          "surface_z_m": 0.9970731563749723,
+          "rim_z_m": 1.0299996733665466,
+          "rotor_axis_error_m": 0.2337404614181887,
+          "groove_above_surface_m": 0.10858116968246179
+        },
+        "coupler": "closed"
+      }
+    },
+    "measure_and_raise_a": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "sim_time_s": 0.0,
+        "head_height_m": 0.3178034331321732,
+        "wheel_angle_rad": 0.0,
+        "rpm": 0.0,
+        "sleeve_lift_m": 1.2130737304686875e-06,
+        "rotor_tip_world_m": [
+          -0.09499999135732676,
+          0.7950002551078922,
+          1.039004326057434
+        ],
+        "motor_on": false,
+        "power_connected": true,
+        "A": {
+          "xyz_m": [
+            -0.09500119835138321,
+            0.7950204610824585,
+            0.9049997925758362
+          ],
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "liquid_supported": true,
+          "surface_z_m": 0.9970732755842618,
+          "rim_z_m": 1.0299997925758362,
+          "rotor_axis_error_m": 2.024199206666067e-05,
+          "groove_above_surface_m": 0.10858105047317224
+        },
+        "B": {
+          "xyz_m": [
+            0.10499725490808487,
+            0.6740221381187439,
+            0.9049996733665466
+          ],
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "liquid_supported": true,
+          "surface_z_m": 0.9970731563749723,
+          "rim_z_m": 1.0299996733665466,
+          "rotor_axis_error_m": 0.2337404614181887,
+          "groove_above_surface_m": 0.10858116968246179
+        },
+        "coupler": "closed",
+        "reading": null
+      }
+    },
+    "rinse_and_drain": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "sim_time_s": 0.0,
+        "head_height_m": 0.3178034331321732,
+        "wheel_angle_rad": 0.0,
+        "rpm": 0.0,
+        "sleeve_lift_m": 1.2130737304686875e-06,
+        "rotor_tip_world_m": [
+          -0.09499999135732676,
+          0.7950002551078922,
+          1.039004326057434
+        ],
+        "motor_on": false,
+        "power_connected": true,
+        "A": {
+          "xyz_m": [
+            -0.09500119835138321,
+            0.7950204610824585,
+            0.9049997925758362
+          ],
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "liquid_supported": true,
+          "surface_z_m": 0.9970732755842618,
+          "rim_z_m": 1.0299997925758362,
+          "rotor_axis_error_m": 2.024199206666067e-05,
+          "groove_above_surface_m": 0.10858105047317224
+        },
+        "B": {
+          "xyz_m": [
+            0.10499725490808487,
+            0.6740221381187439,
+            0.9049996733665466
+          ],
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "liquid_supported": true,
+          "surface_z_m": 0.9970731563749723,
+          "rim_z_m": 1.0299996733665466,
+          "rotor_axis_error_m": 0.2337404614181887,
+          "groove_above_surface_m": 0.10858116968246179
+        },
+        "coupler": "closed",
+        "spindle_was_detached": false,
+        "wash_s": 0.0,
+        "wash_travel_m": 0.0,
+        "drain_s": 0.0
+      }
+    },
+    "seat_b": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "sim_time_s": 0.0,
+        "head_height_m": 0.3178034331321732,
+        "wheel_angle_rad": 0.0,
+        "rpm": 0.0,
+        "sleeve_lift_m": 1.2130737304686875e-06,
+        "rotor_tip_world_m": [
+          -0.09499999135732676,
+          0.7950002551078922,
+          1.039004326057434
+        ],
+        "motor_on": false,
+        "power_connected": true,
+        "A": {
+          "xyz_m": [
+            -0.09500119835138321,
+            0.7950204610824585,
+            0.9049997925758362
+          ],
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "liquid_supported": true,
+          "surface_z_m": 0.9970732755842618,
+          "rim_z_m": 1.0299997925758362,
+          "rotor_axis_error_m": 2.024199206666067e-05,
+          "groove_above_surface_m": 0.10858105047317224
+        },
+        "B": {
+          "xyz_m": [
+            0.10499725490808487,
+            0.6740221381187439,
+            0.9049996733665466
+          ],
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "liquid_supported": true,
+          "surface_z_m": 0.9970731563749723,
+          "rim_z_m": 1.0299996733665466,
+          "rotor_axis_error_m": 0.2337404614181887,
+          "groove_above_surface_m": 0.10858116968246179
+        },
+        "coupler": "closed"
+      }
+    },
+    "immerse_and_start_b": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "sim_time_s": 0.0,
+        "head_height_m": 0.3178034331321732,
+        "wheel_angle_rad": 0.0,
+        "rpm": 0.0,
+        "sleeve_lift_m": 1.2130737304686875e-06,
+        "rotor_tip_world_m": [
+          -0.09499999135732676,
+          0.7950002551078922,
+          1.039004326057434
+        ],
+        "motor_on": false,
+        "power_connected": true,
+        "A": {
+          "xyz_m": [
+            -0.09500119835138321,
+            0.7950204610824585,
+            0.9049997925758362
+          ],
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "liquid_supported": true,
+          "surface_z_m": 0.9970732755842618,
+          "rim_z_m": 1.0299997925758362,
+          "rotor_axis_error_m": 2.024199206666067e-05,
+          "groove_above_surface_m": 0.10858105047317224
+        },
+        "B": {
+          "xyz_m": [
+            0.10499725490808487,
+            0.6740221381187439,
+            0.9049996733665466
+          ],
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "liquid_supported": true,
+          "surface_z_m": 0.9970731563749723,
+          "rim_z_m": 1.0299996733665466,
+          "rotor_axis_error_m": 0.2337404614181887,
+          "groove_above_surface_m": 0.10858116968246179
+        },
+        "coupler": "closed"
+      }
+    },
+    "measure_and_raise_b": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "sim_time_s": 0.0,
+        "head_height_m": 0.3178034331321732,
+        "wheel_angle_rad": 0.0,
+        "rpm": 0.0,
+        "sleeve_lift_m": 1.2130737304686875e-06,
+        "rotor_tip_world_m": [
+          -0.09499999135732676,
+          0.7950002551078922,
+          1.039004326057434
+        ],
+        "motor_on": false,
+        "power_connected": true,
+        "A": {
+          "xyz_m": [
+            -0.09500119835138321,
+            0.7950204610824585,
+            0.9049997925758362
+          ],
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "liquid_supported": true,
+          "surface_z_m": 0.9970732755842618,
+          "rim_z_m": 1.0299997925758362,
+          "rotor_axis_error_m": 2.024199206666067e-05,
+          "groove_above_surface_m": 0.10858105047317224
+        },
+        "B": {
+          "xyz_m": [
+            0.10499725490808487,
+            0.6740221381187439,
+            0.9049996733665466
+          ],
+          "tilt_deg": 0.0,
+          "speed_m_s": 0.0,
+          "liquid_supported": true,
+          "surface_z_m": 0.9970731563749723,
+          "rim_z_m": 1.0299996733665466,
+          "rotor_axis_error_m": 0.2337404614181887,
+          "groove_above_surface_m": 0.10858116968246179
+        },
+        "coupler": "closed",
+        "reading": null,
+        "sample_b_contained": true,
+        "sample_b_peak_stand_displacement_m": 0.0,
+        "sample_b_max_cup_tilt_deg": 0.0,
+        "final_spindle_clearance_m": 0.00900465269088735,
+        "final_rpm": 0.0,
+        "final_motor_on": false
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "rotational_viscometer_glycerol",
+    "task_content_id": "87200132adbe9785d2cca57255363b7f",
+    "seed": 15,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "immerse_a",
+        "start_a",
+        "measure_and_raise_a",
+        "rinse_and_drain",
+        "seat_b",
+        "immerse_and_start_b",
+        "measure_and_raise_b"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": false,
+  "trial": {
+    "job_id": "44388bc0-0827-4dea-b8ad-84fe868fca44",
+    "trial_name": "013_rotational_viscometry_of_gly__KoAsBFJ",
+    "task_id": "rotational_viscometer_glycerol",
+    "seed": 15,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 0,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 0,
+      "rejected_submissions": 0,
+      "elapsed_s": 2.8105622339935508,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 2.8105622339935508
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 1,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

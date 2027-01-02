@@ -1,0 +1,29 @@
+Official Harbor job: output/harbor/003_lever_balance/expert/2026-12-30_03-22-45/harbor
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:35:11 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 35m 12s
+Results written to 
+output/harbor/003_lever_balance/expert/2026-12-3
+0_03-22-45/harbor/result.json
+Inspect results by running `harbor view 
+output/harbor/003_lever_balance/expert/2026-12-3
+0_03-22-45`
+Share results by running `harbor upload 
+output/harbor/003_lever_balance/expert/2026-12-3
+0_03-22-45/harbor`
+
+Published results: output/harbor/003_lever_balance/expert/2026-12-30_03-22-45/published
+Official Harbor verifier reward: 1.0 (output/harbor/003_lever_balance/expert/2026-12-30_03-22-45/harbor)

@@ -1,0 +1,190 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "lift_50g": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 4.783333333333333,
+        "rise_m": 0.02028059959411621
+      }
+    },
+    "hang_50g_on_left": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 17.295833333333334,
+        "hanger_contact_s": 17.291666666666668,
+        "rise_m": 0.23915642499923706,
+        "continuous_s": 0.10000000000000142
+      }
+    },
+    "observe_single_load_tilt": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 22.495833333333334,
+        "continuous_s": 2.0,
+        "minimum_beam_angle_deg": -45.000028437377466
+      }
+    },
+    "restore_horizontal": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 15.183333333333334,
+        "beam_angle_deg": -0.037156597973575366,
+        "angle_tolerance_deg": 4.5,
+        "angular_speed_deg_s": 0.1437673727073754
+      }
+    },
+    "lift_100g": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 45.425,
+        "rise_m": 0.02024686336517334
+      }
+    },
+    "hang_100g_on_right": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 57.949999999999996,
+        "hanger_contact_s": 57.94583333333333,
+        "rise_m": 0.22830182313919067,
+        "continuous_s": 0.09999999999999432
+      }
+    },
+    "observe_free_balance": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "time_s": 64.3125,
+        "continuous_s": 3.0,
+        "beam_angle_deg": -0.4722615200763608,
+        "angular_speed_deg_s": 0.009160132508395787,
+        "load_moments_Nm": [
+          -0.09827188561465498,
+          0.09823226974273475
+        ],
+        "net_load_moment_Nm": -3.961587192023719e-05
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "lever_balance",
+    "task_content_id": "2208ae854004e782f8745a53594d313e",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": 0.1,
+      "criteria": [
+        "lift_50g",
+        "hang_50g_on_left",
+        "observe_single_load_tilt",
+        "restore_horizontal",
+        "lift_100g",
+        "hang_100g_on_right",
+        "observe_free_balance"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": true,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "d032eae5-a461-42c6-abd0-c7ed87e1655d",
+    "trial_name": "003_lever_balance__ejvDWn5",
+    "task_id": "lever_balance",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {
+      "relevel_angle_deg": 4.5,
+      "hanger_support_seconds": 0.1,
+      "single_load_free_seconds": 2.0,
+      "balance_seconds": 3.0
+    },
+    "simulator_usage": {
+      "physics_steps": 17992,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 17992,
+      "rejected_submissions": 0,
+      "elapsed_s": 1722.1298946769998,
+      "render_seconds": 322.3093266090091,
+      "measured_render_seconds": 322.3093266090091,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 1399.8205680679907
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "saved",
+      "frames": 1801,
+      "fps": 24,
+      "source": "live",
+      "expected_frames": 1801,
+      "artifact": "episode-0.mp4"
+    },
+    "videos": [
+      "episode-0.mp4"
+    ],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 17993,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

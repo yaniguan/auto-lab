@@ -1,0 +1,9 @@
+{
+ "samples": 2016,
+ "duration_s": 2117.526,
+ "utilization_mean_pct": 28.5,
+ "utilization_max_pct": 100.0,
+ "samples_at_zero_pct": 1177,
+ "memory_used_max_mib": 2673.0,
+ "memory_total_mib": 49140.0
+}

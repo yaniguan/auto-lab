@@ -1,0 +1,205 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "lamp_on": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 2.3291666666666666,
+        "stable_s": 0.12083333333333333,
+        "angle_deg": 30.00000037911356,
+        "pin_travel_m": 6.477252068037842e-11,
+        "voltage_v": 3.4380195439638537,
+        "power_w": 0.11819978384677425,
+        "hand_clearance_m": 0.09763774483800994,
+        "lamp_on": true,
+        "switch_tick": 448,
+        "button_travel_m": 0.0017102375030515482,
+        "button_contact_n": 1.181962788105011
+      }
+    },
+    "normal_locked": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 11.445833333333333,
+        "stable_s": 0.12083333333333333,
+        "angle_deg": 0.5150692698987598,
+        "pin_travel_m": 1.2170450247595e-07,
+        "voltage_v": 3.702054768062813,
+        "power_w": 0.13705209505736607,
+        "hand_clearance_m": 0.10955134337290343,
+        "lamp_on": true,
+        "unlock_measured": true,
+        "supported_turn_deg": 30.53827452659607,
+        "starting_angle_deg": 29.57897048238635,
+        "required_turn_deg": 24.57897048238635
+      }
+    },
+    "normal_observed": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 14.45,
+        "stable_s": 2.0,
+        "angle_deg": 0.5150692698987598,
+        "pin_travel_m": 1.2170495722330088e-07,
+        "voltage_v": 3.7020502771594477,
+        "power_w": 0.13705176254616344,
+        "hand_clearance_m": 0.20326664674937847,
+        "lamp_on": true
+      }
+    },
+    "oblique_locked": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 21.4875,
+        "stable_s": 0.12083333333333333,
+        "angle_deg": 60.03153750295548,
+        "pin_travel_m": 1.4769960898775025e-07,
+        "voltage_v": 2.2651196591804945,
+        "power_w": 0.051307670704059595,
+        "hand_clearance_m": 0.11754036104424007,
+        "lamp_on": true,
+        "unlock_measured": true,
+        "supported_turn_deg": 59.8190793171525,
+        "starting_angle_deg": 1.3535637311292392,
+        "required_turn_deg": 50.43593519122885
+      }
+    },
+    "oblique_observed": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 24.845833333333335,
+        "stable_s": 2.0,
+        "angle_deg": 60.03278040228532,
+        "pin_travel_m": 1.197631007698874e-07,
+        "voltage_v": 2.25967467721947,
+        "power_w": 0.05106129646866915,
+        "hand_clearance_m": 0.20313007972200062,
+        "lamp_on": true
+      }
+    },
+    "lamp_off": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 29.258333333333333,
+        "stable_s": 0.12083333333333333,
+        "angle_deg": 60.03278040228532,
+        "pin_travel_m": 1.197631007698874e-07,
+        "voltage_v": 0.016287370025772102,
+        "power_w": 2.652784223564195e-06,
+        "hand_clearance_m": 0.23162057120732918,
+        "lamp_on": false,
+        "switch_tick": 6644,
+        "button_travel_m": 0.0017350330352781107,
+        "button_contact_n": 1.1975742504000664
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "solar_incidence",
+    "task_content_id": "e01b4a38816679244b19f729641e2597",
+    "seed": 94,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "lamp_on",
+        "normal_locked",
+        "normal_observed",
+        "oblique_locked",
+        "oblique_observed",
+        "lamp_off"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "4b3e6d21-ac75-4709-ac14-28cc33ed08d3",
+    "trial_name": "020_solar_panel_output_versus_in__Nfu2aJg",
+    "task_id": "solar_incidence",
+    "seed": 94,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 7022,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 7022,
+      "rejected_submissions": 0,
+      "elapsed_s": 146.82311374200071,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 146.82311374200071
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 7023,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "evidence_file": "output/harbor/041_culture_plate_placement_and_retrieval/expert/2026-12-31_02-41-30/published/scoring_evidence.json",
+  "outcomes": {
+    "cabinet_pickup": "passed",
+    "door_dock": "passed",
+    "first_open": "passed",
+    "shelf_release": "passed",
+    "first_closed": "passed",
+    "ready_at_w": "passed",
+    "second_open": "passed",
+    "retrieved_p01": "passed",
+    "second_closed": "passed",
+    "observation_release": "passed"
+  },
+  "score": {
+    "task_key": "041_culture_plate_placement_and_retrieval",
+    "model": "",
+    "discipline": "",
+    "complete_success": true,
+    "handling_control_success": true,
+    "execution_success": true,
+    "observation_success": null,
+    "has_handling_control": true,
+    "has_execution": true,
+    "has_observation": false,
+    "met_by_type": {
+      "object_handling": 5,
+      "apparatus_control": 4,
+      "sample_processing": 1,
+      "process_response": 0,
+      "quantitative_readout": 0
+    },
+    "total_by_type": {
+      "object_handling": 5,
+      "apparatus_control": 4,
+      "sample_processing": 1,
+      "process_response": 0,
+      "quantitative_readout": 0
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

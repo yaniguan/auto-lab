@@ -1,0 +1,251 @@
+{
+  "reward": 0.8,
+  "scoring_checks": {
+    "tare_and_open": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 19.716666666666665,
+        "stable_s": 0.004166666666666667,
+        "tare": {
+          "tick": 839,
+          "load_n": 0.027466919273138046,
+          "tare_g": 2.800005080189139,
+          "button_travel_m": 9.283137321472168e-05,
+          "finger_contact_n": 0.08459748327732086
+        },
+        "mouth_open": true
+      }
+    },
+    "weigh_salt": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "sim_time_s": 292.0125,
+        "stable_s": 0.0,
+        "scale_g": 0.0,
+        "spoon_transferred_g": 2.932194954898411
+      }
+    },
+    "transfer_salt": {
+      "passed": false,
+      "evidence": {
+        "status": "failed",
+        "sim_time_s": 292.0125,
+        "stable_s": 0.0,
+        "transferred_g": 2.9321949548984145,
+        "salt_stopper": null
+      }
+    },
+    "measure_stock_water": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 133.875,
+        "stable_s": 0.65,
+        "volume_ml": 46.94328501996006,
+        "water_uncontaminated": true
+      }
+    },
+    "dissolve_stock": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 162.42083333333332,
+        "stable_s": 0.004166666666666667,
+        "stock_g": 49.8754799748583,
+        "stock_percent": 5.879031051684123,
+        "water_g": 46.94328501995989,
+        "undissolved_g": 0.0,
+        "stir_travel_m": 0.5203183192079482
+      }
+    },
+    "measure_stock_aliquot": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 177.89166666666668,
+        "stable_s": 0.65,
+        "volume_ml": 23.96603813658579,
+        "concentration_percent": 5.879031051684127
+      }
+    },
+    "transfer_stock_aliquot": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 191.10833333333332,
+        "stable_s": 0.004166666666666667,
+        "transferred_g": 24.490010159321475,
+        "concentration_percent": 5.879031051684129
+      }
+    },
+    "measure_dilution_water": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 203.98333333333332,
+        "stable_s": 0.65,
+        "volume_ml": 24.965182327007227,
+        "water_uncontaminated": true
+      }
+    },
+    "dilute_stock": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 230.6,
+        "stable_s": 0.004166666666666667,
+        "dilution_g": 49.87053434619858,
+        "dilution_percent": 2.9359889520636577,
+        "water_g": 24.965182327007287,
+        "stir_travel_m": 0.31041095863087603
+      }
+    },
+    "bottle_products": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 285.875,
+        "stable_s": 1.125,
+        "stock_bottle_g": 24.970127955667042,
+        "stock_percent": 5.879031051684116,
+        "dilution_bottle_g": 49.870534346198525,
+        "dilution_percent": 2.9359889520636586,
+        "stoppers": {
+          "bottle6": {
+            "radial_m": 4.941596301773526e-05,
+            "plug_base_m": 0.07998514172574513,
+            "tilt_rad": 0.0037979958994765273,
+            "support_n": 1.238227367401123,
+            "stopper_speed_m_s": 0.004246095251954119
+          },
+          "bottle3": {
+            "radial_m": 2.2474605199927867e-05,
+            "plug_base_m": 0.07999408244649257,
+            "tilt_rad": 0.0017629389415226783,
+            "support_n": 0.2525949478149414,
+            "stopper_speed_m_s": 0.004914069498208829
+          }
+        },
+        "hands_off": true,
+        "mean_support_n": [
+          1.2506329904903064,
+          0.23780121044679123
+        ],
+        "motion_m_s": {
+          "bottle6": 3.851770024634245e-06,
+          "stopper6": 1.7225639217556425e-05,
+          "bottle3": 4.170621796735741e-06,
+          "stopper3": 9.754787705172912e-06
+        }
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "sodium_chloride_solution",
+    "task_content_id": "453f5643747494a7268809cae4f21dfe",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "tare_and_open",
+        "weigh_salt",
+        "transfer_salt",
+        "measure_stock_water",
+        "dissolve_stock",
+        "measure_stock_aliquot",
+        "transfer_stock_aliquot",
+        "measure_dilution_water",
+        "dilute_stock",
+        "bottle_products"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": false,
+  "trial": {
+    "job_id": "c94e3a84-5ca6-468e-8477-81483485b12b",
+    "trial_name": "037_sodium_chloride_solution_by__Cni28a6",
+    "task_id": "sodium_chloride_solution",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 70083,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 70083,
+      "rejected_submissions": 0,
+      "elapsed_s": 1775.9796700820007,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 1775.9796700820007
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 70084,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

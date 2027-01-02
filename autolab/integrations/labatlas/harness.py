@@ -13,6 +13,7 @@ Docker. `collect_evidence` and `score_evidence_file` work on CPU from an existin
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+import json
 import os
 from pathlib import Path
 import platform
@@ -184,13 +185,110 @@ def build_run_command(
     return [cli, "run", "-p", f"tasks/{task_key}", "-e", "docker", "-a", agent, "-m", model]
 
 
+@dataclass(frozen=True)
+class EvidenceLocation:
+    """Where a trial's scoring evidence was found, and the official reward if one is stored."""
+
+    path: Path
+    source: str  # "published", "published_subdir" or "harbor_verifier"
+    reward: float | None
+
+
+def _read_json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _as_reward(value: Any) -> float | None:
+    if isinstance(value, dict):
+        value = value.get("reward")
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
+
+
+def _mtime_desc_key(path: Path) -> tuple[float, str]:
+    return (-path.stat().st_mtime, str(path))
+
+
+def locate_trial_evidence(run_dir: Path) -> EvidenceLocation | None:
+    """Find the scoring evidence of one LabAtlas run directory (``.../<task>/<agent>/<timestamp>``).
+
+    LabAtlas writes the published evidence directly as ``published/scoring_evidence.json``.
+    A ``published/<trial>/scoring_evidence.json`` layout is also accepted. If neither exists,
+    fall back to the Harbor verifier copy ``harbor/<trial>/verifier/scoring_evidence.json``,
+    whose reward is stored next to it in ``verifier/reward.json``. When multiple trial
+    subdirectories match within a run directory, the newest file by modification time wins
+    (tie-broken deterministically by path).
+    """
+    run_dir = Path(run_dir)
+    pub = run_dir / "published"
+    direct = pub / "scoring_evidence.json"
+    if direct.is_file():
+        return EvidenceLocation(direct, "published", _as_reward(_read_json(direct)))
+    if pub.is_dir():
+        subdir_candidates = [
+            sub / "scoring_evidence.json"
+            for sub in pub.iterdir()
+            if sub.is_dir() and (sub / "scoring_evidence.json").is_file()
+        ]
+        if subdir_candidates:
+            path = min(subdir_candidates, key=_mtime_desc_key)
+            return EvidenceLocation(path, "published_subdir", _as_reward(_read_json(path)))
+    harbor = run_dir / "harbor"
+    if harbor.is_dir():
+        verifier_candidates = [p for p in harbor.glob("*/verifier/scoring_evidence.json") if p.is_file()]
+        if verifier_candidates:
+            path = min(verifier_candidates, key=_mtime_desc_key)
+            reward_file = path.parent / "reward.json"
+            reward = _as_reward(_read_json(reward_file)) if reward_file.is_file() else None
+            return EvidenceLocation(path, "harbor_verifier", reward)
+    return None
+
+
 def find_published_evidence(root: Path, task_key: str, *, newer_than: float | None = None) -> Path | None:
-    """Return the newest ``published/scoring_evidence.json`` for a task under ``output/harbor``."""
-    base = root / "output" / "harbor" / task_key
-    candidates = [p for p in base.glob("**/published/scoring_evidence.json") if p.is_file()]
-    if newer_than is not None:
-        candidates = [p for p in candidates if p.stat().st_mtime >= newer_than]
-    return max(candidates, key=lambda p: p.stat().st_mtime) if candidates else None
+    """Return the newest published ``scoring_evidence.json`` for a task under ``output/harbor``.
+
+    Looks for ``published/scoring_evidence.json`` and ``published/<trial>/scoring_evidence.json``.
+    """
+    found = find_trial_evidence(root, task_key, newer_than=newer_than, include_verifier=False)
+    return found.path if found else None
+
+
+def find_trial_evidence(
+    root: Path,
+    task_key: str,
+    *,
+    newer_than: float | None = None,
+    include_verifier: bool = True,
+) -> EvidenceLocation | None:
+    """Return the evidence of the newest run of a task, with its source and official reward.
+
+    Every ``<agent>/<timestamp>`` directory under ``output/harbor/<task_key>`` is inspected
+    (whether or not it contains ``config.json``), and runs are ordered and filtered against
+    ``newer_than`` using the newer of the run directory and evidence file modification times.
+    """
+    base = Path(root) / "output" / "harbor" / task_key
+    if not base.is_dir():
+        return None
+    runs = {
+        *(p.parent for p in base.glob("*/*/config.json") if p.parent.is_dir()),
+        *(p for agent in base.iterdir() if agent.is_dir() for p in agent.iterdir() if p.is_dir()),
+    }
+    matches: list[tuple[float, str, str, EvidenceLocation]] = []
+    for run in runs:
+        found = locate_trial_evidence(run)
+        if found is None or (not include_verifier and found.source == "harbor_verifier"):
+            continue
+        mtime = max(run.stat().st_mtime, found.path.stat().st_mtime)
+        if newer_than is not None and mtime < newer_than:
+            continue
+        matches.append((mtime, run.name, str(found.path), found))
+    if not matches:
+        return None
+    return max(matches, key=lambda item: (item[0], item[1], item[2]))[3]
 
 
 def score_evidence_file(path: Path, task_key: str, *, model: str = "") -> dict[str, Any]:
@@ -248,6 +346,9 @@ def run_trial(
     completed = subprocess.run(cmd, cwd=root, env={**os.environ, **plan["env"]})
     plan["executed"] = True
     plan["returncode"] = completed.returncode
-    evidence = find_published_evidence(root, task_key, newer_than=started)
-    plan["evidence"] = score_evidence_file(evidence, task_key, model=model or agent) if evidence else None
+    found = find_trial_evidence(root, task_key, newer_than=started)
+    plan["evidence"] = score_evidence_file(found.path, task_key, model=model or agent) if found else None
+    if plan["evidence"] is not None and found is not None:
+        plan["evidence"]["evidence_source"] = found.source
+        plan["evidence"]["official_reward"] = found.reward
     return plan

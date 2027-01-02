@@ -1,0 +1,493 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "tare_balance": {
+      "passed": true,
+      "evidence": {
+        "button": {
+          "component": "TareButton",
+          "travel_m": 0.00029657257373322233,
+          "stroke_m": 0.0003000000142492354,
+          "seconds": 3.7083333333334125,
+          "samples": 181,
+          "maximum_force_n": 0.28583765838124403
+        },
+        "display_g": 0.0,
+        "sim_time_s": 3.75,
+        "stable_s": 0.041666666666666664,
+        "status": "passed",
+        "condition_duration_s": 0.041666666666666664
+      }
+    },
+    "resuspend": {
+      "passed": true,
+      "evidence": {
+        "half_cycles": 8,
+        "suspended_g": 0.06,
+        "pellet_g": 0.0,
+        "sealed": true,
+        "sim_time_s": 24.833333333333332,
+        "stable_s": 0.041666666666666664,
+        "status": "passed",
+        "condition_duration_s": 0.041666666666666664
+      }
+    },
+    "reweigh": {
+      "passed": true,
+      "evidence": {
+        "balance": {
+          "tube": "tube_1",
+          "mass_g": 11.11604368136985,
+          "stable_s": 2.9583333333346182,
+          "seconds": 33.708333333333194
+        },
+        "counterweight_g": 11.151623730256688,
+        "weighed_after_rocking": true,
+        "sim_time_s": 33.708333333333336,
+        "stable_s": 0.041666666666666664,
+        "status": "passed",
+        "condition_duration_s": 0.041666666666666664
+      }
+    },
+    "seat_sample": {
+      "passed": true,
+      "evidence": {
+        "tubes": [
+          {
+            "tube": "Tube1",
+            "slot": 1,
+            "position_error_m": 0.0005890410412163553,
+            "axis_error_deg": 0.4191754366721751,
+            "sealed": true
+          },
+          {
+            "tube": "Tube2",
+            "slot": 7,
+            "position_error_m": 0.0005888856921902174,
+            "axis_error_deg": 0.4124410531800449,
+            "sealed": true
+          }
+        ],
+        "sim_time_s": 44.416666666666664,
+        "stable_s": 0.041666666666666664,
+        "status": "passed",
+        "condition_duration_s": 0.041666666666666664
+      }
+    },
+    "close_lid": {
+      "passed": true,
+      "evidence": {
+        "tubes": [
+          {
+            "tube": "Tube1",
+            "slot": 1,
+            "position_error_m": 0.0005890255051805883,
+            "axis_error_deg": 0.4200865369882016,
+            "sealed": true
+          },
+          {
+            "tube": "Tube2",
+            "slot": 7,
+            "position_error_m": 0.0005888856921902174,
+            "axis_error_deg": 0.4124410531800449,
+            "sealed": true
+          }
+        ],
+        "lid_deg": 0.012189842401053187,
+        "lid_contact": {
+          "component": "LidClose",
+          "angle_deg": 0.012189842401053187,
+          "seconds": 62.66666666668957,
+          "samples": 50,
+          "maximum_force_n": 38.41105282504337
+        },
+        "sim_time_s": 62.666666666666664,
+        "stable_s": 0.041666666666666664,
+        "status": "passed",
+        "condition_duration_s": 0.041666666666666664
+      }
+    },
+    "start_cycle": {
+      "passed": true,
+      "evidence": {
+        "tubes": [
+          {
+            "tube": "Tube1",
+            "slot": 1,
+            "position_error_m": 0.0005890411004932307,
+            "axis_error_deg": 0.42043385539808426,
+            "sealed": true
+          },
+          {
+            "tube": "Tube2",
+            "slot": 7,
+            "position_error_m": 0.0005888856921902174,
+            "axis_error_deg": 0.4124410531800449,
+            "sealed": true
+          }
+        ],
+        "lid_deg": 0.012083376661807217,
+        "start": {
+          "component": "StartButton",
+          "travel_m": 0.0009699971389840993,
+          "stroke_m": 0.0010000000474974513,
+          "seconds": 70.2916666666849,
+          "samples": 101,
+          "maximum_force_n": 0.7650413795937211
+        },
+        "mass_difference_g": 0.03600027412176132,
+        "rpm": 3000,
+        "sim_time_s": 70.29166666666667,
+        "stable_s": 0.041666666666666664,
+        "status": "passed",
+        "condition_duration_s": 0.041666666666666664
+      }
+    },
+    "finish_cycle": {
+      "passed": true,
+      "evidence": {
+        "tubes": [
+          {
+            "tube": "Tube1",
+            "slot": 1,
+            "position_error_m": 0.0005889903007853576,
+            "axis_error_deg": 0.42080906559496895,
+            "sealed": true
+          },
+          {
+            "tube": "Tube2",
+            "slot": 7,
+            "position_error_m": 0.0005888856921902174,
+            "axis_error_deg": 0.4124410531800449,
+            "sealed": true
+          }
+        ],
+        "lid_deg": 0.012083376661807217,
+        "cycle_seconds": 5.083333333333335,
+        "rpm": 0.0,
+        "completed_runs": [
+          {
+            "round": 2,
+            "hold_s": 5.083333333333335,
+            "executed_in_episode": true
+          }
+        ],
+        "sim_time_s": 75.33333333333333,
+        "stable_s": 0.041666666666666664,
+        "status": "passed",
+        "condition_duration_s": 0.041666666666666664
+      }
+    },
+    "open_lid": {
+      "passed": true,
+      "evidence": {
+        "button": {
+          "component": "OpenButton",
+          "travel_m": 0.000964390786407336,
+          "stroke_m": 0.0010000000474974513,
+          "seconds": 79.91666666667615,
+          "samples": 101,
+          "maximum_force_n": 0.7595044618436549
+        },
+        "lid_contact": {
+          "component": "LidOpen",
+          "angle_deg": -94.23337913800853,
+          "seconds": 91.2916666666658,
+          "samples": 4217,
+          "maximum_force_n": 92.94470832041334
+        },
+        "lid_deg": -94.23337913800853,
+        "sim_time_s": 91.29166666666667,
+        "stable_s": 0.041666666666666664,
+        "status": "passed",
+        "condition_duration_s": 0.041666666666666664
+      }
+    },
+    "unload_tube": {
+      "passed": true,
+      "evidence": {
+        "rack_error_m": 0.0004616358159456013,
+        "supported": true,
+        "sealed": true,
+        "completed_cycle": true,
+        "sim_time_s": 108.70833333333333,
+        "stable_s": 0.25,
+        "status": "passed",
+        "condition_duration_s": 0.25
+      }
+    },
+    "remove_cap": {
+      "passed": true,
+      "evidence": {
+        "thread": {
+          "opened": true,
+          "angle_rad": 9.409721179979355,
+          "axial_m": 0.00452239504770402,
+          "seconds": 132.37499999996177
+        },
+        "supported": true,
+        "sim_time_s": 145.66666666666666,
+        "stable_s": 0.041666666666666664,
+        "status": "passed",
+        "condition_duration_s": 0.041666666666666664
+      }
+    },
+    "aspirate": {
+      "passed": true,
+      "evidence": {
+        "aspiration": {
+          "component": "Aspiration",
+          "source": "tube_1",
+          "amount_ml": 4.499265828051401,
+          "tip": "/World/Experiment/PipettorSet/Pipettor/Tip",
+          "seconds": 170.83333333326013
+        },
+        "tip_ml": 4.499265828051401,
+        "sim_time_s": 170.83333333333334,
+        "stable_s": 0.041666666666666664,
+        "status": "passed",
+        "condition_duration_s": 0.041666666666666664
+      }
+    },
+    "dispense": {
+      "passed": true,
+      "evidence": {
+        "waste_transfer_ml": 4.499265828051401,
+        "liquid_left_ml": 0.5007341719485998,
+        "pellet_recovery": 1.0,
+        "spill_ml": 0.0,
+        "sim_time_s": 177.875,
+        "stable_s": 0.041666666666666664,
+        "status": "passed",
+        "condition_duration_s": 0.041666666666666664
+      }
+    },
+    "eject_tip": {
+      "passed": true,
+      "evidence": {
+        "ejection": {
+          "component": "TipEjection",
+          "tip": "/World/Experiment/PipettorSet/Pipettor/Tip",
+          "drop_m": 0.10568249225616455,
+          "button_contact": {
+            "samples": 195,
+            "maximum_force_n": 12.976512918512043
+          },
+          "sleeve_contact": {
+            "samples": 417,
+            "maximum_force_n": 11.26008381393788
+          },
+          "container_contact": {
+            "samples": 610,
+            "maximum_force_n": 0.6080162296375163
+          },
+          "inside_container": true,
+          "stable_s": 0.541666666666174,
+          "native_axial_release": true,
+          "press_fit_release": {
+            "seconds": 190.7916666665753,
+            "axial_m": 0.0010763279069221899,
+            "friction_n": 12.0,
+            "button_contact_samples": 55,
+            "sleeve_contact_samples": 386,
+            "sleeve_axial_force_n": 11.995976271430859
+          },
+          "tip_bounds_local_m": [
+            [
+              0.0030646459529253952,
+              -0.03691754842204552,
+              0.002998704395541705
+            ],
+            [
+              0.046904962808221415,
+              -0.0007817327011759782,
+              0.149796873872407
+            ]
+          ],
+          "seconds": 191.87499999990766
+        },
+        "sim_time_s": 191.875,
+        "stable_s": 0.041666666666666664,
+        "status": "passed",
+        "condition_duration_s": 0.041666666666666664
+      }
+    },
+    "return_pipettor": {
+      "passed": true,
+      "evidence": {
+        "grip_datum_error_m": 0.00039192561922834644,
+        "angle_error_deg": 0.8567985241696797,
+        "supported": true,
+        "sim_time_s": 206.79166666666666,
+        "stable_s": 2.0,
+        "status": "passed",
+        "condition_duration_s": 2.0
+      }
+    },
+    "reseal_sample": {
+      "passed": true,
+      "evidence": {
+        "thread": {
+          "opened": false,
+          "angle_rad": -9.37456631857575,
+          "axial_m": -0.004616575796172081,
+          "seconds": 241.6249999998624
+        },
+        "sealed": true,
+        "sim_time_s": 241.625,
+        "stable_s": 0.041666666666666664,
+        "status": "passed",
+        "condition_duration_s": 0.041666666666666664
+      }
+    },
+    "recover_sample": {
+      "passed": true,
+      "evidence": {
+        "rack_error_m": 0.00017459803106997752,
+        "supported": true,
+        "sealed": true,
+        "completed_cycle": true,
+        "sim_time_s": 248.20833333333334,
+        "stable_s": 2.0,
+        "status": "passed",
+        "condition_duration_s": 2.0
+      }
+    },
+    "close_apparatus": {
+      "passed": true,
+      "evidence": {
+        "lid_deg": 0.02613486296473903,
+        "lid_contact": {
+          "component": "LidClose",
+          "angle_deg": 0.02613486296473903,
+          "seconds": 267.12499999983925,
+          "finger_contact_s": 261.04166666651145,
+          "finger_contact_angle_deg": -12.004841617182342,
+          "samples": 3742,
+          "maximum_force_n": 93.03251736294172
+        },
+        "hands_off": true,
+        "recovery_slot_error_m": 0.00017459012332407908,
+        "supported": true,
+        "sealed": true,
+        "sim_time_s": 271.5416666666667,
+        "stable_s": 4.458333333333333,
+        "status": "passed",
+        "condition_duration_s": 4.458333333333333
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "centrifugal_separation",
+    "task_content_id": "f98320051a8140aec40c1710ebe43b08",
+    "seed": 42,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": 0.1,
+      "criteria": [
+        "tare_balance",
+        "resuspend",
+        "reweigh",
+        "seat_sample",
+        "close_lid",
+        "start_cycle",
+        "finish_cycle",
+        "open_lid",
+        "unload_tube",
+        "remove_cap",
+        "aspirate",
+        "dispense",
+        "eject_tip",
+        "return_pipettor",
+        "reseal_sample",
+        "recover_sample",
+        "close_apparatus"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "108622cd-cc08-4d22-a906-1bdc3bc1bb3c",
+    "trial_name": "028_centrifugal_separation_and_r__DBPaJmW",
+    "task_id": "centrifugal_separation",
+    "seed": 42,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 65170,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 65170,
+      "rejected_submissions": 0,
+      "elapsed_s": 2327.252195055,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 2327.252195055
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 65171,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}

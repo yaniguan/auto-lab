@@ -1,0 +1,43 @@
+{
+  "evidence_file": "output/harbor/011_solid_density_by_water_displacement/expert/2026-12-31_00-17-02/published/scoring_evidence.json",
+  "outcomes": {
+    "tare_scale": "passed",
+    "weigh_sample": "passed",
+    "fill_cylinder": "passed",
+    "return_supply": "passed",
+    "read_initial": "passed",
+    "immerse_sample": "passed",
+    "read_displaced": "passed",
+    "return_sample": "passed",
+    "drain_cylinder": "passed",
+    "return_cylinder": "passed"
+  },
+  "score": {
+    "task_key": "011_solid_density_by_water_displacement",
+    "model": "",
+    "discipline": "",
+    "complete_success": true,
+    "handling_control_success": true,
+    "execution_success": true,
+    "observation_success": true,
+    "has_handling_control": true,
+    "has_execution": true,
+    "has_observation": true,
+    "met_by_type": {
+      "object_handling": 4,
+      "apparatus_control": 1,
+      "sample_processing": 2,
+      "process_response": 0,
+      "quantitative_readout": 3
+    },
+    "total_by_type": {
+      "object_handling": 4,
+      "apparatus_control": 1,
+      "sample_processing": 2,
+      "process_response": 0,
+      "quantitative_readout": 3
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

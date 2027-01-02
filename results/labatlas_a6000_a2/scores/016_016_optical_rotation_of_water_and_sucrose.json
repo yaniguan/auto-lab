@@ -1,0 +1,46 @@
+{
+  "evidence_file": "output/harbor/016_optical_rotation_of_water_and_sucrose/expert/2026-12-30_21-51-50/published/scoring_evidence.json",
+  "outcomes": {
+    "open_for_water": "passed",
+    "lift_water": "passed",
+    "seat_water": "passed",
+    "close_with_water": "passed",
+    "press_zero": "passed",
+    "read_water_blank": "passed",
+    "reopen_for_exchange": "passed",
+    "return_water": "passed",
+    "lift_sucrose": "passed",
+    "seat_sucrose": "passed",
+    "close_with_sucrose": "passed",
+    "start_measurement": "passed",
+    "read_sucrose": "passed"
+  },
+  "score": {
+    "task_key": "016_optical_rotation_of_water_and_sucrose",
+    "model": "",
+    "discipline": "",
+    "complete_success": true,
+    "handling_control_success": true,
+    "execution_success": true,
+    "observation_success": true,
+    "has_handling_control": true,
+    "has_execution": true,
+    "has_observation": true,
+    "met_by_type": {
+      "object_handling": 5,
+      "apparatus_control": 6,
+      "sample_processing": 0,
+      "process_response": 0,
+      "quantitative_readout": 2
+    },
+    "total_by_type": {
+      "object_handling": 5,
+      "apparatus_control": 6,
+      "sample_processing": 0,
+      "process_response": 0,
+      "quantitative_readout": 2
+    },
+    "gap_handling_control": false,
+    "gap_execution": false
+  }
+}

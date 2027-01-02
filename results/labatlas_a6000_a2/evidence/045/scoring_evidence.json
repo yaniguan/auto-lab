@@ -1,0 +1,371 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "place_anther": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "step": 699,
+        "time_s": 5.825,
+        "pans_m": [
+          [
+            -1.0464503765106201,
+            3.9758195877075195,
+            0.9381830096244812
+          ],
+          [
+            -0.8180001378059387,
+            3.9230003356933594,
+            0.8999995589256287
+          ]
+        ],
+        "shaft_angle_rad": 0.0,
+        "rack_motion_m": 0.0,
+        "clearance_from_field_m": 0.03193200369720757,
+        "support_paths": [
+          "/World/Instruments/Microscope/Body",
+          null
+        ],
+        "opposed_grip_steps": [
+          [
+            336,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "anther_returned": false,
+        "illumination_and_magnification_held": true,
+        "field_error_m": 0.006293973091641244,
+        "focus_error_m": 0.002685969541591615,
+        "stage_support_error_m": 0.0006830096244812012,
+        "closest_focus_error_m_while_centered": null,
+        "longest_valid_s": 0.041666666666666664
+      }
+    },
+    "focus_anther": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "step": 1578,
+        "time_s": 13.15,
+        "pans_m": [
+          [
+            -1.0400416851043701,
+            3.9757845401763916,
+            0.9374996423721313
+          ],
+          [
+            -0.8180001378059387,
+            3.9230003356933594,
+            0.8999995589256287
+          ]
+        ],
+        "shaft_angle_rad": -0.3580747934960985,
+        "rack_motion_m": 0.001591801643371582,
+        "clearance_from_field_m": 0.13817258410026387,
+        "support_paths": [
+          "/World/Instruments/Microscope/Body",
+          null
+        ],
+        "opposed_grip_steps": [
+          [
+            475,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "anther_returned": false,
+        "illumination_and_magnification_held": true,
+        "field_error_m": 0.00021944569067525185,
+        "focus_error_m": 0.00041251527951668976,
+        "stage_support_error_m": 3.5762786865234375e-07,
+        "closest_focus_error_m_while_centered": 0.00041251527951668976,
+        "longest_valid_s": 0.041666666666666664
+      }
+    },
+    "observe_anther": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "step": 1796,
+        "time_s": 14.966666666666667,
+        "pans_m": [
+          [
+            -1.0400416851043701,
+            3.9757845401763916,
+            0.9374996423721313
+          ],
+          [
+            -0.8180001378059387,
+            3.9230003356933594,
+            0.8999995589256287
+          ]
+        ],
+        "shaft_angle_rad": -0.3883778484672647,
+        "rack_motion_m": 0.001725912094116211,
+        "clearance_from_field_m": 0.1575525969322451,
+        "support_paths": [
+          "/World/Instruments/Microscope/Body",
+          null
+        ],
+        "opposed_grip_steps": [
+          [
+            475,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "anther_returned": false,
+        "illumination_and_magnification_held": true,
+        "field_error_m": 0.0002194456908370039,
+        "focus_error_m": 0.000278404828603418,
+        "stage_support_error_m": 3.5762786865234375e-07,
+        "closest_focus_error_m_while_centered": 0.0002661262716349144,
+        "longest_valid_s": 1.3
+      }
+    },
+    "swap_specimens": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "step": 2679,
+        "time_s": 22.325,
+        "pans_m": [
+          [
+            -1.2460055351257324,
+            3.923686981201172,
+            0.9022331237792969
+          ],
+          [
+            -1.0343759059906006,
+            3.974681854248047,
+            0.9375036358833313
+          ]
+        ],
+        "shaft_angle_rad": -0.3883778484672647,
+        "rack_motion_m": 0.001725912094116211,
+        "clearance_from_field_m": 0.03157898842998568,
+        "support_paths": [
+          "/World/WorktopCollider",
+          "/World/Instruments/Microscope/Body"
+        ],
+        "opposed_grip_steps": [
+          [
+            878,
+            0
+          ],
+          [
+            0,
+            403
+          ]
+        ],
+        "anther_returned": true,
+        "illumination_and_magnification_held": true,
+        "field_error_m": 0.005780951064078268,
+        "focus_error_m": 0.002282396929632835,
+        "stage_support_error_m": 3.635883331298828e-06,
+        "closest_focus_error_m_while_centered": null,
+        "longest_valid_s": 0.041666666666666664
+      }
+    },
+    "focus_stigma": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "step": 3581,
+        "time_s": 29.841666666666665,
+        "pans_m": [
+          [
+            -1.2460201978683472,
+            3.923070192337036,
+            0.8999995589256287
+          ],
+          [
+            -1.0397053956985474,
+            3.9763882160186768,
+            0.9374996423721313
+          ]
+        ],
+        "shaft_angle_rad": -0.799094775862606,
+        "rack_motion_m": 0.0035512447357177734,
+        "clearance_from_field_m": 0.13907078853673402,
+        "support_paths": [
+          "/World/WorktopCollider",
+          "/World/Instruments/Microscope/Body"
+        ],
+        "opposed_grip_steps": [
+          [
+            937,
+            0
+          ],
+          [
+            0,
+            535
+          ]
+        ],
+        "anther_returned": true,
+        "illumination_and_magnification_held": true,
+        "field_error_m": 0.00048733510551490723,
+        "focus_error_m": 0.00045307218707346664,
+        "stage_support_error_m": 3.5762786865234375e-07,
+        "closest_focus_error_m_while_centered": 0.00045223772190261524,
+        "longest_valid_s": 0.041666666666666664
+      }
+    },
+    "observe_stigma": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "step": 3804,
+        "time_s": 31.7,
+        "pans_m": [
+          [
+            -1.2460201978683472,
+            3.923070192337036,
+            0.8999995589256287
+          ],
+          [
+            -1.0397053956985474,
+            3.9763882160186768,
+            0.9374996423721313
+          ]
+        ],
+        "shaft_angle_rad": -0.8391512778651268,
+        "rack_motion_m": 0.0037294626235961914,
+        "clearance_from_field_m": 0.15754970991106523,
+        "support_paths": [
+          "/World/WorktopCollider",
+          "/World/Instruments/Microscope/Body"
+        ],
+        "opposed_grip_steps": [
+          [
+            937,
+            0
+          ],
+          [
+            0,
+            535
+          ]
+        ],
+        "anther_returned": true,
+        "illumination_and_magnification_held": true,
+        "field_error_m": 0.00048733510553542673,
+        "focus_error_m": 0.00027485429922124993,
+        "stage_support_error_m": 3.5762786865234375e-07,
+        "closest_focus_error_m_while_centered": 0.00026174127735001385,
+        "longest_valid_s": 1.3
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "stereo_microscope_anther_stigma",
+    "task_content_id": "756556dafe9e9df187d22ee289ff6dbd",
+    "seed": 0,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 72000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "place_anther",
+        "focus_anther",
+        "observe_anther",
+        "swap_specimens",
+        "focus_stigma",
+        "observe_stigma"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "f7e83e8e-143c-4654-98ec-39dc56a9da97",
+    "trial_name": "045_anther_and_stigma_under_a_st__Dd4xAPd",
+    "task_id": "stereo_microscope_anther_stigma",
+    "seed": 0,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 72000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 4011,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 4011,
+      "rejected_submissions": 0,
+      "elapsed_s": 67.78306107600656,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 67.78306107600656
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 4012,
+      "sample_hz": 120,
+      "physics_hz": 120
+    }
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "reward": 1.0,
+  "scoring_checks": {
+    "baseline": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 2.9,
+        "barrel_volume_ml": 49.783424377441406,
+        "barrel_read_ml": 49.8,
+        "temperature_c": 23.23727009374238,
+        "model_pressure_kpa": 101.8036358825657,
+        "absolute_dial_kpa": 102.3,
+        "force_n": [
+          [
+            21.52633285522461,
+            0.0
+          ],
+          [
+            61.3134880065918,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "base_shift_m": 0.0005973308964872005,
+        "target_ml": 50.0,
+        "pressure_window_span_kpa": 0.011433873523387206,
+        "stable_s": 1.0,
+        "total_volume_ml": 50.81525134738682
+      }
+    },
+    "compress_35": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 33.733333333333334,
+        "barrel_volume_ml": 34.951717376708984,
+        "barrel_read_ml": 35.0,
+        "temperature_c": 23.362146672587187,
+        "model_pressure_kpa": 143.81053819466683,
+        "absolute_dial_kpa": 144.3,
+        "force_n": [
+          [
+            19.538646697998047,
+            0.0
+          ],
+          [
+            62.66182327270508,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            24.012584686279297
+          ]
+        ],
+        "base_shift_m": 0.0005957643438759475,
+        "target_ml": 35.0,
+        "pressure_window_span_kpa": 0.05224400770961779,
+        "stable_s": 1.0,
+        "total_volume_ml": 35.9835443466544
+      }
+    },
+    "compress_25": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 59.291666666666664,
+        "barrel_volume_ml": 24.94854736328125,
+        "barrel_read_ml": 24.9,
+        "temperature_c": 23.367907037715668,
+        "model_pressure_kpa": 199.1853633735298,
+        "absolute_dial_kpa": 199.3,
+        "force_n": [
+          [
+            28.248653411865234,
+            0.0
+          ],
+          [
+            56.45082092285156,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            56.38462448120117
+          ]
+        ],
+        "base_shift_m": 0.0006005218637178384,
+        "target_ml": 25.0,
+        "pressure_window_span_kpa": 0.06525955544853446,
+        "stable_s": 1.0,
+        "total_volume_ml": 25.98037433322666
+      }
+    },
+    "unload": {
+      "passed": true,
+      "evidence": {
+        "status": "passed",
+        "sim_time_s": 94.74166666666666,
+        "barrel_volume_ml": 49.658973693847656,
+        "barrel_read_ml": 49.7,
+        "temperature_c": 22.500002796630667,
+        "model_pressure_kpa": 101.82980174111475,
+        "absolute_dial_kpa": 102.3,
+        "force_n": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "base_shift_m": 0.004932152157726641,
+        "arms_released_s": 6.845833333333333,
+        "previous_compression": true,
+        "measured_sample_steps": [
+          "baseline",
+          "compress_35",
+          "compress_25"
+        ],
+        "pressure_volume_products_kpa_ml": [
+          5200.095899025416,
+          5199.392631763124,
+          5168.21311511012
+        ],
+        "inverse_volume_r_squared": 0.9999641235636921
+      }
+    }
+  },
+  "effective_config": {
+    "task_id": "boyle_isothermal",
+    "task_content_id": "129c8f79ac4ccd4023628f7ab8b6624f",
+    "seed": 0,
+    "harbor_version": "0.23.0",
+    "agent": "oracle",
+    "agent_version": "1.0.0",
+    "model": null,
+    "reasoning_effort": null,
+    "auth": null,
+    "model_gateway_host": null,
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "agent_timeout_sec": 7200,
+    "agent_timeout_excludes": "simulator_rendering_outside_inference",
+    "scoring": {
+      "policy": "independent_progress",
+      "relative_error_tolerance": null,
+      "criteria": [
+        "baseline",
+        "compress_35",
+        "compress_25",
+        "unload"
+      ]
+    },
+    "resources": {
+      "agent": {
+        "cpus": 8,
+        "memory_mb": 4096,
+        "storage_mb": 10240
+      },
+      "simulator": {
+        "cpus": 12,
+        "mem_limit": "32gb",
+        "image": "labatlas-isaac:6.2.0",
+        "gpu_device": "nvidia.com/gpu=0"
+      }
+    },
+    "network": {
+      "agent": "allowlist",
+      "verifier": "no-network"
+    },
+    "record_video": false,
+    "model_info": null
+  },
+  "completed": true,
+  "trial": {
+    "job_id": "770d9f35-c8f4-4b5e-8380-c1af08e52e2d",
+    "trial_name": "025_boyles_law_at_constant_tempe__o7dBYg2",
+    "task_id": "boyle_isothermal",
+    "seed": 0,
+    "agent": "oracle",
+    "model": null,
+    "termination_reason": "finished",
+    "budget": {
+      "wall_seconds": 7200,
+      "max_steps": 144000,
+      "max_images": 1600,
+      "resets": 2,
+      "max_free_images": 100
+    },
+    "scoring_limits": {},
+    "simulator_usage": {
+      "physics_steps": 22748,
+      "images": 0,
+      "fixed_images": 0,
+      "free_images": 0,
+      "resets": 0,
+      "action_rows": 22748,
+      "rejected_submissions": 0,
+      "elapsed_s": 357.5938865740027,
+      "render_seconds": 0.0,
+      "measured_render_seconds": 0.0,
+      "inference_timing": "disabled",
+      "charged_wall_seconds": 357.5938865740027
+    },
+    "agent_usage": {}
+  },
+  "artifacts": {
+    "recording": {
+      "status": "disabled"
+    },
+    "videos": [],
+    "agent_log": {
+      "status": "saved",
+      "path": "oracle.txt"
+    },
+    "trajectory": {
+      "artifact": "trajectory.npz",
+      "status": "saved",
+      "samples": 22749,
+      "sample_hz": 240,
+      "physics_hz": 240
+    }
+  }
+}
