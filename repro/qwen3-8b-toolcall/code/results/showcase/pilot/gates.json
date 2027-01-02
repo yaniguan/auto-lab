@@ -1,0 +1,90 @@
+{
+ "sft_mode": "lora",
+ "sft_dir": "runs/showcase/pilot/sft",
+ "skills": {
+  "protocol": {
+   "pass": false,
+   "sft_gate": {
+    "pass": false,
+    "base_arm": "base_fs3_fixed_greedy",
+    "base_fewshot_strict": 0.0,
+    "sft_strict": 0.1,
+    "sft_parse_rate": 0.99,
+    "sft_mean": 0.17825630265002904,
+    "rule": "strict >= base + 0.15 and parse >= 0.95"
+   },
+   "variance_gate": {
+    "pass": false,
+    "zero_variance_fraction": null,
+    "kept_fraction": null,
+    "mean_reward": null,
+    "rule": "zero-variance fraction <= 0.5"
+   }
+  },
+  "recovery": {
+   "pass": true,
+   "sft_gate": {
+    "pass": true,
+    "base_arm": "base_fs3_fixed_greedy",
+    "base_fewshot_strict": 0.0,
+    "sft_strict": 0.22,
+    "sft_parse_rate": 1.0,
+    "sft_mean": 0.48293075684225323,
+    "rule": "strict >= base + 0.15 and parse >= 0.95"
+   },
+   "variance_gate": {
+    "pass": true,
+    "zero_variance_fraction": 0.0,
+    "kept_fraction": 0.875,
+    "mean_reward": 0.38590819018467304,
+    "rule": "zero-variance fraction <= 0.5"
+   }
+  },
+  "design": {
+   "pass": true,
+   "sft_gate": {
+    "pass": true,
+    "base_arm": "base_fs3_fixed_greedy",
+    "base_fewshot_strict": 0.03,
+    "sft_strict": 0.44,
+    "sft_parse_rate": 1.0,
+    "sft_mean": 0.4876201300255098,
+    "rule": "strict >= base + 0.15 and parse >= 0.95"
+   },
+   "variance_gate": {
+    "pass": true,
+    "zero_variance_fraction": 0.03125,
+    "kept_fraction": 0.875,
+    "mean_reward": 0.42657453223018016,
+    "rule": "zero-variance fraction <= 0.5"
+   }
+  }
+ },
+ "passing_skills": [
+  "recovery",
+  "design"
+ ],
+ "grpo_pilot": {
+  "status": "completed",
+  "steps": 8,
+  "reward_mean_first": 0.3591039032243843,
+  "reward_mean_last": 0.4008048459765079,
+  "rollout_s_mean": 14.527625,
+  "train_s_mean": 36.4910875,
+  "tokens_per_s_mean": 2689.7625,
+  "gpu_mem_peak_gb_max": 41.88,
+  "engine": {
+   "requested": "auto",
+   "active": "vllm",
+   "used": "vllm",
+   "calls": {
+    "vllm": 8
+   },
+   "fallbacks": []
+  },
+  "ok": true
+ },
+ "run_grpo_in_full": true,
+ "go": true,
+ "time": "2026-12-30T23:31:14"
+}

@@ -1,0 +1,42 @@
+Thu Dec 31 23:17:39 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.105.08             Driver Version: 580.105.08     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA H100 80GB HBM3          On  |   00000000:06:00.0 Off |                    0 |
+| N/A   26C    P0             69W /  700W |       0MiB /  81559MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+nvidia driver 580.105.08
+downloading uv 0.14.0 x86_64-unknown-linux-gnu
+installing to $HOME/.local/bin
+  uv
+  uvx
+everything's installed!
+
+To add $HOME/.local/bin to your PATH, either restart your shell or run:
+
+    source $HOME/.local/bin/env (sh, bash, zsh)
+    source $HOME/.local/bin/env.fish (fish)
+Downloading cpython-3.12.16-linux-x86_64-gnu (download) (29.6MiB)
+ Downloaded cpython-3.12.16-linux-x86_64-gnu (download)
+Installed Python 3.12.16 in 468ms
+ + cpython-3.12.16-linux-x86_64-gnu (python3.12)
+Using CPython 3.12.16
+Creating virtual environment with seed packages at: .venv-showcase
+ + pip==26.3.1
+Activate with: source .venv-showcase/bin/activate
+E: Unable to locate package nsight-systems-cli
+nsys missing
+{"python": "3.12.16", "torch": "2.14.0+cu130", "torch_cuda": "13.0", "gpu": "NVIDIA H100 80GB HBM3", "driver": "580.105.08", "nsys": null, "pins_ok": true}

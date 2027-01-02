@@ -1,0 +1,467 @@
+{
+ "runs": [
+  {
+   "run": "runs/showcase/toolcall/profile_grpo",
+   "stage": "grpo",
+   "steps": 4,
+   "tokens_per_s": {
+    "mean": 1091.4333333333334,
+    "p50": 1060.2,
+    "max": 1173.9
+   },
+   "gpu_mem_peak_gb": {
+    "mean": 53.713,
+    "p50": 53.609,
+    "max": 53.921
+   },
+   "rollout_s": {
+    "mean": 2.4698333333333333,
+    "p50": 2.5355,
+    "max": 2.5842
+   },
+   "score_s": {
+    "mean": 0.7947000000000001,
+    "p50": 0.8451,
+    "max": 0.8923
+   },
+   "train_s": {
+    "mean": 44.823499999999996,
+    "p50": 31.2391,
+    "max": 76.9961
+   }
+  },
+  {
+   "run": "runs/showcase/toolcall/profile_grpo_torch",
+   "stage": "grpo",
+   "steps": 4,
+   "tokens_per_s": {
+    "mean": 1093.5333333333333,
+    "p50": 1069.6,
+    "max": 1167.5
+   },
+   "gpu_mem_peak_gb": {
+    "mean": 53.713,
+    "p50": 53.609,
+    "max": 53.921
+   },
+   "rollout_s": {
+    "mean": 2.4637333333333333,
+    "p50": 2.5131,
+    "max": 2.5758
+   },
+   "score_s": {
+    "mean": 0.6925333333333334,
+    "p50": 0.7208,
+    "max": 0.7804
+   },
+   "train_s": {
+    "mean": 42.56563333333334,
+    "p50": 30.5481,
+    "max": 71.2523
+   }
+  },
+  {
+   "run": "runs/showcase/toolcall/profile_sft",
+   "stage": "sft",
+   "steps": 6,
+   "tokens_per_s": {
+    "mean": 3200.2400000000002,
+    "p50": 3322.2,
+    "max": 3442.0
+   },
+   "gpu_mem_peak_gb": {
+    "mean": 25.3014,
+    "p50": 25.141,
+    "max": 25.542
+   },
+   "train_s": {
+    "mean": 12.41546,
+    "p50": 12.3689,
+    "max": 12.7102
+   }
+  },
+  {
+   "run": "runs/showcase/toolcall/profile_sft_torch",
+   "stage": "sft",
+   "steps": 6,
+   "tokens_per_s": {
+    "mean": 2981.7599999999998,
+    "p50": 3736.4,
+    "max": 3994.2
+   },
+   "gpu_mem_peak_gb": {
+    "mean": 25.3014,
+    "p50": 25.141,
+    "max": 25.542
+   },
+   "train_s": {
+    "mean": 36.317660000000004,
+    "p50": 11.007,
+    "max": 138.1269
+   }
+  },
+  {
+   "run": "runs/showcase/toolcall/sft",
+   "stage": "sft",
+   "steps": 300,
+   "tokens_per_s": {
+    "mean": 4494.099999999999,
+    "p50": 4607.0,
+    "max": 5339.2
+   },
+   "gpu_mem_peak_gb": {
+    "mean": 26.135953177257523,
+    "p50": 26.225,
+    "max": 26.225
+   },
+   "train_s": {
+    "mean": 9.663182943143813,
+    "p50": 9.0113,
+    "max": 28.693
+   }
+  }
+ ],
+ "gpu": {
+  "samples": 1222,
+  "file": "results/showcase/toolcall/profile/gpu_samples.csv",
+  "utilization.gpu [%]": {
+   "mean": 42.64484451718494,
+   "p95": 100.0,
+   "max": 100.0
+  },
+  "utilization.memory [%]": {
+   "mean": 24.367430441898527,
+   "p95": 62.0,
+   "max": 85.0
+  },
+  "memory.used [MiB]": {
+   "mean": 35638.391980360066,
+   "p95": 69919.0,
+   "max": 69919.0
+  },
+  "power.draw [W]": {
+   "mean": 346.3777741407529,
+   "p95": 667.009,
+   "max": 700.58
+  },
+  "temperature.gpu": {
+   "mean": 43.84124386252046,
+   "p95": 59.0,
+   "max": 64.0
+  }
+ },
+ "nsys": {
+  "nsys_grpo": {
+   "nvtx": {
+    "rows": 8,
+    "kept": 8,
+    "ranges": [
+     {
+      "range": ":fwd_bwd",
+      "total_ns": 93938370140.0,
+      "instances": 4.0,
+      "pct": 70.8
+     },
+     {
+      "range": ":rollout",
+      "total_ns": 35604061086.0,
+      "instances": 12.0,
+      "pct": 26.8
+     },
+     {
+      "range": ":score",
+      "total_ns": 3087091542.0,
+      "instances": 768.0,
+      "pct": 2.3
+     },
+     {
+      "range": "CCCL:cub::DeviceSelect::Flagged",
+      "total_ns": 23143920.0,
+      "instances": 512.0,
+      "pct": 0.0
+     },
+     {
+      "range": "CCCL:cub::DeviceReduce::Sum",
+      "total_ns": 13480841.0,
+      "instances": 512.0,
+      "pct": 0.0
+     },
+     {
+      "range": "cuBLAS:cublasCreate_v2",
+      "total_ns": 5927414.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": "CCCL:cub::DeviceScan::InclusiveScan",
+      "total_ns": 4986413.0,
+      "instances": 157.0,
+      "pct": 0.0
+     },
+     {
+      "range": "CCCL:cub::DeviceScan::InclusiveSumByKey",
+      "total_ns": 724340.0,
+      "instances": 34.0,
+      "pct": 0.0
+     }
+    ]
+   },
+   "timeline": "results/showcase/toolcall/profile/nsys_grpo/showcase.nsys-rep",
+   "timeline_exists": true
+  },
+  "nsys_sft": {
+   "nvtx": {
+    "rows": 5605277,
+    "kept": 40,
+    "ranges": [
+     {
+      "range": ":fwd",
+      "total_ns": 22378383876.0,
+      "instances": 96.0,
+      "pct": 9.3
+     },
+     {
+      "range": ":aten::copy_, seq = 433632, op_id = 5598219",
+      "total_ns": 728028063.0,
+      "instances": 1.0,
+      "pct": 0.3
+     },
+     {
+      "range": ":aten::copy_, seq = 433632, op_id = 5591905",
+      "total_ns": 726032740.0,
+      "instances": 1.0,
+      "pct": 0.3
+     },
+     {
+      "range": ":LigerRMSNormFunction, seq = 0, op_id = 15958",
+      "total_ns": 528914937.0,
+      "instances": 1.0,
+      "pct": 0.2
+     },
+     {
+      "range": ":aten::linear, seq = 360278, op_id = 4600266",
+      "total_ns": 218004056.0,
+      "instances": 1.0,
+      "pct": 0.1
+     },
+     {
+      "range": ":aten::matmul, seq = 360278, op_id = 4600270",
+      "total_ns": 217987551.0,
+      "instances": 1.0,
+      "pct": 0.1
+     },
+     {
+      "range": ":aten::mm, seq = 360279, op_id = 4600273",
+      "total_ns": 217934393.0,
+      "instances": 1.0,
+      "pct": 0.1
+     },
+     {
+      "range": ":aten::linear, seq = 106400, op_id = 1358038",
+      "total_ns": 217066381.0,
+      "instances": 1.0,
+      "pct": 0.1
+     },
+     {
+      "range": ":aten::matmul, seq = 106401, op_id = 1358042",
+      "total_ns": 217057970.0,
+      "instances": 1.0,
+      "pct": 0.1
+     },
+     {
+      "range": ":aten::mm, seq = 106402, op_id = 1358045",
+      "total_ns": 217000886.0,
+      "instances": 1.0,
+      "pct": 0.1
+     },
+     {
+      "range": ":LigerRMSNormFunction, seq = 189107, op_id = 2403770",
+      "total_ns": 216558314.0,
+      "instances": 1.0,
+      "pct": 0.1
+     },
+     {
+      "range": ":_ApplyRotary, seq = 274699, op_id = 3502029",
+      "total_ns": 214765701.0,
+      "instances": 1.0,
+      "pct": 0.1
+     },
+     {
+      "range": ":aten::linear, seq = 27291, op_id = 359242",
+      "total_ns": 214503068.0,
+      "instances": 1.0,
+      "pct": 0.1
+     },
+     {
+      "range": ":aten::matmul, seq = 27292, op_id = 359246",
+      "total_ns": 214494920.0,
+      "instances": 1.0,
+      "pct": 0.1
+     },
+     {
+      "range": ":aten::mm, seq = 27293, op_id = 359249",
+      "total_ns": 214434454.0,
+      "instances": 1.0,
+      "pct": 0.1
+     },
+     {
+      "range": ":Optimizer.step#AdamW.step, op_id = 940614",
+      "total_ns": 145144705.0,
+      "instances": 1.0,
+      "pct": 0.1
+     },
+     {
+      "range": ":aten::scaled_dot_product_attention, seq = 56, op_id = 16130",
+      "total_ns": 104484232.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::is_nonzero, seq = 316189, op_id = 4032871",
+      "total_ns": 96947153.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::item, seq = 316189, op_id = 4032872",
+      "total_ns": 96943502.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::_local_scalar_dense, seq = 316189, op_id = 4032873",
+      "total_ns": 96929468.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::is_nonzero, seq = 63237, op_id = 770519",
+      "total_ns": 96814165.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::item, seq = 63237, op_id = 770520",
+      "total_ns": 96811261.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::_local_scalar_dense, seq = 63237, op_id = 770521",
+      "total_ns": 96796421.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::_scaled_dot_product_cudnn_attention, seq = 56, op_id = 16131",
+      "total_ns": 91309984.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::_cudnn_attention_forward, op_id = 16132",
+      "total_ns": 91079584.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::linear, seq = 5, op_id = 15976",
+      "total_ns": 89565123.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::matmul, seq = 6, op_id = 15980",
+      "total_ns": 89535410.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::mm, seq = 7, op_id = 15983",
+      "total_ns": 89463509.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::is_nonzero, seq = 261985, op_id = 3333251",
+      "total_ns": 81184938.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::item, seq = 261985, op_id = 3333252",
+      "total_ns": 81181550.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::_local_scalar_dense, seq = 261985, op_id = 3333253",
+      "total_ns": 81166956.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::is_nonzero, seq = 144543, op_id = 1819933",
+      "total_ns": 80898461.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::item, seq = 144543, op_id = 1819934",
+      "total_ns": 80895101.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::_local_scalar_dense, seq = 144543, op_id = 1819935",
+      "total_ns": 80878595.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::linear, seq = 1, op_id = 15963",
+      "total_ns": 74687231.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::matmul, seq = 1, op_id = 15967",
+      "total_ns": 74637435.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::mm, seq = 2, op_id = 15970",
+      "total_ns": 74554262.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::item, seq = 316190, op_id = 4077278",
+      "total_ns": 74037462.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::_local_scalar_dense, seq = 316190, op_id = 4077279",
+      "total_ns": 74028875.0,
+      "instances": 1.0,
+      "pct": 0.0
+     },
+     {
+      "range": ":aten::item, seq = 63238, op_id = 814926",
+      "total_ns": 73869789.0,
+      "instances": 1.0,
+      "pct": 0.0
+     }
+    ]
+   },
+   "timeline": "results/showcase/toolcall/profile/nsys_sft/showcase.nsys-rep",
+   "timeline_exists": true
+  }
+ },
+ "torch_traces": {
+  "torch_grpo": "results/showcase/toolcall/profile/torch_grpo/trace.json",
+  "torch_sft": "results/showcase/toolcall/profile/torch_sft/trace.json"
+ }
+}
