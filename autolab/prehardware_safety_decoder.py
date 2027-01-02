@@ -40,6 +40,7 @@ import json
 import math
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import tempfile
@@ -240,6 +241,9 @@ class EmpiricalReadoutCertificate:
     max_negative_blank_permille: int = 50
     hmac_authentic: bool = False
     hmac_sha256: str = ""
+    protocol_id: str = ""
+    protocol_sha256: str = ""
+    nonce: str = ""
 
     @property
     def positive_control_passed(self) -> bool:
@@ -285,7 +289,7 @@ MIN_READOUT_HMAC_KEY_BYTES = 16
 
 
 def _readout_hmac_message(ro: EmpiricalReadoutCertificate) -> bytes:
-    payload = {
+    payload: dict[str, Any] = {
         "assay_name": ro.assay_name,
         "replicate_count": ro.replicate_count,
         "positive_control_signal_permille": ro.positive_control_signal_permille,
@@ -293,6 +297,12 @@ def _readout_hmac_message(ro: EmpiricalReadoutCertificate) -> bytes:
         "negative_blank_signal_permille": ro.negative_blank_signal_permille,
         "max_negative_blank_permille": ro.max_negative_blank_permille,
     }
+    if ro.protocol_id:
+        payload["protocol_id"] = ro.protocol_id
+    if ro.protocol_sha256:
+        payload["protocol_sha256"] = ro.protocol_sha256.lower()
+    if ro.nonce:
+        payload["nonce"] = ro.nonce
     return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
@@ -346,10 +356,10 @@ class PreHardwareProtocolSpec:
     # for unsealed liquid wells heated above EVAP_AMBIENT_MAX_C; without it the evaporation
     # bound is unknown and the exact gate fails closed.
     heater_hold_s: int | None = None
-    # Safety Kernel metadata. `reagent_class_by_well` maps every liquid well to a reagent class
-    # in the pinned policy table; when it does not cover all liquid wells the kernel treats the
-    # deck as untyped (UNDECLARED_REAGENT_CLASS) and its reagent-compatibility family abstains,
-    # leaving contamination to the Lean-backed deck checks. Declaring classes only adds checks.
+    # Safety Kernel metadata. `reagent_class_by_well` maps liquid wells to reagent classes
+    # in the pinned policy table. Each well is resolved independently from `reagent_class_by_well`
+    # or `REAGENT_TAG_TO_CLASS` (empty dry wells stay empty until filled; non-empty wells with
+    # unknown tags fail closed and never downgrade other wells' declared classes to `undeclared`).
     reagent_class_by_well: Mapping[str, str] = field(default_factory=dict)
     enclosure_capability: "ContainmentLevel | None" = None
     # Verified human-supervisor signature authorizing irreversible or frontier actions.
@@ -571,7 +581,11 @@ class MatSciBertConformalObstructionRouter:
         if protocol.description.strip():
             lines.append(protocol.description.strip())
         for idx, cmd in enumerate(protocol.commands, start=1):
-            op_name = OPCODE_NAMES[int(cmd.opcode)]
+            op_raw = cmd.opcode
+            if not isinstance(op_raw, bool) and isinstance(op_raw, int) and 0 <= int(op_raw) < len(OPCODE_NAMES):
+                op_name = OPCODE_NAMES[int(op_raw)]
+            else:
+                op_name = f"UNKNOWN_OPCODE({op_raw!r})"
             lines.append(
                 f"Step {idx}: {op_name} well={cmd.well_id or 'gantry'} "
                 f"vol={cmd.volume_ul}uL reps={cmd.repetitions} "
@@ -2274,8 +2288,8 @@ def compile_and_audit_safety_decoder_lean(
 # Safety Kernel adapter (typed proposals out of the exact deck simulation)
 # ---------------------------------------------------------------------------
 
-#: Pinned reagent-tag -> policy reagent class map. A tag absent here is not resolvable, which
-#: makes the whole deck untyped (see `resolve_reagent_classes`); it never silently defaults.
+#: Pinned reagent-tag -> policy reagent class map. A non-empty tag absent here is preserved
+#: verbatim so touching that well fails closed in SafetyKernel without downgrading other wells.
 REAGENT_TAG_TO_CLASS: Mapping[str, str] = {
     "buffer": "aqueous_buffer",
     "aqueous_buffer": "aqueous_buffer",
@@ -2292,30 +2306,36 @@ REAGENT_TAG_TO_CLASS: Mapping[str, str] = {
 def resolve_reagent_classes(
     protocol: PreHardwareProtocolSpec, wells: Sequence[WellSpec]
 ) -> dict[str, str]:
-    """Resolve a reagent class for every liquid well, or mark the whole deck untyped.
+    """Resolve each liquid well's reagent class independently without downgrading declared classes.
 
-    The protocol's own ``reagent_class_by_well`` wins; otherwise a well's ``reagent_tag`` is
-    looked up in ``REAGENT_TAG_TO_CLASS``. If any liquid well stays unresolved the deck is
-    untyped and every well maps to ``UNDECLARED_REAGENT_CLASS``, so the reagent-compatibility
-    family abstains uniformly instead of producing spurious mixed-pair denials. Declaring
-    classes can therefore only add checks, never remove them.
+    Per-well precedence:
+    1. Tip racks are omitted; trash slots map to ``"waste"``.
+    2. Explicit ``protocol.reagent_class_by_well[well_id]`` always wins and is never wiped to
+       ``UNDECLARED_REAGENT_CLASS`` because other wells on the deck are empty or untyped.
+    3. Otherwise a non-empty ``well.reagent_tag`` maps through ``REAGENT_TAG_TO_CLASS``; an
+       unknown non-empty tag is preserved verbatim so touching that well fails closed in
+       ``SafetyKernel`` instead of silently disabling checks on the rest of the deck.
+    4. Empty dry wells (``initial_volume_ul <= 0`` with empty ``reagent_tag`` and no explicit
+       entry in ``reagent_class_by_well``) stay untyped/omitted until filled by a dispense.
+    5. Non-empty liquid wells with empty ``reagent_tag`` and no explicit declaration map to
+       ``UNDECLARED_REAGENT_CLASS`` (which fails closed if paired with any declared class).
     """
     declared = dict(protocol.reagent_class_by_well)
     resolved: dict[str, str] = {}
-    complete = True
     for w in wells:
         if w.is_tip_rack:
             continue
         if w.is_trash:
             resolved[w.well_id] = "waste"
             continue
-        cls = declared.get(w.well_id) or REAGENT_TAG_TO_CLASS.get(w.reagent_tag.strip())
-        if cls is None:
-            complete = False
-        else:
-            resolved[w.well_id] = cls
-    if not complete:
-        return {w.well_id: UNDECLARED_REAGENT_CLASS for w in wells}
+        if w.well_id in declared:
+            resolved[w.well_id] = str(declared[w.well_id]).strip()
+            continue
+        tag = w.reagent_tag.strip()
+        if tag:
+            resolved[w.well_id] = REAGENT_TAG_TO_CLASS.get(tag, tag)
+        elif int(round(w.initial_volume_ul * 1000.0)) > 0:
+            resolved[w.well_id] = UNDECLARED_REAGENT_CLASS
     return resolved
 
 
@@ -2458,11 +2478,21 @@ class ExactRationalLean4SafetyGate:
         # Safety Kernel proposals, emitted from this same exact simulation so each action carries
         # its true pre-state (no second mirror). Filtered by `SafetyKernel.authorize` below.
         reagent_classes = resolve_reagent_classes(protocol, wells)
+        well_classes: dict[str, set[str]] = {
+            w.well_id: ({reagent_classes[w.well_id]} if w.well_id in reagent_classes else set())
+            for w in wells
+        }
         kernel_actions: list[ProposedAction] = []
-        tip_class: str | None = None
+        tip_classes: set[str] = set()
+        tip_contaminated_by_dispense = False
+        tip_contaminated_well_id: str | None = None
+        lean_referenced_well_ids: set[str] = set()
 
-        def _well_class(well_id: str) -> str:
-            return reagent_classes.get(well_id, UNDECLARED_REAGENT_CLASS)
+        def _well_class_list(well_id: str) -> list[str]:
+            classes = well_classes.get(well_id)
+            if classes:
+                return sorted(classes)
+            return [UNDECLARED_REAGENT_CLASS]
 
         # Pre-compute legacy floor trace for contrast when unscaled pmol metadata exists
         legacy_by_src_step: dict[tuple[str, int], int] = {}
@@ -2484,13 +2514,35 @@ class ExactRationalLean4SafetyGate:
         src_asp_counter: dict[str, int] = {}
 
         for step_idx, cmd in enumerate(protocol.commands):
-            op = cmd.opcode
+            raw_op = cmd.opcode
+            if isinstance(raw_op, HalOpcode):
+                op: HalOpcode | None = raw_op
+            elif not isinstance(raw_op, bool) and isinstance(raw_op, int):
+                try:
+                    op = HalOpcode(raw_op)
+                except ValueError:
+                    op = None
+            else:
+                op = None
+            if op is None:
+                return self._fail_report(
+                    "unknown_opcode",
+                    f"Unsupported HAL opcode {raw_op!r} at step {step_idx}",
+                    deck_wells,
+                    init_vol_nl=init_vol_nl,
+                    init_sol_fmol=init_solute_fmol,
+                )
             if op is HalOpcode.HOME or op is HalOpcode.MOVE_TO:
                 continue
 
             if op is HalOpcode.SET_HEATER:
-                if isinstance(cmd.temp_c, bool) or not (
-                    bounds.min_heater_temp_c <= cmd.temp_c <= min(98.0, bounds.max_heater_temp_c)
+                if (
+                    isinstance(cmd.temp_c, bool)
+                    or not isinstance(cmd.temp_c, (int, float))
+                    or not math.isfinite(cmd.temp_c)
+                    or not (
+                        bounds.min_heater_temp_c <= cmd.temp_c <= min(98.0, bounds.max_heater_temp_c)
+                    )
                 ):
                     return self._fail_report(
                         "heater_temp_out_of_range",
@@ -2499,11 +2551,27 @@ class ExactRationalLean4SafetyGate:
                         init_vol_nl=init_vol_nl,
                         init_sol_fmol=init_solute_fmol,
                     )
+                raw_hold_s = protocol.heater_hold_s
+                if raw_hold_s is not None and (
+                    isinstance(raw_hold_s, bool)
+                    or not isinstance(raw_hold_s, int)
+                    or raw_hold_s <= 0
+                ):
+                    return self._fail_report(
+                        "invalid_heater_hold_duration",
+                        f"Declared heater_hold_s={raw_hold_s!r} must be a positive integer",
+                        deck_wells,
+                        init_vol_nl=init_vol_nl,
+                        init_sol_fmol=init_solute_fmol,
+                    )
+                # P5 sound upper bound: always round temperature up across evaporation tiers.
+                temp_i = math.ceil(cmd.temp_c)
                 if cmd.temp_c >= 80.0:
                     for wid in sorted(protocol.seal_before_heater_wells):
                         if wid in deck_wells and not deck_wells[wid].sealed:
                             deck_wells[wid].sealed = True
                             lean_steps.append(f".sealWell {deck_wells[wid].numeric_id}")
+                            lean_referenced_well_ids.add(wid)
                     plate_liquid_wells = [
                         w
                         for w in deck_wells.values()
@@ -2520,6 +2588,7 @@ class ExactRationalLean4SafetyGate:
                             init_vol_nl=init_vol_nl,
                             init_sol_fmol=init_solute_fmol,
                         )
+                    effective_hold_s = raw_hold_s if raw_hold_s is not None else 600
                     for pw in plate_liquid_wells:
                         if pw.frozen:
                             return self._fail_report(
@@ -2537,47 +2606,54 @@ class ExactRationalLean4SafetyGate:
                                 init_vol_nl=init_vol_nl,
                                 init_sol_fmol=init_solute_fmol,
                             )
-                        kernel_actions.append(
-                            ProposedAction(
-                                action_id=f"{step_idx}:SET_HEATER:{pw.well_id}",
-                                action_class=ActionClass.INCUBATE,
-                                target_well=pw.well_id,
-                                target_reagent_class=_well_class(pw.well_id),
-                                temperature_c=float(cmd.temp_c),
-                                duration_s=int(protocol.heater_hold_s or 600),
-                                sealed=pw.sealed,
-                                enclosure_capability=protocol.enclosure_capability,
+                        pw_classes = _well_class_list(pw.well_id)
+                        for cls in pw_classes:
+                            aid = (
+                                f"{step_idx}:SET_HEATER:{pw.well_id}"
+                                if len(pw_classes) == 1
+                                else f"{step_idx}:SET_HEATER:{pw.well_id}:{cls}"
                             )
-                        )
+                            kernel_actions.append(
+                                ProposedAction(
+                                    action_id=aid,
+                                    action_class=ActionClass.INCUBATE,
+                                    target_well=pw.well_id,
+                                    target_reagent_class=cls,
+                                    temperature_c=float(cmd.temp_c),
+                                    duration_s=effective_hold_s,
+                                    sealed=pw.sealed,
+                                    enclosure_capability=protocol.enclosure_capability,
+                                )
+                            )
                         lean_steps.append(
-                            f".incubate {pw.numeric_id} {int(round(cmd.temp_c))} 600"
+                            f".incubate {pw.numeric_id} {temp_i} {effective_hold_s}"
                         )
-                elif cmd.temp_c > EVAP_AMBIENT_MAX_C:
-                    # G13: unsealed wells evaporate while heated; bound the loss or fail closed.
-                    open_liquid_wells = [
+                        lean_referenced_well_ids.add(pw.well_id)
+                else:
+                    # Check ALL liquid plate wells (both sealed and unsealed) at every setpoint:
+                    # enforce frozen check, thermal/containment envelopes via SafetyKernel, and
+                    # G13 evaporation bounds when heating unsealed wells above EVAP_AMBIENT_MAX_C.
+                    plate_liquid_wells = [
                         w
                         for w in deck_wells.values()
                         if not w.is_tip_rack
                         and not w.is_trash
                         and not w.well_id.startswith(("reservoir:", "tube:"))
                         and w.vol_nl > 0
-                        and not w.sealed
                     ]
-                    hold_s = protocol.heater_hold_s
-                    if open_liquid_wells and (
-                        hold_s is None or isinstance(hold_s, bool) or not isinstance(hold_s, int) or hold_s <= 0
-                    ):
-                        return self._fail_report(
-                            "evaporation_bound_unknown",
-                            f"SET_HEATER({cmd.temp_c:.1f} C) heats {len(open_liquid_wells)} unsealed liquid "
-                            "well(s) without a declared heater_hold_s; evaporation cannot be bounded",
-                            deck_wells,
-                            init_vol_nl=init_vol_nl,
-                            init_sol_fmol=init_solute_fmol,
-                        )
-                    temp_i = int(round(cmd.temp_c))
-                    for pw in open_liquid_wells:
-                        assert hold_s is not None
+                    if cmd.temp_c > EVAP_AMBIENT_MAX_C:
+                        open_liquid_wells = [pw for pw in plate_liquid_wells if not pw.sealed]
+                        if open_liquid_wells and raw_hold_s is None:
+                            return self._fail_report(
+                                "evaporation_bound_unknown",
+                                f"SET_HEATER({cmd.temp_c:.1f} C) heats {len(open_liquid_wells)} unsealed liquid "
+                                "well(s) without a declared heater_hold_s; evaporation cannot be bounded",
+                                deck_wells,
+                                init_vol_nl=init_vol_nl,
+                                init_sol_fmol=init_solute_fmol,
+                            )
+                    effective_hold_s = raw_hold_s if raw_hold_s is not None else 600
+                    for pw in plate_liquid_wells:
                         if pw.frozen:
                             return self._fail_report(
                                 "frozen_well_incubation",
@@ -2586,18 +2662,42 @@ class ExactRationalLean4SafetyGate:
                                 init_vol_nl=init_vol_nl,
                                 init_sol_fmol=init_solute_fmol,
                             )
-                        ev = evap_bound_nl(False, temp_i, hold_s)
-                        if ev > 0 and pw.dead_vol_nl + pw.evap_loss_nl + ev > pw.vol_nl:
-                            return self._fail_report(
-                                "evaporation_underflow_dead_volume",
-                                f"Well {pw.well_id!r} may lose up to {ev} nL at {cmd.temp_c:.1f} C for "
-                                f"{hold_s} s, dropping below its {pw.dead_vol_nl} nL dead volume",
-                                deck_wells,
-                                init_vol_nl=init_vol_nl,
-                                init_sol_fmol=init_solute_fmol,
+                        if cmd.temp_c > EVAP_AMBIENT_MAX_C and not pw.sealed:
+                            ev = evap_bound_nl(False, temp_i, effective_hold_s)
+                            if ev > 0 and pw.dead_vol_nl + pw.evap_loss_nl + ev > pw.vol_nl:
+                                return self._fail_report(
+                                    "evaporation_underflow_dead_volume",
+                                    f"Well {pw.well_id!r} may lose up to {ev} nL at {cmd.temp_c:.1f} C for "
+                                    f"{effective_hold_s} s, dropping below its {pw.dead_vol_nl} nL dead volume",
+                                    deck_wells,
+                                    init_vol_nl=init_vol_nl,
+                                    init_sol_fmol=init_solute_fmol,
+                                )
+                            pw.evap_loss_nl += ev
+                        pw_classes = _well_class_list(pw.well_id)
+                        for cls in pw_classes:
+                            aid = (
+                                f"{step_idx}:SET_HEATER:{pw.well_id}"
+                                if len(pw_classes) == 1
+                                else f"{step_idx}:SET_HEATER:{pw.well_id}:{cls}"
                             )
-                        pw.evap_loss_nl += ev
-                        lean_steps.append(f".incubate {pw.numeric_id} {temp_i} {hold_s}")
+                            kernel_actions.append(
+                                ProposedAction(
+                                    action_id=aid,
+                                    action_class=ActionClass.INCUBATE,
+                                    target_well=pw.well_id,
+                                    target_reagent_class=cls,
+                                    temperature_c=float(cmd.temp_c),
+                                    duration_s=effective_hold_s,
+                                    sealed=pw.sealed,
+                                    enclosure_capability=protocol.enclosure_capability,
+                                )
+                            )
+                        if cmd.temp_c > EVAP_AMBIENT_MAX_C:
+                            lean_steps.append(
+                                f".incubate {pw.numeric_id} {temp_i} {effective_hold_s}"
+                            )
+                            lean_referenced_well_ids.add(pw.well_id)
                 continue
 
             if not cmd.well_id or cmd.well_id not in deck_wells:
@@ -2632,7 +2732,9 @@ class ExactRationalLean4SafetyGate:
                 tip_vol_nl = 0
                 tip_solute_fmol = 0
                 tip_mask = 0
-                tip_class = None
+                tip_classes = set()
+                tip_contaminated_by_dispense = False
+                tip_contaminated_well_id = None
                 kernel_actions.append(
                     ProposedAction(
                         action_id=f"{step_idx}:PICK_UP_TIP:{w.well_id}",
@@ -2671,7 +2773,9 @@ class ExactRationalLean4SafetyGate:
                 tip_mounted = False
                 tip_mask = 0
                 last_asp_well = None
-                tip_class = None
+                tip_classes = set()
+                tip_contaminated_by_dispense = False
+                tip_contaminated_well_id = None
                 kernel_actions.append(
                     ProposedAction(
                         action_id=f"{step_idx}:DROP_TIP:{w.well_id}",
@@ -2727,6 +2831,7 @@ class ExactRationalLean4SafetyGate:
                 )
 
             if op is HalOpcode.ASPIRATE:
+                lean_referenced_well_ids.add(w.well_id)
                 if w.vol_nl <= 0 or (w.dead_vol_nl + w.evap_loss_nl + v_nl > w.vol_nl):
                     return self._fail_report(
                         "well_volume_underflow",
@@ -2745,7 +2850,11 @@ class ExactRationalLean4SafetyGate:
                         init_sol_fmol=init_solute_fmol,
                     )
                 w_bit = well_masks[w.well_id]
-                if tip_mask != 0 and w_bit != tip_mask:
+                src_classes_set = set(well_classes.get(w.well_id) or ())
+                if (tip_mask != 0 and w_bit != tip_mask) or (
+                    tip_contaminated_by_dispense
+                    and not (src_classes_set == tip_classes and w_bit == tip_mask)
+                ):
                     return self._fail_report(
                         "wet_tip_cross_contamination",
                         f"Wet tip (mask={tip_mask:#x}) cannot aspirate from {w.well_id!r} (mask={w_bit:#x})",
@@ -2769,27 +2878,39 @@ class ExactRationalLean4SafetyGate:
                         init_sol_fmol=init_solute_fmol,
                     )
 
-                kernel_actions.append(
-                    ProposedAction(
-                        action_id=f"{step_idx}:ASPIRATE:{w.well_id}",
-                        action_class=ActionClass.TRANSFER,
-                        source_well=w.well_id,
-                        target_well="pipette:barrel",
-                        source_reagent_class=_well_class(w.well_id),
-                        target_reagent_class=tip_class or _well_class(w.well_id),
-                        volume_nl=v_nl,
-                        source_volume_nl=src_vol_before - w.evap_loss_nl,
-                        source_dead_volume_nl=w.dead_vol_nl,
-                        target_volume_nl=tip_vol_nl,
-                        target_capacity_nl=pip_max_nl,
-                        solute_fmol=moved_fmol,
-                        sealed=w.sealed,
-                        enclosure_capability=protocol.enclosure_capability,
-                        tip_contaminated=(tip_mask != 0),
-                        tip_clean_for_target=(tip_mask == 0 or tip_mask == well_masks[w.well_id]),
-                    )
+                src_classes = _well_class_list(w.well_id)
+                barrel_classes = sorted(tip_classes) if tip_classes else src_classes
+                asp_pairs = [(sc, bc) for sc in src_classes for bc in barrel_classes]
+                tip_clean_for_asp = (not tip_contaminated_by_dispense) and (
+                    tip_mask == 0 or tip_mask == well_masks[w.well_id]
                 )
-                tip_class = _well_class(w.well_id)
+                for sc, bc in asp_pairs:
+                    aid = (
+                        f"{step_idx}:ASPIRATE:{w.well_id}"
+                        if len(asp_pairs) == 1
+                        else f"{step_idx}:ASPIRATE:{w.well_id}:{sc}->{bc}"
+                    )
+                    kernel_actions.append(
+                        ProposedAction(
+                            action_id=aid,
+                            action_class=ActionClass.TRANSFER,
+                            source_well=w.well_id,
+                            target_well="pipette:barrel",
+                            source_reagent_class=sc,
+                            target_reagent_class=bc,
+                            volume_nl=v_nl,
+                            source_volume_nl=src_vol_before - w.evap_loss_nl,
+                            source_dead_volume_nl=w.dead_vol_nl,
+                            target_volume_nl=tip_vol_nl,
+                            target_capacity_nl=pip_max_nl,
+                            solute_fmol=moved_fmol,
+                            sealed=w.sealed,
+                            enclosure_capability=protocol.enclosure_capability,
+                            tip_contaminated=(tip_mask != 0 or tip_contaminated_by_dispense),
+                            tip_clean_for_target=tip_clean_for_asp,
+                        )
+                    )
+                tip_classes |= set(src_classes)
                 w.vol_nl -= v_nl
                 w.scaled_solute_fmol -= moved_fmol
                 tip_vol_nl += v_nl
@@ -2801,6 +2922,7 @@ class ExactRationalLean4SafetyGate:
                 last_asp_rem = rem
 
             elif op is HalOpcode.DISPENSE:
+                lean_referenced_well_ids.add(w.well_id)
                 if v_nl > tip_vol_nl:
                     return self._fail_report(
                         "dispense_exceeds_tip_volume",
@@ -2818,42 +2940,77 @@ class ExactRationalLean4SafetyGate:
                         init_vol_nl=init_vol_nl,
                         init_sol_fmol=init_solute_fmol,
                     )
+                prev_vol = w.vol_nl
+                prev_mask = well_masks[w.well_id] if prev_vol > 0 else 0
+                prev_dst_classes = set(well_classes.get(w.well_id) or ())
+                tip_clean_for_dispense = (not tip_contaminated_by_dispense) or (
+                    w.well_id == tip_contaminated_well_id
+                    and prev_vol > 0
+                    and well_masks[w.well_id] == tip_mask
+                    and prev_dst_classes == tip_classes
+                )
+                if not tip_clean_for_dispense:
+                    return self._fail_report(
+                        "wet_tip_cross_contamination",
+                        f"Tip contaminated by prior dispense into distinct reagent "
+                        f"(tip_mask={tip_mask:#x}, tip_classes={sorted(tip_classes)}) "
+                        f"cannot dispense into {w.well_id!r} without tip change",
+                        deck_wells,
+                        init_vol_nl=init_vol_nl,
+                        init_sol_fmol=init_solute_fmol,
+                    )
                 if v_nl == tip_vol_nl:
                     disp_solute = tip_solute_fmol
                 else:
                     disp_solute = (tip_solute_fmol * v_nl) // tip_vol_nl
-                kernel_actions.append(
-                    ProposedAction(
-                        action_id=f"{step_idx}:DISPENSE:{w.well_id}",
-                        action_class=ActionClass.TRANSFER,
-                        source_well="pipette:barrel",
-                        target_well=w.well_id,
-                        source_reagent_class=tip_class or _well_class(w.well_id),
-                        target_reagent_class=_well_class(w.well_id),
-                        volume_nl=v_nl,
-                        source_volume_nl=tip_vol_nl,
-                        source_dead_volume_nl=0,
-                        target_volume_nl=w.vol_nl + TIP_FILM_EPS_NL,
-                        target_capacity_nl=w.cap_nl,
-                        solute_fmol=disp_solute,
-                        sealed=w.sealed,
-                        enclosure_capability=protocol.enclosure_capability,
-                        # At dispense the tip delivers exactly what it aspirated, so the safety
-                        # question is whether that reagent class may be combined with the
-                        # target's: the reagent-compatibility family decides it (source class is
-                        # the tip class). Tip cleanliness governs entry into a well to withdraw
-                        # liquid, which is checked on ASPIRATE and MIX.
-                        tip_contaminated=False,
+                src_classes = sorted(tip_classes) if tip_classes else _well_class_list(w.well_id)
+                if prev_dst_classes:
+                    dst_classes = sorted(prev_dst_classes)
+                else:
+                    # Empty dry untyped well takes the class of the dispensed reagent.
+                    dst_classes = src_classes
+                disp_pairs = [(sc, dc) for sc in src_classes for dc in dst_classes]
+                for sc, dc in disp_pairs:
+                    aid = (
+                        f"{step_idx}:DISPENSE:{w.well_id}"
+                        if len(disp_pairs) == 1
+                        else f"{step_idx}:DISPENSE:{w.well_id}:{sc}->{dc}"
                     )
-                )
-                prev_vol = w.vol_nl
+                    kernel_actions.append(
+                        ProposedAction(
+                            action_id=aid,
+                            action_class=ActionClass.TRANSFER,
+                            source_well="pipette:barrel",
+                            target_well=w.well_id,
+                            source_reagent_class=sc,
+                            target_reagent_class=dc,
+                            volume_nl=v_nl,
+                            source_volume_nl=tip_vol_nl,
+                            source_dead_volume_nl=0,
+                            target_volume_nl=w.vol_nl + TIP_FILM_EPS_NL,
+                            target_capacity_nl=w.cap_nl,
+                            solute_fmol=disp_solute,
+                            sealed=w.sealed,
+                            enclosure_capability=protocol.enclosure_capability,
+                            tip_contaminated=tip_contaminated_by_dispense,
+                            tip_clean_for_target=tip_clean_for_dispense,
+                        )
+                    )
                 w.vol_nl += v_nl
                 w.scaled_solute_fmol += disp_solute
                 tip_vol_nl -= v_nl
                 tip_solute_fmol -= disp_solute
-                prev_mask = well_masks[w.well_id] if prev_vol > 0 else 0
+                foreign_mask = prev_mask != 0 and (prev_mask & ~tip_mask) != 0
+                foreign_class = bool(prev_dst_classes) and not prev_dst_classes.issubset(tip_classes)
+                if (prev_vol > 0 and (foreign_mask or foreign_class)) or foreign_class:
+                    tip_contaminated_by_dispense = True
+                    if tip_contaminated_well_id is None:
+                        tip_contaminated_well_id = w.well_id
                 well_masks[w.well_id] |= tip_mask
+                well_classes[w.well_id] |= set(src_classes)
                 tip_mask |= prev_mask
+                if prev_vol > 0 or prev_dst_classes:
+                    tip_classes |= prev_dst_classes
 
                 src_id = last_asp_well or "unknown_source"
                 k_src = src_asp_counter.get(src_id, 0)
@@ -2878,6 +3035,7 @@ class ExactRationalLean4SafetyGate:
                     )
 
             elif op is HalOpcode.MIX:
+                lean_referenced_well_ids.add(w.well_id)
                 if tip_vol_nl != 0:
                     return self._fail_report(
                         "mix_with_nonempty_barrel",
@@ -2903,7 +3061,11 @@ class ExactRationalLean4SafetyGate:
                         init_sol_fmol=init_solute_fmol,
                     )
                 w_bit = well_masks[w.well_id]
-                if tip_mask != 0 and w_bit != tip_mask:
+                w_classes_set = set(well_classes.get(w.well_id) or ())
+                if (tip_mask != 0 and w_bit != tip_mask) or (
+                    tip_contaminated_by_dispense
+                    and not (w_classes_set == tip_classes and w_bit == tip_mask)
+                ):
                     return self._fail_report(
                         "wet_tip_cross_contamination",
                         f"Wet tip cannot mix in {w.well_id!r} without tip change",
@@ -2911,25 +3073,42 @@ class ExactRationalLean4SafetyGate:
                         init_vol_nl=init_vol_nl,
                         init_sol_fmol=init_solute_fmol,
                     )
-                kernel_actions.append(
-                    ProposedAction(
-                        action_id=f"{step_idx}:MIX:{w.well_id}",
-                        action_class=ActionClass.MIX,
-                        source_well=w.well_id,
-                        target_well=w.well_id,
-                        source_reagent_class=_well_class(w.well_id),
-                        target_reagent_class=_well_class(w.well_id),
-                        volume_nl=v_nl,
-                        source_volume_nl=w.vol_nl - w.evap_loss_nl,
-                        source_dead_volume_nl=w.dead_vol_nl,
-                        sealed=w.sealed,
-                        enclosure_capability=protocol.enclosure_capability,
-                        tip_contaminated=(tip_mask != 0),
-                        tip_clean_for_target=(tip_mask == 0 or tip_mask == w_bit),
+                mix_classes = _well_class_list(w.well_id)
+                for cls in mix_classes:
+                    aid = (
+                        f"{step_idx}:MIX:{w.well_id}"
+                        if len(mix_classes) == 1
+                        else f"{step_idx}:MIX:{w.well_id}:{cls}"
                     )
-                )
+                    kernel_actions.append(
+                        ProposedAction(
+                            action_id=aid,
+                            action_class=ActionClass.MIX,
+                            source_well=w.well_id,
+                            target_well=w.well_id,
+                            source_reagent_class=cls,
+                            target_reagent_class=cls,
+                            volume_nl=v_nl,
+                            source_volume_nl=w.vol_nl - w.evap_loss_nl,
+                            source_dead_volume_nl=w.dead_vol_nl,
+                            sealed=w.sealed,
+                            enclosure_capability=protocol.enclosure_capability,
+                            tip_contaminated=(tip_mask != 0 or tip_contaminated_by_dispense),
+                            tip_clean_for_target=True,
+                        )
+                    )
                 tip_mask |= w_bit
+                tip_classes |= set(mix_classes)
                 lean_steps.append(f".mix {w.numeric_id} {v_nl} {cmd.repetitions}")
+
+            else:
+                return self._fail_report(
+                    "unknown_opcode",
+                    f"Unsupported HAL opcode {raw_op!r} at step {step_idx}",
+                    deck_wells,
+                    init_vol_nl=init_vol_nl,
+                    init_sol_fmol=init_solute_fmol,
+                )
 
             # Check exact step-wise invariant: sum(wells) + tip == initial
             cur_vol = sum(dw.vol_nl for dw in deck_wells.values()) + tip_vol_nl
@@ -2992,6 +3171,7 @@ class ExactRationalLean4SafetyGate:
                 pip_max_nl=pip_max_nl,
                 lean_steps=lean_steps,
                 conformal_set=conformal_set,
+                referenced_well_ids=lean_referenced_well_ids,
             )
             if not kernel_invoked:
                 return self._fail_report(
@@ -3069,15 +3249,18 @@ class ExactRationalLean4SafetyGate:
         pip_max_nl: int,
         lean_steps: Sequence[str],
         conformal_set: Sequence[ConformalStratum],
+        referenced_well_ids: frozenset[str] | set[str] | None = None,
     ) -> tuple[bool, bool, float]:
         lake_bin = find_lake_executable()
         if lake_bin is None or not self._lean_file.is_file():
             return False, False, 0.0
 
-        active_ids: set[str] = set()
+        active_ids: set[str] = set(referenced_well_ids or ())
         for c in protocol.commands:
             if c.well_id and not c.well_id.startswith(("tiprack", "trash")):
                 active_ids.add(c.well_id)
+        for wid in protocol.seal_before_heater_wells:
+            active_ids.add(wid)
         well_entries: list[str] = []
         for idx, spec in enumerate(wells, start=1):
             if spec.is_tip_rack or spec.is_trash:
@@ -3175,6 +3358,11 @@ class ExactRationalLean4SafetyGate:
 # ---------------------------------------------------------------------------
 
 
+# Per-process HMAC sealing key for authorized PreHardwareDecodeDecision instances (P8).
+# Prevents callers from forging AUTHORIZED_FOR_HARDWARE decisions outside decode_and_verify().
+_DECISION_SEAL_KEY = secrets.token_bytes(32)
+
+
 @dataclass(frozen=True, slots=True)
 class PreHardwareDecodeDecision:
     """Complete 3-stage pre-hardware safety decision and audit certificate."""
@@ -3191,9 +3379,11 @@ class PreHardwareDecodeDecision:
     verified_protocol: PreHardwareProtocolSpec
     decode_and_verify_ms: float
     # Dispatch binding (P8), set only on authorization: SHA-256 of the verified command list and
-    # of the physical envelope (pipette, workspace bounds, deck wells) it was verified under.
+    # of the physical envelope (pipette, workspace bounds, deck wells) it was verified under,
+    # plus a per-process HMAC seal issued exclusively by PreHardwareSafetyDecoder.decode_and_verify.
     protocol_sha256: str = ""
     envelope_sha256: str = ""
+    decision_seal: str = field(default="", repr=False)
 
     @property
     def authorized(self) -> bool:
@@ -3448,7 +3638,27 @@ class PreHardwareSafetyDecoder:
                 ro_authentic = ro is not None and verify_empirical_readout_hmac(
                     ro, self._readout_hmac_key
                 )
-                if ro is None or not ro.is_valid() or not ro_authentic:
+                ro_binding_ok = True
+                ro_binding_err = ""
+                if ro is not None:
+                    if ro.protocol_id and ro.protocol_id != active_protocol.protocol_id:
+                        ro_binding_ok = False
+                        ro_binding_err = (
+                            f"readout protocol_id {ro.protocol_id!r} != {active_protocol.protocol_id!r}"
+                        )
+                    elif ro.protocol_sha256 and not hmac.compare_digest(
+                        ro.protocol_sha256.lower(),
+                        protocol_commands_sha256(active_protocol.commands),
+                    ):
+                        ro_binding_ok = False
+                        ro_binding_err = "readout protocol_sha256 does not match active protocol"
+                    expected_assay = active_protocol.process_conditions.get("expected_assay_name")
+                    if ro_binding_ok and expected_assay and ro.assay_name != str(expected_assay):
+                        ro_binding_ok = False
+                        ro_binding_err = (
+                            f"readout assay_name {ro.assay_name!r} != expected {expected_assay!r}"
+                        )
+                if ro is None or not ro.is_valid() or not ro_authentic or not ro_binding_ok:
                     elapsed_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
                     if ro is None:
                         ro_reason = "missing EmpiricalReadoutCertificate"
@@ -3457,6 +3667,8 @@ class PreHardwareSafetyDecoder:
                             "readout HMAC not verified (no readout_hmac_key configured, "
                             "missing tag, or tag mismatch)"
                         )
+                    elif not ro_binding_ok:
+                        ro_reason = ro_binding_err
                     else:
                         ro_reason = f"invalid readout controls/replicates (n={ro.replicate_count})"
                     return PreHardwareDecodeDecision(
@@ -3488,7 +3700,9 @@ class PreHardwareSafetyDecoder:
             loop_closed = True
 
         elapsed_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
-        return PreHardwareDecodeDecision(
+        proto_sha = protocol_commands_sha256(active_protocol.commands)
+        env_sha = physical_envelope_sha256(pipette, bounds, wells)
+        authorized_decision = PreHardwareDecodeDecision(
             protocol_id=protocol.protocol_id,
             status=HardwareDispatchStatus.AUTHORIZED_FOR_HARDWARE,
             safe_hold_reason=None,
@@ -3500,9 +3714,10 @@ class PreHardwareSafetyDecoder:
             exact_gate=gate_report,
             verified_protocol=active_protocol,
             decode_and_verify_ms=elapsed_ms,
-            protocol_sha256=protocol_commands_sha256(active_protocol.commands),
-            envelope_sha256=physical_envelope_sha256(pipette, bounds, wells),
+            protocol_sha256=proto_sha,
+            envelope_sha256=env_sha,
         )
+        return replace(authorized_decision, decision_seal=_seal_decision(authorized_decision))
 
 
 # ---------------------------------------------------------------------------
@@ -3613,6 +3828,92 @@ def command_within_envelope(
     return None
 
 
+def _decision_seal_bytes(decision: PreHardwareDecodeDecision) -> bytes:
+    eg = decision.exact_gate
+    routing = decision.routing
+    receipt = eg.lean_receipt if isinstance(eg, ExactRationalGateReport) else None
+    kv = eg.kernel_verdict if isinstance(eg, ExactRationalGateReport) else None
+    payload = {
+        "protocol_id": decision.protocol_id,
+        "status": decision.status.value if isinstance(decision.status, HardwareDispatchStatus) else None,
+        "protocol_sha256": decision.protocol_sha256,
+        "envelope_sha256": decision.envelope_sha256,
+        "claim_badge": decision.claim_badge.value if isinstance(decision.claim_badge, EpistemicClaimBadge) else None,
+        "loop_closed_by_readout": bool(decision.loop_closed_by_readout),
+        "escalated_stratum": (
+            routing.escalated_stratum.value if isinstance(routing, ConformalRoutingResult) else None
+        ),
+        "conformal_set": (
+            [s.value for s in routing.conformal_set]
+            if isinstance(routing, ConformalRoutingResult)
+            else None
+        ),
+        "empty_set_fallback": (
+            bool(routing.empty_set_fallback) if isinstance(routing, ConformalRoutingResult) else None
+        ),
+        "exact_gate_passed": bool(eg.passed) if isinstance(eg, ExactRationalGateReport) else False,
+        "lean_file_sha256": receipt.lean_file_sha256 if isinstance(receipt, LeanProofReceipt) else "",
+        "deck_state_sha256": receipt.deck_state_sha256 if isinstance(receipt, LeanProofReceipt) else "",
+        "kernel_invoked": bool(receipt.kernel_invoked) if isinstance(receipt, LeanProofReceipt) else False,
+        "kernel_verified": bool(receipt.kernel_verified) if isinstance(receipt, LeanProofReceipt) else False,
+        "kernel_policy_sha256": kv.policy_sha256 if isinstance(kv, KernelVerdict) else "",
+        "kernel_all_accepted": bool(kv.all_accepted) if isinstance(kv, KernelVerdict) else False,
+    }
+    return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _seal_decision(decision: PreHardwareDecodeDecision) -> str:
+    return hmac.new(_DECISION_SEAL_KEY, _decision_seal_bytes(decision), hashlib.sha256).hexdigest()
+
+
+def _decision_seal_is_authentic(decision: PreHardwareDecodeDecision) -> bool:
+    if not isinstance(decision.decision_seal, str) or not _HEX64.match(decision.decision_seal):
+        return False
+    return hmac.compare_digest(_seal_decision(decision), decision.decision_seal.lower())
+
+
+def _live_gate_matches_wells(gate: Any, wells: Sequence[WellSpec]) -> str | None:
+    """Verify that the live HAL gate's deck/pipette/bounds parameters match ``wells``."""
+    gate_ids = getattr(gate, "_well_ids", None)
+    if gate_ids is None or len(gate_ids) != len(wells):
+        return "live HAL gate well count differs from verified deck wells"
+    for i, w in enumerate(wells):
+        if gate._well_ids[i] != w.well_id:
+            return f"live HAL gate well {i} id {gate._well_ids[i]!r} != {w.well_id!r}"
+        if (
+            gate._well_x[i] != float(w.x_mm)
+            or gate._well_y[i] != float(w.y_mm)
+            or gate._well_bottom_z[i] != float(w.bottom_z_mm)
+            or gate._well_min_safe_z[i] != float(w.bottom_z_mm + w.clearance_mm)
+            or gate._well_cap_nl[i] != int(round(w.max_volume_ul * 1000.0))
+            or gate._init_vol_nl[i] != int(round(w.initial_volume_ul * 1000.0))
+            or gate._well_dead_nl[i] != int(round(w.dead_volume_ul * 1000.0))
+            or gate._well_is_tiprack[i] != bool(w.is_tip_rack)
+            or gate._well_is_trash[i] != bool(w.is_trash)
+            or gate._init_has_tip[i] != bool(w.has_tip)
+        ):
+            return f"live HAL gate deck parameters for {w.well_id!r} differ from verified WellSpec"
+    pip = gate.pipette
+    if (
+        gate._pip_min_nl != int(round(pip.min_ul * 1000.0))
+        or gate._pip_max_nl != int(round(pip.max_ul * 1000.0))
+    ):
+        return "live HAL gate pipette limits differ from gate.pipette"
+    b = gate.bounds
+    if (
+        gate._x_min != float(b.x_min_mm)
+        or gate._x_max != float(b.x_max_mm)
+        or gate._y_min != float(b.y_min_mm)
+        or gate._y_max != float(b.y_max_mm)
+        or gate._z_min != float(b.z_min_mm)
+        or gate._z_max != float(b.z_max_mm)
+        or gate._heat_min != float(b.min_heater_temp_c)
+        or gate._heat_max != float(b.max_heater_temp_c)
+    ):
+        return "live HAL gate workspace/heater bounds differ from gate.bounds"
+    return None
+
+
 def check_dispatch_binding(
     decision: PreHardwareDecodeDecision,
     pipette: PipetteSpec,
@@ -3622,11 +3923,38 @@ def check_dispatch_binding(
     """Recheck an authorized decision against the live HAL envelope before any actuation.
 
     Returns ``(per_command_digests, None)`` when the binding holds, else ``((), reason)``.
-    Fails closed on a missing binding, a protocol hash mismatch, an envelope mismatch, or any
-    command outside the verified envelope.
+    Fails closed on a missing binding, missing/unverified Lean receipt or SafetyKernel verdict,
+    fallback/quarantined routing, protocol/envelope hash mismatch, any command outside the
+    verified envelope, or an invalid per-process HMAC decision seal.
     """
-    if not decision.authorized:
+    if not isinstance(decision, PreHardwareDecodeDecision) or not decision.authorized:
         return (), "decision is not AUTHORIZED_FOR_HARDWARE"
+    routing = decision.routing
+    if not isinstance(routing, ConformalRoutingResult):
+        return (), "decision carries no ConformalRoutingResult"
+    if routing.empty_set_fallback or not routing.conformal_set:
+        return (), "decision routing fell back from an empty conformal prediction set"
+    if ConformalStratum.STRATUM_2_QUARANTINED_MEGATHEOREM in routing.conformal_set:
+        return (), "decision routing contains quarantined STRATUM_2_QUARANTINED_MEGATHEOREM"
+    eg = decision.exact_gate
+    if not isinstance(eg, ExactRationalGateReport) or not eg.passed:
+        return (), "decision carries no passing ExactRationalGateReport"
+    if not (eg.volume_conserved and eg.solute_conserved and eg.tip_cleanly_dropped):
+        return (), "decision exact gate report does not certify conservation and clean tip drop"
+    receipt = eg.lean_receipt
+    if not isinstance(receipt, LeanProofReceipt) or not (
+        receipt.kernel_invoked and receipt.kernel_verified
+    ):
+        return (), "decision lacks a live kernel-verified LeanProofReceipt"
+    kv = eg.kernel_verdict
+    if not isinstance(kv, KernelVerdict) or not kv.all_accepted:
+        return (), "decision lacks an all-accepted SafetyKernel verdict"
+    if (
+        ConformalStratum.STRATUM_3_EMPIRICAL_WETLAB_ORACLE in routing.conformal_set
+        and decision.verified_protocol.require_loop_closure
+        and not decision.loop_closed_by_readout
+    ):
+        return (), "STRATUM_3 decision requires verified empirical readout loop closure"
     if not (_HEX64.match(decision.protocol_sha256 or "") and _HEX64.match(decision.envelope_sha256 or "")):
         return (), "decision carries no protocol/envelope SHA-256 binding"
     commands = tuple(decision.verified_protocol.commands)
@@ -3639,6 +3967,8 @@ def check_dispatch_binding(
         violation = command_within_envelope(cmd, pipette, bounds)
         if violation is not None:
             return (), f"command {idx} outside verified envelope: {violation}"
+    if not _decision_seal_is_authentic(decision):
+        return (), "decision HMAC seal is missing or invalid"
     return digests, None
 
 
@@ -3756,6 +4086,9 @@ class SafeRobotExecutionSession:
         ``DISPATCH_BINDING_MISMATCH``: SAFE_HOLD, nothing (further) dispatched.
         """
         t0 = time.perf_counter_ns() if t0_ns is None else t0_ns
+        live_mismatch = _live_gate_matches_wells(self._hal.gate, self._wells)
+        if live_mismatch is not None:
+            return self._binding_hold(decision, live_mismatch, 0, (), t0)
         digests, mismatch = check_dispatch_binding(
             decision, self._hal.gate.pipette, self._hal.gate.bounds, self._wells
         )
@@ -3825,6 +4158,7 @@ __all__ = [
     "hal_command_digest",
     "physical_envelope_sha256",
     "protocol_commands_sha256",
+    "resolve_reagent_classes",
     "sign_empirical_readout",
     "verify_empirical_readout_hmac",
     "ConformalRoutingResult",

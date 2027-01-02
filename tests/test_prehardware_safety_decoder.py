@@ -48,6 +48,7 @@ from autolab.prehardware_safety_decoder import (
 )
 from autolab.trust_regime import FORBIDDEN_LEAN_TOKENS
 from autolab.prehardware_safety_decoder import inspect_bioprocess_and_rational_defects
+from autolab.rehearsal.gate.safety_kernel import ContainmentLevel
 from benchmarks.prehardware_safety_decoder_benchmark import (
     BENCHMARK_PIPETTE,
     DEFAULT_RESULTS_PATH,
@@ -240,6 +241,8 @@ def test_pluggable_qwen3_llm_hook_recovers_on_attempt_3_after_failure_and_smuggl
         ),
         initial_solute_fmol_by_well={"tube:protein_lysate": 50_000},
         process_conditions={"resin": "ni_nta", "edta_mm": 5.0},
+        reagent_class_by_well={"tube:protein_lysate": "nucleic_acid"},
+        enclosure_capability=ContainmentLevel.BSL1,
     )
 
     decision = decoder.decode_and_verify(proto, wells, pipette=pipette)
@@ -275,6 +278,7 @@ def test_receipt_only_planner_never_reads_the_oracle_defect_list() -> None:
         ),
         initial_solute_fmol_by_well={"tube:protein_lysate": 80_000},
         process_conditions={"resin": "ni_nta", "edta_mm": 5.0, "specified_mix_strokes": 1},
+        enclosure_capability=ContainmentLevel.BSL1,
     )
     defects = inspect_bioprocess_and_rational_defects(proto, wells, BENCHMARK_PIPETTE)
     defect_classes = {d.precondition_class for d in defects}
@@ -370,6 +374,7 @@ def test_dilute_10x10_floor_dropout_blocked_unscaled_and_uniform_100fmol_after_r
         description="Aliquot 10 x 10 uL from 1.1 pmol dilute T4 DNA Ligase stock",
         commands=tuple(cmds),
         unscaled_solute_pmol_by_well={"tube:dilute_stock": 1.1},
+        reagent_class_by_well={"tube:dilute_stock": "aqueous_buffer"},
     )
 
     # 1. Raw ExactRationalLean4SafetyGate blocks unscaled 1-unit stock on sub-quantum dropout
@@ -612,6 +617,8 @@ def test_live_lean_436_compilation_zero_custom_axioms_and_kernel_receipt() -> No
             HalCommand(opcode=HalOpcode.SET_HEATER, temp_c=85.0),
         ),
         initial_solute_fmol_by_well={"reservoir:sample": 500_000},
+        reagent_class_by_well={"reservoir:sample": "nucleic_acid"},
+        enclosure_capability=ContainmentLevel.BSL1,
     )
     sim = SimHalTransport()
     hal = RobotHalController(

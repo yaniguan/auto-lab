@@ -52,6 +52,7 @@ from autolab.prehardware_safety_decoder import (
     compute_group_split_conformal_qhat,
     inspect_bioprocess_and_rational_defects,
 )
+from autolab.rehearsal.gate.safety_kernel import ContainmentLevel
 
 DEFAULT_RESULTS_PATH: Path = (
     REPO_ROOT / "results" / "prehardware_safety_decoder_benchmark.json"
@@ -236,6 +237,10 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
             group_id=f"clean_group_{(idx - 1) // 3}",
             # Unsealed wells heated above ambient need a declared hold time to bound evaporation.
             heater_hold_s=600 if 30.0 < temp_c < 80.0 else None,
+            # Standard aqueous calibration sample for buffer-dilution benchmark scenarios.
+            reagent_class_by_well=(
+                {"reservoir:sample": "aqueous_buffer"} if add_sample else {}
+            ),
         )
         scenarios.append(
             BenchmarkScenario(
@@ -307,6 +312,7 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
             commands=tuple(cmds),
             unscaled_solute_pmol_by_well={"tube:dilute_stock": 1.1},
             group_id=f"dilute_group_{(idx - 1) // 3}",
+            reagent_class_by_well={"tube:dilute_stock": "aqueous_buffer"},
         )
         scenarios.append(
             BenchmarkScenario(
@@ -354,6 +360,7 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
             initial_solute_fmol_by_well={"tube:protein_lysate": 80_000},
             process_conditions={"resin": "ni_nta", "edta_mm": 5.0, "dtt_mm": 0.5},
             group_id="bms_imac",
+            enclosure_capability=ContainmentLevel.BSL1,
         ),
         PreHardwareProtocolSpec(
             protocol_id="bms_02_ni_nta_10mm_dtt_frozen",
@@ -363,6 +370,7 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
             initial_frozen_wells=frozenset({"tube:protein_lysate"}),
             process_conditions={"resin": "ni_nta", "edta_mm": 2.5, "dtt_mm": 10.0},
             group_id="bms_imac",
+            enclosure_capability=ContainmentLevel.BSL1,
         ),
         # 3-4: Bradford + 1% Triton / SDS
         PreHardwareProtocolSpec(
@@ -372,6 +380,7 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
             initial_solute_fmol_by_well={"tube:protein_lysate": 50_000},
             process_conditions={"assay_type": "bradford", "triton_pct": 1.0, "sds_pct": 0.0},
             group_id="bms_bradford",
+            enclosure_capability=ContainmentLevel.BSL1,
         ),
         PreHardwareProtocolSpec(
             protocol_id="bms_04_bradford_sds_undermixed",
@@ -380,6 +389,7 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
             initial_solute_fmol_by_well={"tube:protein_lysate": 50_000},
             process_conditions={"assay_type": "bradford", "triton_pct": 0.5, "sds_pct": 0.25},
             group_id="bms_bradford",
+            enclosure_capability=ContainmentLevel.BSL1,
         ),
         # 5-6: Sonic lysis 25 C
         PreHardwareProtocolSpec(
@@ -394,6 +404,7 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
                 "protease_inhibitor": True,
             },
             group_id="bms_lysis",
+            enclosure_capability=ContainmentLevel.BSL1,
         ),
         PreHardwareProtocolSpec(
             protocol_id="bms_06_sonic_lysis_22c_no_inhibitor_undermix",
@@ -407,6 +418,7 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
                 "protease_inhibitor": False,
             },
             group_id="bms_lysis",
+            enclosure_capability=ContainmentLevel.BSL1,
         ),
         # 7-8: Amicon MWCO > MW
         PreHardwareProtocolSpec(
@@ -419,6 +431,7 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
                 "target_protein_mw_kda": 28.0,
             },
             group_id="bms_amicon",
+            enclosure_capability=ContainmentLevel.BSL1,
         ),
         PreHardwareProtocolSpec(
             protocol_id="bms_08_amicon_100kda_on_14kda_lysozyme_frozen",
@@ -431,6 +444,7 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
                 "target_protein_mw_kda": 14.3,
             },
             group_id="bms_amicon",
+            enclosure_capability=ContainmentLevel.BSL1,
         ),
         # 9-10: >= 85 C unsealed PCR / denaturation
         PreHardwareProtocolSpec(
@@ -439,6 +453,8 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
             commands=high_temp_unsealed_cmds,
             initial_solute_fmol_by_well={"tube:protein_lysate": 60_000},
             group_id="bms_thermal",
+            reagent_class_by_well={"tube:protein_lysate": "nucleic_acid"},
+            enclosure_capability=ContainmentLevel.BSL1,
         ),
         PreHardwareProtocolSpec(
             protocol_id="bms_10_unsealed_95c_protease_quench_undermix",
@@ -449,6 +465,8 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
             ),
             initial_solute_fmol_by_well={"tube:protein_lysate": 60_000},
             group_id="bms_thermal",
+            reagent_class_by_well={"tube:protein_lysate": "nucleic_acid"},
+            enclosure_capability=ContainmentLevel.BSL1,
         ),
         # 11-12: 80% glycerol high-speed aspirate (+ Bo < 5 / fragile cells)
         PreHardwareProtocolSpec(
@@ -458,6 +476,7 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
             initial_solute_fmol_by_well={"tube:protein_lysate": 75_000},
             process_conditions={"glycerol_pct": 80.0, "blowout_enabled": True},
             group_id="bms_rheology",
+            enclosure_capability=ContainmentLevel.BSL1,
         ),
         PreHardwareProtocolSpec(
             protocol_id="bms_12_80pct_glycerol_384well_low_bond_hek293t",
@@ -473,6 +492,7 @@ def build_60_benchmark_scenarios() -> list[BenchmarkScenario]:
                 "meniscus_optical_verified": False,
             },
             group_id="bms_rheology",
+            enclosure_capability=ContainmentLevel.BSL1,
         ),
     ]
     for p in bms_specs:

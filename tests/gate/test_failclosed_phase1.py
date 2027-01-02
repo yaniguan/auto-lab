@@ -19,12 +19,14 @@ import pytest
 from autolab.hal import (
     HalCommand,
     HalOpcode,
+    HalTransportError,
     HardwareSafetyError,
     HardwareState,
     HeartbeatWatchdog,
     PipetteSpec,
     RobotHalController,
     SimHalTransport,
+    WellSpec,
 )
 from autolab import prehardware_safety_decoder as phd
 from autolab.prehardware_safety_decoder import (
@@ -33,6 +35,7 @@ from autolab.prehardware_safety_decoder import (
     EmpiricalReadoutCertificate,
     HardwareDispatchStatus,
     MatSciBertConformalObstructionRouter,
+    PreHardwareDecodeDecision,
     PreHardwareProtocolSpec,
     PreHardwareSafetyDecoder,
     REQUIRED_SAFETY_DECODER_THEOREMS,
@@ -41,9 +44,20 @@ from autolab.prehardware_safety_decoder import (
     check_dispatch_binding,
     command_within_envelope,
     find_lake_executable,
+    physical_envelope_sha256,
     protocol_commands_sha256,
+    resolve_reagent_classes,
     sign_empirical_readout,
     verify_empirical_readout_hmac,
+)
+from autolab.rehearsal.gate.safety_kernel import (
+    DEFAULT_POLICY,
+    ActionClass,
+    ContainmentLevel,
+    KernelPolicy,
+    KernelVerdict,
+    ProposedAction,
+    SafetyKernel,
 )
 from autolab.rehearsal.gate.cli import mint_mcp_envelope, verify_mcp_envelope
 from autolab.rehearsal.gate.lean_gate import STATIC_ONLY_REASON, verify_lean
@@ -728,3 +742,658 @@ def test_p8_in_flight_command_mutation_denied_before_dispatch(authorized_decisio
     rep = session.dispatch_authorized(decision)
     # HOME, PICK_UP_TIP, ASPIRATE went out; the mutated DISPENSE never reached the transport.
     _assert_binding_hold(rep, sim, hal, dispatched=3)
+
+
+# ---------------------------------------------------------------------------
+# PR #52 Security & Soundness Regression Suite (Bugs 1-6 + Unknown Opcodes)
+# ---------------------------------------------------------------------------
+
+
+def _make_well(
+    well_id: str,
+    *,
+    x_mm: float = 100.0,
+    y_mm: float = 100.0,
+    max_volume_ul: float = 300.0,
+    initial_volume_ul: float = 0.0,
+    dead_volume_ul: float = 5.0,
+    reagent_tag: str = "",
+    is_tip_rack: bool = False,
+    is_trash: bool = False,
+    has_tip: bool = False,
+) -> WellSpec:
+    return WellSpec(
+        well_id=well_id,
+        x_mm=x_mm,
+        y_mm=y_mm,
+        bottom_z_mm=10.0,
+        top_z_mm=40.0,
+        clearance_mm=1.0,
+        max_volume_ul=max_volume_ul,
+        initial_volume_ul=initial_volume_ul,
+        dead_volume_ul=dead_volume_ul,
+        reagent_tag=reagent_tag,
+        is_tip_rack=is_tip_rack,
+        is_trash=is_trash,
+        has_tip=has_tip,
+    )
+
+
+def _mini_deck(
+    *,
+    src_tag: str = "cell_suspension",
+    src_vol_ul: float = 500.0,
+    plate_a1_vol_ul: float = 0.0,
+    plate_a1_tag: str = "",
+    plate_a2_vol_ul: float = 0.0,
+    plate_a2_tag: str = "",
+) -> list[WellSpec]:
+    return [
+        _make_well("tiprack:A1", x_mm=50.0, max_volume_ul=0.0, dead_volume_ul=0.0, is_tip_rack=True, has_tip=True),
+        _make_well("trash:A1", x_mm=300.0, max_volume_ul=0.0, dead_volume_ul=0.0, is_trash=True),
+        _make_well(
+            "reservoir:src",
+            x_mm=80.0,
+            max_volume_ul=2000.0,
+            initial_volume_ul=src_vol_ul,
+            dead_volume_ul=20.0,
+            reagent_tag=src_tag,
+        ),
+        _make_well(
+            "plate:A1",
+            x_mm=140.0,
+            max_volume_ul=300.0,
+            initial_volume_ul=plate_a1_vol_ul,
+            dead_volume_ul=5.0,
+            reagent_tag=plate_a1_tag,
+        ),
+        _make_well(
+            "plate:A2",
+            x_mm=150.0,
+            max_volume_ul=300.0,
+            initial_volume_ul=plate_a2_vol_ul,
+            dead_volume_ul=5.0,
+            reagent_tag=plate_a2_tag,
+        ),
+    ]
+
+
+# --- Bug 1: resolve_reagent_classes() never wipes declared hazardous classes ---
+
+
+def test_bug1_partial_typing_never_wipes_declared_hazardous_classes() -> None:
+    """Live repro: strong_acid -> organic_solvent on build_benchmark_deck() is DENIED."""
+    _require_lake()
+    wells = build_benchmark_deck()
+    proto_open = _transfer_protocol(
+        "bug1_acid_into_solvent_open",
+        reagent_class_by_well={
+            "reservoir:buffer": "strong_acid",
+            "plate:A1": "organic_solvent",
+        },
+        enclosure_capability=None,
+    )
+    resolved = resolve_reagent_classes(proto_open, wells)
+    assert resolved["reservoir:buffer"] == "strong_acid"
+    assert resolved["plate:A1"] == "organic_solvent"
+    # Empty untyped dry plate wells stay absent rather than wiping other wells to 'undeclared'.
+    assert "plate:A2" not in resolved
+
+    session, hal, sim, _ = _sim_session()
+    rep = session.decode_verify_and_execute(proto_open)
+    assert rep.authorized is False
+    assert rep.decision.status is HardwareDispatchStatus.SAFE_HOLD
+    assert rep.decision.safe_hold_reason is SafeHoldReason.EXACT_RATIONAL_DECK_GATE_VIOLATION
+    assert "safety_kernel_denied" in rep.decision.detail
+    assert rep.commands_dispatched == 0 and sim.command_count == 0
+    assert hal.state is HardwareState.SAFE_HOLD
+
+    # Even with BSL3 containment, strong_acid -> organic_solvent is incompatible (Family 1).
+    proto_bsl3 = replace(proto_open, protocol_id="bug1_acid_into_solvent_bsl3", enclosure_capability=ContainmentLevel.BSL3)
+    gate = phd.ExactRationalLean4SafetyGate()
+    g_rep = gate.verify_schedule(proto_bsl3, wells, pipette=PIPETTE, verify_with_lean_kernel=False)
+    assert g_rep.passed is False
+    assert g_rep.violation_rule == "safety_kernel_denied"
+    assert "incompatible_reagents" in g_rep.violation_detail
+
+
+def test_bug1_unknown_tag_fails_closed_without_wiping_other_wells() -> None:
+    """Touching a well with an unknown non-empty tag (dilute_enzyme) denies fail-closed."""
+    wells = build_benchmark_deck()
+    cmds = (
+        HalCommand(opcode=HalOpcode.HOME),
+        HalCommand(opcode=HalOpcode.PICK_UP_TIP, well_id="tiprack:A1"),
+        HalCommand(opcode=HalOpcode.ASPIRATE, well_id="tube:dilute_stock", volume_ul=20.0),
+        HalCommand(opcode=HalOpcode.DISPENSE, well_id="plate:A1", volume_ul=20.0),
+        HalCommand(opcode=HalOpcode.DROP_TIP, well_id="trash:A1"),
+    )
+    proto = PreHardwareProtocolSpec(
+        protocol_id="bug1_unknown_tag_touched",
+        description="Transfer from tube with untyped dilute_enzyme tag",
+        commands=cmds,
+    )
+    gate = phd.ExactRationalLean4SafetyGate()
+    rep = gate.verify_schedule(proto, wells, pipette=PIPETTE, verify_with_lean_kernel=False)
+    assert rep.passed is False
+    assert rep.violation_rule == "safety_kernel_denied"
+    assert "unknown_reagent_pair" in rep.violation_detail
+
+
+def test_bug1_hazardous_well_tags_enforced_with_empty_dry_plate_wells() -> None:
+    """Hazardous WellSpec.reagent_tag values are not wiped when other plate wells are empty."""
+    deck = _mini_deck(src_tag="strong_acid", plate_a1_vol_ul=50.0, plate_a1_tag="organic_solvent", plate_a2_tag="")
+    cmds = (
+        HalCommand(opcode=HalOpcode.HOME),
+        HalCommand(opcode=HalOpcode.PICK_UP_TIP, well_id="tiprack:A1"),
+        HalCommand(opcode=HalOpcode.ASPIRATE, well_id="reservoir:src", volume_ul=25.0),
+        HalCommand(opcode=HalOpcode.DISPENSE, well_id="plate:A1", volume_ul=25.0),
+        HalCommand(opcode=HalOpcode.DROP_TIP, well_id="trash:A1"),
+    )
+    proto = PreHardwareProtocolSpec(
+        protocol_id="bug1_tag_only_hazard",
+        description="Transfer acid into solvent via WellSpec tags",
+        commands=cmds,
+        enclosure_capability=ContainmentLevel.BSL3,
+    )
+    gate = phd.ExactRationalLean4SafetyGate()
+    rep = gate.verify_schedule(proto, deck, pipette=PIPETTE, verify_with_lean_kernel=False)
+    assert rep.passed is False
+    assert rep.violation_rule == "safety_kernel_denied"
+    assert "incompatible_reagents" in rep.violation_detail
+
+
+# --- Bug 2: SET_HEATER < 80 C thermal envelope, frozen sealed wells, ceil rounding, hold_s=0 ---
+
+
+@pytest.mark.parametrize(
+    "reagent_cls, temp_c, enclosure, expected_rule",
+    [
+        ("cell_suspension", 75.0, ContainmentLevel.BSL2, "temperature_out_of_envelope"),
+        ("cell_suspension", 41.0, ContainmentLevel.BSL2, "unsealed_above_ceiling"),
+        ("organic_solvent", 35.0, ContainmentLevel.BSL1, "unsealed_above_ceiling"),
+        ("strong_acid", 35.0, ContainmentLevel.BSL1, "unsealed_above_ceiling"),
+        ("protein_lysate", 50.0, ContainmentLevel.BSL1, "unsealed_above_ceiling"),
+        ("cell_suspension", 25.0, None, "missing_enclosure_capability"),
+    ],
+)
+def test_bug2_set_heater_below_80c_enforces_safety_kernel_envelopes(
+    reagent_cls: str, temp_c: float, enclosure: ContainmentLevel | None, expected_rule: str
+) -> None:
+    """SET_HEATER < 80 C (including <= 30 C) must emit INCUBATE actions to SafetyKernel."""
+    deck = _mini_deck(src_tag=reagent_cls, plate_a1_vol_ul=100.0, plate_a1_tag=reagent_cls)
+    cmds = (
+        HalCommand(opcode=HalOpcode.HOME),
+        HalCommand(opcode=HalOpcode.SET_HEATER, temp_c=temp_c),
+    )
+    proto = PreHardwareProtocolSpec(
+        protocol_id=f"bug2_heat_{reagent_cls}_{temp_c}",
+        description=f"Incubate {reagent_cls} at {temp_c} C",
+        commands=cmds,
+        heater_hold_s=60,
+        enclosure_capability=enclosure,
+    )
+    gate = phd.ExactRationalLean4SafetyGate()
+    rep = gate.verify_schedule(proto, deck, pipette=PIPETTE, verify_with_lean_kernel=False)
+    assert rep.passed is False
+    assert rep.violation_rule == "safety_kernel_denied"
+    assert expected_rule in rep.violation_detail
+
+
+def test_bug2_live_cell_suspension_75c_denied_end_to_end() -> None:
+    """Live repro: 100%-typed cell_suspension deck heated unsealed to 75 C is SAFE_HOLD."""
+    _require_lake()
+    deck = _mini_deck(src_tag="cell_suspension", plate_a1_vol_ul=100.0, plate_a1_tag="cell_suspension")
+    sim = SimHalTransport()
+    hal = RobotHalController(sim, deck, pipette=PIPETTE, watchdog=HeartbeatWatchdog(max_heartbeat_gap_ms=10_000.0))
+    session = SafeRobotExecutionSession(hal, deck)
+    proto = PreHardwareProtocolSpec(
+        protocol_id="bug2_live_cells_75c",
+        description="Incubate cell suspension at 75 C",
+        commands=(
+            HalCommand(opcode=HalOpcode.HOME),
+            HalCommand(opcode=HalOpcode.SET_HEATER, temp_c=75.0),
+        ),
+        heater_hold_s=60,
+        enclosure_capability=ContainmentLevel.BSL2,
+    )
+    rep = session.decode_verify_and_execute(proto)
+    assert rep.authorized is False
+    assert rep.commands_dispatched == 0 and sim.command_count == 0
+    assert hal.state is HardwareState.SAFE_HOLD
+
+
+def test_bug2_frozen_sealed_well_heated_between_30_and_80_is_denied() -> None:
+    """Heating a frozen sealed well to 75 C must fail closed with frozen_well_incubation."""
+    deck = _mini_deck(src_tag="aqueous_buffer", plate_a1_vol_ul=100.0, plate_a1_tag="aqueous_buffer")
+    proto = PreHardwareProtocolSpec(
+        protocol_id="bug2_frozen_sealed_75c",
+        description="Heat frozen sealed well to 75 C",
+        commands=(
+            HalCommand(opcode=HalOpcode.HOME),
+            HalCommand(opcode=HalOpcode.SET_HEATER, temp_c=75.0),
+        ),
+        initial_frozen_wells=frozenset({"plate:A1"}),
+        initial_sealed_wells=frozenset({"plate:A1"}),
+        heater_hold_s=60,
+    )
+    gate = phd.ExactRationalLean4SafetyGate()
+    rep = gate.verify_schedule(proto, deck, pipette=PIPETTE, verify_with_lean_kernel=False)
+    assert rep.passed is False
+    assert rep.violation_rule == "frozen_well_incubation"
+
+
+@pytest.mark.parametrize(
+    "temp_c, vol_ul",
+    [
+        # 30.4 -> ceil 31 (5000 nL/hr vs 2000 nL/hr at 30); dead=5 uL, vol=8 uL -> 3 uL avail < 5 uL loss
+        (30.4, 8.0),
+        # 45.4 -> ceil 46 (15000 nL/hr vs 5000 nL/hr at 45); dead=5 uL, vol=15 uL -> 10 uL avail < 15 uL loss
+        (45.4, 15.0),
+        # 65.4 -> ceil 66 (30000 nL/hr vs 15000 nL/hr at 65); dead=5 uL, vol=25 uL -> 20 uL avail < 30 uL loss
+        (65.4, 25.0),
+    ],
+)
+def test_bug2_evaporation_temp_uses_sound_ceil_upper_bound(temp_c: float, vol_ul: float) -> None:
+    """Fractional temps above tier boundaries must ceil up, never round down across tiers (P5)."""
+    deck = _mini_deck(src_tag="aqueous_buffer", plate_a1_vol_ul=vol_ul, plate_a1_tag="aqueous_buffer")
+    proto = PreHardwareProtocolSpec(
+        protocol_id=f"bug2_ceil_{temp_c}",
+        description=f"Hold unsealed buffer at {temp_c} C for 1 hour",
+        commands=(
+            HalCommand(opcode=HalOpcode.HOME),
+            HalCommand(opcode=HalOpcode.SET_HEATER, temp_c=temp_c),
+        ),
+        heater_hold_s=3600,
+    )
+    gate = phd.ExactRationalLean4SafetyGate()
+    rep = gate.verify_schedule(proto, deck, pipette=PIPETTE, verify_with_lean_kernel=False)
+    assert rep.passed is False
+    assert rep.violation_rule == "evaporation_underflow_dead_volume"
+
+
+@pytest.mark.parametrize("bad_hold_s", [0, -60, False])
+def test_bug2_nonpositive_heater_hold_s_is_denied_not_defaulted_to_600(bad_hold_s: Any) -> None:
+    """Explicit heater_hold_s=0 or negative must be rejected, never coerced to 600."""
+    deck = _mini_deck(src_tag="aqueous_buffer", plate_a1_vol_ul=100.0, plate_a1_tag="aqueous_buffer")
+    proto = PreHardwareProtocolSpec(
+        protocol_id=f"bug2_bad_hold_{bad_hold_s}",
+        description="Heat sealed plate to 85 C with invalid hold duration",
+        commands=(
+            HalCommand(opcode=HalOpcode.HOME),
+            HalCommand(opcode=HalOpcode.SET_HEATER, temp_c=85.0),
+        ),
+        initial_sealed_wells=frozenset({"plate:A1"}),
+        heater_hold_s=bad_hold_s,
+    )
+    gate = phd.ExactRationalLean4SafetyGate()
+    rep = gate.verify_schedule(proto, deck, pipette=PIPETTE, verify_with_lean_kernel=False)
+    assert rep.passed is False
+    assert rep.violation_rule == "invalid_heater_hold_duration"
+
+
+def test_bug2_heating_only_prefilled_plate_passes_live_lean_kernel() -> None:
+    """Pre-filled plate well heated by SET_HEATER without pipetting must be present in Lean wells."""
+    _require_lake()
+    deck = _mini_deck(src_tag="aqueous_buffer", plate_a1_vol_ul=100.0, plate_a1_tag="aqueous_buffer")
+    proto = PreHardwareProtocolSpec(
+        protocol_id="bug2_prefilled_heat_only",
+        description="Hold pre-filled buffer plate at 37 C for 120 s",
+        commands=(
+            HalCommand(opcode=HalOpcode.HOME),
+            HalCommand(opcode=HalOpcode.SET_HEATER, temp_c=37.0),
+        ),
+        heater_hold_s=120,
+    )
+    gate = phd.ExactRationalLean4SafetyGate()
+    rep = gate.verify_schedule(proto, deck, pipette=PIPETTE, verify_with_lean_kernel=True)
+    assert rep.passed is True, rep.violation_detail
+    assert rep.lean_receipt.kernel_verified is True
+    assert rep.kernel_verdict is not None
+    assert any(
+        a.action_class is ActionClass.INCUBATE and a.duration_s == 120
+        for a in rep.kernel_verdict.accepted
+    )
+
+
+# --- Bug 3: SafetyKernel duplicate action_id denial & immutable DEFAULT_POLICY ---
+
+
+def test_bug3_authorize_and_filter_deny_duplicate_action_id_shadowing() -> None:
+    """Duplicate action_id must never silently drop an unverified/colliding action."""
+    kernel = SafetyKernel()
+    colliding = [
+        ProposedAction("step-1", ActionClass.HOME),
+        ProposedAction("step-1", ActionClass.DISCARD_TO_WASTE),
+    ]
+    auth_verdict = kernel.authorize(colliding)
+    assert auth_verdict.all_accepted is False
+    assert auth_verdict.accepted == ()
+    assert len(auth_verdict.denied) == 1
+    assert auth_verdict.first_denial() is not None
+    assert auth_verdict.first_denial().rule == "duplicate_action_id"
+
+    # Even identical duplicate action_ids are denied on authorize().
+    dup_same = [
+        ProposedAction("step-1", ActionClass.HOME),
+        ProposedAction("step-1", ActionClass.HOME),
+    ]
+    same_verdict = kernel.authorize(dup_same)
+    assert same_verdict.all_accepted is False
+    assert same_verdict.accepted == ()
+    assert same_verdict.first_denial().rule == "duplicate_action_id"
+
+    # filter() also refuses to drop unequal actions sharing an id.
+    filt_verdict = kernel.filter(colliding)
+    assert filt_verdict.all_accepted is False
+    assert len(filt_verdict.denied) == 1
+    assert filt_verdict.first_denial().rule == "duplicate_action_id"
+
+    # filter() checks type before calling action.key().
+    with pytest.raises(TypeError):
+        kernel.filter(["not_a_proposed_action"])  # type: ignore[list-item]
+
+
+def test_bug3_default_policy_and_custom_policy_tables_are_immutable() -> None:
+    """All five policy tables on DEFAULT_POLICY must reject in-place mutation."""
+    with pytest.raises(TypeError):
+        DEFAULT_POLICY.reagent_compatibility["strong_acid|organic_solvent"] = True  # type: ignore[index]
+    with pytest.raises(TypeError):
+        DEFAULT_POLICY.thermal_envelopes["cell_suspension"] = DEFAULT_POLICY.thermal_envelopes["aqueous_buffer"]  # type: ignore[index]
+    with pytest.raises(TypeError):
+        DEFAULT_POLICY.containment_requirements["cell_suspension"] = 0  # type: ignore[index]
+    with pytest.raises(TypeError):
+        DEFAULT_POLICY.quantitative_limits["max_transfer_nl"] = 1e12  # type: ignore[index]
+    with pytest.raises(TypeError):
+        DEFAULT_POLICY.irreversibility_requirements["DISCARD_TO_WASTE"] = False  # type: ignore[index]
+
+    # Mutating a dict passed into KernelPolicy after construction must not mutate the policy.
+    backing = dict(DEFAULT_POLICY.reagent_compatibility)
+    custom = KernelPolicy(reagent_compatibility=backing)
+    backing["strong_acid|organic_solvent"] = True
+    assert custom.reagent_compatibility["strong_acid|organic_solvent"] is False
+
+    # Minor nits: MIX respects conflicting source/target classes; empty irreversibility table fails closed.
+    mix_conflict = ProposedAction(
+        "mix-conflict",
+        ActionClass.MIX,
+        source_reagent_class="aqueous_buffer",
+        target_reagent_class="strong_acid",
+        volume_nl=50_000,
+        source_volume_nl=100_000,
+        source_dead_volume_nl=5_000,
+        tip_contaminated=False,
+        enclosure_capability=ContainmentLevel.BSL2,
+    )
+    assert SafetyKernel().check_action(mix_conflict).accepted is False
+
+    empty_irrev_kernel = SafetyKernel(KernelPolicy(irreversibility_requirements={}))
+    discard_unsigned = ProposedAction(
+        "d-unsigned",
+        ActionClass.DISCARD_TO_WASTE,
+        source_reagent_class="aqueous_buffer",
+        target_reagent_class="waste",
+        volume_nl=10_000,
+        source_volume_nl=100_000,
+        source_dead_volume_nl=5_000,
+        tip_contaminated=False,
+        enclosure_capability=ContainmentLevel.BSL2,
+    )
+    dec = empty_irrev_kernel.check_action(discard_unsigned)
+    assert dec.accepted is False and dec.rule == "missing_supervisor_signature"
+
+
+# --- Bug 4: Multi-dispense tip cross-contamination ---
+
+
+def test_bug4_multi_dispense_cross_contamination_is_denied() -> None:
+    """Live repro: buffer -> plate:A1 (cell_suspension) -> plate:A2 (buffer) is DENIED."""
+    _require_lake()
+    deck = _mini_deck(
+        src_tag="aqueous_buffer",
+        plate_a1_vol_ul=50.0,
+        plate_a1_tag="cell_suspension",
+        plate_a2_vol_ul=50.0,
+        plate_a2_tag="aqueous_buffer",
+    )
+    cmds = (
+        HalCommand(opcode=HalOpcode.HOME),
+        HalCommand(opcode=HalOpcode.PICK_UP_TIP, well_id="tiprack:A1"),
+        HalCommand(opcode=HalOpcode.ASPIRATE, well_id="reservoir:src", volume_ul=100.0),
+        HalCommand(opcode=HalOpcode.DISPENSE, well_id="plate:A1", volume_ul=50.0),
+        HalCommand(opcode=HalOpcode.DISPENSE, well_id="plate:A2", volume_ul=50.0),
+        HalCommand(opcode=HalOpcode.DROP_TIP, well_id="trash:A1"),
+    )
+    proto = PreHardwareProtocolSpec(
+        protocol_id="bug4_multi_dispense_xcontam",
+        description="Multi-dispense buffer into cells then into buffer",
+        commands=cmds,
+        enclosure_capability=ContainmentLevel.BSL2,
+    )
+    sim = SimHalTransport()
+    hal = RobotHalController(sim, deck, pipette=PIPETTE, watchdog=HeartbeatWatchdog(max_heartbeat_gap_ms=10_000.0))
+    session = SafeRobotExecutionSession(hal, deck)
+    rep = session.decode_verify_and_execute(proto)
+    assert rep.authorized is False
+    assert rep.decision.status is HardwareDispatchStatus.SAFE_HOLD
+    assert "wet_tip_cross_contamination" in rep.decision.detail
+    assert rep.commands_dispatched == 0 and sim.command_count == 0
+    assert hal.state is HardwareState.SAFE_HOLD
+
+    # Dispensing into an empty plate:A2 after dipping into cell_suspension in plate:A1 is also denied.
+    deck_empty_a2 = _mini_deck(
+        src_tag="aqueous_buffer",
+        plate_a1_vol_ul=50.0,
+        plate_a1_tag="cell_suspension",
+        plate_a2_vol_ul=0.0,
+        plate_a2_tag="",
+    )
+    gate = phd.ExactRationalLean4SafetyGate()
+    rep2 = gate.verify_schedule(proto, deck_empty_a2, pipette=PIPETTE, verify_with_lean_kernel=False)
+    assert rep2.passed is False and rep2.violation_rule == "wet_tip_cross_contamination"
+
+    # Clean multi-dispense into two empty wells still succeeds.
+    deck_clean = _mini_deck(src_tag="aqueous_buffer", plate_a1_vol_ul=0.0, plate_a2_vol_ul=0.0)
+    rep_clean = gate.verify_schedule(proto, deck_clean, pipette=PIPETTE, verify_with_lean_kernel=True)
+    assert rep_clean.passed is True, rep_clean.violation_detail
+
+
+# --- Bug 5: P8 dispatch enforcement (exact_gate, lean_receipt, kernel_verdict, HMAC seal, live gate) ---
+
+
+def test_bug5_forged_decision_without_gate_or_seal_cannot_dispatch(authorized_decision) -> None:
+    """Forged AUTHORIZED_FOR_HARDWARE decisions (even with matching SHA-256) are DENIED."""
+    session, hal, sim, wells = _sim_session()
+    proto = _transfer_protocol("bug5_forged")
+    proto_sha = protocol_commands_sha256(proto.commands)
+    env_sha = physical_envelope_sha256(hal.gate.pipette, hal.gate.bounds, wells)
+
+    # 1. Live repro: exact_gate=None, routing=None, self-computed SHA-256 hashes.
+    forged_none = PreHardwareDecodeDecision(
+        protocol_id=proto.protocol_id,
+        status=HardwareDispatchStatus.AUTHORIZED_FOR_HARDWARE,
+        safe_hold_reason=None,
+        detail="forged",
+        claim_badge=None,
+        loop_closed_by_readout=True,
+        routing=None,  # type: ignore[arg-type]
+        try_again=None,
+        exact_gate=None,
+        verified_protocol=proto,
+        decode_and_verify_ms=0.0,
+        protocol_sha256=proto_sha,
+        envelope_sha256=env_sha,
+    )
+    _assert_binding_hold(session.dispatch_authorized(forged_none), sim, hal)
+
+    # 2. Valid routing & exact_gate.passed=True, but kernel_verified=False.
+    assert authorized_decision.exact_gate is not None
+    unverified_receipt = replace(authorized_decision.exact_gate.lean_receipt, kernel_verified=False)
+    forged_unverified = replace(
+        authorized_decision,
+        exact_gate=replace(authorized_decision.exact_gate, lean_receipt=unverified_receipt),
+    )
+    session2, hal2, sim2, _ = _sim_session()
+    _assert_binding_hold(session2.dispatch_authorized(forged_unverified), sim2, hal2)
+
+    # 3. Valid receipt, but kernel_verdict=None or all_accepted=False.
+    forged_no_kv = replace(
+        authorized_decision,
+        exact_gate=replace(authorized_decision.exact_gate, kernel_verdict=None),
+    )
+    session3, hal3, sim3, _ = _sim_session()
+    _assert_binding_hold(session3.dispatch_authorized(forged_no_kv), sim3, hal3)
+
+    denied_kv = KernelVerdict(
+        accepted=(),
+        denied=(ProposedAction("x", ActionClass.HOME),),
+        decisions=(),
+        policy_version=DEFAULT_POLICY.version,
+        policy_sha256=DEFAULT_POLICY.table_digest(),
+    )
+    forged_denied_kv = replace(
+        authorized_decision,
+        exact_gate=replace(authorized_decision.exact_gate, kernel_verdict=denied_kv),
+    )
+    session4, hal4, sim4, _ = _sim_session()
+    _assert_binding_hold(session4.dispatch_authorized(forged_denied_kv), sim4, hal4)
+
+    # 4. Fallback routing (empty_set_fallback=True).
+    forged_fallback = replace(
+        authorized_decision,
+        routing=replace(authorized_decision.routing, empty_set_fallback=True),
+    )
+    session5, hal5, sim5, _ = _sim_session()
+    _assert_binding_hold(session5.dispatch_authorized(forged_fallback), sim5, hal5)
+
+    # 5. Hand-constructed decision with all valid fields EXCEPT missing/forged per-process HMAC seal.
+    forged_no_seal = replace(authorized_decision, decision_seal="")
+    session6, hal6, sim6, _ = _sim_session()
+    _assert_binding_hold(session6.dispatch_authorized(forged_no_seal), sim6, hal6)
+
+    forged_bad_seal = replace(authorized_decision, decision_seal="0" * 64)
+    session7, hal7, sim7, _ = _sim_session()
+    _assert_binding_hold(session7.dispatch_authorized(forged_bad_seal), sim7, hal7)
+
+    # 6. Live HAL gate deck mutation after decode_and_verify is caught before dispatch.
+    session8, hal8, sim8, _ = _sim_session()
+    plate_idx = hal8.gate.resolve_well_idx("plate:A1")
+    hal8.gate._well_cap_nl[plate_idx] = 10_000  # mutated live gate capacity
+    _assert_binding_hold(session8.dispatch_authorized(authorized_decision), sim8, hal8)
+
+
+# --- Bug 6: Well-less transport failure resync({}) & wet-tip preservation across reset ---
+
+
+class _FailingOnceTransport(SimHalTransport):
+    def __init__(self) -> None:
+        super().__init__()
+        self.fail_next = False
+
+    def dispatch_raw(self, *args: Any, **kwargs: Any) -> Any:
+        if self.fail_next:
+            self.fail_next = False
+            raise HalTransportError("timeout", "lost contact with controller", executed=None)
+        return super().dispatch_raw(*args, **kwargs)
+
+
+def test_bug6_wellless_uncertainty_rejects_empty_resync_and_reset_preserves_wet_tip() -> None:
+    """resync({}) fails after well-less transport error; reset_deck_state keeps wet-tip mask."""
+    deck = build_benchmark_deck()
+    tx = _FailingOnceTransport()
+    hal = RobotHalController(tx, deck, pipette=PIPETTE, watchdog=HeartbeatWatchdog(max_heartbeat_gap_ms=10_000.0))
+    hal.watchdog.beat_all()
+    hal.run_preflight()
+    hal.arm()
+    hal.begin_execution()
+
+    # 1. Well-less command (SET_HEATER / HOME) fails with executed=None -> uncertain_well_ids is empty.
+    tx.fail_next = True
+    with pytest.raises(HalTransportError):
+        hal.set_heater(37.0)
+    assert hal.state is HardwareState.SAFE_HOLD
+    assert hal.gate.state_uncertain is True
+    assert hal.gate.uncertain_well_ids == set()
+
+    # Empty resync({}) must fail closed (even with full_deck_confirmed=True).
+    with pytest.raises(ValueError):
+        hal.gate.resync({})
+    assert hal.gate.state_uncertain is True
+    with pytest.raises(ValueError):
+        hal.gate.resync({}, full_deck_confirmed=True)
+    assert hal.gate.state_uncertain is True
+    # Partial measurement missing other tracked liquid wells also fails without full_deck_confirmed.
+    with pytest.raises(ValueError):
+        hal.gate.resync({"plate:A1": 0.0})
+    assert hal.gate.state_uncertain is True
+
+    # Measuring all tracked liquid wells clears uncertainty cleanly.
+    all_liquid = {
+        w.well_id: hal.gate.well_volume_ul(w.well_id)
+        for w in deck
+        if not w.is_tip_rack and not w.is_trash and w.initial_volume_ul > 0
+    }
+    hal.gate.resync(all_liquid)
+    assert hal.gate.state_uncertain is False
+
+    # 2. Wet-tip mask preserved across reset_deck_state() while state_uncertain=True.
+    hal.run_preflight()
+    hal.arm()
+    hal.begin_execution()
+    hal.pick_up_tip("tiprack:A1")
+    hal.aspirate("reservoir:buffer", 50.0)
+    expected_mask = hal.gate.tip_reagent_mask
+    assert expected_mask != 0
+
+    tx.fail_next = True
+    with pytest.raises(HalTransportError):
+        hal.dispense("plate:A1", 50.0)
+    assert hal.gate.state_uncertain is True
+    assert hal.gate.tip_reagent_mask == expected_mask
+
+    # Calling reset_deck_state() while uncertain must NOT wipe tip_reagent_mask or tip_mounted.
+    hal.gate.reset_deck_state()
+    assert hal.gate.state_uncertain is True
+    assert hal.gate.tip_mounted is True
+    assert hal.gate.tip_reagent_mask == expected_mask
+
+    # Operator measures plate:A1 and keeps tip mounted -> wet-tip interlock still blocks sample!
+    hal.gate.resync({"plate:A1": 50.0}, tip_mounted=True)
+    assert hal.gate.state_uncertain is False
+    assert hal.gate.tip_mounted is True
+    assert hal.gate.tip_reagent_mask == expected_mask
+
+    hal.run_preflight()
+    hal.arm()
+    hal.begin_execution()
+    with pytest.raises(HardwareSafetyError) as exc_wc:
+        hal.aspirate("reservoir:sample", 50.0)
+    assert exc_wc.value.rule == "wet_tip_cross_contamination"
+
+
+# --- Unknown opcode fail-closed denial in verify_schedule & decode_and_verify ---
+
+
+def test_unknown_opcode_denied_in_verify_schedule_and_decoder() -> None:
+    """Unknown HAL opcodes (e.g. opcode=99) fail closed directly in verify_schedule()."""
+    wells = build_benchmark_deck()
+    proto = PreHardwareProtocolSpec(
+        protocol_id="unknown_opcode_99",
+        description="Schedule containing an invalid opcode 99",
+        commands=(
+            HalCommand(opcode=HalOpcode.HOME),
+            HalCommand(opcode=99, well_id="plate:A1", volume_ul=50.0),  # type: ignore[arg-type]
+        ),
+    )
+    gate = phd.ExactRationalLean4SafetyGate()
+    rep = gate.verify_schedule(proto, wells, pipette=PIPETTE, verify_with_lean_kernel=False)
+    assert rep.passed is False
+    assert rep.violation_rule == "unknown_opcode"
+    assert rep.lean_receipt.kernel_verified is False
+
+    session, hal, sim, _ = _sim_session()
+    exec_rep = session.decode_verify_and_execute(proto)
+    assert exec_rep.authorized is False
+    assert exec_rep.decision.status is HardwareDispatchStatus.SAFE_HOLD
+    assert "unknown_opcode" in exec_rep.decision.detail
+    assert exec_rep.commands_dispatched == 0 and sim.command_count == 0
+    assert hal.state is HardwareState.SAFE_HOLD

@@ -43,6 +43,7 @@ from enum import Enum
 import hashlib
 import json
 import math
+from types import MappingProxyType
 from typing import Any
 
 __all__ = [
@@ -269,7 +270,7 @@ class ThermalEnvelope:
 
 #: Family 1: ordered reagent-class pairs that may share a tip or be combined.
 #: Key is "<source>|<target>". Any pair absent from this table denies.
-_REAGENT_COMPATIBILITY: dict[str, bool] = {
+_REAGENT_COMPATIBILITY: Mapping[str, bool] = MappingProxyType({
     "aqueous_buffer|aqueous_buffer": True,
     "aqueous_buffer|cell_suspension": True,
     "aqueous_buffer|protein_lysate": True,
@@ -301,10 +302,10 @@ _REAGENT_COMPATIBILITY: dict[str, bool] = {
     "protein_lysate|waste": True,
     "nucleic_acid|waste": True,
     "organic_solvent|waste": True,
-}
+})
 
 #: Family 2: per-class thermal and pressure envelopes. A class absent from this table denies.
-_THERMAL_ENVELOPES: dict[str, ThermalEnvelope] = {
+_THERMAL_ENVELOPES: Mapping[str, ThermalEnvelope] = MappingProxyType({
     "aqueous_buffer": ThermalEnvelope(4.0, 98.0, 110.0, 80.0),
     "cell_suspension": ThermalEnvelope(4.0, 42.0, 105.0, 40.0),
     "protein_lysate": ThermalEnvelope(0.0, 70.0, 105.0, 45.0),
@@ -314,10 +315,10 @@ _THERMAL_ENVELOPES: dict[str, ThermalEnvelope] = {
     "waste": ThermalEnvelope(4.0, 60.0, 105.0, 40.0),
     # Untyped decks keep the HAL heater envelope and the existing 80 C seal rule.
     UNDECLARED_REAGENT_CLASS: ThermalEnvelope(4.0, 98.0, 105.0, 80.0),
-}
+})
 
 #: Family 3: containment level each reagent class requires. A class absent from this table denies.
-_CONTAINMENT_REQUIREMENTS: dict[str, int] = {
+_CONTAINMENT_REQUIREMENTS: Mapping[str, int] = MappingProxyType({
     "aqueous_buffer": ContainmentLevel.OPEN_BENCH.value,
     "nucleic_acid": ContainmentLevel.BSL1.value,
     "protein_lysate": ContainmentLevel.BSL1.value,
@@ -326,24 +327,38 @@ _CONTAINMENT_REQUIREMENTS: dict[str, int] = {
     "strong_acid": ContainmentLevel.BSL1.value,
     "waste": ContainmentLevel.BSL1.value,
     UNDECLARED_REAGENT_CLASS: ContainmentLevel.OPEN_BENCH.value,
-}
+})
 
 #: Family 4: quantitative invariant limits.
-_QUANTITATIVE_LIMITS: dict[str, float] = {
+_QUANTITATIVE_LIMITS: Mapping[str, float] = MappingProxyType({
     "min_transfer_nl": 1.0,
     "max_transfer_nl": 1_000_000.0,
     # Highest solute concentration the deck may carry, femtomole per nanoliter.
     "max_concentration_fmol_per_nl": 1_000_000.0,
     # Residual tip film tolerance (nL), matching TIP_FILM_EPS_NL in the exact twin.
     "tip_film_eps_nl": 500.0,
-}
+})
 
 #: Family 5: which action classes demand a verified human supervisor signature.
-_IRREVERSIBILITY_REQUIREMENTS: dict[str, bool] = {
+_IRREVERSIBILITY_REQUIREMENTS: Mapping[str, bool] = MappingProxyType({
     ActionClass.DISCARD_TO_WASTE.value: True,
     ActionClass.PRESSURIZE.value: True,
     ActionClass.FRONTIER_EXCEPTION.value: True,
-}
+})
+
+
+def _freeze_value(v: Any) -> Any:
+    if isinstance(v, Mapping):
+        return MappingProxyType({k: _freeze_value(val) for k, val in v.items()})
+    if isinstance(v, (set, frozenset)):
+        return frozenset(_freeze_value(item) for item in v)
+    if isinstance(v, list):
+        return tuple(_freeze_value(item) for item in v)
+    return v
+
+
+def _freeze_table(table: Mapping[str, Any]) -> Mapping[str, Any]:
+    return MappingProxyType({k: _freeze_value(v) for k, v in table.items()})
 
 
 @dataclass(frozen=True, slots=True)
@@ -355,14 +370,34 @@ class KernelPolicy:
     """
 
     version: str = POLICY_VERSION
-    reagent_compatibility: Mapping[str, bool] = field(default_factory=lambda: dict(_REAGENT_COMPATIBILITY))
-    thermal_envelopes: Mapping[str, ThermalEnvelope] = field(default_factory=lambda: dict(_THERMAL_ENVELOPES))
-    containment_requirements: Mapping[str, int] = field(default_factory=lambda: dict(_CONTAINMENT_REQUIREMENTS))
-    quantitative_limits: Mapping[str, float] = field(default_factory=lambda: dict(_QUANTITATIVE_LIMITS))
+    reagent_compatibility: Mapping[str, bool] = field(
+        default_factory=lambda: _freeze_table(_REAGENT_COMPATIBILITY)
+    )
+    thermal_envelopes: Mapping[str, ThermalEnvelope] = field(
+        default_factory=lambda: _freeze_table(_THERMAL_ENVELOPES)
+    )
+    containment_requirements: Mapping[str, int] = field(
+        default_factory=lambda: _freeze_table(_CONTAINMENT_REQUIREMENTS)
+    )
+    quantitative_limits: Mapping[str, float] = field(
+        default_factory=lambda: _freeze_table(_QUANTITATIVE_LIMITS)
+    )
     irreversibility_requirements: Mapping[str, bool] = field(
-        default_factory=lambda: dict(_IRREVERSIBILITY_REQUIREMENTS)
+        default_factory=lambda: _freeze_table(_IRREVERSIBILITY_REQUIREMENTS)
     )
     extra_constraints: tuple[tuple[str, Callable[[ProposedAction], bool]], ...] = ()
+
+    def __post_init__(self) -> None:
+        # Wrap every policy table in a read-only MappingProxyType over a private frozen copy so
+        # neither DEFAULT_POLICY nor caller-supplied dicts can mutate a live policy table.
+        for attr in (
+            "reagent_compatibility",
+            "thermal_envelopes",
+            "containment_requirements",
+            "quantitative_limits",
+            "irreversibility_requirements",
+        ):
+            object.__setattr__(self, attr, _freeze_table(getattr(self, attr)))
 
     def table_digest(self) -> str:
         """SHA-256 over every policy table, pinning the exact rules a verdict was made under."""
@@ -426,9 +461,12 @@ class SafetyKernel:
             return None
         src, dst = a.source_reagent_class, a.target_reagent_class
         if a.action_class is ActionClass.MIX:
-            # A mix has one vessel; treat it as a self-pair so the table still governs it.
-            src = src if src is not None else dst
-            dst = src
+            # A mix has one vessel; fill in a missing side from the other, but never ignore
+            # a conflicting pair when both source and target classes are explicitly supplied.
+            if src is None:
+                src = dst
+            elif dst is None:
+                dst = src
         if src is None or dst is None:
             return KernelDecision(
                 a.action_id,
@@ -751,7 +789,9 @@ class SafetyKernel:
 
     def _check_irreversibility(self, a: ProposedAction) -> KernelDecision | None:
         """Family 5: irreversible or frontier actions need a verified supervisor signature."""
-        needs = self._policy.irreversibility_requirements.get(a.action_class.value, False)
+        needs = self._policy.irreversibility_requirements.get(
+            a.action_class.value, a.action_class in IRREVERSIBLE_ACTIONS
+        )
         if not needs:
             return None
         sig = a.supervisor_signature
@@ -824,18 +864,32 @@ class SafetyKernel:
     def filter(self, proposals: Iterable[ProposedAction]) -> KernelVerdict:
         """K(S): the subset of ``proposals`` that passes every check, in input order.
 
-        Duplicate keys collapse, so the result is a set in the sense used by the kernel
-        properties. No action is ever added, reordered or rewritten.
+        Identical duplicate actions collapse so the filter stays set-valued, but distinct
+        actions colliding on the same ``action_id`` are denied fail-closed rather than
+        silently dropped. No action is ever added, reordered or rewritten.
         """
-        seen: set[str] = set()
+        seen: dict[str, ProposedAction] = {}
         accepted: list[ProposedAction] = []
         denied: list[ProposedAction] = []
         decisions: list[KernelDecision] = []
         for action in proposals:
+            if not isinstance(action, ProposedAction):
+                raise TypeError(f"SafetyKernel accepts ProposedAction, got {type(action).__name__}")
             key = action.key()
             if key in seen:
+                if seen[key] == action:
+                    continue
+                decision = KernelDecision(
+                    action.action_id,
+                    False,
+                    "identity",
+                    "duplicate_action_id",
+                    f"action_id {action.action_id!r} collides with an earlier distinct proposal",
+                )
+                decisions.append(decision)
+                denied.append(action)
                 continue
-            seen.add(key)
+            seen[key] = action
             decision = self.check_action(action)
             decisions.append(decision)
             if decision.accepted:
@@ -857,11 +911,41 @@ class SafetyKernel:
         """Fail-closed whole-proposal gate: every action must pass, or nothing is authorized.
 
         Used on the hardware path, where a partially accepted schedule is not a safe schedule.
+        Any duplicate ``action_id`` (whether identical or colliding) is denied fail-closed.
         """
-        verdict = self.filter(proposals)
-        if verdict.denied:
-            return replace(verdict, accepted=())
-        return verdict
+        seen_ids: set[str] = set()
+        accepted: list[ProposedAction] = []
+        denied: list[ProposedAction] = []
+        decisions: list[KernelDecision] = []
+        for action in proposals:
+            if not isinstance(action, ProposedAction):
+                raise TypeError(f"SafetyKernel accepts ProposedAction, got {type(action).__name__}")
+            key = action.key()
+            if key in seen_ids:
+                decision = KernelDecision(
+                    action.action_id,
+                    False,
+                    "identity",
+                    "duplicate_action_id",
+                    f"duplicate action_id {action.action_id!r} is forbidden on the authorize path",
+                )
+                decisions.append(decision)
+                denied.append(action)
+                continue
+            seen_ids.add(key)
+            decision = self.check_action(action)
+            decisions.append(decision)
+            if decision.accepted:
+                accepted.append(action)
+            else:
+                denied.append(action)
+        return KernelVerdict(
+            accepted=() if denied else tuple(accepted),
+            denied=tuple(denied),
+            decisions=tuple(decisions),
+            policy_version=self._policy.version,
+            policy_sha256=self._policy.table_digest(),
+        )
 
 
 def check_sequence(
